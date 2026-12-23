@@ -1,0 +1,933 @@
+<!--meta {"title": "Canvas Apps & Power Fx", "summary": "Build pixel-perfect business apps on any data source with Power Fx: screens, controls, variables, Patch, error handling, named formulas, user-defined functions, delegation, components, offline and performance, ending with a Dataverse helpdesk app.", "level": "Beginner to Advanced", "minutes": 180} -->
+
+<section id="overview">
+<h2>Overview</h2>
+<p>A <strong>canvas app</strong> is a Power Apps app where you start from a blank screen and place every control yourself, exactly where you want it, like designing a slide. You then wire the controls together with <strong>Power Fx</strong>, the low-code formula language that also powers Excel-style formulas across the Power Platform. Canvas apps can talk to Microsoft Dataverse, SharePoint, SQL Server, Excel, and hundreds of other connectors, and they run in a browser, in the Power Apps mobile app, inside Microsoft Teams, embedded in SharePoint pages, or as custom pages inside model-driven apps.</p>
+<p>Canvas apps matter because they are the fastest way to give a team a tailored, task-focused experience: a technician checklist on a phone, a kiosk for visitor check-in, an approval dashboard on a tablet. They are also the place where most makers first meet Power Fx, and a good grasp of Power Fx (especially <em>delegation</em>) is the line between a toy app and an app that still works when the table grows to 200,000 rows.</p>
+<p>Throughout this page we carry one scenario: <strong>Contoso Helpdesk</strong>, an internal IT helpdesk where employees raise tickets and agents work them. The data lives in Dataverse, and by the end of the lab you will have built the agent-facing canvas app.</p>
+<p><strong>What you will learn</strong></p>
+<ul>
+  <li>Three ways to create a canvas app (blank, from data, with Copilot) and a tour of Power Apps Studio.</li>
+  <li>Screens, navigation, galleries, forms, inputs, containers, and the state of modern controls.</li>
+  <li>Power Fx from first principles: data formulas vs behavior formulas, variables, collections, <code>With</code>, conditions, querying and shaping tables.</li>
+  <li>Writing data with <code>Patch</code>, <code>Collect</code>, <code>Remove</code>, <code>SubmitForm</code> and <code>ForAll</code>, and handling failures with <code>IfError</code>, <code>Errors</code> and <code>App.OnError</code>.</li>
+  <li>Modern app structure: named formulas in <code>App.Formulas</code>, user-defined functions, and <code>App.StartScreen</code> instead of a heavy <code>OnStart</code>.</li>
+  <li>Delegation in depth: what it is, the 500 row default, the configurable limit, per-source delegable functions, and workarounds.</li>
+  <li>Responsive layout, components and component libraries, offline, performance, accessibility, sharing, theming, and calling Power Automate flows.</li>
+</ul>
+<p><strong>Prerequisites:</strong> a Power Apps environment you can make apps in (a Developer environment is ideal), basic familiarity with Dataverse tables (see the Dataverse page), and comfort with Excel formulas. No programming background is required, but programmers will find many familiar ideas.</p>
+</section>
+
+<section id="what-is-a-canvas-app">
+<h2>What a canvas app is (and is not)</h2>
+<p>Power Apps offers two main app types. In a <strong>model-driven app</strong> you describe your data model and the platform generates the UI (forms, views, navigation) from metadata. In a <strong>canvas app</strong> you design the UI yourself and pull data in through connectors. Neither is "better"; they solve different problems, and the Model-Driven Apps page has a full comparison table.</p>
+<div class="cards">
+  <div class="card"><h4>You own the layout</h4><p>Every label, button and gallery is placed by you. Great for task-focused, mobile-first or brand-heavy experiences.</p></div>
+  <div class="card"><h4>Any data source</h4><p>Dataverse, SharePoint, SQL, Excel, Outlook, custom connectors. You can mix several in one app.</p></div>
+  <div class="card"><h4>Power Fx everywhere</h4><p>Every property of every control is a formula. The app recalculates automatically when the data it depends on changes.</p></div>
+  <div class="card"><h4>Runs almost anywhere</h4><p>Browser, iOS and Android via Power Apps mobile, Teams, SharePoint web parts, Power BI, and model-driven custom pages.</p></div>
+</div>
+<p>A canvas app is stored as a single app package (an <code>.msapp</code> file under the hood). When it lives in a <strong>solution</strong> it becomes a solution component that you can move between environments with managed solutions, connection references and environment variables, which is how professional teams ship them.</p>
+<div class="callout note"><strong>Note</strong><p>Licensing in one line: using standard connectors (SharePoint, Outlook, Excel in OneDrive) is covered by many Microsoft 365 licenses, while premium connectors (Dataverse, SQL Server, HTTP, custom connectors) need a Power Apps Premium or per-app license or pay-as-you-go. Check the current licensing guide before you design an app for 5,000 users.</p></div>
+</section>
+
+<section id="create-app">
+<h2>Creating a canvas app</h2>
+<p>From <a href="https://make.powerapps.com" target="_blank" rel="noopener">make.powerapps.com</a> you have three realistic starting points. Always create production apps <strong>inside a solution</strong> (Solutions, open your solution, New, App, Canvas app) so they get ALM support from day one.</p>
+
+<h3 id="create-blank">Start from blank</h3>
+<p>Choose <strong>Create</strong>, then <strong>Blank canvas app</strong>, give it a name and pick a format: <strong>Tablet</strong> (landscape, 1366 x 768 by default) or <strong>Phone</strong> (portrait, 640 x 1136). The format is only the starting design surface; with responsive containers you can make either format adapt to other screen sizes. Blank is the right choice when you know the UX you want and the data already exists.</p>
+
+<h3 id="create-from-data">Start from data</h3>
+<p>Point Power Apps at a Dataverse table, a SharePoint list or an Excel table and it generates a three-screen app: a <strong>browse screen</strong> (gallery with search and sort), a <strong>detail screen</strong> (display form) and an <strong>edit screen</strong> (edit form). It is the fastest way to learn the patterns, because the generated formulas show you idiomatic Power Fx. Many teams generate an app, study it, and then rebuild the screens properly.</p>
+
+<h3 id="create-with-copilot">Start with Copilot</h3>
+<p>On the Power Apps home page you can describe what you want to track in plain English. Copilot proposes one or more <strong>Dataverse tables with relationships and sample data</strong>, you refine them by chatting ("add columns to track start and end time"), then choose <strong>Save and open app</strong> to create the tables and get a starter canvas app. Microsoft Learn documents the prerequisites: a Dataverse database, the System Customizer role in the environment, and, depending on region, allowing data movement across regions for generative AI features.</p>
+<div class="callout warn"><strong>Watch out</strong><p>Copilot features in Power Apps change quickly and several are labelled preview. Treat the generated tables as a first draft: rename schema names to your publisher prefix conventions, check column types (for example Choice vs Text), and add the app to a solution before you build on it.</p></div>
+<p>Inside Studio, Copilot can also help you write and explain formulas. It is useful, but you still need to understand what the formula does, especially around delegation, which is why the rest of this page focuses on fundamentals.</p>
+</section>
+
+<section id="studio-tour">
+<h2>A tour of Power Apps Studio</h2>
+<p>Power Apps Studio is the browser-based designer. Learn its regions once and everything else becomes easier.</p>
+<div class="table-wrap"><table>
+<thead><tr><th>Area</th><th>What it is for</th></tr></thead>
+<tbody>
+<tr><td>Command bar (top)</td><td>Insert, Add data, New screen, Theme, Settings, Undo/Redo, App checker, Preview (F5), Save, Publish, Share.</td></tr>
+<tr><td>Formula bar</td><td>Pick a property in the dropdown on the left, write its Power Fx formula on the right. Expand it for long formulas and use the <strong>Format text</strong> command to indent.</td></tr>
+<tr><td>Left authoring menu</td><td>Tree view (screens and controls), Insert, Data (data sources), Media, Power Automate (flows), Variables, Advanced tools (Monitor, tests).</td></tr>
+<tr><td>Canvas</td><td>The design surface. Hold Alt (Option on Mac) to interact with controls without leaving edit mode.</td></tr>
+<tr><td>Properties pane (right)</td><td>Friendly editors for the most common properties, plus an <strong>Advanced</strong> tab that lists every property as a formula.</td></tr>
+<tr><td>App checker</td><td>Lists formula errors, delegation warnings, accessibility issues and performance tips. Keep it at zero warnings.</td></tr>
+<tr><td>Settings</td><td>App name and icon, data row limit (delegation), <strong>Updates</strong> (preview, experimental and retired feature switches), display options.</td></tr>
+</tbody></table></div>
+<div class="callout tip"><strong>Tip</strong><p>Turn on <strong>Settings &gt; Updates</strong> features deliberately. Preview and experimental switches are per app. Note which ones an app depends on in your solution documentation, because a teammate opening the app later will see different behavior if the switch is off.</p></div>
+</section>
+
+<section id="screens-navigation">
+<h2>Screens and navigation</h2>
+<p>An app is a set of <strong>screens</strong>. Each screen has its own controls and properties such as <code>Fill</code>, <code>OnVisible</code> (runs every time the screen appears) and <code>OnHidden</code>. You move between screens with <code>Navigate</code> and <code>Back</code>.</p>
+<pre><code class="language-plaintext" data-lang="Power Fx">// Go to the detail screen with a slide transition
+Navigate( scrTicketDetail, ScreenTransition.Cover )
+
+// Pass context variables to the target screen at the same time
+Navigate( scrTicketDetail, ScreenTransition.None, { locTicket: galTickets.Selected } )
+
+// Return to the previous screen (Power Apps keeps a back stack)
+Back()</code></pre>
+<p>The third argument of <code>Navigate</code> is a record of <strong>context variables</strong> to set on the target screen, which is a clean way to pass "which ticket did the user pick". You can also read <code>galTickets.Selected</code> directly on the next screen; both approaches are fine, but passing an explicit value makes screens less coupled.</p>
+<h3 id="deep-links">Deep links with Param</h3>
+<p>Apps can be launched with query string parameters, for example from an email link: <code>...&amp;ticketId=7d1e...</code>. Read them with <code>Param("ticketId")</code>. Combine this with <code>App.StartScreen</code> (covered later) to open straight onto the right screen.</p>
+<pre><code class="language-plaintext" data-lang="Power Fx">// App.StartScreen
+If( !IsBlank( Param( "ticketId" ) ), scrTicketDetail, scrHome )
+
+// scrTicketDetail.OnVisible (or a named formula)
+If( !IsBlank( Param( "ticketId" ) ),
+    Set( gblDeepLinkTicket, LookUp( Tickets, Ticket = GUID( Param( "ticketId" ) ) ) )
+)</code></pre>
+<h3 id="screen-design">Screen design patterns</h3>
+<ul>
+  <li><strong>Hub and spoke:</strong> a home screen with tiles that navigate to task screens. Simple and mobile friendly.</li>
+  <li><strong>List and detail on one screen:</strong> a gallery on the left, a form on the right. Best for tablets and desktops; use containers so it collapses on phones.</li>
+  <li><strong>Wizard:</strong> several screens (or one screen with a step variable) for long data entry. Validate each step before moving on.</li>
+</ul>
+<p>Name screens with a prefix (<code>scrHome</code>, <code>scrTicketList</code>) and keep the number of screens reasonable. Large apps with dozens of screens load slower and are harder to maintain; split them into several apps or use components.</p>
+</section>
+
+<section id="controls">
+<h2>Controls</h2>
+<p>Controls are the building blocks. Every control has properties, and every property is a Power Fx formula. Name every control you reference in formulas using a prefix convention so formulas read well.</p>
+<div class="table-wrap"><table>
+<thead><tr><th>Prefix</th><th>Control</th><th>Prefix</th><th>Control</th></tr></thead>
+<tbody>
+<tr><td>lbl</td><td>Label / Text</td><td>btn</td><td>Button</td></tr>
+<tr><td>txt</td><td>Text input</td><td>drp / cmb</td><td>Dropdown / Combo box</td></tr>
+<tr><td>gal</td><td>Gallery</td><td>frm</td><td>Form</td></tr>
+<tr><td>con</td><td>Container</td><td>ico / img</td><td>Icon / Image</td></tr>
+<tr><td>tgl / chk</td><td>Toggle / Checkbox</td><td>dte</td><td>Date picker</td></tr>
+</tbody></table></div>
+
+<h3 id="galleries">Galleries</h3>
+<p>A <strong>gallery</strong> repeats a template for every record in its <code>Items</code> table. Inside the template, <code>ThisItem</code> refers to the current record. Galleries come in vertical, horizontal, flexible height and blank layouts.</p>
+<pre><code class="language-plaintext" data-lang="Power Fx">// galTickets.Items: open tickets for the selected priority, newest first
+SortByColumns(
+    Filter( Tickets,
+        Stage &lt;&gt; 'Ticket Stage'.Resolved,
+        IsBlank( drpPriority.Selected ) || Priority = drpPriority.Selected.Value
+    ),
+    "createdon", SortOrder.Descending
+)
+
+// A label inside the template
+ThisItem.Title &amp; " (" &amp; ThisItem.'Ticket Number' &amp; ")"
+
+// Highlight the selected row: TemplateFill
+If( ThisItem.IsSelected, RGBA( 0, 120, 212, 0.12 ), Color.Transparent )</code></pre>
+<p>Key gallery properties: <code>Items</code>, <code>Selected</code>, <code>Default</code> (which item is selected first), <code>TemplateSize</code>, <code>OnSelect</code>, and <code>AllItems</code> (the rows plus the controls inside the template, useful for reading per-row checkbox states).</p>
+
+<h3 id="forms">Forms</h3>
+<p>The <strong>Edit form</strong> and <strong>Display form</strong> controls are bound to a data source (<code>DataSource</code>) and a record (<code>Item</code>). Each field is a <strong>data card</strong> with an <code>Update</code> property that says what to write back. Forms have modes: <code>FormMode.New</code>, <code>FormMode.Edit</code>, <code>FormMode.View</code>.</p>
+<pre><code class="language-plaintext" data-lang="Power Fx">// "New ticket" button
+NewForm( frmTicket ); Navigate( scrTicketEdit )
+
+// "Edit" button
+EditForm( frmTicket ); Navigate( scrTicketEdit )
+
+// Save button
+SubmitForm( frmTicket )
+
+// frmTicket.OnSuccess
+Notify( "Ticket saved", NotificationType.Success ); Back()
+
+// frmTicket.OnFailure
+Notify( "Could not save: " &amp; frmTicket.Error, NotificationType.Error )</code></pre>
+<p>Forms give you validation (required columns, data types) and the <code>Unsaved</code>, <code>Valid</code>, <code>LastSubmit</code> and <code>Error</code> properties for free. Use forms for standard CRUD; switch to <code>Patch</code> when the layout does not fit a form or you write to several tables at once.</p>
+
+<h3 id="input-controls">Input controls</h3>
+<p>Text input (<code>.Text</code> on classic, <code>.Value</code> on modern), dropdown and combo box (<code>.Selected</code>, <code>.SelectedItems</code>), date picker (<code>.SelectedDate</code>), toggle and checkbox (<code>.Value</code> / <code>.Checked</code>), slider, rating, radio, rich text editor, pen input, camera, barcode reader, attachments, and the add picture control. Combo boxes bound to Dataverse lookups and choices are the usual pain point: set <code>Items</code> to <code>Choices( Tickets.Priority )</code> or to the related table, and read <code>.Selected</code>.</p>
+
+<h3 id="containers">Containers</h3>
+<p>Containers group controls. A plain <strong>Container</strong> is a box with absolute positioning inside it. <strong>Horizontal container</strong> and <strong>Vertical container</strong> are auto-layout containers: their children flow in a row or column with gap, padding, alignment and wrap settings, and you no longer write <code>X</code>/<code>Y</code> formulas. They are the foundation of responsive design.</p>
+
+<h3 id="modern-controls">Modern controls: current status</h3>
+<p>Modern controls are built on Microsoft's <strong>Fluent 2</strong> design system and pair with modern themes. You turn them on per app in <strong>Settings &gt; Updates</strong> (the <strong>Modern controls and themes</strong> switch); classic controls then sit under the <strong>Classic</strong> category of the Insert pane.</p>
+<ul>
+  <li>Starting February 2026, Microsoft shipped <strong>updated versions</strong> of many modern controls (Text, Text input, Number input, Date picker, Combo box, Button, Dropdown, Checkbox, Toggle, Form and others) with new property names, enum-based values and behavior changes. Formulas written against older versions can need small fixes, so read the modern control updates article before upgrading an existing app.</li>
+  <li>The modern <strong>Table</strong> control is deprecated. Use the modern <strong>Data Grid</strong> control for new apps and migrate existing Table controls before <strong>1 June 2027</strong>. The classic Data table control is not affected.</li>
+  <li>Release status (GA or preview) is tracked per control. Check each control's documentation page before standardising on it in a production app.</li>
+</ul>
+<div class="callout tip"><strong>Tip</strong><p>Do not mix classic and modern controls randomly on the same screen; they look different and use different property names (for example <code>Text</code> vs <code>Value</code> on text inputs). Pick one style per app where you can.</p></div>
+</section>
+
+<section id="power-fx-fundamentals">
+<h2>Power Fx fundamentals</h2>
+<p>Power Fx is <strong>declarative</strong> first: you describe what a value <em>is</em>, not the steps to compute it. A label's <code>Text</code> formula <code>"Hello " &amp; User().FullName</code> is not run once; it is a live relationship. When a dependency changes, the platform recalculates, exactly like a spreadsheet cell.</p>
+
+<h3 id="data-vs-behavior">Data formulas vs behavior formulas</h3>
+<div class="table-wrap"><table>
+<thead><tr><th></th><th>Data (declarative) formulas</th><th>Behavior (imperative) formulas</th></tr></thead>
+<tbody>
+<tr><td>Where</td><td><code>Text</code>, <code>Items</code>, <code>Visible</code>, <code>Fill</code>, <code>Default</code>, <code>DisplayMode</code></td><td><code>OnSelect</code>, <code>OnChange</code>, <code>OnVisible</code>, <code>OnStart</code>, <code>OnSuccess</code></td></tr>
+<tr><td>When it runs</td><td>Whenever dependencies change</td><td>When the event fires</td></tr>
+<tr><td>Side effects allowed?</td><td>No. You cannot call <code>Set</code>, <code>Patch</code> or <code>Navigate</code></td><td>Yes. Chain actions with <code>;</code></td></tr>
+<tr><td>Example</td><td><code>btnSave.DisplayMode = If( frmTicket.Valid, DisplayMode.Edit, DisplayMode.Disabled )</code></td><td><code>SubmitForm( frmTicket ); Navigate( scrHome )</code></td></tr>
+</tbody></table></div>
+<p>The rule of thumb: <strong>prefer data formulas</strong>. Each time you reach for <code>Set</code> to copy a value into a variable, ask whether a formula (or a named formula) could simply <em>be</em> that value. Fewer variables means fewer bugs where the variable is stale.</p>
+
+<h3 id="types-operators">Types and operators</h3>
+<p>Core types: Text, Number, Decimal, Boolean, Date, Time, DateTime, GUID, Color, Record, Table, Choice/option set values, Blank, and error values. Operators you use daily:</p>
+<pre><code class="language-plaintext" data-lang="Power Fx">"Ticket " &amp; 42                      // text concatenation with &amp;
+$"Hello {User().FullName}, you have {CountRows(colMine)} tickets"  // string interpolation
+5 &lt;&gt; 6                              // not equal
+true &amp;&amp; false, true || false, !true  // logical (also And, Or, Not)
+"Printer" in "Printer jam on floor 3"  // substring test, case-insensitive
+"Printer" exactin "printer"        // case-sensitive
+DateAdd( Today(), 7, TimeUnit.Days )
+DateDiff( ThisItem.createdon, Now(), TimeUnit.Hours )
+Text( ThisItem.'Due Date', "dd mmm yyyy" )
+Value( txtHours.Text )              // text to number
+Coalesce( txtNote.Text, "No note" ) // first non-blank value</code></pre>
+<div class="callout note"><strong>Note</strong><p>Some regions use <code>;</code> as the list separator and <code>;;</code> to chain behavior functions, depending on the language settings of the maker. The examples on this site use the English conventions: <code>,</code> separates arguments and <code>;</code> chains actions.</p></div>
+
+<h3 id="records-tables">Records and tables</h3>
+<pre><code class="language-plaintext" data-lang="Power Fx">// A record literal
+{ Title: "VPN not connecting", Priority: "High" }
+
+// A table literal (a single-column table is written with square brackets)
+[ "Low", "Normal", "High", "Critical" ]       // column is named Value
+
+// A table of records
+Table(
+    { Name: "Hardware", Sla: 48 },
+    { Name: "Software", Sla: 24 },
+    { Name: "Access",   Sla: 8 }
+)
+
+// Dot notation into a record, and into a lookup column
+galTickets.Selected.Title
+galTickets.Selected.'Assigned To'.'Full Name'</code></pre>
+</section>
+
+<section id="variables">
+<h2>Variables, collections and With</h2>
+<p>Power Fx has three kinds of state, plus a scoped helper.</p>
+<div class="table-wrap"><table>
+<thead><tr><th>Kind</th><th>Create / change</th><th>Scope</th><th>Typical use</th></tr></thead>
+<tbody>
+<tr><td>Global variable</td><td><code>Set( gblName, value )</code></td><td>Whole app</td><td>Current user record, selected ticket across screens, feature flags</td></tr>
+<tr><td>Context variable</td><td><code>UpdateContext( { locName: value } )</code> or the third argument of <code>Navigate</code></td><td>One screen</td><td>Show/hide a popup, the current wizard step</td></tr>
+<tr><td>Collection</td><td><code>Collect</code>, <code>ClearCollect</code>, <code>Clear</code>, <code>Remove</code>, <code>Patch</code></td><td>Whole app</td><td>In-memory tables: lookup lists, a shopping cart, offline queue</td></tr>
+<tr><td><code>With</code></td><td><code>With( { name: value }, formula )</code></td><td>One formula</td><td>Name an intermediate result to avoid repeating it</td></tr>
+</tbody></table></div>
+<pre><code class="language-plaintext" data-lang="Power Fx">// Global variable
+Set( gblIsAgent, !IsBlank( LookUp( Agents, Email = User().Email ) ) )
+
+// Context variable: toggle a confirmation dialog
+UpdateContext( { locShowConfirm: true } )
+// ...dialog container Visible = locShowConfirm
+
+// Collections
+ClearCollect( colCategories, Categories )          // replace contents
+Collect( colCart, { Item: "Laptop", Qty: 1 } )     // append
+Remove( colCart, ThisItem )                        // delete one row
+Clear( colCart )                                   // empty it
+
+// With: compute once, use many times, no variable left behind
+With(
+    { t: galTickets.Selected,
+      hoursOpen: DateDiff( galTickets.Selected.createdon, Now(), TimeUnit.Hours ) },
+    If( hoursOpen &gt; t.'SLA Hours', "Breached by " &amp; hoursOpen - t.'SLA Hours' &amp; "h", "Within SLA" )
+)</code></pre>
+<p>Naming conventions (<code>gbl</code>, <code>loc</code>, <code>col</code>) are not enforced by the language, but they make it obvious where a value comes from. The <strong>Variables</strong> pane in Studio lists every variable and where it is set and used, which is your first stop when a value is "mysteriously" wrong.</p>
+<div class="callout warn"><strong>Watch out</strong><p>Collections are copies. If you <code>ClearCollect( colTickets, Tickets )</code> you get at most the data row limit of rows (500 by default), and the copy does not update when another user changes the table. Do not collect a large table just to filter it later; filter the data source directly so the query is delegated.</p></div>
+</section>
+
+<section id="logic">
+<h2>Conditions: If, Switch and friends</h2>
+<pre><code class="language-plaintext" data-lang="Power Fx">// If with several conditions (evaluated in order, first match wins)
+If(
+    ThisItem.Priority = 'Ticket Priority'.Critical, Color.Red,
+    ThisItem.Priority = 'Ticket Priority'.High,     Color.Orange,
+    Color.Gray
+)
+
+// Switch compares one value against many
+Switch( ThisItem.Stage,
+    'Ticket Stage'.New,                 "Waiting for triage",
+    'Ticket Stage'.'In Progress',       "Being worked",
+    'Ticket Stage'.'Waiting on Customer', "Waiting on you",
+    "Done"                              // default
+)
+
+// Blank handling
+IsBlank( txtTitle.Text )        // true for blank or empty string
+IsEmpty( colCart )              // table has no rows
+Coalesce( gblUser.Phone, "n/a" )
+
+// Validation in DisplayMode
+If( IsBlank( txtTitle.Text ) || IsBlank( drpCategory.Selected ),
+    DisplayMode.Disabled, DisplayMode.Edit )</code></pre>
+<p>Prefer <code>Switch</code> when you compare the same value against a list, and keep deeply nested <code>If</code>s out of control properties by moving the logic into a named formula or a user-defined function.</p>
+</section>
+
+<section id="querying-data">
+<h2>Querying and shaping tables</h2>
+<p>These functions read tables and return new tables or records. They never change the source. Combined with delegation knowledge, they are most of what you need to build fast lists and dashboards.</p>
+<div class="table-wrap"><table>
+<thead><tr><th>Function</th><th>Returns</th><th>Example</th></tr></thead>
+<tbody>
+<tr><td><code>Filter</code></td><td>Rows matching all conditions</td><td><code>Filter( Tickets, Priority = 'Ticket Priority'.High )</code></td></tr>
+<tr><td><code>Search</code></td><td>Rows where text columns contain a string</td><td><code>Search( Tickets, txtSearch.Text, Title, Description )</code></td></tr>
+<tr><td><code>LookUp</code></td><td>First matching record (or a column of it)</td><td><code>LookUp( Agents, Email = User().Email, 'Full Name' )</code></td></tr>
+<tr><td><code>First</code> / <code>Last</code></td><td>First or last record</td><td><code>First( Sort( Tickets, createdon, SortOrder.Descending ) )</code></td></tr>
+<tr><td><code>Sort</code> / <code>SortByColumns</code></td><td>Sorted table</td><td><code>SortByColumns( Tickets, "cr1_duedate", SortOrder.Ascending )</code></td></tr>
+<tr><td><code>AddColumns</code></td><td>Table with calculated columns</td><td><code>AddColumns( colTickets, AgeHrs, DateDiff( createdon, Now(), TimeUnit.Hours ) )</code></td></tr>
+<tr><td><code>ShowColumns</code> / <code>DropColumns</code> / <code>RenameColumns</code></td><td>Reshaped table</td><td><code>ShowColumns( Tickets, Title, Priority )</code></td></tr>
+<tr><td><code>Distinct</code></td><td>Unique values (column <code>Value</code>)</td><td><code>Distinct( colTickets, Category.Name )</code></td></tr>
+<tr><td><code>GroupBy</code> / <code>Ungroup</code></td><td>Nested groups</td><td><code>GroupBy( colTickets, Owner, Items )</code></td></tr>
+<tr><td><code>CountRows</code>, <code>CountIf</code>, <code>Sum</code>, <code>Average</code>, <code>Max</code>, <code>Min</code></td><td>Aggregates</td><td><code>CountIf( Tickets, Stage = 'Ticket Stage'.New )</code></td></tr>
+<tr><td><code>Concat</code></td><td>Text built from rows</td><td><code>Concat( colCart, Item, ", " )</code></td></tr>
+</tbody></table></div>
+<div class="callout note"><strong>Note</strong><p>Newer Power Fx versions let you write column names in <code>AddColumns</code>, <code>ShowColumns</code>, <code>SortByColumns</code> and similar functions as identifiers instead of text strings, and use logical names where needed. Older apps you inherit will have quoted strings such as <code>"AgeHrs"</code>. Both forms appear in the wild, and the formula bar tells you which one your app expects.</p></div>
+<h3 id="query-composition">Composing queries</h3>
+<p>Real lists combine several functions. Write them from the inside out and keep the delegable part (the <code>Filter</code>) innermost, closest to the data source.</p>
+<pre><code class="language-plaintext" data-lang="Power Fx">// Agent's queue: delegable Filter + Sort, then a local AddColumns on at most
+// one page of rows for display only
+AddColumns(
+    SortByColumns(
+        Filter( Tickets,
+            'Assigned To'.'Primary Email' = User().Email,
+            Stage &lt;&gt; 'Ticket Stage'.Resolved,
+            StartsWith( Title, txtSearch.Text )
+        ),
+        "cr1_duedate", SortOrder.Ascending
+    ),
+    IsOverdue, 'Due Date' &lt; Now()
+)</code></pre>
+</section>
+
+<section id="writing-data">
+<h2>Writing data: Patch, Collect, Remove, ForAll</h2>
+<p>Behavior formulas change data. All of these work against data sources and collections.</p>
+<h3 id="patch">Patch: create and update</h3>
+<pre><code class="language-plaintext" data-lang="Power Fx">// Create: Defaults() gives a new record with column defaults
+Patch( Tickets, Defaults( Tickets ),
+    {
+        Title: txtTitle.Text,
+        Description: txtDescription.Text,
+        Priority: drpPriority.Selected.Value,           // a choice value
+        Category: cmbCategory.Selected,                // a lookup: pass the record
+        'Due Date': DateAdd( Now(), cmbCategory.Selected.'SLA Hours', TimeUnit.Hours ),
+        'Raised By': LookUp( Users, 'Primary Email' = User().Email )
+    }
+)
+
+// Update: pass the existing record and only the changed columns
+Patch( Tickets, galTickets.Selected, { Stage: 'Ticket Stage'.'In Progress' } )
+
+// Patch returns the saved record, so you can capture the new ID
+Set( gblNewTicket,
+     Patch( Tickets, Defaults( Tickets ), { Title: txtTitle.Text } ) );
+Notify( "Created ticket " &amp; gblNewTicket.'Ticket Number' )</code></pre>
+<p>Patch only sends the columns you list, which is why it is efficient. Lookup columns take a record from the related table; choice columns take an enum value such as <code>'Ticket Priority'.High</code>; to clear a value use <code>Blank()</code>.</p>
+<h3 id="collect-remove">Collect, Remove, RemoveIf, UpdateIf</h3>
+<pre><code class="language-plaintext" data-lang="Power Fx">Collect( Comments, { Ticket: galTickets.Selected, Text: txtComment.Text } )  // create
+Remove( Comments, ThisItem )                                                   // delete one
+RemoveIf( colCart, Qty = 0 )                                                   // delete many (local)
+UpdateIf( colCart, Item = "Laptop", { Qty: Qty + 1 } )                         // update many (local)</code></pre>
+<div class="callout warn"><strong>Watch out</strong><p><code>RemoveIf</code> and <code>UpdateIf</code> against Dataverse or SharePoint only <em>simulate</em> delegation up to the app's data row limit. For bulk changes to thousands of rows, use a Power Automate flow or a Dataverse bulk operation instead.</p></div>
+<h3 id="forall">ForAll</h3>
+<p><code>ForAll( table, formula )</code> evaluates a formula for each row and returns a table of results. It can contain behavior functions, which makes it the tool for "save every row of this collection".</p>
+<pre><code class="language-plaintext" data-lang="Power Fx">// Slow: one Patch call per row, sequentially
+ForAll( colNewTasks, Patch( Tasks, Defaults( Tasks ), { Title: ThisRecord.Title, Ticket: gblTicket } ) )
+
+// Faster: build a table of records and Patch it in one call
+Patch( Tasks,
+    ForAll( colNewTasks,
+        { Title: ThisRecord.Title, Ticket: gblTicket }
+    )
+)
+
+// Use As to name the row when nesting
+ForAll( colTickets As t,
+    Collect( colSummary, { Ticket: t.Title, Tasks: CountRows( Filter( colTasks, Ticket = t.Ticket ) ) } )
+)</code></pre>
+<p>Passing a table of records to <code>Patch</code> creates or updates many rows in one call, which is much faster than many separate calls. <code>ForAll</code> does not guarantee order, so do not rely on one iteration seeing the result of another.</p>
+</section>
+
+<section id="error-handling">
+<h2>Error handling</h2>
+<p>Modern Power Fx treats errors as values, much like Excel's <code>#DIV/0!</code>. An error flows through formulas until something handles it. Formula-level error management is on by default for new apps; keep it on.</p>
+<h3 id="iferror">IfError and IsError</h3>
+<pre><code class="language-plaintext" data-lang="Power Fx">// Replace an error with a fallback value
+IfError( Value( txtHours.Text ), 0 )
+
+// Handle only division by zero, re-throw anything else
+IfError( 1 / Value( txtHours.Text ),
+         If( FirstError.Kind = ErrorKind.Div0, Blank(), Error( FirstError ) ) )
+
+// Wrap a save so the user sees a friendly message
+IfError(
+    Patch( Tickets, galTickets.Selected, { Stage: 'Ticket Stage'.Resolved } ),
+    Notify( $"Could not resolve ticket: {FirstError.Message}", NotificationType.Error ),
+    Notify( "Ticket resolved", NotificationType.Success )
+)</code></pre>
+<p>Inside the fallback, <code>FirstError</code> and <code>AllErrors</code> describe the problem: <code>Kind</code> (an <code>ErrorKind</code> value such as <code>Div0</code>, <code>Validation</code>, <code>NotFound</code>, <code>EditPermissions</code>, <code>Conflict</code>, <code>Network</code>) and <code>Message</code>. <code>IsError</code> and <code>IsErrorOrBlank</code> test without replacing.</p>
+<h3 id="errors-function">The Errors function</h3>
+<p><code>Errors( DataSource [, Record] )</code> returns the errors from the last change to a data source, which is handy for showing messages next to a form without storing them in a variable.</p>
+<pre><code class="language-plaintext" data-lang="Power Fx">// Label under a custom Patch-based form
+First( Errors( Tickets ) ).Message</code></pre>
+<h3 id="throwing-errors">Raising your own errors</h3>
+<pre><code class="language-plaintext" data-lang="Power Fx">If( Value( txtHours.Text ) &gt; 24,
+    Error( { Kind: ErrorKind.Validation, Message: "Hours must be 24 or less" } ) )</code></pre>
+<p>For your own error kinds, Microsoft recommends numeric values greater than 1,000 so they do not collide with future system kinds.</p>
+<h3 id="app-onerror">App.OnError: one place for logging</h3>
+<p><code>App.OnError</code> runs whenever an error is not handled anywhere else, before the default red banner. It can log or suppress errors, but it cannot replace a value (the error already happened). A common pattern is to send errors to Application Insights with <code>Trace</code> and keep showing the banner.</p>
+<pre><code class="language-plaintext" data-lang="Power Fx">// App.OnError
+Trace(
+    $"Unhandled error: {FirstError.Message}",
+    TraceSeverity.Error,
+    { Screen: App.ActiveScreen.Name, Kind: FirstError.Kind }
+);
+// Re-throw so the user still sees the standard banner
+Error( FirstError )</code></pre>
+<div class="callout tip"><strong>Tip</strong><p>Set the app's Application Insights connection string (the App object's connection string property) so <code>Trace</code> output and unhandled errors land in Azure Monitor. That is the only reliable way to see errors that happen on users' devices.</p></div>
+</section>
+
+<section id="named-formulas-udfs">
+<h2>Named formulas and user-defined functions</h2>
+<h3 id="named-formulas">Named formulas in App.Formulas</h3>
+<p>The <code>App.Formulas</code> property holds <strong>named formulas</strong>: <code>Name = expression;</code>. A named formula is like a global variable that is always correct. It is calculated when first needed, recalculated when its inputs change, cannot be set by accident, and can be used anywhere, including <code>App.StartScreen</code>.</p>
+<pre><code class="language-plaintext" data-lang="Power Fx">// App.Formulas
+UserEmail   = User().Email;
+CurrentUser = LookUp( Users, 'Primary Email' = UserEmail );
+IsAgent     = !IsBlank( LookUp( Agents, Email = UserEmail ) );
+MyOpenTickets =
+    Filter( Tickets,
+        'Assigned To'.'Primary Email' = UserEmail,
+        Stage &lt;&gt; 'Ticket Stage'.Resolved );
+
+// Design tokens live here too
+BrandPrimary = ColorValue( "#0F6CBD" );
+SpacingM     = 12;</code></pre>
+<p>Compared with putting <code>Set</code> calls in <code>OnStart</code>, named formulas load lazily (only when something uses them), cannot be stale, and remove a whole class of ordering bugs.</p>
+<h3 id="udfs">User-defined functions</h3>
+<p>User-defined functions (UDFs) became <strong>generally available in September 2025</strong>. You declare them in <code>App.Formulas</code> with typed parameters and a return type. A <strong>behavior UDF</strong> (one with side effects) wraps its body in curly braces and usually returns <code>Void</code>.</p>
+<pre><code class="language-plaintext" data-lang="Power Fx">// Data function: pure calculation
+SlaDueDate( created: DateTime, slaHours: Number ) : DateTime =
+    DateAdd( created, slaHours, TimeUnit.Hours );
+
+PriorityColor( p: Text ) : Color =
+    Switch( p, "Critical", Color.Red, "High", Color.Orange, Color.Gray );
+
+// Behavior function: has side effects, so curly braces
+LogActivity( ticketTitle: Text, action: Text ) : Void = {
+    Collect( colActivity, { Ticket: ticketTitle, Action: action, At: Now() } );
+    Notify( $"{action}: {ticketTitle}" )
+};</code></pre>
+<pre><code class="language-plaintext" data-lang="Power Fx">// Using them
+lblDue.Text = Text( SlaDueDate( ThisItem.createdon, ThisItem.Category.'SLA Hours' ), "dd mmm, hh:mm" )
+btnStart.OnSelect = Patch( Tickets, ThisItem, { Stage: 'Ticket Stage'.'In Progress' } );
+                    LogActivity( ThisItem.Title, "Started" )</code></pre>
+<p><strong>User-defined types</strong> (declared with <code>:=</code> and the <code>Type</code> function, for example <code>TicketType := Type( { Title: Text, Hours: Number } );</code>) let UDFs accept and return records and tables. At GA time Microsoft described them as still in progress, so check the current status before relying on them in production. UDFs do not support recursion.</p>
+</section>
+
+<section id="start-screen">
+<h2>App.StartScreen vs App.OnStart</h2>
+<p>Historically every app had a giant <code>OnStart</code> that loaded collections, set variables and navigated somewhere. That blocks the first screen and slows load time. The current guidance from Microsoft:</p>
+<ul>
+  <li>Use <strong>named formulas</strong> for values and cached data instead of <code>Set</code>/<code>ClearCollect</code> in <code>OnStart</code>.</li>
+  <li>Use <strong><code>App.StartScreen</code></strong> to choose the first screen. Calling <code>Navigate</code> in <code>OnStart</code> is retired (existing apps keep working only while the retired switch is enabled).</li>
+  <li>Use each screen's <strong><code>OnVisible</code></strong> for logic that should run when that screen appears.</li>
+</ul>
+<p><code>StartScreen</code> is a data formula evaluated once at load. It cannot use behavior functions or global variables, but it can use named formulas and <code>Param</code>.</p>
+<pre><code class="language-plaintext" data-lang="Power Fx">// App.StartScreen
+If(
+    !IsBlank( Param( "ticketId" ) ), scrTicketDetail,
+    IsAgent,                         scrAgentQueue,
+    scrMyTickets
+)</code></pre>
+<div class="callout note"><strong>Note</strong><p><code>OnStart</code> is not deprecated and is still the right place for genuinely imperative startup work, such as <code>LoadData</code> for an offline cache. With the default non-blocking <code>OnStart</code> behavior, variables set there may not be ready when the first screen's formulas read them, which is one more reason to prefer named formulas.</p></div>
+</section>
+
+<section id="data-sources">
+<h2>Data sources</h2>
+<p>Add data from the <strong>Data</strong> pane. Each data source is a connection through a connector. The source you choose decides your security model, delegation options and licensing.</p>
+<div class="table-wrap"><table>
+<thead><tr><th>Source</th><th>Strengths</th><th>Watch for</th></tr></thead>
+<tbody>
+<tr><td><strong>Dataverse</strong> (premium)</td><td>Richest delegation, relationships, choices, row-level security roles, auditing, offline support, business rules and plug-ins run server side.</td><td>Needs premium licensing and environment capacity.</td></tr>
+<tr><td><strong>SharePoint</strong> (standard)</td><td>Already licensed for most Microsoft 365 users, easy for business owners to view, built-in versioning.</td><td>Weaker delegation (no <code>Search</code>, limited operators on IDs and complex columns), list view threshold, permissions are list or item based, no real relationships.</td></tr>
+<tr><td><strong>SQL Server / Azure SQL</strong> (premium)</td><td>Strong delegation, views and stored procedures (via flows or the connector), existing enterprise data.</td><td>Tables need a primary key to be writable; on-premises needs the data gateway.</td></tr>
+<tr><td><strong>Excel</strong> (OneDrive/SharePoint)</td><td>Quick prototypes.</td><td>Not delegable, file locking, poor concurrency. Do not use for production multi-user apps.</td></tr>
+<tr><td>Static / imported data</td><td>Lookup lists that never change.</td><td>Embedded in the app; republish to change it.</td></tr>
+</tbody></table></div>
+<div class="callout tip"><strong>Tip</strong><p>When users ask "can we just use a SharePoint list?", ask how many rows it will have in two years, whether rows relate to each other, and whether different users must see different rows. Two "yes" answers usually mean Dataverse.</p></div>
+<h3 id="dataverse-specifics">Dataverse specifics in Power Fx</h3>
+<ul>
+  <li>Refer to tables by <strong>display name</strong> (<code>Tickets</code>) and columns by display name in single quotes when they contain spaces (<code>'Due Date'</code>).</li>
+  <li><strong>Choice</strong> columns compare against enum values: <code>Priority = 'Ticket Priority'.High</code> (global choice) or <code>'Priority (Tickets)'.High</code> for a local choice.</li>
+  <li><strong>Lookup</strong> columns are records: <code>ThisItem.Category.Name</code>; set them by passing a record.</li>
+  <li>Polymorphic lookups (Customer, Owner, Regarding) use <code>IsType</code> and <code>AsType</code>: <code>If( IsType( ThisItem.Owner, Users ), AsType( ThisItem.Owner, Users ).'Full Name', AsType( ThisItem.Owner, Teams ).'Team Name' )</code>.</li>
+  <li><code>Relate</code> and <code>Unrelate</code> manage many-to-many relationships.</li>
+  <li>Server-side logic (business rules, plug-ins, calculated and formula columns) runs on every save, regardless of which app saved the row. Put true business rules there, not only in the app.</li>
+</ul>
+</section>
+
+<section id="delegation">
+<h2>Delegation in depth</h2>
+<p>Delegation is the single most important concept for canvas apps on real data. Many production bugs ("the gallery is missing records", "the count is wrong") are delegation bugs.</p>
+
+<h3 id="delegation-what">What delegation is</h3>
+<p>When Power Apps can translate your whole query into the data source's own query language (OData for Dataverse and SharePoint, SQL for SQL Server), it <strong>delegates</strong> the work: the server filters, sorts and returns only the matching rows, page by page as the user scrolls. When any part of the query uses something the source cannot do, the query becomes <strong>non-delegable</strong>: Power Apps downloads only the first N rows and does the rest locally.</p>
+<div class="mermaid">
+flowchart LR
+  A["Formula: Filter + Sort"] --&gt; B{"Every part delegable for this source?"}
+  B -- Yes --&gt; C["Query sent to server"] --&gt; D["Server returns matching rows in pages"]
+  B -- No --&gt; E["App downloads first N rows only"] --&gt; F["Filter applied locally on N rows"] --&gt; G["Results silently incomplete"]
+</div>
+<h3 id="delegation-limits">The data row limit</h3>
+<ul>
+  <li>The default non-delegable limit is <strong>500 rows</strong>.</li>
+  <li>You can change it in <strong>Settings &gt; General &gt; Data row limit</strong>. For years the maximum was 2,000, and you will still see "500 / 2,000" in older training and blog posts; the current Microsoft Learn delegation article states the setting can be set from <strong>1 to 10,000</strong>. Check the value your Studio allows.</li>
+  <li>Raising the limit is <strong>not</strong> a fix. It makes the app slower (more data downloaded on every query) and only moves the cliff further away.</li>
+  <li>Set the limit to <strong>1</strong> while testing. Any non-delegable query then returns at most one row, which makes problems obvious immediately.</li>
+</ul>
+<div class="callout warn"><strong>Watch out</strong><p>A non-delegable query does not fail. It returns a <em>plausible but incomplete</em> answer. A <code>Filter</code> over 50,000 tickets with a non-delegable condition only looks at the first 500 rows, so ticket number 501 never appears and <code>CountRows</code> says 37 instead of 4,200.</p></div>
+
+<h3 id="delegation-warnings">Spotting delegation problems</h3>
+<ul>
+  <li>A <strong>yellow warning triangle</strong> on the control and in the screen thumbnail.</li>
+  <li>A <strong>blue wavy underline</strong> under the non-delegable part of the formula.</li>
+  <li>Entries in the <strong>App checker</strong>.</li>
+  <li>Warnings only appear for delegable data sources. Excel and collections never warn because they are never delegated, and collections built with <code>With</code>, <code>Set</code> or <code>UpdateContext</code> do not warn either.</li>
+</ul>
+
+<h3 id="delegable-functions">What is delegable (general rules)</h3>
+<p>According to Microsoft Learn, the functions that can delegate are <code>Filter</code>, <code>Search</code>, <code>First</code> and <code>LookUp</code>, plus <code>Sort</code> and <code>SortByColumns</code> (in <code>Sort</code> the formula must be a single column name), and, depending on the source, the aggregates <code>Sum</code>, <code>Average</code>, <code>Min</code>, <code>Max</code>, <code>CountRows</code> and <code>Count</code>. Inside <code>Filter</code> and <code>LookUp</code> you can use: <code>And</code>/<code>Or</code>/<code>Not</code>, <code>in</code> (base table columns only), comparison operators, <code>+</code> and <code>-</code>, <code>TrimEnds</code>, <code>IsBlank</code>, <code>StartsWith</code>, <code>EndsWith</code>, and values that are constant for all rows (control properties, variables, <code>Today()</code>).</p>
+<p><strong>Never delegable:</strong> <code>If</code> inside a filter, <code>*</code>, <code>/</code>, <code>Mod</code>, <code>Text</code>, <code>Value</code>, <code>&amp;</code>/<code>Concatenate</code>, string functions like <code>Len</code>, <code>Mid</code>, <code>Lower</code>, <code>Upper</code> applied to columns (Dataverse is an exception for some of them, see below), <code>FirstN</code>, <code>Last</code>, <code>LastN</code>, <code>Choices</code>, <code>Concat</code>, <code>Collect</code>, <code>ClearCollect</code>, <code>GroupBy</code>, <code>Ungroup</code>, and <code>AddColumns</code>/<code>ShowColumns</code> (they run locally on whatever rows they receive).</p>
+<p>Also note: the column you compare must be on the <strong>left</strong> of the operator, a query can expand up to two lookup levels (one extra level at most, only one level offline), and a single query can join up to 20 tables.</p>
+
+<h3 id="delegation-per-source">Delegation by data source</h3>
+<div class="table-wrap"><table>
+<thead><tr><th>Operation</th><th>Dataverse</th><th>SharePoint</th><th>SQL Server</th></tr></thead>
+<tbody>
+<tr><td><code>Filter</code> with <code>=</code></td><td>Yes (all common types)</td><td>Yes</td><td>Yes</td></tr>
+<tr><td><code>&lt;</code> <code>&gt;</code> <code>&lt;=</code> <code>&gt;=</code></td><td>Number, Text, DateTime (not Choice)</td><td>Number and DateTime; not Text; ID column supports <code>=</code> only</td><td>Yes</td></tr>
+<tr><td><code>StartsWith</code></td><td>Text</td><td>Text (not on Choice/Lookup subfields)</td><td>Yes</td></tr>
+<tr><td><code>Search</code></td><td>Text columns</td><td>Not in the delegable list; use <code>StartsWith</code></td><td>Yes</td></tr>
+<tr><td><code>in</code> (substring)</td><td>Text</td><td>No</td><td>Yes</td></tr>
+<tr><td><code>IsBlank</code></td><td>Yes (not Choice); <code>= Blank()</code> also works</td><td>No; use <code>Column = Blank()</code> instead</td><td>Yes</td></tr>
+<tr><td><code>Not</code></td><td>Yes</td><td>No</td><td>Yes</td></tr>
+<tr><td>Sort</td><td>Number, Text, Choice, DateTime</td><td>Simple columns, not complex types</td><td>Yes</td></tr>
+<tr><td>Aggregates (Sum, CountRows...)</td><td>Yes, limited to 50,000 rows; <code>CountRows</code> uses a cached value</td><td>No</td><td>Yes</td></tr>
+</tbody></table></div>
+<p>The table is a summary of the per-connector tables on Microsoft Learn; always confirm against the connector page for the exact column type you use, because the details change over time (Dataverse, for instance, delegates <code>Left</code>, <code>Mid</code>, <code>Upper</code>, <code>Lower</code> on text but not <code>Len</code> or <code>Trim</code>, and does not delegate <code>Now()</code> or <code>Today()</code> used as DateTime functions on columns).</p>
+
+<h3 id="delegation-rewrites">Rewriting non-delegable formulas</h3>
+<pre><code class="language-plaintext" data-lang="Power Fx">// NOT delegable on SharePoint: Search
+Search( TicketsList, txtSearch.Text, "Title" )
+// Delegable alternative
+Filter( TicketsList, StartsWith( Title, txtSearch.Text ) )
+
+// NOT delegable: function applied to the column
+Filter( Tickets, Year( 'Due Date' ) = 2026 )
+// Delegable: compare the column to constants
+Filter( Tickets, 'Due Date' &gt;= Date( 2026, 1, 1 ), 'Due Date' &lt; Date( 2027, 1, 1 ) )
+
+// NOT delegable on SharePoint: IsBlank on a column
+Filter( TicketsList, IsBlank( AssignedTo ) )
+// Delegable (treats "" differently, usually fine)
+Filter( TicketsList, AssignedTo = Blank() )
+
+// NOT delegable: If inside the predicate
+Filter( Tickets, If( tglMine.Value, Owner = CurrentUser, true ) )
+// Delegable: boolean logic instead of If
+Filter( Tickets, !tglMine.Value || Owner = CurrentUser )
+
+// NOT delegable: column on the right side of the comparison
+Filter( Tickets, 'Ticket Stage'.New = Stage )
+// Delegable
+Filter( Tickets, Stage = 'Ticket Stage'.New )</code></pre>
+
+<h3 id="delegation-workarounds">Workarounds when you really cannot delegate</h3>
+<ol class="steps">
+  <li><strong>Move the logic to the data.</strong> Add a Dataverse formula or calculated column (for example a precomputed <code>Region Code</code> or <code>Due Month</code>), or have a flow or plug-in write the value when the row is saved. Then filter on that simple column with <code>=</code>. Test SharePoint calculated columns carefully before relying on them in filters.</li>
+  <li><strong>Narrow first, then do the non-delegable bit locally.</strong> Delegate a filter that is guaranteed to return fewer rows than the limit (this user's tickets, this week), then apply <code>AddColumns</code>, <code>GroupBy</code> or <code>Search</code> locally on that small result.</li>
+  <li><strong>Use server-side queries.</strong> Dataverse views, SQL views, or a Power Automate flow (Dataverse List rows with FetchXML, aggregates) that returns exactly what the app needs.</li>
+  <li><strong>Cache small reference tables.</strong> Categories, sites, SLA rules: <code>ClearCollect</code> them (or use a named formula) and use them freely, because they will never exceed the limit.</li>
+  <li><strong>Choose the right source.</strong> If a SharePoint list will exceed thousands of rows and needs rich filtering, that is a strong signal to move to Dataverse.</li>
+</ol>
+<div class="callout tip"><strong>Tip</strong><p>A good team rule: the build fails code review if App checker shows any delegation warning that is not explained by a comment in the formula stating why the row count can never exceed the limit.</p></div>
+</section>
+
+<section id="responsive-design">
+<h2>Responsive design with containers</h2>
+<p>Users open the same app on a 6 inch phone, a laptop and a 32 inch monitor. A responsive app adapts instead of letterboxing.</p>
+<ol class="steps">
+  <li><strong>Turn off "Scale to fit"</strong> in Settings &gt; Display. With it on, the app is scaled like an image. With it off, screens get the real device width and height, available through <code>App.Width</code>, <code>App.Height</code> and <code>App.ActiveScreen.Size</code>.</li>
+  <li><strong>Start with a screen template that uses containers</strong> (header, sidebar, main) or add a vertical container sized to the screen: <code>Width = Parent.Width</code>, <code>Height = Parent.Height</code>.</li>
+  <li><strong>Nest horizontal and vertical containers.</strong> Children use <code>Fill portions</code> or flexible width; set <code>Minimum width</code> so content wraps rather than squashes, and turn on <code>Wrap</code> in horizontal containers.</li>
+  <li><strong>Use breakpoints for structural changes.</strong> <code>Parent.Size</code> returns <code>ScreenSize.Small</code>, <code>Medium</code>, <code>Large</code> or <code>ExtraLarge</code>.</li>
+</ol>
+<pre><code class="language-plaintext" data-lang="Power Fx">// Sidebar container: hide on phones
+conSidebar.Visible = App.ActiveScreen.Size &gt;= ScreenSize.Medium
+
+// Detail panel width: full width on phones, 40% otherwise
+conDetail.Width = If( App.ActiveScreen.Size = ScreenSize.Small,
+                      Parent.Width,
+                      Parent.Width * 0.4 )
+
+// Gallery columns (flexible height gallery WrapCount)
+galTickets.WrapCount = Switch( App.ActiveScreen.Size,
+    ScreenSize.Small, 1, ScreenSize.Medium, 2, 3 )</code></pre>
+<p>The breakpoints are configurable in the app's <code>SizeBreakpoints</code> property. Inside containers, reference <code>Parent</code> instead of a screen name, so the same container works on any screen.</p>
+</section>
+
+<section id="components">
+<h2>Components and component libraries</h2>
+<p>A <strong>component</strong> is a reusable control you build from other controls, such as a header bar, a priority badge or a confirmation dialog. You define <strong>custom properties</strong> so each instance can be configured.</p>
+<div class="table-wrap"><table>
+<thead><tr><th>Property kind</th><th>Direction</th><th>Example</th></tr></thead>
+<tbody>
+<tr><td>Input</td><td>App to component</td><td><code>Title</code> (Text), <code>Items</code> (Table), <code>Priority</code> (Text)</td></tr>
+<tr><td>Output</td><td>Component to app</td><td><code>SelectedValue</code>, <code>IsConfirmed</code></td></tr>
+<tr><td>Event / behavior properties</td><td>Component raises, app handles</td><td><code>OnConfirm</code>: the app supplies a formula that runs when the user clicks OK</td></tr>
+<tr><td>Function properties</td><td>Component exposes a callable formula</td><td><code>FormatTicket( number )</code></td></tr>
+</tbody></table></div>
+<p>Function, event and action properties arrived through the <strong>enhanced component properties</strong> feature; check in <strong>Settings &gt; Updates</strong> whether your Studio still lists it as experimental before depending on it.</p>
+<pre><code class="language-plaintext" data-lang="Power Fx">// Inside cmpPriorityBadge: label Text and Fill use the input property
+lblBadge.Text = cmpPriorityBadge.Priority
+lblBadge.Fill = Switch( cmpPriorityBadge.Priority,
+                        "Critical", Color.Red, "High", Color.Orange, Color.LightGray )
+
+// In the app, inside a gallery
+cmpPriorityBadge_1.Priority = Text( ThisItem.Priority )   // Dataverse choice to text</code></pre>
+<h3 id="component-libraries">Component libraries</h3>
+<p>A <strong>component library</strong> is a special app that only holds components. Apps import components from it; when you publish a new version of the library, makers of consuming apps are prompted to update. This is how a Centre of Excellence ships a consistent header, footer, dialogs and branding to dozens of apps. Put the library in a solution with the apps that use it.</p>
+<div class="callout note"><strong>Note</strong><p>By default a component cannot see the host app's data sources, variables or controls; data goes in through input properties. The <strong>Access app scope</strong> setting lets a component in an app (not in a library) read app-level data, at the cost of reusability. Keep components self-contained wherever possible.</p></div>
+<p>When a component needs capabilities that Power Fx cannot provide (a drag and drop board, a signature canvas with custom behaviour, a third-party chart), build a <strong>code component</strong> with the Power Apps component framework instead. The PCF page covers that end to end.</p>
+</section>
+
+<section id="offline">
+<h2>Offline</h2>
+<p>Canvas apps have two offline approaches.</p>
+<div class="table-wrap"><table>
+<thead><tr><th></th><th>Built-in Dataverse offline</th><th>LoadData / SaveData</th></tr></thead>
+<tbody>
+<tr><td>Code required</td><td>None for sync</td><td>Grows with data complexity</td></tr>
+<tr><td>Conflict resolution</td><td>Automatic</td><td>You write it</td></tr>
+<tr><td>Local store</td><td>Transactional database on the device</td><td>Files</td></tr>
+<tr><td>Data size</td><td>Up to about 3 million rows (device dependent)</td><td>About 30 to 70 MB on mobile; 1 MB in a browser or Teams</td></tr>
+<tr><td>Power Fx support</td><td>Partial (see limitations article)</td><td>All functions on in-memory collections</td></tr>
+<tr><td>Data sources</td><td>Dataverse only</td><td>Any (you copy data into collections)</td></tr>
+</tbody></table></div>
+<h3 id="dataverse-offline">Built-in Dataverse offline</h3>
+<p>You enable offline for the app and for each table, and define an <strong>offline profile</strong> that decides which rows go to the device (for example "tickets assigned to me in the last 30 days"). The app then runs <strong>offline-first</strong>: users always work against the local copy, and Power Apps syncs changes in the background when it detects a connection, with optimised delta sync. A basic offline status screen template is inserted for you. It runs in the Power Apps mobile app (and supported Windows players), so test on real devices.</p>
+<h3 id="loaddata-savedata">LoadData and SaveData</h3>
+<pre><code class="language-plaintext" data-lang="Power Fx">// Startup: load cached queue if present (third arg ignores a missing file)
+LoadData( colQueue, "pendingTickets", true )
+
+// Saving a ticket while possibly offline
+If( Connection.Connected,
+    Patch( Tickets, Defaults( Tickets ), { Title: txtTitle.Text } ),
+    Collect( colQueue, { Title: txtTitle.Text, CapturedAt: Now() } );
+    SaveData( colQueue, "pendingTickets" );
+    Notify( "Saved on device. It will sync when you reconnect." )
+)
+
+// Sync button or timer when back online
+If( Connection.Connected &amp;&amp; !IsEmpty( colQueue ),
+    Patch( Tickets, ForAll( colQueue, { Title: ThisRecord.Title } ) );
+    Clear( colQueue );
+    ClearData( "pendingTickets" )
+)</code></pre>
+<div class="callout warn"><strong>Watch out</strong><p>Data saved with <code>SaveData</code> in a web browser is limited to 1 MB and is stored unencrypted, so never cache sensitive data there. <code>LoadData</code> <em>appends</em> to the collection, so <code>Clear</code> it first if you want to replace contents. These functions do not run while authoring in Studio in a browser.</p></div>
+</section>
+
+<section id="performance">
+<h2>Performance</h2>
+<p>Slow apps are usually slow for a handful of reasons: too much work at startup, too many sequential calls, too much data, or too many controls.</p>
+<h3 id="perf-startup">Startup</h3>
+<ul>
+  <li>Move work out of <code>OnStart</code> into named formulas and <code>StartScreen</code>.</li>
+  <li>Load only what the first screen needs. Defer the rest to the screen that uses it.</li>
+  <li>When you must load several things, run them in parallel with <code>Concurrent</code>.</li>
+</ul>
+<pre><code class="language-plaintext" data-lang="Power Fx">// Sequential: total time = sum of all calls
+ClearCollect( colCategories, Categories );
+ClearCollect( colSites, Sites );
+ClearCollect( colSla, 'SLA Rules' );
+
+// Parallel: total time = slowest call
+Concurrent(
+    ClearCollect( colCategories, Categories ),
+    ClearCollect( colSites, Sites ),
+    ClearCollect( colSla, 'SLA Rules' )
+)</code></pre>
+<p><code>Concurrent</code> does not guarantee the order of completion, so one branch must not depend on another branch's result.</p>
+<h3 id="perf-data">Data</h3>
+<ul>
+  <li>Delegate filters so only matching rows come over the wire.</li>
+  <li>Avoid <code>LookUp</code> calls inside gallery templates against large tables; each row may trigger a query. Use the lookup column's related record (<code>ThisItem.Category.Name</code>) or a cached collection instead.</li>
+  <li>Use <code>ShowColumns</code> or Dataverse views to fetch fewer columns where possible. Power Apps already selects only the columns the app uses for Dataverse, but complex formulas can defeat that.</li>
+  <li>Batch writes: <code>Patch( Source, tableOfRecords )</code> instead of a <code>ForAll</code> of single patches.</li>
+</ul>
+<h3 id="perf-ui">UI</h3>
+<ul>
+  <li>Keep the control count per screen modest; use galleries instead of copying controls.</li>
+  <li>Do not reference controls on other screens in formulas; it forces those screens to load. Pass values with variables or <code>Navigate</code> context instead.</li>
+  <li>Use <code>DelayOutput</code> on search text inputs so the query only runs when the user stops typing.</li>
+  <li>Compress images and prefer SVG icons.</li>
+</ul>
+<h3 id="monitor">Monitor</h3>
+<p><strong>Monitor</strong> (Advanced tools in the left menu) records every network call, formula evaluation and error while you run the app, with durations and the exact request sent to the data source. Use it to find the slow call, confirm whether a query was delegated (look at the request URL and the number of rows returned) and to debug a user's session by having them join your Monitor session.</p>
+</section>
+
+<section id="accessibility">
+<h2>Accessibility</h2>
+<p>Accessible apps work for people using screen readers, keyboards, high contrast and zoom, and they are usually easier for everyone.</p>
+<ul>
+  <li>Set <code>AccessibleLabel</code> on every interactive control and on meaningful images and icons. Decorative images get an empty label.</li>
+  <li>Make sure keyboard order is logical. Containers and the <code>TabIndex</code> property (0 for natural order, -1 to skip) control focus order.</li>
+  <li>Use the <code>Live</code> property on labels that show status messages so screen readers announce changes.</li>
+  <li>Keep colour contrast at least 4.5:1 for normal text, and never use colour alone to convey state (add text or an icon to a red "Critical" badge).</li>
+  <li>Use <code>SetFocus</code> to move focus to the first field of a dialog and back after closing.</li>
+  <li>Run the <strong>accessibility checks in App checker</strong> before every release.</li>
+</ul>
+<pre><code class="language-plaintext" data-lang="Power Fx">icoDelete.AccessibleLabel = "Delete ticket " &amp; ThisItem.Title
+lblStatus.Live = Live.Polite
+btnOpenDialog.OnSelect = UpdateContext( { locDialog: true } ); SetFocus( txtDialogComment )</code></pre>
+</section>
+
+<section id="sharing-security">
+<h2>Sharing and security</h2>
+<p>Sharing a canvas app gives people the right to <em>run the app</em>. It does not by itself give them access to the data. Security is enforced by the data source.</p>
+<ol class="steps">
+  <li><strong>Share the app</strong> with users or Microsoft Entra security groups (preferred). Add co-owners who can edit. Production apps should be owned by a solution and shared with groups, not individuals.</li>
+  <li><strong>Grant data access.</strong> For Dataverse, assign a <strong>security role</strong> that grants the right privileges on the tables the app uses (the share dialog lets you pick roles). For SharePoint, users need permissions on the site or list. For SQL, the connection type decides whether each user signs in or a shared connection is used.</li>
+  <li><strong>Understand connection types.</strong> Most connectors use the signed-in user's identity. Some (such as SQL Server with SQL authentication) create an <em>implicitly shared</em> connection: every user acts with the app author's credentials, which can bypass the data source's security. Prefer Microsoft Entra authentication.</li>
+  <li><strong>Respect DLP.</strong> Data loss prevention policies set by admins decide which connectors can be combined in one app. A blocked combination stops the app from running.</li>
+</ol>
+<div class="callout warn"><strong>Watch out</strong><p>Hiding a button in the app is <em>not</em> security. A user with access to a SharePoint list can open the list directly. A user with Dataverse privileges can use another app or the Web API. Enforce rules in the data layer (security roles, column security, business rules, plug-ins) and treat app logic as convenience.</p></div>
+<p>Use environment security groups so only intended people can access the environment, and keep apps that handle sensitive data in environments with appropriate policies applied by your admins.</p>
+</section>
+
+<section id="theming">
+<h2>Theming and branding</h2>
+<p>With modern controls on, the <strong>Themes</strong> pane offers built-in Fluent 2 themes and lets you create a custom theme from a brand colour. Modern controls pick up the theme automatically, so changing the theme restyles the app in one place.</p>
+<p>For classic controls, or for values the theme does not cover, centralise design tokens in named formulas and reference them everywhere, rather than hard-coding colours on each control.</p>
+<pre><code class="language-plaintext" data-lang="Power Fx">// App.Formulas
+Brand = {
+    Primary:     ColorValue( "#0F6CBD" ),
+    PrimaryDark: ColorValue( "#0C3B5E" ),
+    Surface:     ColorValue( "#FFFFFF" ),
+    Danger:      ColorValue( "#C50F1F" ),
+    Radius:      6,
+    FontBody:    Font.'Segoe UI'
+};
+
+// Any control
+btnSave.Fill  = Brand.Primary
+lblError.Color = Brand.Danger</code></pre>
+<p>When the app is embedded as a custom page in a model-driven app, note that custom pages do not yet use the model-driven modern theme, so set colours deliberately to match.</p>
+</section>
+
+<section id="calling-flows">
+<h2>Calling Power Automate flows from an app</h2>
+<p>Use a flow when the app needs something Power Fx cannot do well: send formatted email from a shared mailbox, call an API with a secret, generate a PDF, run elevated logic, or process many rows on the server.</p>
+<ol class="steps">
+  <li>In Studio open the <strong>Power Automate</strong> pane and choose <strong>Create new flow</strong>, or add an existing solution flow that uses the <strong>Power Apps (V2)</strong> trigger.</li>
+  <li>In the trigger, define typed inputs (Text, Yes/No, Number, Date, Email, File). V2 inputs can be optional.</li>
+  <li>End the flow with <strong>Respond to a Power App or flow</strong> to return outputs.</li>
+  <li>Call it from a behavior formula with <code>FlowName.Run( ... )</code>. The call returns a record of the outputs.</li>
+</ol>
+<pre><code class="language-plaintext" data-lang="Power Fx">// btnEscalate.OnSelect
+Set( gblEscalation,
+     HelpdeskEscalateTicket.Run(
+         Text( galTickets.Selected.Ticket ),     // ticket GUID as text
+         txtReason.Text
+     )
+);
+If( gblEscalation.success = "true",
+    Notify( "Escalated to " &amp; gblEscalation.escalatedto, NotificationType.Success ),
+    Notify( "Escalation failed: " &amp; gblEscalation.message, NotificationType.Error )
+)</code></pre>
+<div class="callout note"><strong>Note</strong><p>The flow runs with the connections of the user who triggers it (unless configured otherwise), and the app waits for the response, so keep app-called flows short. The synchronous response must come back within the request timeout (about two minutes for HTTP-style calls); for long jobs, start the flow, return immediately, and let the app poll a status column in Dataverse. The Power Automate page goes deeper.</p></div>
+</section>
+
+<section id="code-reuse">
+<h2>Code reuse and maintainability</h2>
+<ul>
+  <li><strong>Named formulas and UDFs</strong> are the first level of reuse inside one app: one definition, many uses.</li>
+  <li><strong>Components and component libraries</strong> reuse UI and behaviour across apps.</li>
+  <li><strong>Copy and paste as YAML.</strong> Studio lets you copy controls (and their formulas) as YAML text and paste them into another app or screen, which is a fast way to share patterns and review changes in plain text.</li>
+  <li><strong>Server logic in one place.</strong> Business rules, formula columns and plug-ins in Dataverse, or child flows in Power Automate, so every app shares the same rules.</li>
+  <li><strong>Solutions and ALM.</strong> Keep apps, flows, tables, connection references and environment variables in one solution and deploy with pipelines in Power Platform or with PAC CLI and Azure DevOps or GitHub. The ALM page covers this.</li>
+  <li><strong>Environment variables</strong> for values that differ per environment (API URLs, SharePoint site URLs, feature flags). Read them in canvas apps through the Environment Variable Values table or use them as data source parameters for SharePoint.</li>
+</ul>
+<div class="callout tip"><strong>Tip</strong><p>Add a hidden "About" screen or an info button that shows the app version and environment name. Support calls become much shorter when the user can read "v1.8.2, PROD" from the screen.</p></div>
+</section>
+
+<section id="lab">
+<h2>Lab: Build a helpdesk ticket app on Dataverse</h2>
+<div class="lab">
+  <div class="lab-head"><span class="badge">Lab</span><h4>Contoso Helpdesk agent app</h4><span class="time">90 min</span></div>
+  <p><strong>Goal:</strong> build a responsive canvas app where helpdesk agents see their queue, filter and search it with delegable queries, create and update tickets with <code>Patch</code>, handle errors, and escalate through a flow. You will use named formulas, a UDF and <code>App.StartScreen</code>.</p>
+  <ol class="steps">
+    <li><strong>Create a solution.</strong> In make.powerapps.com, open a Developer environment, go to Solutions, create <code>Contoso Helpdesk</code> with your own publisher (prefix such as <code>cr1</code>).</li>
+    <li><strong>Create two global choices</strong> in the solution: <code>Ticket Priority</code> (Low, Normal, High, Critical) and <code>Ticket Stage</code> (New, In Progress, Waiting on Customer, Resolved). We avoid naming a column "Status" because Dataverse tables already have Status and Status Reason columns.</li>
+    <li><strong>Create the Category table</strong> with columns Name (primary) and <code>SLA Hours</code> (whole number). Add rows: Hardware 48, Software 24, Access 8, Network 4.</li>
+    <li><strong>Create the Ticket table</strong> with: Title (primary column), <code>Ticket Number</code> (autonumber, format <code>HD-{SEQNUM:5}</code>), Description (multiline text), Priority (choice: Ticket Priority, default Normal), Stage (choice: Ticket Stage, default New), Category (lookup to Category), <code>Assigned To</code> (lookup to User), <code>Due Date</code> (date and time).</li>
+    <li><strong>Create the app</strong> inside the solution: New, App, Canvas app, Tablet format, name <code>Helpdesk Agent</code>. Add the data sources Tickets, Categories and Users. In Settings, set the Data row limit to <strong>1</strong> for now.</li>
+    <li><strong>Turn on modern controls</strong> in Settings &gt; Updates, then turn off Scale to fit in Settings &gt; Display.</li>
+    <li><strong>Add named formulas</strong> to <code>App.Formulas</code>:
+<pre><code class="language-plaintext" data-lang="Power Fx">UserEmail   = User().Email;
+CurrentUser = LookUp( Users, 'Primary Email' = UserEmail );
+SlaDue( created: DateTime, hours: Number ) : DateTime =
+    DateAdd( created, hours, TimeUnit.Hours );
+PriorityColor( p: Text ) : Color =
+    Switch( p, "Critical", Color.Red, "High", Color.DarkOrange,
+               "Normal", Color.SteelBlue, Color.Gray );</code></pre></li>
+    <li><strong>Build the queue screen</strong> <code>scrQueue</code>: a vertical container filling the screen holding a header (horizontal container with a title label and a "New ticket" button), a filter bar (text input <code>txtSearch</code> with <code>TriggerOutput</code> set to delayed (modern) or <code>DelayOutput</code> on (classic), dropdown <code>drpPriority</code> with Items <code>Choices( 'Ticket Priority' )</code>, toggle <code>tglMine</code> labelled "Only mine"), and a vertical gallery <code>galTickets</code>. The modern toggle exposes its state as <code>Checked</code>; the classic toggle uses <code>Value</code>.</li>
+    <li><strong>Set the gallery Items</strong> to a delegable query:
+<pre><code class="language-plaintext" data-lang="Power Fx">SortByColumns(
+    Filter( Tickets,
+        Stage &lt;&gt; 'Ticket Stage'.Resolved,
+        StartsWith( Title, txtSearch.Value ),
+        IsBlank( drpPriority.Selected ) || Priority = drpPriority.Selected.Value,
+        !tglMine.Checked || 'Assigned To'.'Primary Email' = UserEmail
+    ),
+    "cr1_duedate", SortOrder.Ascending
+)</code></pre>
+    Replace <code>cr1_duedate</code> with your column's logical name. Confirm there is no delegation warning. With the row limit at 1, the gallery should still show every matching ticket, which proves the query is delegated.</li>
+    <li><strong>Design the gallery template:</strong> title, ticket number, a priority badge rectangle with <code>Fill = PriorityColor( Text( ThisItem.Priority ) )</code>, and a due label with <code>Color = If( ThisItem.'Due Date' &lt; Now(), Color.Red, Color.Black )</code>.</li>
+    <li><strong>Build the detail screen</strong> <code>scrTicket</code> with an Edit form bound to Tickets, <code>Item = galTickets.Selected</code>. Add buttons "Start", "Resolve" and "Save".
+<pre><code class="language-plaintext" data-lang="Power Fx">// btnStart.OnSelect
+IfError(
+    Patch( Tickets, galTickets.Selected,
+        { Stage: 'Ticket Stage'.'In Progress', 'Assigned To': CurrentUser } ),
+    Notify( "Could not start: " &amp; FirstError.Message, NotificationType.Error ),
+    Notify( "You own this ticket now", NotificationType.Success )
+)</code></pre></li>
+    <li><strong>Create new tickets with Patch</strong> from a simple new ticket screen (title, description, category combo box, priority dropdown):
+<pre><code class="language-plaintext" data-lang="Power Fx">IfError(
+    Set( gblNew,
+        Patch( Tickets, Defaults( Tickets ), {
+            Title: txtNewTitle.Value,
+            Description: txtNewDesc.Value,
+            Category: cmbCategory.Selected,
+            Priority: drpNewPriority.Selected.Value,
+            'Due Date': SlaDue( Now(), cmbCategory.Selected.'SLA Hours' )
+        } )
+    );
+    Notify( "Created " &amp; gblNew.'Ticket Number', NotificationType.Success );
+    Navigate( scrQueue ),
+    Notify( FirstError.Message, NotificationType.Error )
+)</code></pre></li>
+    <li><strong>Set App.StartScreen</strong> to <code>If( !IsBlank( Param( "ticketId" ) ), scrTicket, scrQueue )</code> and add <code>App.OnError</code> with a <code>Trace</code> call followed by <code>Error( FirstError )</code>.</li>
+    <li><strong>Make it responsive:</strong> on <code>scrQueue</code>, put the gallery and a display form side by side in a horizontal container; hide the form container when <code>App.ActiveScreen.Size = ScreenSize.Small</code> and navigate to <code>scrTicket</code> on select instead.</li>
+    <li><strong>Optional flow:</strong> create an instant flow with the Power Apps (V2) trigger (inputs: ticketId text, reason text) that updates the ticket priority to Critical and posts a Teams message, then returns <code>success</code> with Respond to a Power App or flow. Call it from an "Escalate" button.</li>
+    <li><strong>Test, then publish.</strong> Run App checker (zero errors, zero delegation warnings, accessibility issues fixed), set the data row limit back to 500, save, publish, and share with a test security group plus a security role granting read and write on Ticket and read on Category.</li>
+  </ol>
+  <p><strong>Check your work:</strong> with the data row limit at 1, the queue still shows all open tickets that match the filters; creating a ticket fills in the due date from the category SLA; an update by a user without write privilege shows your friendly error instead of the default banner; opening the app URL with <code>&amp;ticketId=</code> and a GUID lands on the detail screen.</p>
+</div>
+</section>
+
+<section id="best-practices">
+<h2>Best practices</h2>
+<h3 id="bp-do">Do</h3>
+<ul>
+  <li>Build every app in a solution from day one, with connection references and environment variables.</li>
+  <li>Name controls and variables with prefixes; keep formulas readable with Format text.</li>
+  <li>Prefer data formulas and named formulas over <code>Set</code>; use <code>App.StartScreen</code> instead of navigation in <code>OnStart</code>.</li>
+  <li>Test with the data row limit set to 1 and fix every delegation warning.</li>
+  <li>Use <code>Patch</code> with a table of records for bulk saves and <code>Concurrent</code> for independent loads.</li>
+  <li>Wrap writes in <code>IfError</code>, centralise logging in <code>App.OnError</code>, and connect Application Insights.</li>
+  <li>Use containers for layout and test on phone, tablet and desktop widths.</li>
+  <li>Put real business rules on the server (Dataverse rules, plug-ins, flows) so every client obeys them.</li>
+  <li>Share with Entra security groups and grant data access through security roles.</li>
+</ul>
+<h3 id="bp-dont">Don't</h3>
+<ul>
+  <li>Don't <code>ClearCollect</code> a large table to "work around" delegation; you only get the first N rows.</li>
+  <li>Don't use Excel as a multi-user production data source.</li>
+  <li>Don't reference controls on other screens in formulas.</li>
+  <li>Don't put <code>LookUp</code> against large tables inside gallery templates.</li>
+  <li>Don't rely on hidden buttons for security.</li>
+  <li>Don't build a 60-screen monolith; split by persona or process.</li>
+  <li>Don't leave preview switches on without documenting them.</li>
+</ul>
+<h3 id="common-mistakes">Common mistakes</h3>
+<div class="table-wrap"><table>
+<thead><tr><th>Symptom</th><th>Likely cause</th><th>Fix</th></tr></thead>
+<tbody>
+<tr><td>Gallery stops at 500 items or search misses old records</td><td>Non-delegable filter or search</td><td>Rewrite with delegable functions, or move logic to a column</td></tr>
+<tr><td>Variable value is stale</td><td>Set once in OnStart, data changed later</td><td>Use a named formula or reset in OnVisible</td></tr>
+<tr><td>Patch to a lookup fails</td><td>Passing a GUID or text instead of a record</td><td>Pass <code>LookUp( Table, ID = x )</code> or a combo box <code>.Selected</code></td></tr>
+<tr><td>App slow to open</td><td>Heavy OnStart, sequential loads</td><td>Named formulas, Concurrent, lazy load per screen</td></tr>
+<tr><td>Users see "you don't have access" on data</td><td>App shared but no security role or list permission</td><td>Assign roles or grant list permissions</td></tr>
+</tbody></table></div>
+</section>
+
+<section id="interview">
+<h2>Interview questions</h2>
+<details class="qa"><summary><span class="lvl b">Basic</span> What is the difference between a canvas app and a model-driven app?</summary><div><p>A canvas app is UI-first: the maker designs every screen and control and connects to any data through connectors, with logic in Power Fx. A model-driven app is data-first: it is generated from Dataverse metadata (forms, views, site map), so layout is mostly standard and responsive automatically, and it only uses Dataverse as its primary data. Canvas suits task-focused, mobile or highly branded experiences; model-driven suits complex, relational back-office processes. Custom pages let you combine them.</p></div></details>
+<details class="qa"><summary><span class="lvl b">Basic</span> What is the difference between Set, UpdateContext and a collection?</summary><div><p><code>Set</code> creates a global variable visible on every screen. <code>UpdateContext</code> creates a context variable scoped to one screen (also settable through the third argument of <code>Navigate</code>). A collection is an in-memory table created with <code>Collect</code> or <code>ClearCollect</code>, available app-wide. Collections are copies of data and are never delegated.</p></div></details>
+<details class="qa"><summary><span class="lvl b">Basic</span> What is the difference between a data formula and a behavior formula?</summary><div><p>Data formulas (for example <code>Text</code>, <code>Items</code>, <code>Visible</code>) are declarative and recalculate automatically when dependencies change; they cannot have side effects. Behavior formulas (for example <code>OnSelect</code>, <code>OnVisible</code>) run when an event fires and can call functions with side effects such as <code>Patch</code>, <code>Set</code>, <code>Navigate</code>, chained with <code>;</code>.</p></div></details>
+<details class="qa"><summary><span class="lvl b">Basic</span> When would you use SubmitForm instead of Patch?</summary><div><p><code>SubmitForm</code> is ideal when a standard form fits the layout: you get validation, <code>Unsaved</code>, <code>LastSubmit</code>, <code>OnSuccess</code> and <code>OnFailure</code> with no extra code. <code>Patch</code> is better for custom layouts, writing to several tables in one action, updating a single column from a gallery button, or bulk saves with a table of records.</p></div></details>
+<details class="qa"><summary><span class="lvl i">Intermediate</span> Explain delegation and the data row limit.</summary><div><p>Delegation means Power Apps translates the query into the data source's own query so the server does the filtering and sorting and returns only matching rows. If any part is not supported by that source, the query is non-delegable and Power Apps fetches only the first N rows (500 by default; configurable in Settings, with current documentation allowing 1 to 10,000 and older guidance capping at 2,000) and processes them locally, giving silently incomplete results. You detect it with the yellow triangle, blue underline and App checker, and test by setting the limit to 1.</p></div></details>
+<details class="qa"><summary><span class="lvl i">Intermediate</span> Your SharePoint-based app's search misses items. Why, and how do you fix it?</summary><div><p><code>Search</code> is not delegable to SharePoint, so it only scans the first N items. Replace it with <code>Filter( List, StartsWith( Title, txtSearch.Text ) )</code>, which delegates, accept that it matches from the start of the text, add indexed columns for large lists, or move to Dataverse where <code>Search</code> on text columns is delegable.</p></div></details>
+<details class="qa"><summary><span class="lvl i">Intermediate</span> What are named formulas and why are they better than setting variables in OnStart?</summary><div><p>Named formulas are declared in <code>App.Formulas</code> as <code>Name = expression;</code>. They are evaluated lazily when first used, recalculated automatically when inputs change, cannot be overwritten, and are available in <code>App.StartScreen</code>. Variables set in <code>OnStart</code> block startup, can go stale, and can be changed anywhere, which creates ordering and consistency bugs.</p></div></details>
+<details class="qa"><summary><span class="lvl i">Intermediate</span> How do you call a flow from a canvas app and get a result back?</summary><div><p>Create a cloud flow with the Power Apps (V2) trigger and typed inputs, end it with the Respond to a Power App or flow action with outputs, add it to the app from the Power Automate pane, and call <code>MyFlow.Run( arg1, arg2 )</code> in a behavior formula. The call returns a record whose fields are the outputs, for example <code>Set( r, MyFlow.Run(...) ); r.status</code>.</p></div></details>
+<details class="qa"><summary><span class="lvl i">Intermediate</span> How does error handling work in modern Power Fx?</summary><div><p>Errors are values that propagate through formulas. <code>IfError</code> replaces them and exposes <code>FirstError</code> and <code>AllErrors</code> (Kind, Message); <code>IsError</code> tests; <code>Error()</code> raises or re-throws; <code>Errors( DataSource )</code> returns errors from the last change; <code>App.OnError</code> is a global handler for logging or suppressing unhandled errors (it cannot replace a value). Data functions like Patch return error values you can handle.</p></div></details>
+<details class="qa"><summary><span class="lvl i">Intermediate</span> What are user-defined functions in Power Fx?</summary><div><p>Functions you declare in <code>App.Formulas</code> with typed parameters and a return type, for example <code>SlaDue( created: DateTime, hours: Number ): DateTime = DateAdd( created, hours, TimeUnit.Hours );</code>. Behavior UDFs that have side effects wrap the body in curly braces and typically return <code>Void</code>. They became generally available in September 2025; user-defined types for passing records and tables were still rolling out. Recursion is not supported.</p></div></details>
+<details class="qa"><summary><span class="lvl a">Advanced</span> How would you speed up an app that takes 15 seconds to open?</summary><div><p>Use Monitor to find what runs at startup. Move <code>Set</code>/<code>ClearCollect</code> out of <code>OnStart</code> into named formulas and per-screen <code>OnVisible</code>, replace <code>Navigate</code> in OnStart with <code>App.StartScreen</code>, wrap independent loads in <code>Concurrent</code>, load only data the first screen needs, remove cross-screen control references, reduce controls on the first screen, cache small reference tables, and make sure queries are delegated so less data is transferred.</p></div></details>
+<details class="qa"><summary><span class="lvl a">Advanced</span> Compare built-in Dataverse offline with LoadData/SaveData.</summary><div><p>Built-in offline syncs Dataverse tables defined by an offline profile into a transactional local database, runs offline-first, handles conflicts and schema changes automatically and supports up to millions of rows, but supports only part of Power Fx and only Dataverse. LoadData/SaveData stores collections in files you manage yourself: any source, all Power Fx on collections, but you write the sync and conflict logic, it is limited to tens of MB on mobile and 1 MB unencrypted in browsers and Teams.</p></div></details>
+<details class="qa"><summary><span class="lvl a">Advanced</span> How do you secure data in a canvas app?</summary><div><p>Security is enforced by the data source, not the app. Share the app with Entra groups, grant Dataverse security roles (table privileges, business unit scope, column security) or SharePoint permissions, avoid implicitly shared connections that use the author's credentials, respect DLP policies, use environment security groups, and duplicate any critical validation on the server with business rules, plug-ins or flows, because users can reach the data outside the app.</p></div></details>
+<details class="qa"><summary><span class="lvl s">Scenario</span> A manager wants a dashboard count of all overdue tickets across 300,000 rows, and CountRows returns odd numbers. What do you do?</summary><div><p>Check that the predicate is delegable: <code>CountRows( Filter( Tickets, 'Due Date' &lt; Now(), Stage &lt;&gt; 'Ticket Stage'.Resolved ) )</code> on Dataverse. Note that Dataverse aggregates are limited to 50,000 rows and plain <code>CountRows</code> on a table uses a cached value, so for large exact counts use a Dataverse view or a rollup, a FetchXML aggregate through a flow, or a Power BI tile. Avoid collecting the table, which would cap at the data row limit.</p></div></details>
+<details class="qa"><summary><span class="lvl s">Scenario</span> Field technicians lose signal in basements and need to log ticket updates. How would you design the app?</summary><div><p>Keep the data in Dataverse and enable built-in offline with an offline profile limited to tickets assigned to the technician for the next few days, related categories and lookups. Design screens around local data, show the sync status, avoid non-supported functions, keep images small, and test on real devices in airplane mode. If the data is not in Dataverse, use a collection queue with SaveData/LoadData and an explicit sync routine that handles conflicts.</p></div></details>
+<details class="qa"><summary><span class="lvl s">Scenario</span> Ten apps in your company need the same header, colours and confirmation dialog. How do you implement it?</summary><div><p>Build a component library with a header component (input properties for title and user, output or event properties for menu actions), a dialog component with an <code>OnConfirm</code> event property, and a theme defined once. Put the library in a shared solution, import components into each app, and publish library updates so app makers are prompted to adopt them. For behaviour Power Fx cannot do, build a PCF code component instead.</p></div></details>
+</section>
+
+<section id="takeaways">
+<h2>Key takeaways</h2>
+<ul>
+  <li>Canvas apps give you full control of the UI and connect to almost any data; Power Fx makes every property a live formula.</li>
+  <li>Prefer declarative data formulas and named formulas; use behavior formulas only for events, and <code>App.StartScreen</code> instead of navigation in <code>OnStart</code>.</li>
+  <li>Delegation decides whether your app is correct at scale: keep filters delegable, test with a data row limit of 1, and move complex logic into the data layer.</li>
+  <li><code>Patch</code> with tables, <code>Concurrent</code>, and minimal startup work are the biggest performance wins; Monitor shows you where time goes.</li>
+  <li><code>IfError</code>, <code>Errors</code> and <code>App.OnError</code> with Application Insights give you production-grade error handling.</li>
+  <li>Containers make apps responsive; components and component libraries make them consistent and reusable.</li>
+  <li>Sharing an app does not share data; security lives in Dataverse roles, SharePoint permissions and DLP policies.</li>
+</ul>
+</section>
+
+<section id="references">
+<h2>References</h2>
+<ul class="refs">
+  <li><a href="https://learn.microsoft.com/en-us/power-apps/maker/canvas-apps/delegation-overview" target="_blank" rel="noopener">Understand delegation in a canvas app</a></li>
+  <li><a href="https://learn.microsoft.com/en-US/power-apps/maker/canvas-apps/connections/connection-common-data-service" target="_blank" rel="noopener">Connect to Microsoft Dataverse from a canvas app (delegable functions)</a></li>
+  <li><a href="https://learn.microsoft.com/en-us/power-apps/maker/canvas-apps/connections/connection-sharepoint-online" target="_blank" rel="noopener">Connect to SharePoint from a canvas app (delegation)</a></li>
+  <li><a href="https://learn.microsoft.com/powerapps/delegation-list" target="_blank" rel="noopener">Delegable data sources list</a></li>
+  <li><a href="https://learn.microsoft.com/en-us/power-platform/power-fx/reference/object-app" target="_blank" rel="noopener">App object in Power Apps (StartScreen, Formulas, OnError)</a></li>
+  <li><a href="https://www.microsoft.com/en-us/power-platform/blog/power-apps/power-apps-user-defined-functions-ga/" target="_blank" rel="noopener">Power Apps user-defined functions GA (blog)</a></li>
+  <li><a href="https://www.microsoft.com/en-us/power-platform/blog/power-apps/power-fx-introducing-named-formulas/" target="_blank" rel="noopener">Power Fx: Introducing named formulas (blog)</a></li>
+  <li><a href="https://learn.microsoft.com/en-us/power-platform/power-fx/error-handling" target="_blank" rel="noopener">Error handling in Power Fx</a></li>
+  <li><a href="https://learn.microsoft.com/en-us/power-platform/power-fx/reference/function-iferror" target="_blank" rel="noopener">IfError, IsError and related functions</a></li>
+  <li><a href="https://learn.microsoft.com/en-ca/power-platform/power-fx/reference/function-errors" target="_blank" rel="noopener">Errors function</a></li>
+  <li><a href="https://learn.microsoft.com/power-platform/power-fx/reference/function-savedata-loaddata" target="_blank" rel="noopener">SaveData, LoadData and ClearData functions</a></li>
+  <li><a href="https://learn.microsoft.com/en-us/power-apps/mobile/canvas-mobile-offline-overview" target="_blank" rel="noopener">Mobile offline for canvas apps overview</a></li>
+  <li><a href="https://learn.microsoft.com/en-us/power-apps/mobile/limitations-canvas-apps" target="_blank" rel="noopener">Mobile offline limitations for canvas apps</a></li>
+  <li><a href="https://learn.microsoft.com/en-us/power-apps/maker/canvas-apps/controls/modern-controls/overview-modern-controls" target="_blank" rel="noopener">Overview of modern controls and themes in canvas apps</a></li>
+  <li><a href="https://learn.microsoft.com/en-us/power-apps/maker/canvas-apps/controls/modern-controls/modern-control-updates" target="_blank" rel="noopener">Modern control updates</a></li>
+  <li><a href="https://learn.microsoft.com/power-apps/maker/canvas-apps/ai-conversations-create-app" target="_blank" rel="noopener">Build apps through conversation with Copilot</a></li>
+  <li><a href="https://learn.microsoft.com/power-apps/maker/canvas-apps/how-to/trigger-flow" target="_blank" rel="noopener">Trigger a flow from a canvas app</a></li>
+  <li><a href="https://learn.microsoft.com/power-apps/maker/canvas-apps/working-with-flows" target="_blank" rel="noopener">Use the Power Automate pane</a></li>
+  <li><a href="https://learn.microsoft.com/en-us/power-apps/maker/canvas-apps/fast-app-page-load" target="_blank" rel="noopener">Build fast-loading apps</a></li>
+  <li><a href="https://learn.microsoft.com/en-us/power-apps/guidance/coding-guidelines/code-optimization" target="_blank" rel="noopener">Code optimization (coding guidelines)</a></li>
+  <li><a href="https://learn.microsoft.com/en-us/power-apps/guidance/coding-guidelines/error-handling" target="_blank" rel="noopener">Error handling (coding guidelines)</a></li>
+  <li><a href="https://learn.microsoft.com/en-us/power-platform/guidance/architecture/real-world-examples/sharepoint-canvas" target="_blank" rel="noopener">Using the SharePoint connector with canvas apps</a></li>
+  <li><a href="https://learn.microsoft.com/training/modules/work-with-data-source-limits-powerapps-canvas-app" target="_blank" rel="noopener">Training: Work with data source limits (delegation)</a></li>
+</ul>
+</section>

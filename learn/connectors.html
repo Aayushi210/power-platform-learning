@@ -1,0 +1,667 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Connectors &amp; Custom Connectors · Power Platform Path</title>
+<meta name="description" content="How connectors, connections and connection references work, how to reach on-premises data through the gateway, and how to build, secure, test, share and govern your own custom connectors.">
+<script>(function(){try{var t=localStorage.getItem('ppp-theme');if(!t){t=matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'}document.documentElement.dataset.theme=t}catch(e){}})();</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github.min.css" id="hl-light">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css" id="hl-dark" disabled>
+<link rel="stylesheet" href="../assets/css/style.css">
+</head>
+<body class="" data-prefix="../" data-page="connectors">
+<div class="read-progress" id="readProgress"></div>
+<header class="topbar">
+  <button class="icon-btn menu-btn" id="menuBtn" aria-label="Open menu"><span></span><span></span><span></span></button>
+  <a class="brand" href="../index.html"><span class="logo" aria-hidden="true"><i></i><i></i><i></i><i></i></span>Power Platform Path</a>
+  <div class="search">
+    <input id="searchInput" type="search" placeholder="Search topics… ( / )" autocomplete="off" aria-label="Search">
+    <div class="search-results" id="searchResults" role="listbox"></div>
+  </div>
+  <a class="top-link" href="../roadmap.html">Roadmap</a>
+  <a class="top-link" href="../learn/interview.html">Interview</a>
+  <button class="icon-btn" id="themeBtn" aria-label="Toggle dark mode"><span class="sun">☀</span><span class="moon">☾</span></button>
+</header>
+<div class="shell">
+<nav class="sidebar" id="sidebar" aria-label="Course modules">
+<a class="side-link side-top" href="../roadmap.html">Roadmap &amp; progress</a>
+<div class="side-stage"><div class="side-stage-title">Stage 1 · Foundations</div>
+<a class="side-link" data-slug="intro" href="../learn/intro.html"><span class="tick" aria-hidden="true"></span><span class="side-text">What is Power Platform</span></a>
+<a class="side-link" data-slug="environments-admin" href="../learn/environments-admin.html"><span class="tick" aria-hidden="true"></span><span class="side-text">Environments &amp; Admin Center</span></a>
+<a class="side-link" data-slug="dataverse-basics" href="../learn/dataverse-basics.html"><span class="tick" aria-hidden="true"></span><span class="side-text">Dataverse Fundamentals</span></a>
+<a class="side-link" data-slug="canvas-apps" href="../learn/canvas-apps.html"><span class="tick" aria-hidden="true"></span><span class="side-text">Canvas Apps &amp; Power Fx</span></a>
+<a class="side-link" data-slug="model-driven-apps" href="../learn/model-driven-apps.html"><span class="tick" aria-hidden="true"></span><span class="side-text">Model-Driven Apps</span></a>
+<a class="side-link" data-slug="power-automate" href="../learn/power-automate.html"><span class="tick" aria-hidden="true"></span><span class="side-text">Power Automate</span></a>
+<a class="side-link" data-slug="power-bi" href="../learn/power-bi.html"><span class="tick" aria-hidden="true"></span><span class="side-text">Power BI for Makers</span></a>
+</div>
+<div class="side-stage"><div class="side-stage-title">Stage 2 · Building real solutions</div>
+<a class="side-link" data-slug="customization" href="../learn/customization.html"><span class="tick" aria-hidden="true"></span><span class="side-text">Customization Deep Dive</span><span class="deep-dot" title="Deep dive"></span></a>
+<a class="side-link" data-slug="javascript-client-api" href="../learn/javascript-client-api.html"><span class="tick" aria-hidden="true"></span><span class="side-text">JavaScript &amp; Client API</span><span class="deep-dot" title="Deep dive"></span></a>
+<a class="side-link" data-slug="dataverse-deep-dive" href="../learn/dataverse-deep-dive.html"><span class="tick" aria-hidden="true"></span><span class="side-text">Dataverse End to End</span><span class="deep-dot" title="Deep dive"></span></a>
+<a class="side-link" data-slug="dataverse-apis" href="../learn/dataverse-apis.html"><span class="tick" aria-hidden="true"></span><span class="side-text">Dataverse APIs, FetchXML &amp; SDK</span><span class="deep-dot" title="Deep dive"></span></a>
+<a class="side-link" data-slug="sharepoint-integration" href="../learn/sharepoint-integration.html"><span class="tick" aria-hidden="true"></span><span class="side-text">SharePoint End to End</span><span class="deep-dot" title="Deep dive"></span></a>
+<a class="side-link active" data-slug="connectors" href="../learn/connectors.html"><span class="tick" aria-hidden="true"></span><span class="side-text">Connectors &amp; Custom Connectors</span></a>
+<a class="side-link" data-slug="power-pages" href="../learn/power-pages.html"><span class="tick" aria-hidden="true"></span><span class="side-text">Power Pages</span></a>
+<a class="side-link" data-slug="copilot-ai" href="../learn/copilot-ai.html"><span class="tick" aria-hidden="true"></span><span class="side-text">Copilot Studio &amp; AI Builder</span></a>
+</div>
+<div class="side-stage"><div class="side-stage-title">Stage 3 · Pro developer</div>
+<a class="side-link" data-slug="plugins" href="../learn/plugins.html"><span class="tick" aria-hidden="true"></span><span class="side-text">Plugins (C#) Deep Dive</span><span class="deep-dot" title="Deep dive"></span></a>
+<a class="side-link" data-slug="custom-apis" href="../learn/custom-apis.html"><span class="tick" aria-hidden="true"></span><span class="side-text">Custom APIs, Webhooks &amp; Events</span></a>
+<a class="side-link" data-slug="pcf" href="../learn/pcf.html"><span class="tick" aria-hidden="true"></span><span class="side-text">PCF Controls Deep Dive</span><span class="deep-dot" title="Deep dive"></span></a>
+<a class="side-link" data-slug="alm" href="../learn/alm.html"><span class="tick" aria-hidden="true"></span><span class="side-text">Solutions &amp; ALM</span></a>
+<a class="side-link" data-slug="integration-azure" href="../learn/integration-azure.html"><span class="tick" aria-hidden="true"></span><span class="side-text">Integration &amp; Azure</span></a>
+<a class="side-link" data-slug="security-governance" href="../learn/security-governance.html"><span class="tick" aria-hidden="true"></span><span class="side-text">Security &amp; Governance</span></a>
+<a class="side-link" data-slug="performance-best-practices" href="../learn/performance-best-practices.html"><span class="tick" aria-hidden="true"></span><span class="side-text">Performance, Testing &amp; Troubleshooting</span></a>
+</div>
+<div class="side-stage"><div class="side-stage-title">Practice &amp; reference</div>
+<a class="side-link" data-slug="interview" href="../learn/interview.html"><span class="tick" aria-hidden="true"></span><span class="side-text">Interview Question Bank</span></a>
+<a class="side-link" data-slug="projects" href="../learn/projects.html"><span class="tick" aria-hidden="true"></span><span class="side-text">Hands-on Projects</span></a>
+<a class="side-link" data-slug="cheatsheets" href="../learn/cheatsheets.html"><span class="tick" aria-hidden="true"></span><span class="side-text">Cheat Sheets</span></a>
+</div>
+</nav>
+<div class="scrim" id="scrim"></div>
+<main class="content" id="content">
+<article class="article">
+<div class="crumbs"><a href="../roadmap.html">Stage 2 · Building real solutions</a></div>
+<header class="article-head reveal">
+  <div class="pills"><span class="pill lvl-intermediate">Intermediate</span><span class="pill">120 min read</span><span class="pill">~5 h with labs</span></div>
+  <h1>Connectors &amp; Custom Connectors</h1>
+  <p class="lead">How connectors, connections and connection references work, how to reach on-premises data through the gateway, and how to build, secure, test, share and govern your own custom connectors.</p>
+  <div class="head-actions"><button class="btn done-btn" data-slug="connectors"><span class="done-label">Mark as complete</span></button></div>
+</header>
+<div class="prose">
+
+
+<section id="overview">
+<h2>Overview</h2>
+<p>Every time a canvas app reads a SharePoint list, a flow sends an email or a Copilot Studio agent calls an API, it goes through a <strong>connector</strong>. Connectors are what make Power Platform "connect to everything" without writing HTTP code. When the service you need has no connector, or the existing one is missing an operation, you build a <strong>custom connector</strong>.</p>
+<p>The running example on this page is <strong>Contoso Facilities</strong>. Their apps use standard connectors (SharePoint, Outlook, Teams), read an on-premises SQL Server through the gateway, and need live weather for each building site from a public REST API, which you will wrap in a custom connector in the lab.</p>
+<p><strong>What you will learn</strong></p>
+<ul>
+  <li>Connector concepts: actions, triggers (polling and webhook), connections and connection references.</li>
+  <li>Standard vs premium connectors, authentication types and throttling limits.</li>
+  <li>The on-premises data gateway: installation, clusters and data sources.</li>
+  <li>Custom connectors in depth: OpenAPI, Postman and blank definitions, authentication, policies, custom C# code, webhook triggers, testing, sharing and certification.</li>
+  <li>CLI tooling with <code>paconn</code> and <code>pac connector</code>, and solution-aware connectors.</li>
+  <li>Governance: data policies, connector classification, endpoint filtering, advanced connector policies and the HTTP connectors.</li>
+</ul>
+<p><strong>Prerequisites:</strong> basic canvas apps and cloud flows, and a basic understanding of REST APIs (HTTP methods, JSON, headers, status codes).</p>
+</section>
+
+<section id="what-are-connectors">
+<h2>What connectors are</h2>
+<p>A connector is a proxy or wrapper around an API, described with an OpenAPI definition, that lets Power Apps, Power Automate, Copilot Studio and Azure Logic Apps talk to that API. Microsoft runs the connector infrastructure (the API Management based "connector runtime"), so makers only see friendly operations with typed inputs and outputs.</p>
+<div class="cards">
+  <div class="card"><h4>Actions</h4><p>Operations you call: Get items, Send an email, Create row. Used in apps and flows.</p></div>
+  <div class="card"><h4>Triggers</h4><p>Events that start a flow: When an item is created, When a new email arrives. Flows only.</p></div>
+  <div class="card"><h4>Connection</h4><p>A stored, authenticated session for one connector and one identity (user, API key, service principal).</p></div>
+  <div class="card"><h4>Connection reference</h4><p>A solution component that points to a connection, so solutions can move between environments.</p></div>
+</div>
+
+<h3 id="tiers">Standard and premium</h3>
+<p>Each connector is classified by licensing tier:</p>
+<ul>
+  <li><strong>Standard</strong> connectors (SharePoint, Office 365 Outlook, Teams, OneDrive for Business, Excel Online, Planner and many more) can be used with the Power Apps and Power Automate rights included in many Microsoft 365 licences.</li>
+  <li><strong>Premium</strong> connectors (Dataverse, except Dataverse for Teams scenarios, SQL Server, HTTP, Salesforce, all custom connectors, and every certified third-party connector) require a premium licence such as Power Apps Premium, Power Automate Premium, a per-app licence or pay-as-you-go.</li>
+</ul>
+<p>The same label means something different in Azure Logic Apps, where "Standard" and "Enterprise" relate to Logic Apps pricing. The connector reference page shows a premium badge for connectors that are premium in Power Apps and Power Automate.</p>
+<div class="callout note"><strong>Note</strong><p>If a canvas app uses even one premium connector, every user of that app needs a premium licence. Check the connector tier before you promise a solution to a team that only has Microsoft 365 licences.</p></div>
+
+<h3 id="publishers">Who publishes connectors</h3>
+<ul>
+  <li><strong>Microsoft</strong> - first-party connectors such as SharePoint, Dataverse and Outlook.</li>
+  <li><strong>Verified publishers</strong> - companies that own the underlying service and certified their connector through Partner Center.</li>
+  <li><strong>Independent publishers</strong> - community members who do not own the service and certified a connector through the GitHub submission process. Their connectors show "(Independent Publisher)" in the name.</li>
+</ul>
+<p>Connectors can also be marked <strong>Preview</strong> (not for production use), and some are marked <strong>[DEPRECATED]</strong>. Deprecated operations still work for now but are no longer maintained, so do not use them in new solutions.</p>
+
+<h3 id="triggers">Triggers: polling vs webhook</h3>
+<div class="table-wrap">
+<table>
+<thead><tr><th></th><th>Polling trigger</th><th>Webhook (push) trigger</th></tr></thead>
+<tbody>
+<tr><td>How it works</td><td>The platform calls the API on a schedule and asks "anything new since last time?"</td><td>The platform registers a callback URL with the service; the service calls it when the event happens</td></tr>
+<tr><td>Latency</td><td>Depends on the polling interval (licence dependent)</td><td>Near real time</td></tr>
+<tr><td>Cost to the API</td><td>Regular calls even when nothing changed</td><td>Calls only when events occur</td></tr>
+<tr><td>Examples</td><td>SharePoint "When an item is created", SQL "When an item is created"</td><td>Dataverse "When a row is added, modified or deleted", Outlook "When a new email arrives (V3)", Teams</td></tr>
+<tr><td>In a custom connector</td><td>An operation defined as a polling trigger that the platform calls on a schedule to ask for new items</td><td>An operation marked <code>x-ms-trigger</code> whose API registers a webhook and returns a <code>Location</code> header for deletion</td></tr>
+</tbody>
+</table>
+</div>
+<p>Many triggers also have <strong>split-on</strong> enabled: when the API returns an array of new items, the flow runs once per item. And all triggers support <strong>trigger conditions</strong> to filter runs before they start.</p>
+</section>
+
+<section id="connections">
+<h2>Connections and connection references</h2>
+<h3 id="connections-basics">Connections</h3>
+<p>A connection stores credentials or a token for one connector. When you add the Office 365 Outlook connector to a flow and sign in, a connection is created in the environment under your identity. Things to know:</p>
+<ul>
+  <li><strong>Canvas apps</strong> prompt each user to create their own connection the first time they open the app (for OAuth connectors such as SharePoint or Outlook). Each user acts with their own permissions.</li>
+  <li><strong>Implicitly shared connections</strong> (for example SQL Server with SQL authentication, or an API key connector) are shared with app users when you share the app. Anyone using the app then uses the maker's credentials, so treat them as shared secrets.</li>
+  <li><strong>Flows</strong> run with the connections chosen in the flow. An automated flow typically uses the owner's or a service account's connections. Run-only users of an instant flow can be configured to provide their own connection or to use the owner's.</li>
+  <li>Connections can be shared with "Can use" permission, and OAuth connections can be shared explicitly only with a service principal.</li>
+</ul>
+
+<h3 id="connection-references">Connection references</h3>
+<p>A <strong>connection reference</strong> is a solution component that points to a connection for a specific connector. Flows (and some canvas app scenarios) in a solution bind to the reference, not to the connection. When you import the solution into Test or Prod, you map each reference to a connection in that environment. Without references, every flow would need to be edited after import.</p>
+<ul>
+  <li>References are created automatically when you add a connector action to a solution flow, or manually with <em>New &gt; More &gt; Connection reference</em>.</li>
+  <li>Default names include the connector, solution and a random suffix; rename them to describe their purpose (for example "Facilities - SharePoint service account").</li>
+  <li>There is no limit on how many flows can use the same reference. Many teams use one reference per connector per solution, owned by a service account.</li>
+  <li>Values can be supplied in a deployment settings file (<code>pac solution create-settings</code>) for automated pipelines.</li>
+  <li><strong>Canvas apps</strong> use connection references only for implicitly shared (non-OAuth) connections, and do not recognise connection references on custom connectors: after import you must remove and re-add the custom connector connection in the app.</li>
+</ul>
+</section>
+
+<section id="authentication">
+<h2>Authentication types</h2>
+<p>Connectors support several authentication models. The type determines what users see when they create a connection and whose identity reaches the API.</p>
+<div class="table-wrap">
+<table>
+<thead><tr><th>Type</th><th>How it works</th><th>Typical use</th></tr></thead>
+<tbody>
+<tr><td>No authentication</td><td>Anonymous calls</td><td>Public data APIs (like the weather API in the lab)</td></tr>
+<tr><td>Basic authentication</td><td>User name and password sent with each request</td><td>Legacy internal APIs (prefer something stronger)</td></tr>
+<tr><td>API key</td><td>A key sent in a header or query parameter</td><td>Many SaaS APIs and Azure AI services. Not supported through the on-premises data gateway.</td></tr>
+<tr><td>OAuth 2.0 (Microsoft Entra ID)</td><td>User signs in; the connector gets a token for your API's app registration</td><td>Your own APIs on Azure (Functions, App Service, API Management). Recommended.</td></tr>
+<tr><td>OAuth 2.0 (generic or service-specific)</td><td>Authorization code flow against any OAuth provider (GitHub, Salesforce, Dropbox and others have templates)</td><td>Third-party SaaS APIs</td></tr>
+<tr><td>Windows authentication</td><td>Through the on-premises data gateway</td><td>On-premises services</td></tr>
+</tbody>
+</table>
+</div>
+<div class="callout warn"><strong>Watch out</strong><p>The OAuth 2.0 <em>client credentials</em> grant (app-only, no user) is not supported for custom connectors. If you need app-only calls, put an API (for example Azure API Management or an Azure Function) in front of the target service and authenticate the connector to that API.</p></div>
+<p>For OAuth 2.0 connectors created before February 2024, Microsoft requires moving to a <strong>per-connector redirect URI</strong>: on the Security tab select <em>Update to unique redirect URL</em> (or set <code>"redirectMode": "GlobalPerConnector"</code> with the CLI), then add the new URL to your OAuth app registration and remove the old global one.</p>
+</section>
+
+<section id="throttling">
+<h2>Throttling and limits</h2>
+<p>Every connector has its own throttling limits, documented on its reference page. Exceed them and the API returns HTTP 429 (Too Many Requests); flows then retry with their retry policy, and apps show an error.</p>
+<div class="table-wrap">
+<table>
+<thead><tr><th>Connector</th><th>Documented limit</th></tr></thead>
+<tbody>
+<tr><td>SharePoint</td><td>600 API calls per connection per 60 seconds; 1,000 MB transferred per connection per 60 seconds</td></tr>
+<tr><td>Office 365 Outlook</td><td>300 API calls per connection per 60 seconds, plus content limits (for example 500 MB of mail content per connection per 5 minutes for Send an email)</td></tr>
+<tr><td>HTTP with Microsoft Entra ID (preauthorized)</td><td>100 API calls per connection per 60 seconds</td></tr>
+<tr><td>Custom connectors (Power Apps, Power Automate)</td><td>10,000 requests per minute per connection</td></tr>
+</tbody>
+</table>
+</div>
+<p>On top of connector limits, Power Platform applies <strong>request limits</strong> per licensed user and per flow, and the target service has its own limits (for example Exchange mailbox limits, Dataverse service protection limits).</p>
+<p>Practical advice:</p>
+<ul>
+  <li>Spread work across connections (for example different service accounts) only when it is legitimate and allowed by the service's terms; prefer reducing calls first.</li>
+  <li>Use server-side filters and batch operations instead of many single calls.</li>
+  <li>Set concurrency in loops deliberately; high concurrency hits limits quickly.</li>
+  <li>Keep the default exponential retry policy, or tune it on the action's <em>Settings</em>.</li>
+</ul>
+</section>
+
+<section id="gateway">
+<h2>On-premises data gateway</h2>
+<p>Cloud services cannot reach servers inside the corporate network directly. The <strong>on-premises data gateway</strong> is a Windows service installed inside the network that makes <strong>outbound</strong> connections to Azure and relays requests. No inbound firewall ports are needed.</p>
+<div class="mermaid">
+flowchart LR
+  A["Power Apps / Power Automate"] --> B["Gateway cloud service (Azure)"]
+  B --> C["Azure Service Bus relay"]
+  C -->|outbound connection from gateway| D["Gateway on Windows server"]
+  D --> E["SQL Server"]
+  D --> F["File share"]
+  D --> G["SharePoint Server"]
+</div>
+
+<h3 id="gateway-types">Gateway types</h3>
+<ul>
+  <li><strong>On-premises data gateway (standard mode)</strong> - shared by many users and many data sources; supports Power Apps, Power Automate, Power BI, Logic Apps, Azure Analysis Services, Azure Data Factory and Microsoft Fabric. This is the one Power Platform uses.</li>
+  <li><strong>Personal mode</strong> - one user, Power BI only. Not usable from Power Apps or Power Automate.</li>
+  <li><strong>Virtual network (VNet) data gateway</strong> - a Microsoft-managed service for reaching data inside Azure virtual networks without installing anything.</li>
+</ul>
+
+<h3 id="gateway-install">Installing and configuring</h3>
+<ol class="steps">
+  <li><strong>Pick a server.</strong> A Windows machine that is always on, close to the data sources (low latency), not a domain controller, and not a laptop. Size it for the expected load.</li>
+  <li><strong>Install.</strong> Download the standard gateway installer, install it, and sign in with a work account. Register a new gateway with a name and a <strong>recovery key</strong>. Store the recovery key safely; you need it to move, restore or add members to the gateway.</li>
+  <li><strong>Choose the region.</strong> The gateway region should match the region of your Power Platform environments for best performance.</li>
+  <li><strong>Configure networking.</strong> Allow outbound traffic to the Azure endpoints listed in the gateway documentation. A proxy can be configured if required.</li>
+  <li><strong>Add admins.</strong> Add at least two gateway administrators so the gateway is not tied to one person.</li>
+  <li><strong>Keep it updated.</strong> Microsoft releases an update every month and supports only the last six releases.</li>
+</ol>
+
+<h3 id="gateway-clusters">Clusters and high availability</h3>
+<p>A gateway <strong>cluster</strong> is a group of gateway members (installed on different servers) registered under one gateway name using the same recovery key. Requests are routed to any available member, which gives high availability and load distribution. Production gateways should always have at least two members.</p>
+<p>Each enterprise gateway cluster supports at most 1,000 data sources. You can manage gateways, members and their connections in the Power Platform admin center and in the Power Automate and Power Apps maker portals (<em>Data &gt; Gateways</em>).</p>
+
+<h3 id="gateway-sources">Data sources and limits</h3>
+<p>In Power Apps and Power Automate you do not create gateway "data sources" separately as in Power BI; you create a <strong>connection</strong> (for example SQL Server, File System, SharePoint Server, Oracle, or a custom connector) and pick the gateway in the connection dialog. For Logic Apps, Power Apps and Power Automate, the gateway enforces:</p>
+<ul>
+  <li>2 MB payload for write operations.</li>
+  <li>2 MB request and 8 MB compressed response for read operations.</li>
+  <li>GET URLs of at most 2,048 characters.</li>
+</ul>
+<p>Credentials are cached on the gateway for hours, so a changed password can take some time (Microsoft cites about five hours as an example) to take effect.</p>
+<div class="callout tip"><strong>Tip</strong><p>Custom connectors can use the gateway to reach on-premises REST APIs. Enable <em>Connect via on-premises data gateway</em> on the General tab. API key authentication is not supported over the gateway, and custom C# code cannot use the gateway either.</p></div>
+</section>
+
+<section id="custom-connectors">
+<h2>Custom connectors in depth</h2>
+<p>A custom connector is your own connector definition for any REST API (SOAP is supported only in Logic Apps). Once created, it behaves like any other connector: it appears in the Power Apps data pane, in the flow designer and in Copilot Studio tools.</p>
+
+<h3 id="cc-lifecycle">Lifecycle</h3>
+<div class="mermaid">
+flowchart LR
+  A["Build or find the API"] --> B["Secure it"]
+  B --> C["Describe it: OpenAPI, Postman or blank"]
+  C --> D["Test in the wizard"]
+  D --> E["Use in apps, flows, agents"]
+  E --> F["Share or put in a solution"]
+  F --> G["Optional: certify"]
+</div>
+
+<h3 id="cc-create">Three ways to create one</h3>
+<ul>
+  <li><strong>Import an OpenAPI definition</strong> (file or URL). Only <strong>OpenAPI 2.0</strong> (Swagger) is currently supported; OpenAPI 3.0 must be converted first. The file must be smaller than 1 MB.</li>
+  <li><strong>Import a Postman collection.</strong> Postman Collection v2 is supported. Every request becomes an operation, using saved example responses to build the response schema.</li>
+  <li><strong>Create from blank.</strong> Use the wizard and "Import from sample" to describe requests and responses by pasting a sample URL and JSON body.</li>
+</ul>
+<p>You can create custom connectors in Power Apps (<em>Discover &gt; Custom connectors</em> or <em>More &gt; Discover all</em>), in Power Automate (<em>Data &gt; Custom connectors</em>), or, preferably, inside a solution (<em>New &gt; Automation &gt; Custom connector</em>).</p>
+
+<h3 id="cc-wizard">The wizard tabs</h3>
+<ol class="steps">
+  <li><strong>General</strong> - icon, background colour, description, scheme (HTTPS), host (for example <code>api.open-meteo.com</code>), base URL, and the option to connect through the on-premises data gateway.</li>
+  <li><strong>Security</strong> - authentication type and its settings (API key parameter name and location, OAuth client ID, secret, authorization and token URLs, scopes, resource URL).</li>
+  <li><strong>Definition</strong> - actions, triggers, references and policies. For each operation: summary, description, operation ID, visibility (<code>none</code>, <code>advanced</code>, <code>internal</code>, <code>important</code>), request (verb, URL, query, headers, body) and responses. A <em>Swagger editor</em> toggle lets you edit the raw definition.</li>
+  <li><strong>Code</strong> - optional C# script that transforms requests and responses (see below).</li>
+  <li><strong>Test</strong> - create a connection, run each operation, and inspect the raw request and response.</li>
+</ol>
+
+<h3 id="cc-openapi">OpenAPI extensions you will use</h3>
+<p>Power Platform reads Microsoft extensions (<code>x-ms-*</code>) in the OpenAPI file to improve the maker experience:</p>
+<pre><code class="language-json" data-lang="JSON">{
+  "swagger": "2.0",
+  "info": { "title": "Contoso Weather", "version": "1.0" },
+  "host": "api.open-meteo.com",
+  "basePath": "/v1",
+  "schemes": ["https"],
+  "paths": {
+    "/forecast": {
+      "get": {
+        "operationId": "GetCurrentWeather",
+        "summary": "Get current weather",
+        "description": "Returns current temperature and wind speed for a location.",
+        "x-ms-visibility": "important",
+        "parameters": [
+          { "name": "latitude", "in": "query", "type": "number", "required": true,
+            "x-ms-summary": "Latitude", "description": "Latitude in decimal degrees" },
+          { "name": "longitude", "in": "query", "type": "number", "required": true,
+            "x-ms-summary": "Longitude" },
+          { "name": "current", "in": "query", "type": "string", "required": true,
+            "default": "temperature_2m,wind_speed_10m", "x-ms-visibility": "internal" }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "schema": {
+              "type": "object",
+              "properties": {
+                "timezone": { "type": "string" },
+                "current": {
+                  "type": "object",
+                  "properties": {
+                    "time": { "type": "string", "x-ms-summary": "Observation time" },
+                    "temperature_2m": { "type": "number", "x-ms-summary": "Temperature (C)" },
+                    "wind_speed_10m": { "type": "number", "x-ms-summary": "Wind speed (km/h)" }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}</code></pre>
+<ul>
+  <li><code>x-ms-summary</code> - friendly display name for parameters and response fields.</li>
+  <li><code>x-ms-visibility</code> - <code>important</code> (always shown), <code>advanced</code> (under "Show advanced options"), <code>internal</code> (hidden from makers; requires a default value if required).</li>
+  <li><code>x-ms-dynamic-values</code> / <code>x-ms-dynamic-schema</code> - populate drop-downs or response schemas by calling another operation (for example, list projects so the user can pick one).</li>
+  <li><code>x-ms-trigger</code> - marks an operation as a trigger; <code>x-ms-notification-content</code> describes the webhook payload.</li>
+</ul>
+
+<h3 id="cc-auth">Authentication in custom connectors</h3>
+<h4>API key</h4>
+<p>On the Security tab choose <em>API Key</em>, set a parameter label (what users see), parameter name (for example <code>Ocp-Apim-Subscription-Key</code> or <code>x-api-key</code>) and location (header or query). Users enter the key when they create a connection. For bearer tokens entered as keys, users type <code>Bearer</code> followed by a space and the token.</p>
+<h4>OAuth 2.0 with Microsoft Entra ID</h4>
+<ol class="steps">
+  <li>Register (or use) an app registration for your API that exposes a scope, for example <code>api://contoso-facilities-api/Sites.Read</code>.</li>
+  <li>Register a second app for the connector (the client), add a client secret, and grant it delegated permission to the API scope.</li>
+  <li>In the connector Security tab choose OAuth 2.0, identity provider Microsoft Entra ID, enter the client ID, secret, tenant, resource URL or scope.</li>
+  <li>Save the connector, copy the generated <strong>redirect URL</strong> and add it to the client app registration's redirect URIs.</li>
+  <li>Create a connection; users sign in and the connector sends their token to your API, which validates it.</li>
+</ol>
+<h4>Basic</h4>
+<p>Users enter a user name and password per connection. Use only for legacy systems, always over HTTPS.</p>
+
+<h3 id="cc-policies">Policies and policy templates</h3>
+<p><strong>Policies</strong> change requests and responses at runtime without code. They are configured on the Definition tab under Policies, and run on the request, on the response, or on failure, for selected operations or all of them. Useful templates include:</p>
+<ul>
+  <li><strong>Set HTTP header</strong> - add or override a header, for example an API version header, with <code>override</code>, <code>skip</code> or <code>append</code> behaviour if the header exists. Values can use expressions such as <code>@connectionParameters('name', '')</code> or <code>@headers('name')</code>.</li>
+  <li><strong>Set host URL</strong> - change the host at runtime, for example to a tenant-specific URL stored in a connection parameter, which solves "each customer has a different API host".</li>
+  <li><strong>Route request</strong> - change the path or operation the request goes to.</li>
+  <li><strong>Set query string parameter</strong> and <strong>Set property</strong> - add values to the URL or body.</li>
+  <li><strong>Convert an array to an object</strong> and <strong>Convert an object to an array</strong> (preview) - reshape responses so they bind nicely in apps.</li>
+</ul>
+
+<h3 id="cc-code">Custom code (C# script)</h3>
+<p>When policies are not enough, the <strong>Code</strong> tab lets you write C# that runs in the connector runtime. When code is enabled for an operation, it takes precedence over the codeless definition for that operation. Rules from Microsoft Learn:</p>
+<ul>
+  <li>One script file per connector, at most 1 MB.</li>
+  <li>The class must be named <code>Script</code> and derive from <code>ScriptBase</code>, implementing <code>ExecuteAsync</code>.</li>
+  <li>The script must finish within <strong>2 minutes</strong> for newly created connectors (older connectors must be updated to get this timeout; older documentation mentions a 5 second limit).</li>
+  <li>.NET Standard 2.0, and only a listed set of namespaces (System.Net.Http, System.Text.RegularExpressions, Newtonsoft.Json, System.Xml.Linq and others).</li>
+  <li>Use <code>this.Context.SendAsync</code> to call the backend, not your own <code>HttpClient</code>.</li>
+  <li>Code cannot use the on-premises data gateway, and in VNet-linked environments <code>SendAsync</code> uses a public endpoint.</li>
+  <li>Data policies do not evaluate outbound calls made from custom code.</li>
+</ul>
+<pre><code class="language-csharp" data-lang="C#">public class Script : ScriptBase
+{
+    public override async Task&lt;HttpResponseMessage&gt; ExecuteAsync()
+    {
+        // Run custom logic only for this operation (operation ID from the definition)
+        if (this.Context.OperationId == "GetCurrentWeather")
+        {
+            return await this.HandleGetCurrentWeather().ConfigureAwait(false);
+        }
+
+        // Other operations: forward the request unchanged
+        return await this.Context.SendAsync(this.Context.Request, this.CancellationToken)
+                                 .ConfigureAwait(false);
+    }
+
+    private async Task&lt;HttpResponseMessage&gt; HandleGetCurrentWeather()
+    {
+        // Call the backend
+        HttpResponseMessage response = await this.Context
+            .SendAsync(this.Context.Request, this.CancellationToken)
+            .ConfigureAwait(false);
+
+        if (!response.IsSuccessStatusCode)
+        {
+            return response; // pass errors through
+        }
+
+        // Flatten the response and add a computed field for apps
+        var body = JObject.Parse(await response.Content.ReadAsStringAsync().ConfigureAwait(false));
+        var current = (JObject)body["current"];
+        double temp = (double)current["temperature_2m"];
+
+        var result = new JObject
+        {
+            ["time"] = current["time"],
+            ["temperatureC"] = temp,
+            ["temperatureF"] = Math.Round(temp * 9 / 5 + 32, 1),
+            ["windKmh"] = current["wind_speed_10m"],
+            ["isFreezing"] = temp &lt;= 0
+        };
+
+        response.Content = CreateJsonContent(result.ToString());
+        return response;
+    }
+}</code></pre>
+<p>If you reshape the response in code, also update the response schema in the definition so makers see the new fields.</p>
+
+<h3 id="cc-webhook">Webhook triggers</h3>
+<p>To add a push trigger, the API must support registering a webhook: an operation that accepts a callback URL and returns <strong>201 Created</strong> with a <code>Location</code> header pointing to the created subscription. Mark the operation with <code>"x-ms-trigger": "single"</code>, describe the incoming payload with <code>x-ms-notification-content</code>, and map the callback URL parameter in the trigger configuration. When the flow is deleted or the trigger changes, the platform calls DELETE on the URL from the <code>Location</code> header. Without that header the subscription cannot be cleaned up.</p>
+
+<h3 id="cc-testing">Testing</h3>
+<ul>
+  <li>Use the <strong>Test</strong> tab: create a connection, fill parameters, run <em>Test operation</em>, and read the request URL, headers and response. Fix schema mismatches here before makers find them.</li>
+  <li>After API key connectors are created, it can take a few minutes before the first test works.</li>
+  <li>Test the same calls in Postman or with <code>curl</code> to separate API problems from connector problems.</li>
+  <li>In a flow, the run history shows the raw inputs and outputs of each connector action.</li>
+  <li>When the API changes, update the connector, then in apps remove and re-add the connection so the new schema is picked up.</li>
+</ul>
+
+<h3 id="cc-sharing">Sharing</h3>
+<p>A custom connector created outside a solution belongs to its creator. Share it from the custom connectors list with users or groups ("Can use" or "Can edit"). Sharing the connector does not share any connection; each user creates their own (unless a canvas app implicitly shares an API key connection). Note the plan limits: in Power Apps and Power Automate the free plan allows one custom connector and no sharing, Office 365 and Dynamics 365 plans allow one, and the per user plan allows 50.</p>
+<p>The better approach for teams is to create the connector inside a <strong>solution</strong>, so it moves with the apps and flows that use it.</p>
+
+<h3 id="cc-certification">Certification</h3>
+<p>To make a connector available to every Power Platform customer, submit it for Microsoft certification (free):</p>
+<ul>
+  <li><strong>Verified publishers</strong> own the service and submit through Partner Center.</li>
+  <li><strong>Independent publishers</strong> do not own the service; they submit through the open-source GitHub repository after verifying credentials and having a connector proposal accepted.</li>
+  <li>Requirements include supported authentication (OAuth 2.0, API key, basic or anonymous), a support contact, and recommended 99.9% availability. Certified connectors are released as Premium.</li>
+  <li>Certification typically takes three to five business days, then deployment to all regions takes about 7 to 10 business days.</li>
+</ul>
+</section>
+
+<section id="cli">
+<h2>CLI tooling: paconn and pac connector</h2>
+<p>For source control and CI/CD, keep the connector as files: <code>apiDefinition.swagger.json</code>, <code>apiProperties.json</code> (connection parameters, brand colour, policy templates, script operations), an optional <code>icon.png</code> and an optional <code>script.csx</code>.</p>
+<h3 id="pac-connector">pac connector (Power Platform CLI)</h3>
+<p>The <code>pac connector</code> command group works with connectors stored in Dataverse (solution-aware connectors):</p>
+<pre><code class="language-powershell" data-lang="PowerShell"># Start a new connector project with Entra ID OAuth and a script file
+pac connector init --connection-template "OAuthAAD" --generate-script-file --generate-settings-file --outputDirectory ".\ContosoWeather"
+
+# Create the connector in the current environment and add it to a solution
+pac connector create --api-definition-file .\ContosoWeather\apiDefinition.json --api-properties-file .\ContosoWeather\apiProperties.json --script-file .\ContosoWeather\script.csx --solution-unique-name ContosoFacilities
+
+# List solution-aware connectors
+pac connector list --json
+
+# Download an existing connector for source control
+pac connector download --connector-id 00000000-0000-0000-0000-000000000000 --outputDirectory ".\ContosoWeather"
+
+# Update it after changes
+pac connector update --connector-id 00000000-0000-0000-0000-000000000000 --api-definition-file .\ContosoWeather\apiDefinition.json --api-properties-file .\ContosoWeather\apiProperties.json</code></pre>
+<p><code>--connection-template</code> accepts <code>NoAuth</code>, <code>BasicAuth</code>, <code>ApiKey</code>, <code>OAuthGeneric</code> and <code>OAuthAAD</code>. <code>pac connector list</code> shows only solution-aware connectors.</p>
+<h3 id="paconn">paconn</h3>
+<p><code>paconn</code> is the older Python-based CLI (installed with <code>pip install paconn</code>) that is still documented and used for certification work. It signs in with device code and supports <code>download</code>, <code>create</code>, <code>update</code> and <code>validate</code>.</p>
+<pre><code class="language-bash" data-lang="Bash">pip install paconn
+paconn login
+paconn validate --api-def apiDefinition.swagger.json
+paconn create --api-prop apiProperties.json --api-def apiDefinition.swagger.json --icon icon.png
+paconn update -c &lt;connector-id&gt; --api-prop apiProperties.json --api-def apiDefinition.swagger.json</code></pre>
+<div class="callout note"><strong>Note</strong><p>If <code>apiProperties.json</code> contains the <code>stackOwner</code> property (used for certification), you cannot update the connector with paconn. Keep one copy with <code>stackOwner</code> for certification and one without it for your own environments.</p></div>
+</section>
+
+<section id="using-connectors">
+<h2>Using custom connectors in apps and flows</h2>
+<h3 id="in-apps">In canvas apps</h3>
+<p>Add the connector from the data pane like any connector. Operations are called as <code>ConnectorName.OperationId(parameters)</code>. Results can be used directly or stored in variables and collections.</p>
+<pre><code class="language-plaintext" data-lang="Power Fx">// Button: get weather for the selected building
+Set(
+    varWeather,
+    ContosoWeather.GetCurrentWeather(
+        galSites.Selected.Latitude,
+        galSites.Selected.Longitude
+    )
+);
+
+// Label
+"Now: " &amp; Text(varWeather.current.temperature_2m, "0.0") &amp; " C, wind " &amp;
+Text(varWeather.current.wind_speed_10m, "0") &amp; " km/h"
+
+// Error handling
+IfError(
+    Set(varWeather, ContosoWeather.GetCurrentWeather(lat, lon)),
+    Notify("Weather service unavailable", NotificationType.Warning)
+)</code></pre>
+<p>Connector calls from apps are not delegable data sources (they are functions), so for large result sets design the API to filter and page on the server.</p>
+<h3 id="in-flows">In flows and agents</h3>
+<p>In the flow designer, custom connector actions appear under the <em>Custom</em> tab. In Copilot Studio, connector operations can be added to an agent as tools; good summaries and descriptions in the OpenAPI definition help the agent choose and fill them correctly.</p>
+
+<h3 id="solution-aware">Solution-aware custom connectors</h3>
+<p>Create custom connectors inside a solution (or add existing ones) so they are exported with your apps and flows. Important caveats:</p>
+<ul>
+  <li>Import the solution that contains the custom connector <strong>before</strong> (in a separate solution from) the connection references and flows that use it. Many teams keep connectors in a dedicated "Connectors" solution.</li>
+  <li>OAuth secrets are not exported. Supply them after import or through environment variables where supported.</li>
+  <li>After a copy-environment operation, connection references for custom connectors must be recreated.</li>
+  <li>Use environment variables for values that change per environment (such as the API host) together with policy templates like <em>Set host URL</em>.</li>
+</ul>
+</section>
+
+<section id="governance">
+<h2>Governance: data policies and connector classification</h2>
+<p>Administrators control connector use with <strong>data policies</strong> (historically called DLP policies) in the Power Platform admin center, at tenant or environment level.</p>
+<h3 id="classification">Business, Non-business and Blocked</h3>
+<ul>
+  <li>Connectors are placed in <strong>Business</strong>, <strong>Non-business</strong> or <strong>Blocked</strong> groups. An app or flow cannot combine connectors from Business and Non-business groups; Blocked connectors cannot be used at all.</li>
+  <li>New policies put all connectors in Non-business by default, and new connectors also land in the default group.</li>
+  <li>Some Microsoft connectors cannot be blocked (for example Dataverse, Approvals, Notifications, SharePoint, Teams, Planner and other Microsoft 365 standard connectors); they can only be Business or Non-business.</li>
+  <li><strong>Custom connectors</strong> are classified by name in environment-level policies, and by <strong>host URL pattern</strong> in tenant-level policies, using an ordered allow/deny list whose final <code>*</code> entry decides the default.</li>
+  <li><strong>Connector action control</strong> lets admins allow or block individual actions of a connector (for example allow reading but block deleting).</li>
+</ul>
+<h3 id="endpoint-filtering">Connector endpoint filtering (preview)</h3>
+<p>For connectors that can reach any endpoint, <strong>endpoint filtering</strong> restricts which hosts makers can call. It is a preview feature and supports HTTP, HTTP with Microsoft Entra ID, HTTP Webhook, SQL Server, Azure Blob Storage, SMTP, Browser Automation and UI Automation. Rules are an ordered list of Allow/Deny patterns ending with <code>*</code>:</p>
+<pre><code class="language-plaintext" data-lang="Rules">1. Allow  https://api.contoso.com/*
+2. Allow  https://graph.microsoft.com/v1.0/sites/*
+3. Deny   *</code></pre>
+<h3 id="acp">Advanced connector policies</h3>
+<p>Microsoft is introducing <strong>advanced connector policies (ACP)</strong>, a next-generation model with a strict allow list and default deny: every connector and action is blocked unless explicitly allowed. ACP works in managed and non-managed environments (in managed environments it can block even connectors that classic policies cannot block), adds design-time enforcement as it rolls out per portal, and currently covers certified connectors and MCP servers; custom and HTTP connectors are planned. Classic data policies and ACP can run in mixed mode, where the most restrictive result wins.</p>
+
+<h3 id="http-connector">The HTTP connectors and their governance</h3>
+<p>The <strong>HTTP</strong> action (premium) can call any URL with any method, headers and authentication. It is powerful for quick integrations and dangerous for governance, because it bypasses connector classification: a flow could read Business data and post it to any internet endpoint.</p>
+<ul>
+  <li>Classify HTTP, HTTP Webhook and "When an HTTP request is received" deliberately. Microsoft suggests Non-business or Blocked in shared environments, with dedicated environments for makers who need them. Child flows depend on HTTP-related connectors, so test the impact.</li>
+  <li>Use endpoint filtering to allow only approved hosts.</li>
+  <li>Prefer custom connectors for repeated integrations: they are reusable, typed, governable by URL pattern and easier to review.</li>
+  <li>The <strong>HTTP with Microsoft Entra ID (preauthorized)</strong> connector calls Microsoft Graph, SharePoint and other Entra ID protected endpoints with the user's delegated identity. It is premium, limited to 100 calls per connection per minute, cannot send binary content, and needs admin consent for additional scopes. Microsoft has released a newer version without preauthorization so admins can grant discrete consent.</li>
+</ul>
+
+<h3 id="graph-virtual">Microsoft Graph and virtual connectors</h3>
+<p>Many Microsoft 365 connectors (Office 365 Users, Outlook, Teams, OneDrive) are built on Microsoft Graph. When a Graph operation is missing, options in order of preference are: an existing connector action, the HTTP with Microsoft Entra ID connector, a custom connector using OAuth to Graph with only the scopes you need, or an API in Azure that calls Graph with app permissions.</p>
+<p>In Dataverse, <strong>virtual connectors</strong> (the virtual connector provider) let you create <em>virtual tables</em> over SQL Server, SharePoint lists and Excel through their connectors. The data stays in the source, but apps and flows treat it like a Dataverse table. This is a different feature from custom connectors, but it is often the right answer when users want external data inside a model-driven app.</p>
+</section>
+
+<section id="lab">
+<h2>Lab: Build a custom connector for a public REST API</h2>
+<div class="lab">
+  <div class="lab-head"><span class="badge">Lab</span><h4>Contoso Weather custom connector</h4><span class="time">60 min</span></div>
+  <p><strong>Goal:</strong> Wrap the public Open-Meteo forecast API (no API key needed for non-commercial use) in a solution-aware custom connector, test it, call it from a canvas app and a flow, and add a policy and custom code.</p>
+  <ol class="steps">
+    <li><strong>Try the API.</strong> Open <code>https://api.open-meteo.com/v1/forecast?latitude=52.52&amp;longitude=13.41&amp;current=temperature_2m,wind_speed_10m</code> in a browser and look at the JSON: a <code>current</code> object with <code>time</code>, <code>temperature_2m</code> and <code>wind_speed_10m</code>.</li>
+    <li><strong>Create a solution.</strong> In Power Apps create a solution <em>Contoso Facilities Connectors</em>. Select <em>New &gt; Automation &gt; Custom connector</em> (or create it from the Custom connectors page and add it to the solution).</li>
+    <li><strong>General tab.</strong> Name it <em>Contoso Weather</em>, upload an icon, set scheme HTTPS, host <code>api.open-meteo.com</code>, base URL <code>/v1</code>.</li>
+    <li><strong>Security tab.</strong> Choose <em>No authentication</em>.</li>
+    <li><strong>Definition tab - action.</strong> Create a new action: summary "Get current weather", operation ID <code>GetCurrentWeather</code>, visibility important. In Request choose <em>Import from sample</em>, verb GET, URL <code>https://api.open-meteo.com/v1/forecast?latitude=52.52&amp;longitude=13.41&amp;current=temperature_2m,wind_speed_10m</code>.</li>
+    <li><strong>Tidy the parameters.</strong> Edit <code>latitude</code> and <code>longitude</code>: type number, required, friendly summaries. Edit <code>current</code>: default <code>temperature_2m,wind_speed_10m</code>, required, visibility internal, so makers never see it.</li>
+    <li><strong>Response.</strong> Select <em>Add default response</em> and paste the sample JSON from step 1. Check that <code>current.temperature_2m</code> appears as a number.</li>
+    <li><strong>Swagger editor.</strong> Toggle the Swagger editor and add <code>x-ms-summary</code> values to the response properties as in the example on this page. Select <em>Create connector</em>.</li>
+    <li><strong>Test.</strong> On the Test tab create a new connection, enter coordinates for one of your offices, select <em>Test operation</em>, and confirm a 200 response.</li>
+    <li><strong>Add a policy.</strong> On the Definition tab add a <em>Set HTTP header</em> policy that sets <code>User-Agent</code> to <code>ContosoFacilities/1.0</code> on the request for all operations. Update and retest; check the request headers.</li>
+    <li><strong>Add code (optional).</strong> On the Code tab enable code, paste the C# script from this page, select the <code>GetCurrentWeather</code> operation, and update the response schema to the flattened shape (<code>temperatureC</code>, <code>temperatureF</code>, <code>windKmh</code>, <code>isFreezing</code>). Update and retest.</li>
+    <li><strong>Use it in a canvas app.</strong> Create a canvas app in the solution with a small collection of sites (name, latitude, longitude), a gallery, and a button that calls <code>ContosoWeather.GetCurrentWeather(...)</code> and shows the result.</li>
+    <li><strong>Use it in a flow.</strong> Create a scheduled flow that runs every morning, calls the connector for each site, and posts a Teams message when <code>isFreezing</code> is true ("Grit the car park at Site A").</li>
+    <li><strong>Export and inspect.</strong> Export the solution and look inside the zip for the connector definition files and the connection reference used by the flow.</li>
+  </ol>
+  <p><strong>Check your work:</strong> the connector appears in the solution, the test returns current weather, the app shows temperatures for each site, the flow run history shows the connector action with the custom User-Agent header, and the internal <code>current</code> parameter is never visible to makers.</p>
+</div>
+</section>
+
+<section id="best-practices">
+<h2>Best practices</h2>
+<div class="cards">
+  <div class="card"><h4>Do</h4><p>Create connectors, connection references and flows in solutions; keep connectors in their own solution and import it first.</p></div>
+  <div class="card"><h4>Do</h4><p>Write clear summaries, descriptions and x-ms-summary values; they power the designer experience and Copilot tool selection.</p></div>
+  <div class="card"><h4>Do</h4><p>Use Microsoft Entra ID OAuth for your own APIs, and least-privilege scopes for Graph.</p></div>
+  <div class="card"><h4>Do</h4><p>Run production gateways as clusters with at least two members and two admins, and keep them updated.</p></div>
+  <div class="card"><h4>Don't</h4><p>Don't embed shared API keys in implicitly shared connections without understanding that every app user acts as you.</p></div>
+  <div class="card"><h4>Don't</h4><p>Don't leave the HTTP connector unrestricted in shared environments.</p></div>
+  <div class="card"><h4>Don't</h4><p>Don't put heavy business logic in connector code; it has strict time and namespace limits. Use an API.</p></div>
+  <div class="card"><h4>Don't</h4><p>Don't change an operation's response schema without updating apps that use it.</p></div>
+</div>
+<h3 id="common-mistakes">Common mistakes</h3>
+<ul>
+  <li>Importing an OpenAPI 3.0 file and wondering why it fails (only 2.0 is supported).</li>
+  <li>Forgetting to add the connector's redirect URL to the OAuth app registration.</li>
+  <li>Using personal connections in production flows; when the person leaves, the flows break.</li>
+  <li>Building a premium solution for users with only Microsoft 365 licences.</li>
+  <li>Creating a webhook trigger whose API does not return a Location header, leaving orphaned subscriptions.</li>
+</ul>
+</section>
+
+<section id="interview">
+<h2>Interview questions</h2>
+<details class="qa"><summary><span class="lvl b">Basic</span> What is a connector?</summary><div><p>A wrapper around an API, described by an OpenAPI definition, that exposes typed actions and triggers to Power Apps, Power Automate, Copilot Studio and Logic Apps, handling authentication and the HTTP details.</p></div></details>
+<details class="qa"><summary><span class="lvl b">Basic</span> What is the difference between standard and premium connectors?</summary><div><p>Standard connectors can be used with the Power Platform rights in many Microsoft 365 licences. Premium connectors (SQL Server, HTTP, Dataverse outside Dataverse for Teams, all custom connectors, certified third-party connectors) require premium Power Apps or Power Automate licensing for every user of the app or the flow owner.</p></div></details>
+<details class="qa"><summary><span class="lvl b">Basic</span> What is the difference between a connection and a connection reference?</summary><div><p>A connection holds credentials for one connector and identity in an environment. A connection reference is a solution component that points to a connection, so solution flows can be imported to another environment and mapped to that environment's connections.</p></div></details>
+<details class="qa"><summary><span class="lvl b">Basic</span> Polling vs webhook triggers?</summary><div><p>Polling triggers check the API on a schedule for new data; webhook triggers register a callback with the service and are called when the event happens, giving lower latency and fewer calls.</p></div></details>
+<details class="qa"><summary><span class="lvl i">Intermediate</span> What authentication types do custom connectors support?</summary><div><p>No authentication, basic, API key, OAuth 2.0 (generic, Microsoft Entra ID and service-specific templates), and Windows authentication via the gateway. The client credentials grant is not supported, and API key is not supported over the gateway.</p></div></details>
+<details class="qa"><summary><span class="lvl i">Intermediate</span> What do you need to reach an on-premises SQL Server from a flow?</summary><div><p>An on-premises data gateway in standard mode (ideally a cluster), installed in the network with outbound access to Azure, in the same region as the environment, plus a SQL Server connection created with that gateway. SQL Server is a premium connector.</p></div></details>
+<details class="qa"><summary><span class="lvl i">Intermediate</span> Which OpenAPI version can you import?</summary><div><p>OpenAPI 2.0 (Swagger) only, under 1 MB. OpenAPI 3.0 must be converted. Postman Collection v2 is also supported.</p></div></details>
+<details class="qa"><summary><span class="lvl i">Intermediate</span> What are policy templates?</summary><div><p>Codeless runtime transformations configured on a custom connector, such as Set HTTP header, Set host URL, Route request, Set query string parameter and array/object conversions, applied on request, response or failure for chosen operations.</p></div></details>
+<details class="qa"><summary><span class="lvl i">Intermediate</span> What does x-ms-visibility do?</summary><div><p>It controls whether an operation or parameter is shown: important (always), advanced (under advanced options), internal (hidden; required internal parameters need a default) or none (default behaviour).</p></div></details>
+<details class="qa"><summary><span class="lvl a">Advanced</span> What are the limits of custom code in a connector?</summary><div><p>One C# script up to 1 MB, class Script deriving from ScriptBase with ExecuteAsync, .NET Standard 2.0 with a fixed namespace list, a 2 minute execution limit for new connectors, calls through Context.SendAsync, no gateway support, and outbound calls are not evaluated by data policies.</p></div></details>
+<details class="qa"><summary><span class="lvl a">Advanced</span> How do you build a webhook trigger in a custom connector?</summary><div><p>The API needs a subscribe operation that takes a callback URL and returns 201 with a Location header. Mark it with x-ms-trigger, describe the payload with x-ms-notification-content, map the callback parameter, and the platform will call DELETE on the Location URL when the flow is removed.</p></div></details>
+<details class="qa"><summary><span class="lvl a">Advanced</span> How do you move a custom connector through Dev, Test and Prod?</summary><div><p>Create it in a solution (usually a dedicated connectors solution), keep definition files in source control with pac connector download/update, import the connector solution before solutions with flows and connection references, re-enter OAuth secrets, and use environment variables plus Set host URL for per-environment hosts. Canvas apps must re-add the custom connector connection after import.</p></div></details>
+<details class="qa"><summary><span class="lvl a">Advanced</span> How do data policies treat custom connectors and the HTTP connector?</summary><div><p>Environment-level policies classify custom connectors by name; tenant-level policies by host URL patterns in an ordered allow/deny list. HTTP connectors are classified like others, and endpoint filtering (preview) restricts their target hosts. Advanced connector policies add a default-deny allow list model, with custom and HTTP coverage planned.</p></div></details>
+<details class="qa"><summary><span class="lvl s">Scenario</span> A flow intermittently fails with 429 errors from SharePoint. What do you do?</summary><div><p>The connection exceeds 600 calls per 60 seconds. Reduce calls (server-side filters, fewer Get item calls), lower Apply to each concurrency, batch updates, keep retry policies, and spread work over time.</p></div></details>
+<details class="qa"><summary><span class="lvl s">Scenario</span> Your API returns a different host per customer. How do you design the connector?</summary><div><p>Add a connection parameter for the customer host (or tenant name) and use the Set host URL policy template to route each request to it at runtime, so one connector serves all customers.</p></div></details>
+<details class="qa"><summary><span class="lvl s">Scenario</span> Security asks how to stop makers sending company data to random web APIs. What do you propose?</summary><div><p>Classify HTTP connectors as Non-business or Blocked in shared environments, enable endpoint filtering with an allow list, classify custom connectors by URL pattern at tenant level, provide approved custom connectors for common APIs, and evaluate advanced connector policies with managed environments.</p></div></details>
+</section>
+
+<section id="takeaways">
+<h2>Key takeaways</h2>
+<ul>
+  <li>Connectors expose APIs as actions and triggers; triggers are polling or webhook based.</li>
+  <li>Premium connectors (including every custom connector) require premium licences for app users and flow owners.</li>
+  <li>Connections hold credentials; connection references make solutions portable.</li>
+  <li>The on-premises data gateway uses outbound connections only; run it as a cluster in the environment's region.</li>
+  <li>Custom connectors come from OpenAPI 2.0, Postman collections or the blank wizard, and can use policies and limited C# code.</li>
+  <li>Keep connectors in solutions and source control with pac connector, and import them before dependent solutions.</li>
+  <li>Govern with data policies, URL-pattern classification, endpoint filtering for HTTP, and watch advanced connector policies as they roll out.</li>
+</ul>
+</section>
+
+<section id="references">
+<h2>References</h2>
+<ul class="refs">
+  <li><a href="https://learn.microsoft.com/en-us/connectors/connector-reference/" target="_blank" rel="noopener">Connector reference overview</a></li>
+  <li><a href="https://learn.microsoft.com/en-us/connectors/custom-connectors/" target="_blank" rel="noopener">Custom connectors overview</a></li>
+  <li><a href="https://learn.microsoft.com/en-us/connectors/custom-connectors/faq" target="_blank" rel="noopener">Custom connector frequently asked questions</a></li>
+  <li><a href="https://learn.microsoft.com/en-us/connectors/custom-connectors/define-openapi-definition" target="_blank" rel="noopener">Create a custom connector from an OpenAPI definition</a></li>
+  <li><a href="https://learn.microsoft.com/en-gb/connectors/custom-connectors/define-postman-collection" target="_blank" rel="noopener">Create a custom connector from a Postman collection</a></li>
+  <li><a href="https://learn.microsoft.com/en-us/connectors/custom-connectors/define-blank" target="_blank" rel="noopener">Create a custom connector from scratch</a></li>
+  <li><a href="https://learn.microsoft.com/en-us/connectors/custom-connectors/write-code" target="_blank" rel="noopener">Use custom code in a custom connector</a></li>
+  <li><a href="https://learn.microsoft.com/en-us/connectors/custom-connectors/policy-templates/setheader/setheader" target="_blank" rel="noopener">Policy template: Set HTTP Header</a></li>
+  <li><a href="https://learn.microsoft.com/en-us/connectors/custom-connectors/policy-templates/dynamichosturl/dynamichosturl" target="_blank" rel="noopener">Policy template: Set Host URL</a></li>
+  <li><a href="https://learn.microsoft.com/en-us/connectors/custom-connectors/policy-templates/convertarraytoobject/convertarraytoobject" target="_blank" rel="noopener">Policy template: Convert an array to an object (preview)</a></li>
+  <li><a href="https://learn.microsoft.com/en-us/connectors/custom-connectors/create-webhook-trigger" target="_blank" rel="noopener">Use a webhook as a trigger</a></li>
+  <li><a href="https://learn.microsoft.com/en-us/connectors/custom-connectors/paconn-cli" target="_blank" rel="noopener">Create a custom connector with the CLI (paconn)</a></li>
+  <li><a href="https://learn.microsoft.com/en-us/power-platform/developer/cli/reference/connector" target="_blank" rel="noopener">pac connector command group</a></li>
+  <li><a href="https://learn.microsoft.com/en-us/connectors/custom-connectors/submit-certification" target="_blank" rel="noopener">Get your connector certified</a></li>
+  <li><a href="https://learn.microsoft.com/en-us/power-apps/maker/data-platform/create-connection-reference" target="_blank" rel="noopener">Use a connection reference in a solution</a></li>
+  <li><a href="https://learn.microsoft.com/en-us/data-integration/gateway/service-gateway-onprem" target="_blank" rel="noopener">What is an on-premises data gateway?</a></li>
+  <li><a href="https://learn.microsoft.com/en-us/data-integration/gateway/service-gateway-install" target="_blank" rel="noopener">Install an on-premises data gateway</a></li>
+  <li><a href="https://learn.microsoft.com/en-us/power-automate/gateway-manage" target="_blank" rel="noopener">Manage on-premises data gateways in Power Automate</a></li>
+  <li><a href="https://learn.microsoft.com/en-us/power-platform/admin/dlp-connector-classification" target="_blank" rel="noopener">Connector classification</a></li>
+  <li><a href="https://learn.microsoft.com/en-us/power-platform/admin/connector-endpoint-filtering" target="_blank" rel="noopener">Connector endpoint filtering (preview)</a></li>
+  <li><a href="https://learn.microsoft.com/en-us/power-platform/admin/advanced-connector-policies" target="_blank" rel="noopener">Advanced connector policies</a></li>
+  <li><a href="https://learn.microsoft.com/en-us/connectors/webcontents/" target="_blank" rel="noopener">HTTP with Microsoft Entra ID (preauthorized)</a></li>
+  <li><a href="https://learn.microsoft.com/en-in/connectors/sharepoint/" target="_blank" rel="noopener">SharePoint connector reference</a></li>
+  <li><a href="https://learn.microsoft.com/en-us/connectors/office365/" target="_blank" rel="noopener">Office 365 Outlook connector reference</a></li>
+  <li><a href="https://learn.microsoft.com/en-us/power-apps/maker/data-platform/create-virtual-tables-using-connectors" target="_blank" rel="noopener">Create virtual tables using virtual connectors</a></li>
+  <li><a href="https://open-meteo.com/en/docs" target="_blank" rel="noopener">Open-Meteo forecast API documentation</a></li>
+</ul>
+</section>
+
+</div>
+<div class="finish reveal"><p>Finished this module?</p><button class="btn primary done-btn" data-slug="connectors"><span class="done-label">Mark as complete</span></button></div>
+<div class="pager"><a class="pager-prev" href="sharepoint-integration.html"><small>Previous</small><span>SharePoint End to End</span></a><a class="pager-next" href="power-pages.html"><small>Next</small><span>Power Pages</span></a></div>
+</article>
+<aside class="toc" aria-label="On this page"><div class="toc-inner"><div class="toc-title">On this page</div><a class="toc-h2" href="#overview">Overview</a><a class="toc-h2" href="#what-are-connectors">What connectors are</a><a class="toc-h3" href="#tiers">Standard and premium</a><a class="toc-h3" href="#publishers">Who publishes connectors</a><a class="toc-h3" href="#triggers">Triggers: polling vs webhook</a><a class="toc-h2" href="#connections">Connections and connection references</a><a class="toc-h3" href="#connections-basics">Connections</a><a class="toc-h3" href="#connection-references">Connection references</a><a class="toc-h2" href="#authentication">Authentication types</a><a class="toc-h2" href="#throttling">Throttling and limits</a><a class="toc-h2" href="#gateway">On-premises data gateway</a><a class="toc-h3" href="#gateway-types">Gateway types</a><a class="toc-h3" href="#gateway-install">Installing and configuring</a><a class="toc-h3" href="#gateway-clusters">Clusters and high availability</a><a class="toc-h3" href="#gateway-sources">Data sources and limits</a><a class="toc-h2" href="#custom-connectors">Custom connectors in depth</a><a class="toc-h3" href="#cc-lifecycle">Lifecycle</a><a class="toc-h3" href="#cc-create">Three ways to create one</a><a class="toc-h3" href="#cc-wizard">The wizard tabs</a><a class="toc-h3" href="#cc-openapi">OpenAPI extensions you will use</a><a class="toc-h3" href="#cc-auth">Authentication in custom connectors</a><a class="toc-h3" href="#cc-policies">Policies and policy templates</a><a class="toc-h3" href="#cc-code">Custom code (C# script)</a><a class="toc-h3" href="#cc-webhook">Webhook triggers</a><a class="toc-h3" href="#cc-testing">Testing</a><a class="toc-h3" href="#cc-sharing">Sharing</a><a class="toc-h3" href="#cc-certification">Certification</a><a class="toc-h2" href="#cli">CLI tooling: paconn and pac connector</a><a class="toc-h3" href="#pac-connector">pac connector (Power Platform CLI)</a><a class="toc-h3" href="#paconn">paconn</a><a class="toc-h2" href="#using-connectors">Using custom connectors in apps and flows</a><a class="toc-h3" href="#in-apps">In canvas apps</a><a class="toc-h3" href="#in-flows">In flows and agents</a><a class="toc-h3" href="#solution-aware">Solution-aware custom connectors</a><a class="toc-h2" href="#governance">Governance: data policies and connector classification</a><a class="toc-h3" href="#classification">Business, Non-business and Blocked</a><a class="toc-h3" href="#endpoint-filtering">Connector endpoint filtering (preview)</a><a class="toc-h3" href="#acp">Advanced connector policies</a><a class="toc-h3" href="#http-connector">The HTTP connectors and their governance</a><a class="toc-h3" href="#graph-virtual">Microsoft Graph and virtual connectors</a><a class="toc-h2" href="#lab">Lab: Build a custom connector for a public REST API</a><a class="toc-h2" href="#best-practices">Best practices</a><a class="toc-h3" href="#common-mistakes">Common mistakes</a><a class="toc-h2" href="#interview">Interview questions</a><a class="toc-h2" href="#takeaways">Key takeaways</a><a class="toc-h2" href="#references">References</a></div></aside>
+</main>
+</div>
+<script src="../assets/js/search-index.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/powershell.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/csharp.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/typescript.min.js"></script>
+<script src="../assets/js/app.js"></script>
+</body>
+</html>

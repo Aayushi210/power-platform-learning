@@ -1,0 +1,795 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Power Automate · Power Platform Path</title>
+<meta name="description" content="Automate business processes with cloud flows and desktop flows: triggers, actions, expressions, loops, data operations, error handling with scopes, approvals, Power Apps integration, the Dataverse connector, solution-aware flows, RPA basics, Copilot, monitoring and limits, with two hands-on labs.">
+<script>(function(){try{var t=localStorage.getItem('ppp-theme');if(!t){t=matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'}document.documentElement.dataset.theme=t}catch(e){}})();</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github.min.css" id="hl-light">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css" id="hl-dark" disabled>
+<link rel="stylesheet" href="../assets/css/style.css">
+</head>
+<body class="" data-prefix="../" data-page="power-automate">
+<div class="read-progress" id="readProgress"></div>
+<header class="topbar">
+  <button class="icon-btn menu-btn" id="menuBtn" aria-label="Open menu"><span></span><span></span><span></span></button>
+  <a class="brand" href="../index.html"><span class="logo" aria-hidden="true"><i></i><i></i><i></i><i></i></span>Power Platform Path</a>
+  <div class="search">
+    <input id="searchInput" type="search" placeholder="Search topics… ( / )" autocomplete="off" aria-label="Search">
+    <div class="search-results" id="searchResults" role="listbox"></div>
+  </div>
+  <a class="top-link" href="../roadmap.html">Roadmap</a>
+  <a class="top-link" href="../learn/interview.html">Interview</a>
+  <button class="icon-btn" id="themeBtn" aria-label="Toggle dark mode"><span class="sun">☀</span><span class="moon">☾</span></button>
+</header>
+<div class="shell">
+<nav class="sidebar" id="sidebar" aria-label="Course modules">
+<a class="side-link side-top" href="../roadmap.html">Roadmap &amp; progress</a>
+<div class="side-stage"><div class="side-stage-title">Stage 1 · Foundations</div>
+<a class="side-link" data-slug="intro" href="../learn/intro.html"><span class="tick" aria-hidden="true"></span><span class="side-text">What is Power Platform</span></a>
+<a class="side-link" data-slug="environments-admin" href="../learn/environments-admin.html"><span class="tick" aria-hidden="true"></span><span class="side-text">Environments &amp; Admin Center</span></a>
+<a class="side-link" data-slug="dataverse-basics" href="../learn/dataverse-basics.html"><span class="tick" aria-hidden="true"></span><span class="side-text">Dataverse Fundamentals</span></a>
+<a class="side-link" data-slug="canvas-apps" href="../learn/canvas-apps.html"><span class="tick" aria-hidden="true"></span><span class="side-text">Canvas Apps &amp; Power Fx</span></a>
+<a class="side-link" data-slug="model-driven-apps" href="../learn/model-driven-apps.html"><span class="tick" aria-hidden="true"></span><span class="side-text">Model-Driven Apps</span></a>
+<a class="side-link active" data-slug="power-automate" href="../learn/power-automate.html"><span class="tick" aria-hidden="true"></span><span class="side-text">Power Automate</span></a>
+<a class="side-link" data-slug="power-bi" href="../learn/power-bi.html"><span class="tick" aria-hidden="true"></span><span class="side-text">Power BI for Makers</span></a>
+</div>
+<div class="side-stage"><div class="side-stage-title">Stage 2 · Building real solutions</div>
+<a class="side-link" data-slug="customization" href="../learn/customization.html"><span class="tick" aria-hidden="true"></span><span class="side-text">Customization Deep Dive</span><span class="deep-dot" title="Deep dive"></span></a>
+<a class="side-link" data-slug="javascript-client-api" href="../learn/javascript-client-api.html"><span class="tick" aria-hidden="true"></span><span class="side-text">JavaScript &amp; Client API</span><span class="deep-dot" title="Deep dive"></span></a>
+<a class="side-link" data-slug="dataverse-deep-dive" href="../learn/dataverse-deep-dive.html"><span class="tick" aria-hidden="true"></span><span class="side-text">Dataverse End to End</span><span class="deep-dot" title="Deep dive"></span></a>
+<a class="side-link" data-slug="dataverse-apis" href="../learn/dataverse-apis.html"><span class="tick" aria-hidden="true"></span><span class="side-text">Dataverse APIs, FetchXML &amp; SDK</span><span class="deep-dot" title="Deep dive"></span></a>
+<a class="side-link" data-slug="sharepoint-integration" href="../learn/sharepoint-integration.html"><span class="tick" aria-hidden="true"></span><span class="side-text">SharePoint End to End</span><span class="deep-dot" title="Deep dive"></span></a>
+<a class="side-link" data-slug="connectors" href="../learn/connectors.html"><span class="tick" aria-hidden="true"></span><span class="side-text">Connectors &amp; Custom Connectors</span></a>
+<a class="side-link" data-slug="power-pages" href="../learn/power-pages.html"><span class="tick" aria-hidden="true"></span><span class="side-text">Power Pages</span></a>
+<a class="side-link" data-slug="copilot-ai" href="../learn/copilot-ai.html"><span class="tick" aria-hidden="true"></span><span class="side-text">Copilot Studio &amp; AI Builder</span></a>
+</div>
+<div class="side-stage"><div class="side-stage-title">Stage 3 · Pro developer</div>
+<a class="side-link" data-slug="plugins" href="../learn/plugins.html"><span class="tick" aria-hidden="true"></span><span class="side-text">Plugins (C#) Deep Dive</span><span class="deep-dot" title="Deep dive"></span></a>
+<a class="side-link" data-slug="custom-apis" href="../learn/custom-apis.html"><span class="tick" aria-hidden="true"></span><span class="side-text">Custom APIs, Webhooks &amp; Events</span></a>
+<a class="side-link" data-slug="pcf" href="../learn/pcf.html"><span class="tick" aria-hidden="true"></span><span class="side-text">PCF Controls Deep Dive</span><span class="deep-dot" title="Deep dive"></span></a>
+<a class="side-link" data-slug="alm" href="../learn/alm.html"><span class="tick" aria-hidden="true"></span><span class="side-text">Solutions &amp; ALM</span></a>
+<a class="side-link" data-slug="integration-azure" href="../learn/integration-azure.html"><span class="tick" aria-hidden="true"></span><span class="side-text">Integration &amp; Azure</span></a>
+<a class="side-link" data-slug="security-governance" href="../learn/security-governance.html"><span class="tick" aria-hidden="true"></span><span class="side-text">Security &amp; Governance</span></a>
+<a class="side-link" data-slug="performance-best-practices" href="../learn/performance-best-practices.html"><span class="tick" aria-hidden="true"></span><span class="side-text">Performance, Testing &amp; Troubleshooting</span></a>
+</div>
+<div class="side-stage"><div class="side-stage-title">Practice &amp; reference</div>
+<a class="side-link" data-slug="interview" href="../learn/interview.html"><span class="tick" aria-hidden="true"></span><span class="side-text">Interview Question Bank</span></a>
+<a class="side-link" data-slug="projects" href="../learn/projects.html"><span class="tick" aria-hidden="true"></span><span class="side-text">Hands-on Projects</span></a>
+<a class="side-link" data-slug="cheatsheets" href="../learn/cheatsheets.html"><span class="tick" aria-hidden="true"></span><span class="side-text">Cheat Sheets</span></a>
+</div>
+</nav>
+<div class="scrim" id="scrim"></div>
+<main class="content" id="content">
+<article class="article">
+<div class="crumbs"><a href="../roadmap.html">Stage 1 · Foundations</a></div>
+<header class="article-head reveal">
+  <div class="pills"><span class="pill lvl-beginner">Beginner</span><span class="pill">180 min read</span><span class="pill">~10 h with labs</span></div>
+  <h1>Power Automate</h1>
+  <p class="lead">Automate business processes with cloud flows and desktop flows: triggers, actions, expressions, loops, data operations, error handling with scopes, approvals, Power Apps integration, the Dataverse connector, solution-aware flows, RPA basics, Copilot, monitoring and limits, with two hands-on labs.</p>
+  <div class="head-actions"><button class="btn done-btn" data-slug="power-automate"><span class="done-label">Mark as complete</span></button></div>
+</header>
+<div class="prose">
+
+
+<section id="overview">
+<h2>Overview</h2>
+<p><strong>Power Automate</strong> is the automation service of the Power Platform. You build <strong>flows</strong>: a <strong>trigger</strong> (something happens) followed by <strong>actions</strong> (do these things). Flows connect more than a thousand services through connectors: Dataverse, SharePoint, Outlook, Teams, SQL Server, SAP, HTTP APIs and your own custom connectors. When there is no API, <strong>desktop flows</strong> automate the user interface of Windows and web applications (robotic process automation, RPA).</p>
+<p>Automation matters because the slow, error-prone parts of most business processes are hand-offs: copying data between systems, chasing approvals, sending reminders, producing reports. A well-built flow does that reliably, around the clock, with an audit trail of every run.</p>
+<p>We continue the <strong>Contoso Helpdesk</strong> scenario: tickets live in Dataverse (see the Canvas Apps and Model-Driven Apps pages). In this page you will automate access-request approvals, notify agents, call flows from the agent app, and build a scheduled, error-handled SLA report.</p>
+<p><strong>What you will learn</strong></p>
+<ul>
+  <li>The flow types and when to use each: automated, instant, scheduled, desktop, plus process mining and business process flows.</li>
+  <li>Triggers in depth, including the Dataverse trigger's filters and trigger conditions.</li>
+  <li>Actions, dynamic content and the workflow definition language expressions you will use every day.</li>
+  <li>Variables, conditions, switch, loops with concurrency, and data operations (Filter array, Select, Compose, Parse JSON).</li>
+  <li>Production-grade error handling: run after, the Scope try/catch/finally pattern, <code>result()</code> and retry policies.</li>
+  <li>Child flows, approvals, calling flows from Power Apps, Dataverse actions with OData and FetchXML, pagination and limits.</li>
+  <li>Solution-aware flows, connection references, ownership, desktop flow basics, Copilot, monitoring and request limits.</li>
+</ul>
+<p><strong>Prerequisites:</strong> access to make.powerautomate.com in an environment with Dataverse, the Helpdesk tables from earlier labs (or any table), and a Power Automate Premium or Power Apps Premium license for premium connectors such as Dataverse and HTTP. A Developer environment is ideal.</p>
+</section>
+
+<section id="flow-types">
+<h2>Types of flows</h2>
+<div class="table-wrap"><table>
+<thead><tr><th>Type</th><th>Starts when</th><th>Helpdesk example</th></tr></thead>
+<tbody>
+<tr><td><strong>Automated cloud flow</strong></td><td>An event happens in a connected system</td><td>A ticket row is created in Dataverse, so notify the category's team in Teams</td></tr>
+<tr><td><strong>Instant cloud flow</strong></td><td>A user starts it: a button, a Power Apps call, a selected item in SharePoint or a Dataverse row, Teams</td><td>"Escalate" button in the agent app</td></tr>
+<tr><td><strong>Scheduled cloud flow</strong></td><td>A recurrence: every hour, every weekday at 07:00</td><td>Daily overdue-ticket report</td></tr>
+<tr><td><strong>Desktop flow</strong></td><td>Called from a cloud flow or run from Power Automate for desktop</td><td>Enter resolved tickets into a legacy asset system that has no API</td></tr>
+<tr><td><strong>Business process flow</strong></td><td>A user works a Dataverse row in a model-driven app</td><td>Triage, Work, Resolve stages on the Ticket form</td></tr>
+<tr><td><strong>Process mining</strong></td><td>You load event logs from systems of record</td><td>Discover where tickets bounce between teams and how long each step takes</td></tr>
+</tbody></table></div>
+<p>Cloud flows run in Microsoft's cloud. Desktop flows run on a Windows machine (yours, a server, or a Microsoft-hosted machine). Business process flows are covered on the Model-Driven Apps and Customization pages. <strong>Process mining</strong> (and its sibling <strong>task mining</strong>, which records how users perform tasks on their desktops) extracts event data, visualises the real process map, finds root causes of delays and monitors KPIs, which tells you <em>what</em> is worth automating before you build flows.</p>
+<div class="callout note"><strong>Note</strong><p>You may also meet <strong>agent flows</strong>, built in Copilot Studio for agents. They use the same designer and connectors but are metered through Copilot Studio with Copilot Credits rather than Power Platform requests, and converting a cloud flow to an agent flow cannot be undone.</p></div>
+</section>
+
+<section id="anatomy">
+<h2>Anatomy of a cloud flow</h2>
+<div class="mermaid">
+flowchart TD
+  T["Trigger: When a row is added (Ticket)"] --> A1["Action: Get a row by ID (Category)"]
+  A1 --> C{"Condition: Priority is Critical?"}
+  C -- Yes --> A2["Post message in Teams channel"]
+  C -- No --> A3["Send email to assignee"]
+  A2 --> A4["Update a row: set Notified = Yes"]
+  A3 --> A4
+</div>
+<ul>
+  <li><strong>Trigger:</strong> exactly one per flow. It produces outputs (the new row, the email, the HTTP body).</li>
+  <li><strong>Actions:</strong> steps that run in order. Each action's outputs become <strong>dynamic content</strong> available to later actions.</li>
+  <li><strong>Control actions:</strong> Condition, Switch, Apply to each, Do until, Scope, Terminate.</li>
+  <li><strong>Connections:</strong> authenticated links to services. In solutions, flows use <strong>connection references</strong> so the connection can be swapped per environment.</li>
+</ul>
+<p>Under the hood a cloud flow is a JSON workflow definition (the same engine as Azure Logic Apps). You do not need to edit JSON, but knowing it exists explains expressions such as <code>body('Get_a_row_by_ID')</code>: action names become identifiers with spaces replaced by underscores.</p>
+<div class="callout tip"><strong>Tip</strong><p>Rename every action as soon as you add it ("Get category", "Post to Teams"). Expressions refer to action names, so renaming later breaks expressions and makes run history hard to read. A renamed action <em>Get category</em> is referenced as <code>body('Get_category')</code>.</p></div>
+<p>The modern designer (the new cloud flows designer) is the default experience and the only one with Copilot. The classic designer still exists for some flows. The concepts on this page apply to both; only some labels differ.</p>
+</section>
+
+<section id="triggers">
+<h2>Triggers in depth</h2>
+
+<h3 id="dataverse-trigger">Dataverse: When a row is added, modified or deleted</h3>
+<p>This is the workhorse trigger for Dataverse solutions. Its parameters:</p>
+<div class="table-wrap"><table>
+<thead><tr><th>Parameter</th><th>Meaning</th><th>Helpdesk value</th></tr></thead>
+<tbody>
+<tr><td>Change type</td><td>Added, Modified, Deleted, or combinations. Available in expressions as <code>triggerOutputs()?['body/SdkMessage']</code> (<code>Create</code>, <code>Update</code>, <code>Delete</code>).</td><td>Added or Modified</td></tr>
+<tr><td>Table name</td><td>The table to watch</td><td>Tickets</td></tr>
+<tr><td>Scope</td><td>Whose rows: User, Business Unit, Parent: Child business unit, Organization</td><td>Organization</td></tr>
+<tr><td>Select columns</td><td>Comma-separated logical names; on update, the flow runs only when one of these columns is in the update request (even if the value did not change). Not for lookups or virtual tables.</td><td><code>cr1_stage,cr1_priority</code></td></tr>
+<tr><td>Filter rows</td><td>An OData filter evaluated after the change; the flow runs only when it is true</td><td><code>cr1_priority eq 100000003</code></td></tr>
+<tr><td>Delay until</td><td>A UTC timestamp that delays the trigger (does not expire)</td><td>Rarely used</td></tr>
+<tr><td>Run as</td><td>Flow owner, Row owner, or Modifying user for Dataverse actions (needs the Act on Behalf of Another User privilege)</td><td>Modifying user, so audit shows who caused the change</td></tr>
+</tbody></table></div>
+<div class="callout warn"><strong>Watch out</strong><p>Never leave Select columns empty on a "Modified" trigger for a busy table. Every save of any column (including system updates) would start a run, consume requests and can cause loops when the flow itself updates the row. Also do not include columns that are always in update requests, such as the primary key. The owner needs privileges on the Callback Registration table for the trigger to register.</p></div>
+<p>Choice values in OData filters are the integer option values (custom choices typically start at a prefix such as 100000000). Check the values in the choice editor before writing filters.</p>
+
+<h3 id="trigger-conditions">Trigger conditions</h3>
+<p>Every trigger has <strong>Settings &gt; Trigger conditions</strong>: expressions that must all be true for a run to start. Unlike a Condition action, a failed trigger condition does not create a run at all, so it saves requests and keeps run history clean. Use them when the trigger has no built-in filter (SharePoint, Outlook) or for logic OData cannot express.</p>
+<pre><code class="language-plaintext" data-lang="Expression">// Only when the stage changed to Resolved (option value 100000003)
+@equals(triggerOutputs()?['body/cr1_stage'], 100000003)
+
+// SharePoint: only items whose Status column is "Submitted" and Title is not empty
+@and(
+  equals(triggerOutputs()?['body/Status/Value'], 'Submitted'),
+  not(empty(triggerOutputs()?['body/Title']))
+)
+
+// Outlook: ignore automatic replies
+@not(startsWith(triggerOutputs()?['body/subject'], 'Automatic reply'))
+
+// Ignore updates made by the flow's own service account (prevents loops)
+@not(equals(triggerOutputs()?['body/_modifiedby_value'], 'GUID-OF-SERVICE-USER'))</code></pre>
+<p>Several conditions in separate rows are combined with AND. For OR logic put <code>@or(...)</code> in one row.</p>
+
+<h3 id="sharepoint-triggers">SharePoint triggers</h3>
+<ul>
+  <li><strong>When an item is created</strong> and <strong>When an item is created or modified</strong>: polling triggers on a list. Pair with trigger conditions to avoid noise.</li>
+  <li><strong>When a file is created in a folder</strong> and <strong>When a file is created or modified (properties only)</strong> for libraries.</li>
+  <li><strong>For a selected item / file</strong>: instant trigger from the SharePoint list's Automate menu.</li>
+  <li>To know <em>which</em> column changed, use the <strong>Get changes for an item or a file (properties only)</strong> action with the trigger's window tokens, then check <code>body('Get_changes')?['ColumnHasChanged']?['Status']</code>.</li>
+</ul>
+
+<h3 id="outlook-triggers">Outlook triggers</h3>
+<p><strong>When a new email arrives (V3)</strong> with filters for folder, sender, subject and attachments, and <strong>When a new email arrives in a shared mailbox (V2)</strong>. Classic helpdesk pattern: email to <code>helpdesk@contoso.com</code> creates a ticket, attachments are saved as notes or files.</p>
+
+<h3 id="http-trigger">When an HTTP request is received</h3>
+<p>Turns a flow into a web endpoint. You define a JSON schema for the request body (use "Use sample payload to generate schema") and return data with the <strong>Response</strong> action. It is a premium trigger.</p>
+<pre><code class="language-json" data-lang="JSON">{
+  "type": "object",
+  "properties": {
+    "title":    { "type": "string" },
+    "priority": { "type": "integer" },
+    "reporter": { "type": "string" }
+  },
+  "required": [ "title", "reporter" ]
+}</code></pre>
+<div class="callout warn"><strong>Watch out</strong><p>The generated URL contains a signature: anyone with the URL can call the flow when it is open to anyone. Treat it as a secret, store it in Azure Key Vault or an environment variable of type secret, and where your tenant offers it, restrict who can trigger the flow to authenticated users in your tenant. For public integrations, put Azure API Management in front.</p></div>
+
+<h3 id="recurrence">Recurrence</h3>
+<p>Scheduled flows start with <strong>Recurrence</strong>: interval and frequency (Second, Minute, Hour, Day, Week, Month), optional <strong>time zone</strong> and <strong>start time</strong>, and for daily or weekly schedules "At these hours" and "At these minutes". Always set the time zone; otherwise the schedule is in UTC and daylight saving surprises you.</p>
+<pre><code class="language-json" data-lang="JSON">{
+  "recurrence": {
+    "frequency": "Week",
+    "interval": 1,
+    "timeZone": "India Standard Time",
+    "schedule": { "weekDays": [ "Monday", "Tuesday", "Wednesday", "Thursday", "Friday" ], "hours": [ "7" ], "minutes": [ 0 ] }
+  }
+}</code></pre>
+
+<h3 id="instant-triggers">Instant triggers</h3>
+<p><strong>Manually trigger a flow</strong> (button, with typed inputs), <strong>Power Apps (V2)</strong>, <strong>When a row is selected</strong> (Dataverse, runs from a model-driven grid or form command), <strong>For a selected message</strong> (Teams), and the triggers Copilot Studio agents use to call flows. Instant flows run in the context of the user who starts them unless you configure run-only connections.</p>
+</section>
+
+<section id="actions-dynamic-content">
+<h2>Actions and dynamic content</h2>
+<p>Add actions with the <strong>+</strong> button. For each input you can type static text, pick <strong>dynamic content</strong> (outputs of the trigger and earlier actions) or write an <strong>expression</strong> (fx). Dynamic content is just a friendly picker for expressions: selecting "Title" from the trigger inserts <code>triggerOutputs()?['body/cr1_title']</code> behind the scenes.</p>
+<ul>
+  <li>When you pick a field that belongs to an array (for example a column from List rows), the designer automatically wraps the action in <strong>Apply to each</strong>. Often that is what you want; sometimes you only wanted the first item, so use <code>first(...)</code> instead.</li>
+  <li>Use the action's <strong>Peek code</strong> (or code view) to see the exact JSON and expression.</li>
+  <li>Hovering over dynamic content shows the underlying expression, which is the quickest way to learn the syntax.</li>
+</ul>
+</section>
+
+<section id="expressions">
+<h2>Expressions in depth</h2>
+<p>Expressions use the <strong>workflow definition language</strong>. They start with <code>@</code> in JSON (<code>@{...}</code> when embedded in a string); in the designer's fx box you type them without the <code>@</code>. Functions are case-insensitive, string literals use single quotes, and the <code>?</code> operator safely navigates properties that may be missing (returns null instead of failing).</p>
+
+<h3 id="expr-referencing">Referencing data</h3>
+<div class="table-wrap"><table>
+<thead><tr><th>Function</th><th>Returns</th><th>Example</th></tr></thead>
+<tbody>
+<tr><td><code>triggerOutputs()</code></td><td>Whole trigger output (headers and body)</td><td><code>triggerOutputs()?['body/cr1_title']</code></td></tr>
+<tr><td><code>triggerBody()</code></td><td>Trigger body only</td><td><code>triggerBody()?['cr1_ticketid']</code></td></tr>
+<tr><td><code>body('Action')</code></td><td>Body of an action's output</td><td><code>body('Get_category')?['cr1_slahours']</code></td></tr>
+<tr><td><code>outputs('Action')</code></td><td>Full output (body, headers, status code); for Compose, the value</td><td><code>outputs('Compose_due_date')</code></td></tr>
+<tr><td><code>items('Loop')</code></td><td>Current item of an Apply to each</td><td><code>items('Apply_to_each_ticket')?['cr1_title']</code></td></tr>
+<tr><td><code>item()</code></td><td>Current item inside Filter array or Select</td><td><code>item()?['cr1_priority']</code></td></tr>
+<tr><td><code>variables('name')</code></td><td>A variable's value</td><td><code>variables('varOverdueCount')</code></td></tr>
+<tr><td><code>parameters('name')</code></td><td>An environment variable used in a solution flow</td><td><code>parameters('Helpdesk Teams Channel (cr1_HelpdeskChannel)')</code></td></tr>
+<tr><td><code>workflow()</code></td><td>Info about the flow and run</td><td><code>workflow()?['run']?['name']</code></td></tr>
+<tr><td><code>result('Scope')</code></td><td>Results of all actions in a scope</td><td>See error handling</td></tr>
+</tbody></table></div>
+
+<h3 id="expr-text">Text</h3>
+<pre><code class="language-plaintext" data-lang="Expression">concat('HD-', triggerBody()?['cr1_ticketnumber'], ': ', triggerBody()?['cr1_title'])
+toUpper(triggerBody()?['cr1_title'])
+replace(body('Get_email')?['subject'], 'RE: ', '')
+substring('HD-00042', 3, 5)                 // '00042'
+indexOf('printer jam', 'jam')               // 8
+contains(toLower(triggerBody()?['subject']), 'urgent')
+split('alice@contoso.com;bob@contoso.com', ';')   // array of two strings
+join(body('Select_emails'), ';')            // array back to text
+trim(triggerBody()?['cr1_title'])
+length(triggerBody()?['cr1_description'])
+guid()                                      // new GUID</code></pre>
+
+<h3 id="expr-dates">Dates and times</h3>
+<p>Flows run in UTC. Store UTC, convert only for display.</p>
+<pre><code class="language-plaintext" data-lang="Expression">utcNow()                                            // 2026-12-23T07:00:00.0000000Z
+utcNow('yyyy-MM-dd')                                // formatted now
+formatDateTime(triggerBody()?['createdon'], 'dd MMM yyyy HH:mm')
+addDays(utcNow(), 7)                                // also addHours, addMinutes, addSeconds
+addDays(utcNow(), -30, 'yyyy-MM-ddTHH:mm:ssZ')      // 30 days ago, OData friendly
+addHours(triggerBody()?['createdon'], body('Get_category')?['cr1_slahours'])
+convertTimeZone(utcNow(), 'UTC', 'India Standard Time', 'dd MMM yyyy hh:mm tt')
+startOfDay(utcNow()), startOfMonth(utcNow())
+dayOfWeek(utcNow())                                 // 0 = Sunday
+// Hours between two dates: ticks are 100-nanosecond units, 36,000,000,000 per hour
+div(sub(ticks(utcNow()), ticks(triggerBody()?['createdon'])), 36000000000)</code></pre>
+
+<h3 id="expr-logic">Logic, null handling and conversion</h3>
+<pre><code class="language-plaintext" data-lang="Expression">if(equals(triggerBody()?['cr1_priority'], 100000003), 'Critical', 'Normal')
+and(greater(variables('varCount'), 0), less(variables('varCount'), 100))
+or(empty(triggerBody()?['cr1_assignedto']), equals(triggerBody()?['cr1_stage'], 100000000))
+not(equals(body('Get_user')?['accountenabled'], true))
+coalesce(triggerBody()?['cr1_description'], triggerBody()?['cr1_title'], 'No details')
+empty(body('List_rows')?['value'])          // true for null, '', [] or {}
+int('42'), float('3.5'), string(42), bool('true')
+json('{"a":1}'), base64(...), base64ToString(...)
+first(body('List_rows')?['value'])?['cr1_title']
+last(split(triggerBody()?['email'], '@'))   // domain part
+length(body('List_rows')?['value'])         // row count
+union(variables('arrA'), variables('arrB')) // merge and de-duplicate arrays
+createArray('a', 'b'), range(1, 5)</code></pre>
+
+<h3 id="expr-run-link">A link to the current run</h3>
+<p>Include this in failure notifications so whoever is on call can jump straight to the failed run.</p>
+<pre><code class="language-plaintext" data-lang="Expression">concat('https://make.powerautomate.com/environments/',
+       workflow()?['tags']?['environmentName'],
+       '/flows/', workflow()?['name'],
+       '/runs/', workflow()?['run']?['name'])</code></pre>
+<div class="callout tip"><strong>Tip</strong><p>Prefer a <strong>Compose</strong> action to hold an intermediate expression ("Compose due date"). It shows the computed value in run history, which makes debugging far easier than one huge nested expression.</p></div>
+</section>
+
+<section id="variables">
+<h2>Variables</h2>
+<p>Variables must be declared with <strong>Initialize variable</strong> at the top level of the flow (not inside loops or scopes). Types: Boolean, Integer, Float, String, Array, Object. Change them with <strong>Set variable</strong>, <strong>Increment variable</strong>, <strong>Decrement variable</strong>, <strong>Append to string variable</strong> and <strong>Append to array variable</strong>. A flow can have up to 250 variables.</p>
+<pre><code class="language-plaintext" data-lang="Pattern">Initialize variable  varOverdueCount  Integer  0
+Initialize variable  varFailures      Array    []
+Apply to each ticket
+    Increment variable varOverdueCount by 1
+    ... on failure: Append to array variable varFailures  { "ticket": "...", "error": "..." }</code></pre>
+<div class="callout warn"><strong>Watch out</strong><p>Variables are shared across parallel iterations of Apply to each. If you turn on loop concurrency and set or append to a variable inside the loop, iterations race each other and results are unpredictable. Either keep the loop sequential, or avoid variables by using <strong>Select</strong>, <strong>Filter array</strong> and <strong>Compose</strong> on whole arrays.</p></div>
+</section>
+
+<section id="conditions-switch">
+<h2>Conditions and Switch</h2>
+<p>A <strong>Condition</strong> evaluates one or more rows combined with AND or OR (groups allow nesting) and runs the <em>True</em> or <em>False</em> branch. A <strong>Switch</strong> compares one value against cases, with a Default case, and is cleaner than nested conditions when you branch on a choice value.</p>
+<pre><code class="language-plaintext" data-lang="Pattern">Switch on: triggerBody()?['cr1_priority']
+  Case 100000003 (Critical): Post to Teams channel "Major incidents" + text on-call phone
+  Case 100000002 (High):     Post to Teams channel "Helpdesk"
+  Default:                   Send email to assignee</code></pre>
+<p>In conditions, compare like with like: a number column against a number (<code>100000003</code>, not <code>'100000003'</code>), and booleans against the expression <code>true</code>, not the text "true". Use <code>empty()</code> rather than comparing to an empty string for robust null checks.</p>
+</section>
+
+<section id="loops">
+<h2>Loops: Apply to each and Do until</h2>
+<h3 id="apply-to-each">Apply to each and concurrency</h3>
+<p><strong>Apply to each</strong> runs its actions once per item of an array. By default iterations run <strong>sequentially</strong>. In the loop's <strong>Settings</strong>, turn on <strong>Concurrency control</strong> and set the degree of parallelism (1 to 50) to run iterations in parallel. Current platform limits: up to 5,000 items for the Low performance profile and 100,000 for other profiles.</p>
+<ul>
+  <li>Parallel loops are much faster for independent work (send 200 emails, update 200 rows).</li>
+  <li>Every action inside a loop counts against your request limits once per item. A loop over 5,000 rows with four actions is 20,000 actions.</li>
+  <li>Avoid nested loops over large arrays; reshape data with Select or a better query instead.</li>
+</ul>
+<h3 id="do-until">Do until</h3>
+<p><strong>Do until</strong> repeats until a condition is true or a limit is hit. Its default limits are 60 iterations (configurable up to 5,000) and a timeout (an ISO 8601 duration such as <code>PT1H</code>). Typical uses: poll an external job until it reports "Completed", or page through results manually with a skip token.</p>
+<pre><code class="language-plaintext" data-lang="Pattern">Initialize variable varStatus String "Running"
+Do until  equals(variables('varStatus'), 'Completed')   (Count 30, Timeout PT30M)
+    Delay 1 minute
+    HTTP GET https://api.contoso.com/jobs/@{variables('varJobId')}
+    Set variable varStatus = body('HTTP_get_job')?['status']</code></pre>
+<div class="callout tip"><strong>Tip</strong><p>Always put a Delay inside polling loops and set a sensible count and timeout. A Do until with no delay burns through requests in seconds.</p></div>
+</section>
+
+<section id="data-operations">
+<h2>Data operations: Filter array, Select, Compose, Parse JSON</h2>
+<p>The Data Operations actions reshape arrays and objects without loops. They are fast, cheap (one action each) and the key to clean flows.</p>
+<h3 id="compose">Compose</h3>
+<p>Holds any value or expression and outputs it. Use it for intermediate results, debugging and building JSON objects.</p>
+<h3 id="filter-array">Filter array</h3>
+<pre><code class="language-plaintext" data-lang="Expression">From:   body('List_open_tickets')?['value']
+Filter: @greater(item()?['cr1_hoursopen'], 48)       // advanced mode expression
+// result: body('Filter_array') is an array of matching rows</code></pre>
+<h3 id="select">Select</h3>
+<p>Maps every item to a new shape, like <code>map</code> in programming. Perfect before <strong>Create HTML table</strong> or <strong>Create CSV table</strong>.</p>
+<pre><code class="language-json" data-lang="Select map">{
+  "Ticket":   "@{item()?['cr1_ticketnumber']}",
+  "Title":    "@{item()?['cr1_title']}",
+  "Priority": "@{item()?['cr1_priority@OData.Community.Display.V1.FormattedValue']}",
+  "Due":      "@{formatDateTime(item()?['cr1_duedate'], 'dd MMM HH:mm')}"
+}</code></pre>
+<p>Dataverse returns formatted values (choice labels, lookup names, formatted dates) in annotation properties such as <code>cr1_priority@OData.Community.Display.V1.FormattedValue</code>, and lookups as <code>_cr1_category_value</code>. Use them instead of extra Get calls.</p>
+<p>Select in text mode can output a simple array of strings, for example all assignee emails, which you then <code>join()</code> with semicolons for an email To field.</p>
+<h3 id="parse-json">Parse JSON</h3>
+<p>Gives typed dynamic content for JSON from HTTP calls, Compose outputs or string columns. Generate the schema from a sample payload, then make it tolerant of nulls.</p>
+<pre><code class="language-json" data-lang="JSON">{
+  "type": "object",
+  "properties": {
+    "ticketId": { "type": "string" },
+    "assignee": { "type": [ "string", "null" ] },
+    "tags":     { "type": "array", "items": { "type": "string" } }
+  },
+  "required": [ "ticketId" ]
+}</code></pre>
+<div class="callout warn"><strong>Watch out</strong><p>Parse JSON fails the run when the data does not match the schema, for example a property that is sometimes null but declared as <code>"string"</code>. Allow null types and keep the <code>required</code> list to properties that are truly always present.</p></div>
+</section>
+
+<section id="error-handling">
+<h2>Error handling</h2>
+<p>By default, when an action fails, the actions after it are skipped and the run is marked Failed. Production flows need to decide what happens instead: retry, log, notify, compensate, and finish with a clear status.</p>
+<h3 id="run-after">Configure run after</h3>
+<p>Every action has <strong>run after</strong> settings for its predecessor: <em>is successful</em>, <em>has failed</em>, <em>is skipped</em>, <em>has timed out</em>. Ticking "has failed" on a notification action makes it run only when the previous step failed.</p>
+<h3 id="try-catch-finally">The Scope try / catch / finally pattern</h3>
+<div class="mermaid">
+flowchart TD
+  T["Trigger"] --> TRY["Scope: Try (main logic)"]
+  TRY -- "is successful" --> FIN["Scope: Finally (log run)"]
+  TRY -- "has failed or has timed out" --> CATCH["Scope: Catch (collect errors, notify)"]
+  CATCH --> FIN
+  FIN --> END["Terminate: Succeeded or Failed"]
+</div>
+<ol class="steps">
+  <li><strong>Try:</strong> a Scope containing the real work.</li>
+  <li><strong>Catch:</strong> a Scope whose run after is set to <em>has failed</em> and <em>has timed out</em> for Try. It reads the failures with <code>result()</code> and alerts.</li>
+  <li><strong>Finally:</strong> a Scope whose run after is set to all four states for Catch (and therefore runs in every case). It logs the run.</li>
+  <li><strong>Terminate:</strong> optionally end with Terminate set to Failed in the Catch path, so run history still shows failure instead of a misleading green "Succeeded".</li>
+</ol>
+<pre><code class="language-plaintext" data-lang="Expression">// In Catch: Filter array over the Try scope's action results
+From:   result('Try')
+Filter: @equals(item()?['status'], 'Failed')
+
+// Compose a readable error message from the first failure
+concat('Action ', first(body('Filter_failed_actions'))?['name'],
+       ' failed: ', first(body('Filter_failed_actions'))?['error']?['message'])
+
+// Some actions put the detail in outputs.body.error.message instead
+coalesce(first(body('Filter_failed_actions'))?['error']?['message'],
+         first(body('Filter_failed_actions'))?['outputs']?['body']?['error']?['message'],
+         'Unknown error')</code></pre>
+<p><code>result()</code> only returns the actions directly inside the scope (not inside nested loops or scopes). If the failure happened deep inside a loop, apply the same filter to the inner scope or loop name.</p>
+<h3 id="retry-policies">Retry policies</h3>
+<p>Connector actions automatically retry transient failures (HTTP 408, 429 and 5xx). In an action's <strong>Settings &gt; Networking</strong> you can change the <strong>retry policy</strong>:</p>
+<div class="table-wrap"><table>
+<thead><tr><th>Policy</th><th>Behaviour</th></tr></thead>
+<tbody>
+<tr><td>Default</td><td>Exponential back-off. Per current Microsoft limits: up to 12 retries over about an hour for Medium and High profiles, up to 2 retries for Low.</td></tr>
+<tr><td>None</td><td>No retries; fail immediately (use when the caller handles retries or an action is not idempotent).</td></tr>
+<tr><td>Exponential interval</td><td>You set count, interval, minimum and maximum interval.</td></tr>
+<tr><td>Fixed interval</td><td>Retry a set number of times at a fixed interval.</td></tr>
+</tbody></table></div>
+<p>Custom policies allow up to 90 retries with delays between 5 seconds and 1 day. Be careful retrying non-idempotent actions such as "Create a row" or "Send an email": a timeout after the server already succeeded produces duplicates.</p>
+</section>
+
+<section id="child-flows">
+<h2>Child flows</h2>
+<p>A <strong>child flow</strong> is a reusable flow called by other flows with the <strong>Run a Child Flow</strong> action. Use them to share logic (create a ticket with all defaults, write to a log table, call an external API with token handling) and to keep parent flows under the action and nesting limits.</p>
+<ul>
+  <li>Both parent and child must be <strong>solution-aware</strong> (in a solution).</li>
+  <li>The child uses an instant trigger such as <strong>Manually trigger a flow</strong> with typed inputs, and ends with <strong>Respond to a Power App or flow</strong> to return outputs.</li>
+  <li>The child's connections must be embedded connections (connection references), not "provided by run-only user".</li>
+  <li>The parent waits for the response, so keep children quick or return early and continue asynchronously.</li>
+</ul>
+<pre><code class="language-plaintext" data-lang="Pattern">Child: "Helpdesk - Write log"
+  Trigger: Manually trigger a flow  (inputs: FlowName text, RunId text, Status text, Message text)
+  Add a new row  (table: Flow Logs)
+  Respond to a Power App or flow  (output: logId)
+
+Parent:
+  Run a Child Flow  "Helpdesk - Write log"
+     FlowName = workflow()?['tags']?['flowDisplayName']
+     RunId    = workflow()?['run']?['name']
+     Status   = 'Failed'
+     Message  = outputs('Compose_error_message')</code></pre>
+</section>
+
+<section id="approvals">
+<h2>Approvals</h2>
+<p>The Approvals connector sends approval requests that people answer in <strong>Outlook</strong> (actionable email), <strong>Microsoft Teams</strong> (adaptive card, and the Approvals app in Teams) or the Power Automate <strong>action center</strong>. Approval data is stored in Dataverse; in a non-default environment the Approvals solution is provisioned the first time an approval flow runs (the first runner needs an administrator role in that environment).</p>
+<div class="table-wrap"><table>
+<thead><tr><th>Approval type</th><th>Behaviour</th></tr></thead>
+<tbody>
+<tr><td>Approve/Reject - Everyone must approve</td><td>All assigned approvers must approve; a single rejection completes it as rejected.</td></tr>
+<tr><td>Approve/Reject - First to respond</td><td>The first approver's response decides.</td></tr>
+<tr><td>Custom Responses - Wait for all responses</td><td>You define options ("Approve", "Approve with conditions", "Reject"); everyone responds.</td></tr>
+<tr><td>Custom Responses - Wait for one response</td><td>You define options; the first response completes it.</td></tr>
+<tr><td>Sequential approval</td><td>Approvers respond one after another in order.</td></tr>
+</tbody></table></div>
+<h3 id="approval-actions">Approval actions</h3>
+<ul>
+  <li><strong>Start and wait for an approval:</strong> creates the request and pauses the run until it completes. Simplest choice.</li>
+  <li><strong>Create an approval</strong> plus <strong>Wait for an approval:</strong> split creation from waiting, so you can store the approval ID, post a custom Teams card or send reminders in a parallel branch before waiting.</li>
+</ul>
+<p>Outputs include <code>outcome</code> (for example "Approve" or your custom response text) and <code>responses</code> (an array with each approver's email, response, comments and date). Use them in a Condition: <code>outputs('Start_and_wait_for_an_approval')?['body/outcome']</code> equals <code>Approve</code>.</p>
+<h3 id="approval-patterns">Patterns</h3>
+<ul>
+  <li><strong>Parallel approvals:</strong> add parallel branches, each with its own approval (for example Security and Line manager), then a condition after both.</li>
+  <li><strong>Multi-stage:</strong> sequential approvals of different types (manager, then finance if amount over a threshold).</li>
+  <li><strong>Reminders and timeouts:</strong> in the approval action's settings set a timeout (ISO duration such as <code>P3D</code>); configure the next action's run after to "has timed out" to escalate. Remember that a flow run can wait at most 30 days.</li>
+  <li><strong>Dynamic approvers:</strong> get the manager with Office 365 Users "Get manager (V2)", or read approvers from a Dataverse configuration table.</li>
+</ul>
+</section>
+
+<section id="power-apps-integration">
+<h2>Calling flows from Power Apps</h2>
+<ol class="steps">
+  <li>Create an instant flow with the <strong>Power Apps (V2)</strong> trigger. Add inputs with types: Text, Yes/No, File, Email, Number, Date. Inputs can be marked optional.</li>
+  <li>Do the work (update Dataverse, call an API, generate a document).</li>
+  <li>End with <strong>Respond to a Power App or flow</strong> and add outputs (Text, Yes/No, File, Email, Number, Date).</li>
+  <li>In the canvas app, add the flow from the Power Automate pane and call it with <code>.Run()</code>.</li>
+</ol>
+<pre><code class="language-plaintext" data-lang="Power Fx">Set( gblResult, HelpdeskEscalateTicket.Run( Text( galTickets.Selected.Ticket ), txtReason.Value ) );
+If( gblResult.success = "true",
+    Notify( "Escalated to " &amp; gblResult.escalatedto, NotificationType.Success ),
+    Notify( gblResult.message, NotificationType.Error ) )</code></pre>
+<p>Output names become lower-case properties of the returned record. The app waits for the response, so app-called flows should finish in seconds. Model-driven apps call flows through the Dataverse <strong>When a row is selected</strong> trigger (from the Flow menu) or through commands, and custom pages call them exactly like canvas apps.</p>
+<div class="callout note"><strong>Note</strong><p>Connections in an instant flow default to the person who runs it. For actions that should run with a service identity (for example writing to a restricted table), use a child flow with embedded connections or configure run-only users with "Use this connection" rather than "Provided by run-only user".</p></div>
+</section>
+
+<section id="dataverse-connector">
+<h2>Working with the Dataverse connector</h2>
+<p>The <strong>Microsoft Dataverse</strong> connector (the current one, not the deprecated legacy connector) offers actions including <strong>Add a new row</strong>, <strong>Update a row</strong>, <strong>Get a row by ID</strong>, <strong>List rows</strong>, <strong>Delete a row</strong>, <strong>Relate rows</strong>, <strong>Unrelate rows</strong>, <strong>Perform a bound action</strong>, <strong>Perform an unbound action</strong>, <strong>Upload a file or an image</strong>, and <strong>Search rows</strong> (Dataverse search).</p>
+<h3 id="list-rows">List rows</h3>
+<div class="table-wrap"><table>
+<thead><tr><th>Parameter</th><th>Example</th></tr></thead>
+<tbody>
+<tr><td>Select columns</td><td><code>cr1_title,cr1_ticketnumber,cr1_priority,cr1_duedate,_cr1_category_value</code></td></tr>
+<tr><td>Filter rows (OData)</td><td><code>cr1_stage ne 100000003 and cr1_duedate lt @{utcNow()}</code></td></tr>
+<tr><td>Sort by</td><td><code>cr1_duedate asc</code></td></tr>
+<tr><td>Expand query</td><td><code>cr1_category($select=cr1_name,cr1_slahours)</code></td></tr>
+<tr><td>Row count</td><td><code>50</code></td></tr>
+<tr><td>Fetch XML query</td><td>For joins, aggregates in other actions, and complex conditions</td></tr>
+<tr><td>Skip token</td><td>For manual paging with <code>@odata.nextLink</code></td></tr>
+<tr><td>Partition ID</td><td>For elastic tables</td></tr>
+</tbody></table></div>
+<p>Always set <strong>Select columns</strong>; without it every column comes back, which is slow and heavy. Filter expressions must not include <code>$filter=</code>, and characters such as <code>&amp;</code>, <code>#</code> and <code>+</code> in values must be URL-encoded. Common OData operators: <code>eq</code>, <code>ne</code>, <code>gt</code>, <code>ge</code>, <code>lt</code>, <code>le</code>, <code>and</code>, <code>or</code>, <code>not</code>, <code>contains(col,'x')</code>, <code>startswith(col,'x')</code>, <code>endswith(col,'x')</code>, and null checks <code>col eq null</code>.</p>
+<pre><code class="language-xml" data-lang="FetchXML">&lt;fetch top="50"&gt;
+  &lt;entity name="cr1_ticket"&gt;
+    &lt;attribute name="cr1_title" /&gt;
+    &lt;attribute name="cr1_ticketnumber" /&gt;
+    &lt;attribute name="cr1_duedate" /&gt;
+    &lt;filter type="and"&gt;
+      &lt;condition attribute="cr1_stage" operator="ne" value="100000003" /&gt;
+      &lt;condition attribute="cr1_duedate" operator="lt" value="@{utcNow()}" /&gt;
+    &lt;/filter&gt;
+    &lt;link-entity name="cr1_category" from="cr1_categoryid" to="cr1_category" alias="cat"&gt;
+      &lt;attribute name="cr1_name" /&gt;
+      &lt;filter&gt;
+        &lt;condition attribute="cr1_name" operator="eq" value="Access" /&gt;
+      &lt;/filter&gt;
+    &lt;/link-entity&gt;
+  &lt;/entity&gt;
+&lt;/fetch&gt;</code></pre>
+<p>Values from linked tables come back with the alias prefix, for example <code>item()?['cat.cr1_name']</code>. Build and test FetchXML in a model-driven view's advanced filter or a tool such as FetchXML Builder before pasting it into the flow.</p>
+<h3 id="pagination">Pagination and limits</h3>
+<ul>
+  <li>List rows returns up to <strong>5,000 rows</strong> per page by default.</li>
+  <li>Turn on <strong>Settings &gt; Networking &gt; Pagination</strong> and set a <strong>threshold</strong> to get more, up to 100,000 rows (rounded up to the page size). With pagination on, <code>@odata.nextLink</code> is not returned.</li>
+  <li>The pagination setting does <strong>not</strong> work with FetchXML; page FetchXML yourself with the paging cookie or skip token.</li>
+  <li>SharePoint <strong>Get items</strong> returns 100 items by default; use Top Count, Filter Query and pagination for more.</li>
+  <li>Paginated items are capped at 5,000 for the Low performance profile and 100,000 for others. Every page counts as an action.</li>
+</ul>
+<h3 id="update-lookups">Setting lookups and choices</h3>
+<p>In Add or Update a row, set a lookup with the entity set name and GUID: <code>cr1_categories(2f1c...-...)</code>. The designer usually shows a friendly field, but under the hood it is this OData binding. Choice columns take the integer value. To clear a lookup, use the Unrelate rows action or set it to null where supported.</p>
+</section>
+
+<section id="solutions-alm">
+<h2>Solution-aware flows and connection references</h2>
+<p>Create production flows <strong>inside solutions</strong>. Solution-aware flows get:</p>
+<ul>
+  <li><strong>Connection references:</strong> a solution component that points to a connection. Flows use the reference, and when you import the solution into Test or Production you map each reference to a connection there. No editing flows after deployment.</li>
+  <li><strong>Environment variables:</strong> configuration values (Teams channel ID, SharePoint site URL, approver email, API base URL, secrets from Azure Key Vault) that differ per environment.</li>
+  <li><strong>Child flows</strong> and <strong>flow groups</strong> for capacity, both of which require solution-aware flows.</li>
+  <li><strong>ALM:</strong> export as managed, deploy with pipelines in Power Platform, or PAC CLI with Azure DevOps or GitHub (see the ALM page).</li>
+</ul>
+<div class="callout tip"><strong>Tip</strong><p>Create one connection reference per connector per "identity" (for example <em>Dataverse - Helpdesk Service</em> and <em>Outlook - Helpdesk Mailbox</em>) and reuse them across all flows in the solution. Activating flows after import is much easier when 20 flows share 3 references.</p></div>
+<h3 id="ownership">Flow ownership and service accounts</h3>
+<p>A flow owned by a person stops working when that person leaves and their account is disabled, or when their password-based connections expire. For business-critical flows:</p>
+<ul>
+  <li>Keep flows in solutions and add <strong>co-owners</strong> (an Entra security group is ideal).</li>
+  <li>Use a dedicated, licensed <strong>service account</strong> (or, for supported scenarios, a service principal application user) to own the flows and their connections, so runs do not depend on an individual.</li>
+  <li>Make sure the owning identity has the right license: Power Automate Premium, or a Process license assigned to the flow for high-volume, unattended or shared automations.</li>
+  <li>Use <strong>Run as</strong> on the Dataverse trigger (Modifying user) when audit must show the real user.</li>
+</ul>
+</section>
+
+<section id="desktop-flows">
+<h2>Desktop flows and RPA basics</h2>
+<p><strong>Desktop flows</strong> are built in <strong>Power Automate for desktop</strong> on Windows. They automate UI interactions (click, type, read screen elements), files and folders, Excel, browsers, SAP GUI, terminal emulators and scripts. Microsoft also provides Copilot features for desktop flows such as recording with Copilot and natural language to script, several labelled preview.</p>
+<h3 id="attended-unattended">Attended vs unattended</h3>
+<div class="table-wrap"><table>
+<thead><tr><th></th><th>Attended</th><th>Unattended</th></tr></thead>
+<tbody>
+<tr><td>Who is present</td><td>A user is signed in and watching</td><td>Nobody; the machine has no active user session</td></tr>
+<tr><td>Session</td><td>Runs in the existing signed-in session</td><td>Power Automate signs in over RDP with the desktop flow connection's credentials, runs with the screen locked, then signs out</td></tr>
+<tr><td>Typical use</td><td>Assist an agent: "copy this ticket into the legacy system while I wait"</td><td>Back-office batch processing overnight</td></tr>
+<tr><td>License</td><td>Power Automate Premium for the user</td><td>Power Automate Process license (per machine or bot)</td></tr>
+<tr><td>Requirements</td><td>User signed in and machine available</td><td>All users signed out; the account must be allowed to use Remote Desktop; no elevated privileges</td></tr>
+</tbody></table></div>
+<h3 id="machines">Machines and machine groups</h3>
+<ul>
+  <li>Install Power Automate for desktop and the machine runtime, then <strong>register the machine</strong> to an environment.</li>
+  <li><strong>Machine groups</strong> pool several machines; runs are distributed across them and queued when all are busy.</li>
+  <li><strong>Hosted machines</strong> and <strong>hosted machine groups</strong> are Microsoft-managed virtual machines, so you do not maintain hardware.</li>
+  <li>A cloud flow starts a desktop flow with the <strong>Run a flow built with Power Automate for desktop</strong> action, choosing attended or unattended mode and passing input variables; output variables come back to the cloud flow.</li>
+  <li><strong>Work queues</strong> distribute items (for example 2,000 invoices) to many bots with priorities and retry handling.</li>
+</ul>
+<div class="callout warn"><strong>Watch out</strong><p>RPA is brittle compared with APIs: screen resolution in an RDP session can differ from authoring and break selectors, and application updates move buttons. Prefer a connector or API whenever one exists; use RPA for systems that truly have none, and build robust selectors and error handling.</p></div>
+</section>
+
+<section id="copilot">
+<h2>Copilot in Power Automate</h2>
+<ul>
+  <li><strong>Create with Copilot:</strong> on the Power Automate home page, describe the automation (Microsoft suggests the form "When X happens, do Y"), review the proposed trigger and actions, confirm connections, and the designer opens with the flow.</li>
+  <li><strong>Edit with Copilot:</strong> in the designer's Copilot pane, ask for changes ("instead of email, post a message in the Helpdesk Teams channel", "add a condition that the priority is Critical").</li>
+  <li><strong>Ask questions</strong> about the flow or the product, and get help with expressions.</li>
+  <li><strong>Desktop flows, process mining and the automation center</strong> have their own Copilot features (some in preview), such as generating process insights from natural language or asking about past runs.</li>
+</ul>
+<p>Copilot is available only in the new designer, works best in English, and depends on region availability. It accelerates the first draft; you still need to name actions, add filters and error handling, and put the flow in a solution.</p>
+</section>
+
+<section id="monitoring">
+<h2>Monitoring and run history</h2>
+<ul>
+  <li><strong>Run history:</strong> every flow keeps runs for 30 days, with inputs and outputs of every action (unless secure inputs/outputs is enabled). Open a failed run to see exactly which action failed and why.</li>
+  <li><strong>Resubmit</strong> a failed run after fixing the cause; <strong>Cancel</strong> running instances; download run history as CSV.</li>
+  <li><strong>Secure inputs and outputs</strong> (action settings) hide sensitive values such as tokens or personal data from run history.</li>
+  <li>The flow details page shows trigger, run and failure analytics. The <strong>Monitor</strong> area and the <strong>automation center</strong> give a cross-flow view, including desktop flow runs and work queues.</li>
+  <li>Admins use the Power Platform admin center analytics, the Power Platform inventory and the Center of Excellence Starter Kit to find orphaned, failing or high-consumption flows.</li>
+  <li>For business-level monitoring, log each run (start, end, status, record count, error) to a Dataverse "Flow Log" table from the Finally scope and build a dashboard on it.</li>
+</ul>
+</section>
+
+<section id="limits-licensing">
+<h2>Limits and licensing-related request limits</h2>
+<h3 id="platform-limits">Key platform limits</h3>
+<div class="table-wrap"><table>
+<thead><tr><th>Limit</th><th>Value (current Microsoft documentation)</th></tr></thead>
+<tbody>
+<tr><td>Run duration</td><td>30 days (pending approvals time out after 30 days)</td></tr>
+<tr><td>Run history retention</td><td>30 days from start</td></tr>
+<tr><td>Actions per flow</td><td>500</td></tr>
+<tr><td>Nesting depth</td><td>8</td></tr>
+<tr><td>Variables per flow</td><td>250</td></tr>
+<tr><td>Characters per expression</td><td>8,192</td></tr>
+<tr><td>Apply to each items</td><td>5,000 (Low profile), 100,000 (others)</td></tr>
+<tr><td>Apply to each concurrency</td><td>Default 1, up to 50</td></tr>
+<tr><td>Do until iterations</td><td>Default 60, up to 5,000</td></tr>
+<tr><td>Trigger concurrency</td><td>Unlimited when off; 1 to 100 (default 25) when on. Turning it on cannot be undone without removing the trigger.</td></tr>
+<tr><td>Outbound synchronous HTTP timeout</td><td>120 seconds</td></tr>
+<tr><td>Message size</td><td>100 MB (1 GB with chunking where supported)</td></tr>
+</tbody></table></div>
+<h3 id="request-limits">Power Platform request limits</h3>
+<p>Every action execution is a <strong>Power Platform request</strong>. Daily (rolling 24 hour) allowances depend on the license:</p>
+<div class="table-wrap"><table>
+<thead><tr><th>License</th><th>Official limit per 24 hours</th><th>Transition-period limit</th></tr></thead>
+<tbody>
+<tr><td>Power Automate Premium / Power Apps Premium / Dynamics 365 Enterprise and Professional</td><td>40,000 per user</td><td>200,000 per cloud flow</td></tr>
+<tr><td>Power Automate Process (and Hosted Process)</td><td>250,000 per license (stack up to 10 on one flow)</td><td>500,000 per license</td></tr>
+<tr><td>Office 365 / Microsoft 365 with Power Automate, Power Automate Free, Dynamics 365 Team Member</td><td>6,000 per user</td><td>10,000 per cloud flow</td></tr>
+</tbody></table></div>
+<ul>
+  <li>There is also a burst limit of 100,000 actions per five minutes, regardless of license.</li>
+  <li>Microsoft currently applies a <strong>transition period</strong> where limits for user-licensed cloud flows are evaluated per flow. Microsoft states that starting <strong>April 2027</strong> a phased rollout ends this, applying limits per user across environments, so flows that are not throttled today could be later.</li>
+  <li>A <strong>flow group</strong> with a Process license shares 250,000 actions per 24 hours across up to 25 solution-aware flows.</li>
+  <li>Flows that exceed limits are slowed down; a flow throttled continuously for 14 days is turned off.</li>
+  <li>Connector-specific throttling (HTTP 429) and Dataverse service protection limits apply separately.</li>
+</ul>
+<div class="callout note"><strong>Note</strong><p>Licensing changes often. Treat the numbers above as a snapshot from Microsoft Learn in late 2026 and confirm in the official "Requests limits and allocations" article and the licensing guide before sizing a solution.</p></div>
+</section>
+
+<section id="lab">
+<h2>Lab 1: Approval flow for helpdesk access requests</h2>
+<div class="lab">
+  <div class="lab-head"><span class="badge">Lab</span><h4>Approve Access tickets before work starts</h4><span class="time">60 min</span></div>
+  <p><strong>Goal:</strong> when a ticket in the <em>Access</em> category is created, ask the requester's manager to approve; on approval move the ticket to In Progress and notify the helpdesk; on rejection resolve it with the approver's comments. Build it solution-aware with connection references and an environment variable.</p>
+  <ol class="steps">
+    <li><strong>Open the solution</strong> <code>Contoso Helpdesk</code>. Add a Yes/No column <code>Approval Required</code> and a text column <code>Approval Comments</code> to Ticket. Note the integer values of the Ticket Stage choice (for example New 100000000, In Progress 100000001, Waiting on Customer 100000002, Resolved 100000003).</li>
+    <li><strong>Create an environment variable</strong> <code>Helpdesk Team Email</code> (Text) with your test mailbox as the current value.</li>
+    <li><strong>Create the flow</strong> in the solution: New, Automation, Cloud flow, Automated. Name it <code>Helpdesk - Access request approval</code>. Trigger: Dataverse <strong>When a row is added, modified or deleted</strong>, Change type <em>Added</em>, Table <em>Tickets</em>, Scope <em>Organization</em>.</li>
+    <li><strong>Filter at the trigger.</strong> Set Filter rows to <code>cr1_approvalrequired eq true</code>. In the Category table, decide which categories need approval; simplest for the lab is to set Approval Required in the canvas or model-driven app when the category is Access (or add a business rule that sets it).</li>
+    <li><strong>Get the category and requester.</strong> Add <strong>Get a row by ID</strong> (Categories) using the trigger's Category value, rename it <em>Get category</em>. Add Office 365 Users <strong>Get manager (V2)</strong> with the created-by user's email (get the user with <strong>Get a row by ID</strong> on Users using <code>_createdby_value</code>), rename it <em>Get manager</em>.</li>
+    <li><strong>Start the approval.</strong> Add <strong>Start and wait for an approval</strong>, type <em>Approve/Reject - First to respond</em>. Title: <code>Access request @{triggerOutputs()?['body/cr1_ticketnumber']}</code>. Assigned to: the manager's mail. Details (Markdown supported): requester, title, description, category SLA. Item link: the ticket's model-driven app URL.</li>
+    <li><strong>Branch on the outcome.</strong> Add a Condition: <code>outputs('Start_and_wait_for_an_approval')?['body/outcome']</code> is equal to <code>Approve</code>.</li>
+    <li><strong>If yes:</strong> <strong>Update a row</strong> (Tickets, row ID from trigger): Stage = 100000001, Approval Comments = <code>first(outputs('Start_and_wait_for_an_approval')?['body/responses'])?['comments']</code>. Then <strong>Send an email (V2)</strong> to the <code>Helpdesk Team Email</code> environment variable: "Access request approved, please action".</li>
+    <li><strong>If no:</strong> Update a row: Stage = 100000003 (Resolved), Approval Comments from the response. Email the requester that the request was rejected, including the comments.</li>
+    <li><strong>Add a timeout.</strong> In the approval action's settings set a timeout of <code>P3D</code>. Add a parallel <strong>Send an email</strong> after the approval with run after set to <em>has timed out</em>, telling the requester to contact their manager, and update the ticket to Waiting on Customer.</li>
+    <li><strong>Check connection references.</strong> Open the solution's Connection References: you should see one each for Dataverse, Approvals, Office 365 Users and Office 365 Outlook. Rename them clearly.</li>
+    <li><strong>Test.</strong> Save, then Test, Manually. Create an Access ticket with Approval Required = Yes from the app. Approve it from Outlook or Teams as the manager (use your own account as manager for the lab by temporarily assigning yourself in the approval). Watch the run complete.</li>
+  </ol>
+  <p><strong>Check your work:</strong> creating a non-approval ticket does not start a run at all (trigger filter); an approved ticket moves to In Progress with the manager's comments; a rejected ticket is Resolved with comments and the requester is emailed; run history shows every step with clear action names.</p>
+</div>
+</section>
+
+<section id="lab-2">
+<h2>Lab 2: An error-handled scheduled SLA report</h2>
+<div class="lab">
+  <div class="lab-head"><span class="badge">Lab</span><h4>Daily overdue tickets report with try / catch / finally</h4><span class="time">60 min</span></div>
+  <p><strong>Goal:</strong> every weekday at 07:00 India Standard Time, email helpdesk leads an HTML table of overdue open tickets. If anything fails, post an alert with a link to the failed run. Always log the outcome to a Flow Log table.</p>
+  <ol class="steps">
+    <li><strong>Create a Flow Log table</strong> in the solution with columns: Name (flow name), Run Id (text), Status (text), Row Count (whole number), Message (multiline text).</li>
+    <li><strong>Create a scheduled flow</strong> <code>Helpdesk - Daily overdue report</code>: Recurrence, Frequency Week, Interval 1, time zone India Standard Time, days Monday to Friday, at hour 7, minute 0.</li>
+    <li><strong>Initialize variables</strong> at the top level: <code>varStatus</code> (String, "Succeeded"), <code>varMessage</code> (String, empty), <code>varCount</code> (Integer, 0).</li>
+    <li><strong>Add a Scope named Try.</strong> Inside it:
+      <ul>
+        <li><strong>List rows</strong> (rename <em>List overdue tickets</em>): Tickets, Select columns <code>cr1_ticketnumber,cr1_title,cr1_priority,cr1_duedate,_cr1_assignedto_value</code>, Filter rows <code>cr1_stage ne 100000003 and cr1_duedate lt @{utcNow()}</code>, Sort by <code>cr1_duedate asc</code>. In Settings, set the retry policy to Exponential interval, count 4, interval <code>PT10S</code>.</li>
+        <li><strong>Set variable</strong> varCount to <code>length(outputs('List_overdue_tickets')?['body/value'])</code>.</li>
+        <li><strong>Select</strong> (rename <em>Shape rows</em>) from the List rows value with map: Ticket, Title, Priority (formatted value annotation), Assigned To (<code>_cr1_assignedto_value@OData.Community.Display.V1.FormattedValue</code>), Due (<code>convertTimeZone(item()?['cr1_duedate'], 'UTC', 'India Standard Time', 'dd MMM HH:mm')</code>).</li>
+        <li><strong>Condition</strong> <code>greater(variables('varCount'), 0)</code>. If yes: <strong>Create HTML table</strong> from Shape rows, then <strong>Send an email (V2)</strong> to the leads with subject <code>@{variables('varCount')} overdue tickets - @{convertTimeZone(utcNow(), 'UTC', 'India Standard Time', 'dd MMM yyyy')}</code> and the table in the body. If no: do nothing.</li>
+      </ul></li>
+    <li><strong>Add a Scope named Catch</strong> after Try. Configure run after: Try <em>has failed</em> and <em>has timed out</em> only. Inside it:
+      <ul>
+        <li><strong>Filter array</strong> (rename <em>Filter failed actions</em>): From <code>result('Try')</code>, condition <code>@equals(item()?['status'], 'Failed')</code>.</li>
+        <li><strong>Set variable</strong> varStatus to <code>Failed</code> and varMessage to the coalesce expression from the error handling section.</li>
+        <li><strong>Post message in a chat or channel</strong> (Teams) to the helpdesk channel: "Daily overdue report failed: @{variables('varMessage')}" plus the run link expression from the expressions section.</li>
+      </ul></li>
+    <li><strong>Add a Scope named Finally</strong> after Catch. Configure run after for Catch: <em>is successful</em>, <em>has failed</em>, <em>is skipped</em> and <em>has timed out</em> (all four), so it always runs. Inside it, <strong>Add a new row</strong> to Flow Logs with Name <code>workflow()?['tags']?['flowDisplayName']</code>, Run Id <code>workflow()?['run']?['name']</code>, Status varStatus, Row Count varCount, Message varMessage.</li>
+    <li><strong>Make failure visible.</strong> After Finally, add a Condition: if varStatus equals Failed, <strong>Terminate</strong> with status Failed and the message; otherwise do nothing. This keeps run history honest.</li>
+    <li><strong>Test success.</strong> Run the flow manually and check the email, the Flow Log row (Status Succeeded) and that Catch was skipped.</li>
+    <li><strong>Test failure.</strong> Temporarily break the List rows filter (for example misspell a column as <code>cr1_duedatex</code>), run again, and confirm: Try failed, Catch posted to Teams with the Dataverse error message and a working run link, Finally logged Status Failed, and the run shows as Failed because of Terminate. Fix the filter afterwards.</li>
+  </ol>
+  <p><strong>Check your work:</strong> the Flow Log table has one row per run with correct status; the Teams alert link opens the failed run; the email subject shows the right count and local date; the flow is in the solution with connection references for Dataverse, Outlook and Teams.</p>
+</div>
+</section>
+
+<section id="best-practices">
+<h2>Best practices</h2>
+<h3 id="bp-do">Do</h3>
+<ul>
+  <li>Build flows in solutions with connection references and environment variables from day one.</li>
+  <li>Filter at the trigger (Select columns, Filter rows, trigger conditions) so irrelevant events never create runs.</li>
+  <li>Rename every action meaningfully before writing expressions that reference it.</li>
+  <li>Use Select, Filter array and Compose instead of loops with variables; use List rows Select columns and filters to fetch less.</li>
+  <li>Wrap logic in Try/Catch/Finally scopes, alert with a run link, and log outcomes to a table.</li>
+  <li>Set retry policies deliberately, and avoid duplicate side effects on retries.</li>
+  <li>Use a licensed service account or service principal as owner for business-critical flows, with group co-owners.</li>
+  <li>Keep app-called flows short and return a clear status to the app.</li>
+  <li>Use child flows for shared logic and to stay within the 500 action limit.</li>
+  <li>Turn on secure inputs/outputs for actions that handle secrets or personal data.</li>
+</ul>
+<h3 id="bp-dont">Don't</h3>
+<ul>
+  <li>Don't trigger on every modification of a busy table without Select columns; and don't let a flow's own update re-trigger itself.</li>
+  <li>Don't nest Apply to each loops over large arrays or set variables inside parallel loops.</li>
+  <li>Don't hard-code environment-specific values (URLs, emails, IDs) in flows.</li>
+  <li>Don't build personal flows for team processes; they die with the owner's account.</li>
+  <li>Don't use RPA where a connector or API exists.</li>
+  <li>Don't share an HTTP trigger URL in email or source code.</li>
+  <li>Don't ignore request limits when designing high-volume flows; estimate actions per day.</li>
+</ul>
+<h3 id="common-mistakes">Common mistakes</h3>
+<div class="table-wrap"><table>
+<thead><tr><th>Symptom</th><th>Cause</th><th>Fix</th></tr></thead>
+<tbody>
+<tr><td>Flow runs thousands of times a day</td><td>Modified trigger with no column filter, or an update loop</td><td>Select columns, Filter rows, trigger condition ignoring the service account</td></tr>
+<tr><td>Only 100 or 5,000 items processed</td><td>Default page size</td><td>Turn on pagination with a threshold, or page manually</td></tr>
+<tr><td>Times are off by hours</td><td>UTC vs local time</td><td><code>convertTimeZone()</code> for display; set Recurrence time zone</td></tr>
+<tr><td>"InvalidTemplate" errors</td><td>Expression references a renamed action or a null property</td><td>Fix names; use <code>?</code> and <code>coalesce()</code></td></tr>
+<tr><td>Run shows Succeeded but work failed</td><td>Catch handled the error and nothing marked failure</td><td>Terminate with Failed in the catch path</td></tr>
+<tr><td>Flow stopped after someone left</td><td>Owned by a personal account</td><td>Solution flow, service account owner, co-owners</td></tr>
+</tbody></table></div>
+</section>
+
+<section id="interview">
+<h2>Interview questions</h2>
+<details class="qa"><summary><span class="lvl b">Basic</span> What are the main types of cloud flows?</summary><div><p>Automated flows start on an event (a Dataverse row is created, an email arrives), instant flows start on user action (button, Power Apps, selected item), and scheduled flows start on a recurrence. Desktop flows automate Windows and web UIs, business process flows guide users through stages in model-driven apps, and process mining analyses event logs to discover processes.</p></div></details>
+<details class="qa"><summary><span class="lvl b">Basic</span> What is the difference between dynamic content and an expression?</summary><div><p>Dynamic content is a picker that inserts outputs of the trigger or earlier actions; behind the scenes it is an expression such as <code>triggerOutputs()?['body/cr1_title']</code>. Expressions are written in the workflow definition language and can transform data with functions like <code>concat</code>, <code>formatDateTime</code>, <code>addDays</code> and <code>if</code>.</p></div></details>
+<details class="qa"><summary><span class="lvl b">Basic</span> What is the difference between body(), outputs() and items()?</summary><div><p><code>body('Action')</code> returns the body of an action's output; <code>outputs('Action')</code> returns the full output including headers and status code (and, for Compose, the composed value); <code>items('Loop')</code> returns the current item of an Apply to each, while <code>item()</code> is used inside Filter array and Select.</p></div></details>
+<details class="qa"><summary><span class="lvl b">Basic</span> How do you schedule a flow at 7 AM local time on weekdays?</summary><div><p>Use the Recurrence trigger with frequency Week, interval 1, select Monday to Friday, at hour 7 and minute 0, and set the time zone explicitly (for example India Standard Time) so the schedule follows local time and daylight saving rules.</p></div></details>
+<details class="qa"><summary><span class="lvl i">Intermediate</span> How do you stop a Dataverse-triggered flow from running on every update?</summary><div><p>Choose the right change type, set Select columns so the flow only runs when specific columns are in the update, add a Filter rows OData expression, and add trigger conditions for logic the filter cannot express (for example ignore changes made by the flow's service account). Failed trigger conditions create no run and consume no action requests for the run.</p></div></details>
+<details class="qa"><summary><span class="lvl i">Intermediate</span> Explain the try/catch/finally pattern in Power Automate.</summary><div><p>Put the main actions in a Try scope. Add a Catch scope with run after set to Try has failed and has timed out; inside it, filter <code>result('Try')</code> for failed actions, build a message and notify. Add a Finally scope with run after set to all outcomes of Catch so it always runs, typically to log the run. Optionally terminate with Failed in the catch path so the run status is accurate.</p></div></details>
+<details class="qa"><summary><span class="lvl i">Intermediate</span> What are connection references and why do they matter?</summary><div><p>Solution components that point to a connection. Solution-aware flows use them instead of direct connections, so when you import a solution into another environment you map each reference to a local connection without editing flows. They enable proper ALM, sharing of connections across flows, and are required for child flows.</p></div></details>
+<details class="qa"><summary><span class="lvl i">Intermediate</span> How do you return data from a flow to a canvas app?</summary><div><p>Use the Power Apps (V2) trigger with typed inputs, and end the flow with Respond to a Power App or flow with typed outputs. In the app call <code>Set( r, MyFlow.Run( ... ) )</code> and read <code>r.outputname</code>. Keep the flow short because the app waits for the response.</p></div></details>
+<details class="qa"><summary><span class="lvl i">Intermediate</span> When would you use Create an approval plus Wait for an approval instead of Start and wait?</summary><div><p>When you need the approval ID or want to do something between creating and waiting: store the ID on the record, post a custom Teams card, send reminders in a parallel branch, or wait in a different part of the flow. Start and wait is simpler when you just need the outcome.</p></div></details>
+<details class="qa"><summary><span class="lvl a">Advanced</span> How do you retrieve more than 5,000 rows from Dataverse in a flow?</summary><div><p>Turn on pagination in the List rows action's networking settings and set a threshold (up to 100,000, rounded to the page size), noting that pagination does not apply to FetchXML. Alternatively loop with Do until using the <code>@odata.nextLink</code> skip token (pagination off), or for FetchXML manage the paging cookie yourself. Consider whether the work belongs in Dataverse itself (bulk operations, plug-ins) or a data pipeline instead.</p></div></details>
+<details class="qa"><summary><span class="lvl a">Advanced</span> What are Power Platform request limits and how do they affect flow design?</summary><div><p>Every action counts as a request. Premium user licenses get 40,000 per 24 hours, Microsoft 365 seeded users 6,000, and Process licenses 250,000 per flow (stackable to 10), with a 100,000 per five minute burst limit. During the current transition period limits are evaluated per flow; Microsoft has announced per-user enforcement rolling out from April 2027. Design by filtering at the trigger, avoiding unnecessary loops, using Select and Filter array, batching, and assigning Process licenses or flow groups to high-volume flows.</p></div></details>
+<details class="qa"><summary><span class="lvl a">Advanced</span> What is the difference between attended and unattended desktop flows?</summary><div><p>Attended flows run in a signed-in user's session while they watch, licensed with Power Automate Premium. Unattended flows run on a machine with no active session: Power Automate signs in over RDP using the desktop flow connection's credentials, runs with the screen locked and signs out; they need a Process license, all users signed out, and the account allowed to use Remote Desktop. Machine groups and hosted machine groups scale unattended runs.</p></div></details>
+<details class="qa"><summary><span class="lvl a">Advanced</span> How do you make sure a business-critical flow survives an employee leaving?</summary><div><p>Build it in a solution with connection references owned by a licensed service account (or a supported service principal), add an Entra group as co-owner, document it, monitor failures with alerts and a log table, and use the CoE kit or admin analytics to detect orphaned flows. Avoid personal flows and personal connections for shared processes.</p></div></details>
+<details class="qa"><summary><span class="lvl s">Scenario</span> A flow that updates tickets keeps triggering itself. How do you fix it?</summary><div><p>The flow's Update a row modifies the row, which fires the Modified trigger again. Restrict Select columns to the columns users change (not the ones the flow writes), add a trigger condition that ignores updates by the flow's service account (<code>_modifiedby_value</code>), or set a flag column and filter on it. Test with run history to confirm a single run per user change.</p></div></details>
+<details class="qa"><summary><span class="lvl s">Scenario</span> Managers ignore approvals for days. How would you improve the process?</summary><div><p>Split Create an approval and Wait for an approval so you can send reminders in a parallel branch with Delay, set a timeout (for example P3D) and handle has timed out by escalating to the next-level manager or a shared queue, use Teams adaptive cards for faster response, show pending approvals on a dashboard from the Approvals tables, and keep within the 30-day run limit for very long processes by storing state in Dataverse and restarting.</p></div></details>
+<details class="qa"><summary><span class="lvl s">Scenario</span> You must process 50,000 invoice rows nightly with an API call per row. What design would you choose?</summary><div><p>Estimate request consumption first: 50,000 rows times several actions far exceeds a user license, so assign a Process license (possibly stacked) or a flow group, or move the bulk work to Azure (Functions, Data Factory) or Dataverse bulk APIs. Batch rows where the API allows, use concurrency carefully within API throttling limits, use child flows or work queues to distribute work, track progress in a table for restartability, and wrap everything in try/catch with logging.</p></div></details>
+</section>
+
+<section id="takeaways">
+<h2>Key takeaways</h2>
+<ul>
+  <li>A flow is a trigger plus actions; choose automated, instant, scheduled or desktop flows according to what starts the work and whether an API exists.</li>
+  <li>Filter at the trigger with Select columns, Filter rows and trigger conditions; it saves requests and prevents loops.</li>
+  <li>Master a core set of expressions (<code>triggerOutputs</code>, <code>body</code>, <code>items</code>, <code>concat</code>, <code>formatDateTime</code>, <code>addDays</code>, <code>coalesce</code>, <code>empty</code>, <code>split</code>) and use Compose, Select and Filter array instead of loops.</li>
+  <li>Production flows need Try/Catch/Finally scopes, <code>result()</code>-based error messages, alerts with a run link, retry policies and run logging.</li>
+  <li>Approvals, child flows and the Power Apps (V2) trigger cover most human-in-the-loop and app integration needs.</li>
+  <li>Build in solutions with connection references, environment variables and service account ownership.</li>
+  <li>Know the limits: 30-day runs, 500 actions, 5,000-row pages, and license-based request limits with per-user enforcement announced from April 2027.</li>
+</ul>
+</section>
+
+<section id="references">
+<h2>References</h2>
+<ul class="refs">
+  <li><a href="https://learn.microsoft.com/en-us/power-automate/limits-and-config" target="_blank" rel="noopener">Limits of automated, scheduled and instant flows</a></li>
+  <li><a href="https://learn.microsoft.com/en-us/power-automate/guidance/coding-guidelines/understand-limits" target="_blank" rel="noopener">Understand platform limits and avoid throttling</a></li>
+  <li><a href="https://learn.microsoft.com/power-platform/admin/api-request-limits-allocations" target="_blank" rel="noopener">Requests limits and allocations</a></li>
+  <li><a href="https://learn.microsoft.com/en-us/power-automate/dataverse/create-update-delete-trigger" target="_blank" rel="noopener">Trigger flows when a row is added, modified or deleted</a></li>
+  <li><a href="https://learn.microsoft.com/en-us/power-automate/dataverse/list-rows" target="_blank" rel="noopener">List rows from a table in Dataverse</a></li>
+  <li><a href="https://learn.microsoft.com/power-automate/dataverse/row-selected" target="_blank" rel="noopener">Trigger a flow when a row is selected</a></li>
+  <li><a href="https://learn.microsoft.com/en-us/power-automate/dataverse/flows-power-apps" target="_blank" rel="noopener">Use flows with Power Apps and Dataverse</a></li>
+  <li><a href="https://learn.microsoft.com/en-us/power-automate/get-started-approvals" target="_blank" rel="noopener">Get started with approvals</a></li>
+  <li><a href="https://learn.microsoft.com/en-us/power-automate/approvals-howto" target="_blank" rel="noopener">Create and test an approval workflow</a></li>
+  <li><a href="https://learn.microsoft.com/en-us/power-automate/all-assigned-must-approve" target="_blank" rel="noopener">Create an approval flow that requires everyone to approve</a></li>
+  <li><a href="https://learn.microsoft.com/en-us/training/modules/power-automate-architecture/4-error-handling" target="_blank" rel="noopener">Training: Error handling in Power Automate architecture</a></li>
+  <li><a href="https://learn.microsoft.com/power-apps/maker/canvas-apps/how-to/trigger-flow" target="_blank" rel="noopener">Trigger a flow from a canvas app</a></li>
+  <li><a href="https://learn.microsoft.com/en-ca/power-automate/desktop-flows/run-unattended-desktop-flows" target="_blank" rel="noopener">Run unattended desktop flows</a></li>
+  <li><a href="https://learn.microsoft.com/power-automate/desktop-flows/manage-machines" target="_blank" rel="noopener">Manage machines</a></li>
+  <li><a href="https://learn.microsoft.com/power-automate/desktop-flows/hosted-machines" target="_blank" rel="noopener">Hosted machines</a></li>
+  <li><a href="https://learn.microsoft.com/power-automate/process-mining-overview" target="_blank" rel="noopener">Overview of process mining</a></li>
+  <li><a href="https://learn.microsoft.com/power-automate/task-mining-overview" target="_blank" rel="noopener">Overview of task mining</a></li>
+  <li><a href="https://learn.microsoft.com/power-automate/create-cloud-flow-using-copilot" target="_blank" rel="noopener">Create a cloud flow using Copilot</a></li>
+  <li><a href="https://learn.microsoft.com/en-us/power-automate/copilot-overview" target="_blank" rel="noopener">Copilot in Power Automate overview</a></li>
+  <li><a href="https://learn.microsoft.com/en-us/power-automate/business-process-flows-overview" target="_blank" rel="noopener">Business process flows overview</a></li>
+  <li><a href="https://learn.microsoft.com/en-us/power-automate/desktop-flows/work-queues-known-limitations" target="_blank" rel="noopener">Known limitations for work queues</a></li>
+  <li><a href="https://learn.microsoft.com/en-us/troubleshoot/power-platform/power-automate/flow-run-issues/troubleshoot-slow-running-flows" target="_blank" rel="noopener">Troubleshoot slow running flows</a></li>
+</ul>
+</section>
+
+</div>
+<div class="finish reveal"><p>Finished this module?</p><button class="btn primary done-btn" data-slug="power-automate"><span class="done-label">Mark as complete</span></button></div>
+<div class="pager"><a class="pager-prev" href="model-driven-apps.html"><small>Previous</small><span>Model-Driven Apps</span></a><a class="pager-next" href="power-bi.html"><small>Next</small><span>Power BI for Makers</span></a></div>
+</article>
+<aside class="toc" aria-label="On this page"><div class="toc-inner"><div class="toc-title">On this page</div><a class="toc-h2" href="#overview">Overview</a><a class="toc-h2" href="#flow-types">Types of flows</a><a class="toc-h2" href="#anatomy">Anatomy of a cloud flow</a><a class="toc-h2" href="#triggers">Triggers in depth</a><a class="toc-h3" href="#dataverse-trigger">Dataverse: When a row is added, modified or deleted</a><a class="toc-h3" href="#trigger-conditions">Trigger conditions</a><a class="toc-h3" href="#sharepoint-triggers">SharePoint triggers</a><a class="toc-h3" href="#outlook-triggers">Outlook triggers</a><a class="toc-h3" href="#http-trigger">When an HTTP request is received</a><a class="toc-h3" href="#recurrence">Recurrence</a><a class="toc-h3" href="#instant-triggers">Instant triggers</a><a class="toc-h2" href="#actions-dynamic-content">Actions and dynamic content</a><a class="toc-h2" href="#expressions">Expressions in depth</a><a class="toc-h3" href="#expr-referencing">Referencing data</a><a class="toc-h3" href="#expr-text">Text</a><a class="toc-h3" href="#expr-dates">Dates and times</a><a class="toc-h3" href="#expr-logic">Logic, null handling and conversion</a><a class="toc-h3" href="#expr-run-link">A link to the current run</a><a class="toc-h2" href="#variables">Variables</a><a class="toc-h2" href="#conditions-switch">Conditions and Switch</a><a class="toc-h2" href="#loops">Loops: Apply to each and Do until</a><a class="toc-h3" href="#apply-to-each">Apply to each and concurrency</a><a class="toc-h3" href="#do-until">Do until</a><a class="toc-h2" href="#data-operations">Data operations: Filter array, Select, Compose, Parse JSON</a><a class="toc-h3" href="#compose">Compose</a><a class="toc-h3" href="#filter-array">Filter array</a><a class="toc-h3" href="#select">Select</a><a class="toc-h3" href="#parse-json">Parse JSON</a><a class="toc-h2" href="#error-handling">Error handling</a><a class="toc-h3" href="#run-after">Configure run after</a><a class="toc-h3" href="#try-catch-finally">The Scope try / catch / finally pattern</a><a class="toc-h3" href="#retry-policies">Retry policies</a><a class="toc-h2" href="#child-flows">Child flows</a><a class="toc-h2" href="#approvals">Approvals</a><a class="toc-h3" href="#approval-actions">Approval actions</a><a class="toc-h3" href="#approval-patterns">Patterns</a><a class="toc-h2" href="#power-apps-integration">Calling flows from Power Apps</a><a class="toc-h2" href="#dataverse-connector">Working with the Dataverse connector</a><a class="toc-h3" href="#list-rows">List rows</a><a class="toc-h3" href="#pagination">Pagination and limits</a><a class="toc-h3" href="#update-lookups">Setting lookups and choices</a><a class="toc-h2" href="#solutions-alm">Solution-aware flows and connection references</a><a class="toc-h3" href="#ownership">Flow ownership and service accounts</a><a class="toc-h2" href="#desktop-flows">Desktop flows and RPA basics</a><a class="toc-h3" href="#attended-unattended">Attended vs unattended</a><a class="toc-h3" href="#machines">Machines and machine groups</a><a class="toc-h2" href="#copilot">Copilot in Power Automate</a><a class="toc-h2" href="#monitoring">Monitoring and run history</a><a class="toc-h2" href="#limits-licensing">Limits and licensing-related request limits</a><a class="toc-h3" href="#platform-limits">Key platform limits</a><a class="toc-h3" href="#request-limits">Power Platform request limits</a><a class="toc-h2" href="#lab">Lab 1: Approval flow for helpdesk access requests</a><a class="toc-h2" href="#lab-2">Lab 2: An error-handled scheduled SLA report</a><a class="toc-h2" href="#best-practices">Best practices</a><a class="toc-h3" href="#bp-do">Do</a><a class="toc-h3" href="#bp-dont">Don&#x27;t</a><a class="toc-h3" href="#common-mistakes">Common mistakes</a><a class="toc-h2" href="#interview">Interview questions</a><a class="toc-h2" href="#takeaways">Key takeaways</a><a class="toc-h2" href="#references">References</a></div></aside>
+</main>
+</div>
+<script src="../assets/js/search-index.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/powershell.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/csharp.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/typescript.min.js"></script>
+<script src="../assets/js/app.js"></script>
+</body>
+</html>

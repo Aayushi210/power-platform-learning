@@ -1,0 +1,570 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>What is Power Platform · Power Platform Path</title>
+<meta name="description" content="A guided tour of Microsoft Power Platform: Power Apps, Power Automate, Power BI, Power Pages, Copilot Studio, Dataverse, connectors and AI, how they fit together, how licensing works at a high level, and how to plan your learning and career.">
+<script>(function(){try{var t=localStorage.getItem('ppp-theme');if(!t){t=matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'}document.documentElement.dataset.theme=t}catch(e){}})();</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github.min.css" id="hl-light">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css" id="hl-dark" disabled>
+<link rel="stylesheet" href="../assets/css/style.css">
+</head>
+<body class="" data-prefix="../" data-page="intro">
+<div class="read-progress" id="readProgress"></div>
+<header class="topbar">
+  <button class="icon-btn menu-btn" id="menuBtn" aria-label="Open menu"><span></span><span></span><span></span></button>
+  <a class="brand" href="../index.html"><span class="logo" aria-hidden="true"><i></i><i></i><i></i><i></i></span>Power Platform Path</a>
+  <div class="search">
+    <input id="searchInput" type="search" placeholder="Search topics… ( / )" autocomplete="off" aria-label="Search">
+    <div class="search-results" id="searchResults" role="listbox"></div>
+  </div>
+  <a class="top-link" href="../roadmap.html">Roadmap</a>
+  <a class="top-link" href="../learn/interview.html">Interview</a>
+  <button class="icon-btn" id="themeBtn" aria-label="Toggle dark mode"><span class="sun">☀</span><span class="moon">☾</span></button>
+</header>
+<div class="shell">
+<nav class="sidebar" id="sidebar" aria-label="Course modules">
+<a class="side-link side-top" href="../roadmap.html">Roadmap &amp; progress</a>
+<div class="side-stage"><div class="side-stage-title">Stage 1 · Foundations</div>
+<a class="side-link active" data-slug="intro" href="../learn/intro.html"><span class="tick" aria-hidden="true"></span><span class="side-text">What is Power Platform</span></a>
+<a class="side-link" data-slug="environments-admin" href="../learn/environments-admin.html"><span class="tick" aria-hidden="true"></span><span class="side-text">Environments &amp; Admin Center</span></a>
+<a class="side-link" data-slug="dataverse-basics" href="../learn/dataverse-basics.html"><span class="tick" aria-hidden="true"></span><span class="side-text">Dataverse Fundamentals</span></a>
+<a class="side-link" data-slug="canvas-apps" href="../learn/canvas-apps.html"><span class="tick" aria-hidden="true"></span><span class="side-text">Canvas Apps &amp; Power Fx</span></a>
+<a class="side-link" data-slug="model-driven-apps" href="../learn/model-driven-apps.html"><span class="tick" aria-hidden="true"></span><span class="side-text">Model-Driven Apps</span></a>
+<a class="side-link" data-slug="power-automate" href="../learn/power-automate.html"><span class="tick" aria-hidden="true"></span><span class="side-text">Power Automate</span></a>
+<a class="side-link" data-slug="power-bi" href="../learn/power-bi.html"><span class="tick" aria-hidden="true"></span><span class="side-text">Power BI for Makers</span></a>
+</div>
+<div class="side-stage"><div class="side-stage-title">Stage 2 · Building real solutions</div>
+<a class="side-link" data-slug="customization" href="../learn/customization.html"><span class="tick" aria-hidden="true"></span><span class="side-text">Customization Deep Dive</span><span class="deep-dot" title="Deep dive"></span></a>
+<a class="side-link" data-slug="javascript-client-api" href="../learn/javascript-client-api.html"><span class="tick" aria-hidden="true"></span><span class="side-text">JavaScript &amp; Client API</span><span class="deep-dot" title="Deep dive"></span></a>
+<a class="side-link" data-slug="dataverse-deep-dive" href="../learn/dataverse-deep-dive.html"><span class="tick" aria-hidden="true"></span><span class="side-text">Dataverse End to End</span><span class="deep-dot" title="Deep dive"></span></a>
+<a class="side-link" data-slug="dataverse-apis" href="../learn/dataverse-apis.html"><span class="tick" aria-hidden="true"></span><span class="side-text">Dataverse APIs, FetchXML &amp; SDK</span><span class="deep-dot" title="Deep dive"></span></a>
+<a class="side-link" data-slug="sharepoint-integration" href="../learn/sharepoint-integration.html"><span class="tick" aria-hidden="true"></span><span class="side-text">SharePoint End to End</span><span class="deep-dot" title="Deep dive"></span></a>
+<a class="side-link" data-slug="connectors" href="../learn/connectors.html"><span class="tick" aria-hidden="true"></span><span class="side-text">Connectors &amp; Custom Connectors</span></a>
+<a class="side-link" data-slug="power-pages" href="../learn/power-pages.html"><span class="tick" aria-hidden="true"></span><span class="side-text">Power Pages</span></a>
+<a class="side-link" data-slug="copilot-ai" href="../learn/copilot-ai.html"><span class="tick" aria-hidden="true"></span><span class="side-text">Copilot Studio &amp; AI Builder</span></a>
+</div>
+<div class="side-stage"><div class="side-stage-title">Stage 3 · Pro developer</div>
+<a class="side-link" data-slug="plugins" href="../learn/plugins.html"><span class="tick" aria-hidden="true"></span><span class="side-text">Plugins (C#) Deep Dive</span><span class="deep-dot" title="Deep dive"></span></a>
+<a class="side-link" data-slug="custom-apis" href="../learn/custom-apis.html"><span class="tick" aria-hidden="true"></span><span class="side-text">Custom APIs, Webhooks &amp; Events</span></a>
+<a class="side-link" data-slug="pcf" href="../learn/pcf.html"><span class="tick" aria-hidden="true"></span><span class="side-text">PCF Controls Deep Dive</span><span class="deep-dot" title="Deep dive"></span></a>
+<a class="side-link" data-slug="alm" href="../learn/alm.html"><span class="tick" aria-hidden="true"></span><span class="side-text">Solutions &amp; ALM</span></a>
+<a class="side-link" data-slug="integration-azure" href="../learn/integration-azure.html"><span class="tick" aria-hidden="true"></span><span class="side-text">Integration &amp; Azure</span></a>
+<a class="side-link" data-slug="security-governance" href="../learn/security-governance.html"><span class="tick" aria-hidden="true"></span><span class="side-text">Security &amp; Governance</span></a>
+<a class="side-link" data-slug="performance-best-practices" href="../learn/performance-best-practices.html"><span class="tick" aria-hidden="true"></span><span class="side-text">Performance, Testing &amp; Troubleshooting</span></a>
+</div>
+<div class="side-stage"><div class="side-stage-title">Practice &amp; reference</div>
+<a class="side-link" data-slug="interview" href="../learn/interview.html"><span class="tick" aria-hidden="true"></span><span class="side-text">Interview Question Bank</span></a>
+<a class="side-link" data-slug="projects" href="../learn/projects.html"><span class="tick" aria-hidden="true"></span><span class="side-text">Hands-on Projects</span></a>
+<a class="side-link" data-slug="cheatsheets" href="../learn/cheatsheets.html"><span class="tick" aria-hidden="true"></span><span class="side-text">Cheat Sheets</span></a>
+</div>
+</nav>
+<div class="scrim" id="scrim"></div>
+<main class="content" id="content">
+<article class="article">
+<div class="crumbs"><a href="../roadmap.html">Stage 1 · Foundations</a></div>
+<header class="article-head reveal">
+  <div class="pills"><span class="pill lvl-beginner">Beginner</span><span class="pill">60 min read</span><span class="pill">~2 h with labs</span></div>
+  <h1>What is Power Platform</h1>
+  <p class="lead">A guided tour of Microsoft Power Platform: Power Apps, Power Automate, Power BI, Power Pages, Copilot Studio, Dataverse, connectors and AI, how they fit together, how licensing works at a high level, and how to plan your learning and career.</p>
+  <div class="head-actions"><button class="btn done-btn" data-slug="intro"><span class="done-label">Mark as complete</span></button></div>
+</header>
+<div class="prose">
+
+
+<section id="overview">
+  <h2>Overview</h2>
+  <p>Microsoft Power Platform is a family of low-code products that let people build business apps, automate work, analyse data, publish websites and create AI agents, all on top of a shared data and security layer. It sits next to Microsoft 365, Dynamics 365 and Azure, and it is built so that business users ("makers"), professional developers and IT administrators can work on the same solutions.</p>
+  <p>If you have ever seen a team run a process on email, Excel sheets and sticky notes, you have seen the problem Power Platform solves. A maker can turn that process into an app with a proper database, an approval flow, a dashboard and a chat agent in days, and IT can still govern it, secure it and move it through dev, test and production.</p>
+  <p>This first module gives you the map. Every later module goes deep on one part of it.</p>
+  <h3 id="what-you-will-learn">What you will learn</h3>
+  <ul>
+    <li>What each product does: Power Apps (canvas, model-driven and code apps), Power Automate (cloud and desktop flows), Power BI, Power Pages and Copilot Studio.</li>
+    <li>What Microsoft Dataverse is and why it is the centre of most serious solutions.</li>
+    <li>How connectors, AI Builder and Copilot features fit in.</li>
+    <li>Where you work: the maker portals and the Power Platform admin center.</li>
+    <li>How licensing works at a high level (standard vs premium, per user vs pay-as-you-go, Microsoft 365 seeded rights).</li>
+    <li>How to get an environment to practise in, and what changed for developer environments in late 2026.</li>
+    <li>The roles on a Power Platform team, fusion teams, career paths and the current certification line-up.</li>
+  </ul>
+  <h3 id="prerequisites">Prerequisites</h3>
+  <ul>
+    <li>A work or school account (Microsoft Entra ID). Personal Microsoft accounts are not supported for Power Platform building.</li>
+    <li>Basic comfort with Excel formulas helps, because Power Fx (the formula language) borrows from Excel.</li>
+    <li>No programming experience is needed for this module.</li>
+  </ul>
+</section>
+
+<section id="what-is-power-platform">
+  <h2>The big picture</h2>
+  <p>Think of Power Platform as five "experiences" sitting on top of a common foundation:</p>
+  <div class="cards">
+    <div class="card"><h4>Power Apps</h4><p>Build apps: pixel-designed canvas apps, data-driven model-driven apps, or code-first code apps.</p></div>
+    <div class="card"><h4>Power Automate</h4><p>Automate processes: cloud flows that react to events and schedules, and desktop flows (RPA) that drive legacy user interfaces.</p></div>
+    <div class="card"><h4>Power BI</h4><p>Analyse and visualise data with reports and dashboards; part of Microsoft Fabric.</p></div>
+    <div class="card"><h4>Power Pages</h4><p>Build secure, data-driven websites for external users such as customers, partners and citizens.</p></div>
+    <div class="card"><h4>Copilot Studio</h4><p>Build AI agents that answer questions and take actions, published to Teams, Microsoft 365 Copilot, websites and more.</p></div>
+  </div>
+  <p>The foundation underneath includes:</p>
+  <ul>
+    <li><strong>Microsoft Dataverse</strong> &mdash; the managed, secure, relational data platform.</li>
+    <li><strong>Connectors</strong> &mdash; more than a thousand wrappers around APIs (SharePoint, Outlook, SQL Server, Salesforce, SAP and many more) plus custom connectors for your own APIs.</li>
+    <li><strong>AI capabilities</strong> &mdash; AI Builder models and prompts, and Copilot assistance inside the designers.</li>
+    <li><strong>Power Fx</strong> &mdash; the low-code formula language used across canvas apps, Dataverse formula columns, Copilot Studio and more.</li>
+    <li><strong>Governance</strong> &mdash; environments, data policies, Managed Environments, ALM (solutions and pipelines), monitoring.</li>
+  </ul>
+  <h3 id="why-low-code">Why low-code matters</h3>
+  <p>Low-code does not mean "no engineering". It means the platform supplies the plumbing that every business app needs (authentication, hosting, a database, a UI framework, mobile apps, connectors, auditing, backups) so the team spends its time on the business problem. A good mental model:</p>
+  <ul>
+    <li><strong>Speed:</strong> a maker can prototype in hours and iterate with the business in the same meeting.</li>
+    <li><strong>Reach:</strong> one app runs in the browser, in Teams, and in the Power Apps mobile app.</li>
+    <li><strong>Extensibility:</strong> when low-code runs out, pro developers add plug-ins (C#), PCF controls (TypeScript), custom connectors, Azure Functions, or whole code apps.</li>
+    <li><strong>Governance:</strong> admins can see every app, flow and agent in the tenant, control which connectors may be combined, and enforce quality checks on deployment.</li>
+  </ul>
+  <div class="callout note"><strong>Note</strong><p>Throughout this course we carry one scenario: <strong>Contoso Helpdesk</strong>, an internal IT support process. Employees raise tickets, agents triage and resolve them, managers watch service levels, and an AI agent answers common questions. Each product will show up in that story.</p></div>
+</section>
+
+<section id="products">
+  <h2>The products in detail</h2>
+
+  <h3 id="power-apps">Power Apps</h3>
+  <p>Power Apps is where you build applications. There are three app types and choosing the right one is one of the first design decisions you make.</p>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>App type</th><th>How you build it</th><th>Best for</th><th>Data</th></tr></thead>
+      <tbody>
+        <tr><td>Canvas app</td><td>Drag controls onto screens; logic in Power Fx formulas</td><td>Task-focused apps, mobile apps, custom UX, apps over many data sources</td><td>Any connector (SharePoint, Dataverse, SQL, Excel ...)</td></tr>
+        <tr><td>Model-driven app</td><td>Configure tables, forms, views, dashboards and business process flows; the UI is generated</td><td>Data-heavy line-of-business apps, case management, CRM-style apps</td><td>Dataverse only</td></tr>
+        <tr><td>Code app</td><td>Write a web app in your own IDE (for example React or Vue) and host it on Power Platform</td><td>Teams that want full control of the UI in code but still want Entra sign-in, connectors, DLP and ALM</td><td>Power Platform connectors called from JavaScript</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p><strong>Canvas apps</strong> start from a blank screen (or from data, or from a Copilot description). You place controls and write formulas, much like Excel. For example, a gallery of the signed-in user's open tickets:</p>
+<pre><code class="language-plaintext" data-lang="Power Fx">// Items property of a gallery
+SortByColumns(
+    Filter(
+        Tickets,
+        'Raised By'.'Primary Email' = User().Email,
+        'Ticket Status' &lt;&gt; 'Ticket Status (Tickets)'.Closed
+    ),
+    "createdon",
+    SortOrder.Descending
+)</code></pre>
+  <p>And the button that submits a new ticket:</p>
+<pre><code class="language-plaintext" data-lang="Power Fx">// OnSelect of a Submit button
+Patch(
+    Tickets,
+    Defaults(Tickets),
+    {
+        Title: txtTitle.Text,
+        Description: txtDescription.Text,
+        Priority: drpPriority.Selected.Value
+    }
+);
+Notify("Ticket submitted", NotificationType.Success);
+Navigate(scrHome)</code></pre>
+  <p><strong>Model-driven apps</strong> are the opposite philosophy: you design the data model first (tables, columns, relationships), then forms and views, and Power Apps renders a consistent, accessible, responsive UI. Dynamics 365 Sales and Customer Service are themselves model-driven apps. You get features such as business process flows, advanced find, Excel export, charts, dashboards and role-based forms almost for free.</p>
+  <p><strong>Code apps</strong> are the newest app type. Microsoft announced general availability of hosting and running code apps on 5 February 2026. You build a single-page web app locally with Node.js and your framework of choice, call Power Platform connectors from JavaScript, and publish it to an environment with the Power Apps CLI for code apps. Code apps sign users in with Microsoft Entra ID and respect data policies and Conditional Access. An admin has to turn on <em>Enable code apps</em> for the environment, end users need a premium entitlement, and some features (for example Power Platform Git integration and SharePoint forms integration) were not supported at the time of writing, so check the current limitations page.</p>
+<pre><code class="language-bash" data-lang="Bash"># Code app CLI flow as documented in the code apps CLI reference
+pa app init --display-name "Helpdesk Portal" --environment-id &lt;environment-id&gt;
+pa app run            # run locally against the Power Apps local host
+pa app push           # publish to the environment</code></pre>
+  <div class="callout tip"><strong>Tip</strong><p>A common enterprise pattern is "model-driven for the back office, canvas for the front line". Helpdesk agents use a model-driven app to manage tickets; employees use a small canvas app (or a Teams app) to raise them.</p></div>
+
+  <h3 id="power-automate">Power Automate</h3>
+  <p>Power Automate runs workflows. It has two main flavours:</p>
+  <ul>
+    <li><strong>Cloud flows</strong> run in Microsoft's cloud. They start from a trigger and run a series of actions:
+      <ul>
+        <li><em>Automated</em> flows start on an event, for example "When a row is added, modified or deleted" in Dataverse or "When a new email arrives".</li>
+        <li><em>Instant</em> flows start from a button in an app, Teams, Power BI or the mobile app.</li>
+        <li><em>Scheduled</em> flows run on a recurrence, for example every morning at 07:00.</li>
+      </ul>
+    </li>
+    <li><strong>Desktop flows</strong> are robotic process automation (RPA). Power Automate for desktop records and replays actions on Windows applications, websites and files, so you can automate systems that have no API. They can run attended (with a user signed in) or unattended.</li>
+  </ul>
+  <p>Related capabilities include approvals, business process flows (guided stages inside model-driven apps), process mining, and agent flows used by Copilot Studio. Under the hood a cloud flow is a JSON definition; you will see expressions such as:</p>
+<pre><code class="language-plaintext" data-lang="Expression">concat('Ticket ', triggerOutputs()?['body/cr123_ticketnumber'], ' was assigned to you')
+formatDateTime(utcNow(), 'yyyy-MM-dd')
+if(equals(triggerOutputs()?['body/cr123_priority'], 1), 'High', 'Normal')</code></pre>
+  <div class="callout warn"><strong>Watch out</strong><p>Several Copilot experiences in the Power Automate designer were retired on 30 November 2026 (including Copilot in the cloud and agent flow designer and "Describe it to design it"). Existing flows are unaffected. The Power Automate mobile app was also deprecated in August 2026. Tutorials written earlier may still show these features.</p></div>
+
+  <h3 id="power-bi">Power BI</h3>
+  <p>Power BI turns data into interactive reports and dashboards. You typically model data in <strong>Power BI Desktop</strong> (a free Windows application), using Power Query to shape data and DAX to write measures, then publish to the <strong>Power BI service</strong> where people view, share and subscribe. Power BI is a core workload of <strong>Microsoft Fabric</strong>, Microsoft's analytics platform, so concepts such as workspaces, capacities and OneLake are shared with the rest of Fabric. Power BI connects to Dataverse, can embed into Power Apps and Teams, and can trigger Power Automate flows. The <a href="power-bi.html">Power BI for Makers</a> module covers this in depth.</p>
+
+  <h3 id="power-pages">Power Pages</h3>
+  <p>Power Pages builds external-facing websites backed by Dataverse. Typical examples are a customer self-service portal, a supplier registration site or a citizen permit application. You get authentication (Microsoft Entra External ID and other identity providers), table permissions and web roles to control what each visitor can see, forms and lists bound to Dataverse tables, and a design studio. Power Pages was previously called Power Apps portals; you will still meet that name in older material.</p>
+
+  <h3 id="copilot-studio">Copilot Studio</h3>
+  <p>Microsoft Copilot Studio (formerly Power Virtual Agents) is the low-code studio for building AI agents and workflows. An agent has instructions, knowledge sources (websites, SharePoint, Dataverse, uploaded files), tools it can call (connectors, flows, prompts, other agents), and channels where it is published (Teams, Microsoft 365 Copilot, websites, mobile apps and others). You can describe an agent in plain language and refine it, design structured conversations as topics, and test before publishing. Copilot Studio documentation now also describes "harnesses" (the engine an agent runs on, which affects reasoning style and billing) and drag-and-drop workflows. Agents are billed with Copilot Credits.</p>
+  <p>In Contoso Helpdesk, a Copilot Studio agent in Teams answers "How do I reset my VPN token?" from the knowledge base and, when it cannot help, creates a ticket in Dataverse through a tool.</p>
+</section>
+
+<section id="dataverse">
+  <h2>Microsoft Dataverse</h2>
+  <p>Dataverse is the data platform of Power Platform. It was previously called Common Data Service (CDS), and Dynamics 365 apps store their data in it. Each environment can have zero or one Dataverse database.</p>
+  <p>What makes it more than "a database in the cloud":</p>
+  <ul>
+    <li><strong>Rich metadata:</strong> tables, columns with business types (currency, choice, lookup, file, image, autonumber), relationships, keys, business rules, forms and views.</li>
+    <li><strong>Security:</strong> business units, security roles, teams, record ownership and sharing, column-level security, auditing.</li>
+    <li><strong>Logic:</strong> business rules, Power Fx formula columns, low-code plug-ins, classic C# plug-ins, and cloud flow triggers.</li>
+    <li><strong>APIs:</strong> a Web API (OData v4), the .NET SDK, and a read-only SQL endpoint (TDS) used by Power BI and SQL tools.</li>
+    <li><strong>ALM:</strong> all customisations travel in solutions between environments.</li>
+    <li><strong>Integration:</strong> Link to Microsoft Fabric, Azure Synapse Link, virtual tables, webhooks, Azure Service Bus.</li>
+  </ul>
+  <p>You will often hear the question "SharePoint list or Dataverse?". SharePoint lists are great for simple, document-centric or team-level data and are covered by most Microsoft 365 licences. Dataverse is the right answer when you need relational integrity, row-level security, larger volumes, server-side logic, auditing or model-driven apps. The <a href="dataverse-basics.html">Dataverse Fundamentals</a> module compares them in detail.</p>
+  <div class="callout note"><strong>Note</strong><p>The Microsoft SDK still uses the old names. In C# you work with an <code>Entity</code> object (a table row) and its <code>Attributes</code> (columns). The maker portal uses tables, columns and rows. Both refer to the same thing.</p></div>
+</section>
+
+<section id="connectors">
+  <h2>Connectors, gateways and custom connectors</h2>
+  <p>A connector is a wrapper around an API that exposes <em>triggers</em> (events that start a flow) and <em>actions</em> (operations you call). When you use a connector you create a <strong>connection</strong>, which stores the credential. In solutions, apps and flows refer to connections through <strong>connection references</strong>, so you can point to a different connection in each environment.</p>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>Kind</th><th>Examples</th><th>Licence implication</th></tr></thead>
+      <tbody>
+        <tr><td>Standard</td><td>SharePoint, Outlook (Office 365), Teams, OneDrive for Business, Excel Online (Business), Planner, many third-party services</td><td>Usable with Microsoft 365 seeded rights</td></tr>
+        <tr><td>Premium</td><td>Dataverse (outside some Microsoft 365 contexts), SQL Server, Azure services, Dynamics 365, Salesforce, HTTP</td><td>Needs a standalone Power Apps / Power Automate licence or pay-as-you-go</td></tr>
+        <tr><td>Custom</td><td>Your own REST API described with OpenAPI</td><td>Premium</td></tr>
+        <tr><td>On-premises via gateway</td><td>SQL Server or file shares inside your network</td><td>Premium; requires the on-premises data gateway</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p>Admins control connector use with <strong>data policies</strong> (also called DLP policies). A policy sorts connectors into Business, Non-business and Blocked groups; an app or flow cannot mix connectors from the Business and Non-business groups. You will configure one in the <a href="environments-admin.html">Environments &amp; Admin Center</a> module.</p>
+</section>
+
+<section id="ai-features">
+  <h2>AI Builder and Copilot features</h2>
+  <p>AI shows up in Power Platform in two different ways, and it helps to keep them apart:</p>
+  <ol class="steps">
+    <li><strong>AI that helps you build.</strong> Copilot experiences inside the designers: describe a table or app and get a draft, ask Copilot to explain a formula, generate a Power Pages site, or create an agent from a description. These features change quickly; some have been retired (for example several Power Apps formula Copilot features ended in December 2026) while others have been added. Always check what your environment shows today.</li>
+    <li><strong>AI inside your solution.</strong> Capabilities your users benefit from at run time:
+      <ul>
+        <li><strong>AI Builder</strong> models: document processing (extract fields from invoices or forms), text recognition, sentiment and entity extraction, prediction, and <strong>prompts</strong> (reusable generative AI instructions you can call from apps, flows and agents).</li>
+        <li><strong>Copilot Studio agents</strong> embedded in apps, Teams and websites.</li>
+        <li>Prompt columns in Dataverse that store generative AI results.</li>
+      </ul>
+    </li>
+  </ol>
+  <div class="callout warn"><strong>Watch out</strong><p>AI Builder credits are being retired in favour of <strong>Copilot Credits</strong>. AI Builder capacity add-ons stopped selling to new customers on 1 November 2025, and from 1 November 2026 add-on capacity reached end of life and new premium licences no longer include seeded AI Builder credits. The features themselves remain; existing credits are consumed first, then Copilot Credits. Plan AI costs with this in mind.</p></div>
+  <p>A typical Contoso Helpdesk AI use: a cloud flow receives an email to the helpdesk mailbox, calls an AI Builder prompt that classifies the request into a category and priority and returns JSON, then creates the ticket row in Dataverse.</p>
+<pre><code class="language-json" data-lang="JSON">{
+  "category": "Network",
+  "priority": "High",
+  "summary": "User cannot connect to VPN after password change"
+}</code></pre>
+</section>
+
+<section id="how-it-fits">
+  <h2>How the pieces fit together</h2>
+  <p>The diagram below shows the Contoso Helpdesk solution and how each product touches the shared foundation.</p>
+  <div class="mermaid">
+flowchart TB
+  subgraph Experiences
+    A["Canvas app: Raise a ticket"]
+    B["Model-driven app: Agent workspace"]
+    C["Power Automate: Routing and SLA flows"]
+    D["Power BI: Service level dashboard"]
+    E["Power Pages: Partner portal"]
+    F["Copilot Studio: Helpdesk agent in Teams"]
+  end
+  subgraph Foundation
+    G[("Dataverse: Tickets, Categories, Assets")]
+    H["Connectors: Outlook, Teams, SharePoint, ServiceNow"]
+    I["AI Builder prompts and models"]
+    J["Governance: environments, data policies, solutions"]
+  end
+  A --> G
+  B --> G
+  C --> G
+  C --> H
+  C --> I
+  D --> G
+  E --> G
+  F --> G
+  F --> C
+  J -.-> Experiences
+  </div>
+  <p>Read it like this:</p>
+  <ul>
+    <li>All apps share one <strong>Tickets</strong> table in Dataverse, so there is a single source of truth and one security model.</li>
+    <li>Flows react to Dataverse events (a new ticket, a priority change) and use connectors to email, post to Teams, or sync with another system.</li>
+    <li>Power BI reads the same data for reporting.</li>
+    <li>The agent answers questions and calls a flow (as a tool) when it needs to act.</li>
+    <li>Everything is built inside a <strong>solution</strong> in a development environment and deployed to test and production, under data policies set by admins.</li>
+  </ul>
+</section>
+
+<section id="portals-tour">
+  <h2>Where you work: portals and admin center</h2>
+  <p>Each product has a maker portal, and there is one admin center for the whole platform.</p>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>Portal</th><th>Address</th><th>What you do there</th></tr></thead>
+      <tbody>
+        <tr><td>Power Apps maker portal</td><td><code>https://make.powerapps.com</code></td><td>Apps, Dataverse tables, solutions, connections, dataflows, Link to Fabric</td></tr>
+        <tr><td>Power Automate</td><td><code>https://make.powerautomate.com</code></td><td>Cloud and desktop flows, approvals, process mining</td></tr>
+        <tr><td>Power BI service</td><td><code>https://app.powerbi.com</code></td><td>Workspaces, reports, dashboards, semantic models, apps</td></tr>
+        <tr><td>Power Pages</td><td><code>https://make.powerpages.microsoft.com</code></td><td>Sites, design studio, security</td></tr>
+        <tr><td>Copilot Studio</td><td><code>https://copilotstudio.microsoft.com</code></td><td>Agents, topics, knowledge, tools, publishing</td></tr>
+        <tr><td>Power Platform admin center</td><td><code>https://admin.powerplatform.microsoft.com</code></td><td>Environments, environment groups, tenant settings, security, monitoring, deployment, licensing</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <h3 id="maker-portal-tour">A tour of make.powerapps.com</h3>
+  <ol class="steps">
+    <li><strong>Environment picker (top right).</strong> Everything you see belongs to the selected environment. Beginners often "lose" an app because they are in the wrong environment.</li>
+    <li><strong>Home.</strong> Start from a description with Copilot, from data, or from a template.</li>
+    <li><strong>Apps.</strong> Canvas, model-driven and code apps in this environment, with sharing and settings.</li>
+    <li><strong>Tables.</strong> Dataverse tables and their columns, relationships, keys, forms, views and business rules.</li>
+    <li><strong>Solutions.</strong> The containers you use for ALM. Professional work always happens here.</li>
+    <li><strong>More &gt; Connections, Dataflows, Link data, Choices.</strong> Supporting assets.</li>
+    <li><strong>Settings (gear) &gt; Session details.</strong> Shows the environment ID and instance URL, which you need for PAC CLI, Power BI and support cases.</li>
+  </ol>
+  <h3 id="admin-center-glance">The admin center at a glance</h3>
+  <p>The current Power Platform admin center groups its navigation into areas such as <strong>Actions</strong> (recommendations), <strong>Manage</strong> (environments, environment groups, tenant settings), <strong>Security</strong>, <strong>Copilot</strong>, <strong>Monitor</strong>, <strong>Deployment</strong> (ALM and pipelines), <strong>Licensing</strong> and <strong>Support</strong>. The next module walks through it.</p>
+</section>
+
+<section id="licensing">
+  <h2>Licensing at a high level</h2>
+  <div class="callout warn"><strong>Watch out</strong><p>Licensing names, entitlements and prices change several times a year. This section explains the <em>concepts</em> so you can read the official <strong>Microsoft Power Platform Licensing Guide</strong>. Always check the current guide and your agreement before you design or quote a solution. This course deliberately does not list prices.</p></div>
+  <h3 id="standard-vs-premium">Standard vs premium</h3>
+  <p>The single most important licensing idea: <strong>what a user needs depends on what the app or flow touches</strong>, not on how it was built.</p>
+  <ul>
+    <li>An app or flow that uses only <strong>standard</strong> connectors (SharePoint, Outlook, Teams and so on) can usually run under <strong>Microsoft 365 seeded rights</strong>. Many Microsoft 365 and Office 365 plans include limited Power Apps and Power Automate use for extending Microsoft 365.</li>
+    <li>As soon as it uses a <strong>premium</strong> connector, a <strong>custom</strong> connector, the <strong>on-premises data gateway</strong>, or <strong>Dataverse</strong> (outside the limited Microsoft 365 scenarios), every user who runs it needs a premium entitlement.</li>
+  </ul>
+  <h3 id="licence-models">Licence models</h3>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>Model</th><th>Idea</th><th>When it fits</th></tr></thead>
+      <tbody>
+        <tr><td>Per user (for example Power Apps Premium, Power Automate Premium)</td><td>A named user can run any number of premium apps or flows</td><td>Users who use several apps; predictable cost</td></tr>
+        <tr><td>Per app</td><td>Capacity assigned to an environment lets a user run one specific app</td><td>Historically for users who use one or two apps. Microsoft announced it is no longer available to new customers through some purchasing channels from 2 January 2026, so check availability.</td></tr>
+        <tr><td>Pay-as-you-go</td><td>An environment is linked to an Azure subscription and usage is billed through an Azure meter</td><td>Unpredictable or occasional use; departmental chargeback</td></tr>
+        <tr><td>Capacity add-ons</td><td>Extra Dataverse database, file and log storage; Power Pages capacity; Copilot Credits</td><td>When included capacity is not enough</td></tr>
+        <tr><td>Dynamics 365 seeded rights</td><td>Dynamics 365 licences include rights to extend that Dynamics 365 app</td><td>Customising the Dynamics app you already own</td></tr>
+        <tr><td>Trials and the Developer Plan</td><td>Time-limited or development-only use</td><td>Learning, proofs of concept, development</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p>Some newer documentation (for example the code apps page) also lists an <em>App Pass</em> and auto-claim of premium licences among the ways an end user can be entitled. Treat the licensing guide as the authority on what those mean for you.</p>
+  <h3 id="licensing-example">A worked example</h3>
+  <p>Contoso Helpdesk: 2,000 employees raise tickets, 30 agents work them, 5 managers view dashboards.</p>
+  <ul>
+    <li>If the employee app stores tickets in a <strong>SharePoint list</strong> and uses only standard connectors, employees may be covered by Microsoft 365. The trade-off is weaker security and relational modelling.</li>
+    <li>If tickets live in <strong>Dataverse</strong>, every employee who runs the app needs a premium entitlement (per user, per app where still available, or pay-as-you-go). Pay-as-you-go may suit 2,000 occasional users; per user suits the 30 agents who live in the model-driven app all day.</li>
+    <li>Managers viewing Power BI need the right Power BI licence or the content must be on a suitable capacity.</li>
+  </ul>
+  <p>This kind of reasoning, not memorising price lists, is what interviewers and architects expect.</p>
+</section>
+
+<section id="dev-environment">
+  <h2>Getting an environment to practise in</h2>
+  <p>You need somewhere to build. Do not use your company's <strong>Default</strong> environment for learning: everyone in the tenant can see and build in it, and it is not meant for serious work.</p>
+  <h3 id="developer-plan">The Power Apps Developer Plan and the late-2026 change</h3>
+  <p>The <strong>Power Apps Developer Plan</strong> is a free plan for building and testing with Power Apps, Power Automate and Dataverse, including premium and custom connectors. It is for development and testing only: you cannot run production workloads on it, and each developer environment has limits (for example a 2 GB database and 750 flow runs per month). You need a work or school account.</p>
+  <div class="callout warn"><strong>Watch out</strong><p>Microsoft deprecated <strong>unmanaged</strong> developer environments, including those that the Developer Plan sign-up used to create:</p>
+  <ul>
+    <li><strong>15 November 2026:</strong> signing up for the Developer Plan no longer creates a developer environment, and new unmanaged developer environments cannot be created. Each user can create one <strong>managed</strong> developer environment.</li>
+    <li><strong>15 December 2026:</strong> existing unmanaged developer environments are marked as suspended (a warning state; they keep working).</li>
+    <li><strong>15 January 2027:</strong> unmanaged developer environments are deleted (a tenant admin can recover them for 28 days).</li>
+  </ul>
+  <p>Managed developer environments are not affected. If you already have an unmanaged developer environment with work in it, ask your admin to enable Managed Environments on it, or export your solutions to another environment, before the deletion date.</p></div>
+  <p>Your options today:</p>
+  <ol class="steps">
+    <li><strong>Ask your admin for a managed developer environment.</strong> Admins can set up <em>default environment routing</em> so that makers automatically get a personal managed developer environment inside an environment group with the right rules. Note that running assets in a managed environment needs a premium licence; the Developer Plan does not include Managed Environments use rights.</li>
+    <li><strong>Use a standard trial environment.</strong> Trial environments last 30 days, are limited to one per user, and are good for trying premium features.</li>
+    <li><strong>Use a sandbox your team provides.</strong> Many companies give each team a shared development sandbox.</li>
+    <li><strong>Create a separate test tenant</strong> if your company blocks sign-ups, so you have full admin rights for learning.</li>
+  </ol>
+  <div class="callout note"><strong>Note</strong><p>Dataverse for Teams environments are also deprecated: new ones cannot be created from 15 November 2026, and environments that are not upgraded to Dataverse are suspended from 15 September 2027 and deleted from 30 October 2027. Do not start new learning in Dataverse for Teams.</p></div>
+</section>
+
+<section id="roles">
+  <h2>Roles on a Power Platform team</h2>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>Role</th><th>Typical work</th><th>Main tools</th></tr></thead>
+      <tbody>
+        <tr><td>Maker / citizen developer</td><td>Builds apps, flows and agents for their own team; knows the business process best</td><td>Power Apps studio, Power Automate, Copilot Studio, Power Fx</td></tr>
+        <tr><td>Functional consultant / app builder</td><td>Gathers requirements, designs the Dataverse model, configures model-driven apps, security and flows</td><td>Maker portals, solutions, security roles, business rules</td></tr>
+        <tr><td>Pro developer</td><td>Extends the platform: C# plug-ins, PCF controls, custom connectors, Azure integration, code apps, ALM automation</td><td>Visual Studio, VS Code with Power Platform Tools, PAC CLI, Azure, GitHub or Azure DevOps</td></tr>
+        <tr><td>Admin / platform owner</td><td>Environments, licences, data policies, Managed Environments, monitoring, Center of Excellence</td><td>Power Platform admin center, PowerShell, PAC CLI, CoE Starter Kit</td></tr>
+        <tr><td>Solution architect</td><td>Overall design, integration, security, licensing and ALM strategy</td><td>All of the above plus Azure and Microsoft 365 architecture</td></tr>
+        <tr><td>Data analyst</td><td>Models data and builds reports</td><td>Power BI Desktop, Power Query, DAX, Fabric</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <h3 id="fusion-teams">Fusion teams</h3>
+  <p>A <strong>fusion team</strong> combines makers from the business with pro developers and IT. The maker owns the screens and the process; the developer builds the reusable, harder parts (a custom connector to the HR system, a plug-in that enforces a business rule on the server, a PCF control for a special input); IT provides environments, data policies and the deployment pipeline. This is how most successful Power Platform programmes run at scale.</p>
+  <p>In Contoso Helpdesk: a helpdesk team lead (maker) builds the employee canvas app; a developer writes a plug-in that calculates SLA due dates and a custom connector to the asset management system; the platform team gives them a dev, test and production environment with a pipeline and a data policy that blocks consumer connectors.</p>
+</section>
+
+<section id="careers-certs">
+  <h2>Career paths and certifications</h2>
+  <h3 id="career-paths">Typical career paths</h3>
+  <ul>
+    <li><strong>Maker to functional consultant:</strong> start with canvas apps and flows, learn Dataverse modelling and security, then model-driven apps and Dynamics 365.</li>
+    <li><strong>Developer track:</strong> learn Power Fx and Dataverse first, then the Web API and SDK, plug-ins, PCF, custom connectors, ALM with PAC CLI and pipelines, and Azure integration.</li>
+    <li><strong>Admin and governance track:</strong> environments, data policies, Managed Environments, CoE Starter Kit, monitoring and licensing.</li>
+    <li><strong>Architect track:</strong> combine all of the above with integration patterns, security, performance and cost.</li>
+    <li><strong>AI and agent track:</strong> Copilot Studio, prompts, knowledge, tools and agent governance, which is where much of the current hiring momentum is.</li>
+  </ul>
+  <h3 id="certifications">Microsoft certifications (status as of December 2026)</h3>
+  <p>The certification line-up changed a lot during 2026 as Microsoft moved towards AI- and agent-focused credentials with "AB-" exam codes. Here is the state at the time of writing; always confirm on Microsoft Learn before you book.</p>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>Exam</th><th>Credential</th><th>Status</th></tr></thead>
+      <tbody>
+        <tr><td>PL-900</td><td>Microsoft Certified: Power Platform Fundamentals</td><td>Current. Being refreshed (new training, minor exam changes); skills now include Copilot Studio agents. Fundamentals certifications do not expire.</td></tr>
+        <tr><td>PL-200</td><td>Power Platform Functional Consultant Associate</td><td>Retired 31 August 2026. Microsoft suggests <strong>AB-410</strong> (Microsoft Certified: Intelligent Applications Builder Associate) as the successor path.</td></tr>
+        <tr><td>PL-400 / AB-400</td><td>Microsoft Certified: Power Platform Developer Associate</td><td>PL-400 registration closed 16 October 2026 (last sittings 30 October 2026). It became <strong>AB-400: Extending Microsoft Power Platform Solutions with Code and AI</strong>. Passing either earns the same Developer Associate credential.</td></tr>
+        <tr><td>PL-600</td><td>Power Platform Solution Architect Expert</td><td>Retired 30 June 2026. No direct replacement; Microsoft points architects to <strong>AB-100</strong> (Agentic AI Business Solutions Architect), which also requires a current associate-level certification.</td></tr>
+        <tr><td>PL-500</td><td>Power Automate RPA Developer Associate</td><td>Retired 30 June 2026.</td></tr>
+        <tr><td>PL-300</td><td>Microsoft Certified: Power BI Data Analyst Associate</td><td>Current. Renew every 12 months with a free online assessment.</td></tr>
+        <tr><td>AB-410</td><td>Intelligent Applications Builder Associate</td><td>Current. Covers Dataverse data models, model-driven and canvas apps, Copilot and agents in apps, cloud flows and business logic.</td></tr>
+        <tr><td>AB-620</td><td>AI Agent Builder Associate</td><td>Announced for 2026 for Copilot Studio agent builders.</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <div class="callout tip"><strong>Tip</strong><p>If you hold PL-200, PL-400 or PL-600, the credential stays valid until its normal expiry. A sensible 2027 path for a developer is PL-900 (optional), then AB-410 or AB-400, then AB-100 if you want an expert-level architecture credential.</p></div>
+</section>
+
+<section id="how-to-use-course">
+  <h2>How to use this course</h2>
+  <p>The modules go from beginner to advanced. A suggested order:</p>
+  <ol class="steps">
+    <li><strong>Foundations:</strong> this page, Environments &amp; Admin Center, Dataverse Fundamentals.</li>
+    <li><strong>Building:</strong> canvas apps, model-driven apps, Power Automate, Power BI for Makers, Power Pages, Copilot Studio.</li>
+    <li><strong>Data in depth:</strong> the Dataverse deep dive (security, business units, advanced relationships, APIs) and SharePoint integration.</li>
+    <li><strong>Customisation and pro-code:</strong> solutions and customisation, plug-ins in C#, PCF controls, custom connectors, client scripting.</li>
+    <li><strong>ALM and governance:</strong> solutions, pipelines, PAC CLI, source control, Managed Environments and the CoE.</li>
+  </ol>
+  <p>For each module: read the concepts, do the lab in your own environment, then answer the interview questions out loud before opening the answers. Use the "mark as complete" button to track progress. Keep one solution, <em>Contoso Helpdesk</em>, and grow it as you move through the course so you end up with a portfolio project.</p>
+</section>
+
+<section id="lab">
+  <h2>Lab: your first end-to-end mini solution</h2>
+  <div class="lab">
+    <div class="lab-head"><span class="badge">Lab</span><h4>Build a tiny Contoso Helpdesk: table, app and flow</h4><span class="time">60 min</span></div>
+    <p><strong>Goal:</strong> touch Dataverse, a canvas app and a cloud flow once, inside a solution, so the rest of the course has a concrete starting point.</p>
+    <p><strong>You need:</strong> an environment with Dataverse where you have the Environment Maker or System Customizer role (a managed developer environment, a trial or a team sandbox; not the Default environment).</p>
+    <ol class="steps">
+      <li><strong>Pick the environment.</strong> Open <code>https://make.powerapps.com</code>, use the environment picker at the top right, and choose your practice environment. Open <em>Settings &gt; Session details</em> and note the environment ID and instance URL.</li>
+      <li><strong>Create a publisher and solution.</strong> Go to <em>Solutions &gt; New solution</em>. Name it <code>Contoso Helpdesk</code>. Create a new publisher with display name <em>Contoso</em>, name <code>contoso</code> and prefix <code>cts</code>. Save.</li>
+      <li><strong>Create a table.</strong> Inside the solution choose <em>New &gt; Table &gt; Table</em>. Display name <em>Ticket</em>, plural <em>Tickets</em>. Rename the primary column to <em>Title</em>. Add columns:
+        <ul>
+          <li><em>Description</em> &ndash; Multiple lines of text.</li>
+          <li><em>Priority</em> &ndash; Choice with Low, Normal, High (default Normal).</li>
+          <li><em>Ticket Number</em> &ndash; Autonumber, string prefixed, prefix <code>HD</code>.</li>
+          <li><em>Due Date</em> &ndash; Date only.</li>
+        </ul>
+        Save the table. Notice every schema name starts with <code>cts_</code>.</li>
+      <li><strong>Add a few rows.</strong> Open the table's data view and enter three sample tickets.</li>
+      <li><strong>Create a canvas app.</strong> In the solution choose <em>New &gt; App &gt; Canvas app</em>, name it <em>Raise a Ticket</em>, phone layout. Add the <em>Tickets</em> table as a data source. Insert a vertical gallery bound to <code>Tickets</code>, an edit form bound to <code>Tickets</code> with Title, Description and Priority, and a Submit button with <code>SubmitForm(frmTicket); ResetForm(frmTicket)</code> as <em>OnSelect</em>. Save and publish.</li>
+      <li><strong>Create a cloud flow.</strong> In the solution choose <em>New &gt; Automation &gt; Cloud flow &gt; Automated</em>. Trigger: Dataverse <em>When a row is added, modified or deleted</em>, change type <em>Added</em>, table <em>Tickets</em>, scope <em>Organization</em>. Add a <em>Condition</em>: Priority equals the High option value. In <em>If yes</em>, add Office 365 Outlook <em>Send an email (V2)</em> to yourself with the ticket title and number in the subject. Save. Note that a connection reference was created in the solution.</li>
+      <li><strong>Test.</strong> Play the app, raise a High priority ticket, and confirm the email arrives and the flow run history shows success.</li>
+      <li><strong>Look at what you made.</strong> Back in the solution, list the components: table, app, flow, connection references, publisher prefix. Export the solution as <em>Unmanaged</em> and open the zip to see <code>solution.xml</code> and <code>customizations.xml</code>.</li>
+    </ol>
+    <p><strong>Check your work:</strong> the solution contains the table, app, flow and connection references; the ticket gets an <code>HD-</code> number automatically; a High priority ticket triggers an email; nothing was created outside the solution (check <em>Solutions &gt; Default Solution</em> is not where you worked).</p>
+  </div>
+</section>
+
+<section id="best-practices">
+  <h2>Best practices and common mistakes</h2>
+  <h3 id="do">Do</h3>
+  <ul>
+    <li>Build in a <strong>solution</strong> with your own publisher prefix from day one.</li>
+    <li>Choose the app type deliberately: model-driven for data-heavy back-office work, canvas for tailored task apps, code apps when the team wants full code control.</li>
+    <li>Decide on the data store early (Dataverse vs SharePoint vs an existing system) and understand the licence impact before you build.</li>
+    <li>Use <strong>separate environments</strong> for development, test and production.</li>
+    <li>Use connection references and environment variables so the same solution works in every environment.</li>
+    <li>Involve IT early in a fusion team so governance is not a surprise at go-live.</li>
+    <li>Check Microsoft Learn's "important changes coming" page regularly; deprecations happen several times a year.</li>
+  </ul>
+  <h3 id="dont">Don't</h3>
+  <ul>
+    <li>Don't build production apps in the Default environment.</li>
+    <li>Don't assume "it only uses one Dataverse table" means it is free; Dataverse access normally requires a premium entitlement.</li>
+    <li>Don't hard-code URLs, email addresses or IDs in formulas and flows.</li>
+    <li>Don't rely on retired features from old tutorials (Dataverse for Teams for new work, unmanaged developer environments, the Power Automate mobile app).</li>
+    <li>Don't treat low-code as "no design". Data modelling, security and performance still need engineering thinking.</li>
+  </ul>
+</section>
+
+<section id="interview">
+  <h2>Interview questions</h2>
+  <details class="qa"><summary><span class="lvl b">Basic</span> What is Microsoft Power Platform?</summary><div><p>A set of low-code products from Microsoft for building business solutions: Power Apps (apps), Power Automate (workflow and RPA), Power BI (analytics), Power Pages (external websites) and Copilot Studio (AI agents). They share a common foundation of Dataverse, connectors, AI Builder, Power Fx and governance tooling such as environments and data policies, and they integrate with Microsoft 365, Dynamics 365 and Azure.</p></div></details>
+  <details class="qa"><summary><span class="lvl b">Basic</span> What is the difference between a canvas app and a model-driven app?</summary><div><p>A canvas app is designed screen by screen: you place controls and write Power Fx, and it can use many data sources through connectors. A model-driven app is generated from the Dataverse data model: you configure tables, forms, views, dashboards and business process flows, and the platform renders a consistent responsive UI. Canvas gives UX freedom; model-driven gives speed and consistency for data-heavy apps and works only with Dataverse.</p></div></details>
+  <details class="qa"><summary><span class="lvl b">Basic</span> What is Dataverse and how is it different from a SharePoint list?</summary><div><p>Dataverse is the managed relational data platform of Power Platform with rich column types, relationships, business logic, row- and column-level security, auditing, APIs and solution-based ALM. A SharePoint list is a simpler list storage, good for team data and documents, usually covered by Microsoft 365 licences, but with weaker relational modelling, delegation and security limits. Use Dataverse when you need integrity, security, scale or model-driven apps.</p></div></details>
+  <details class="qa"><summary><span class="lvl b">Basic</span> What is a connector, and what makes one premium?</summary><div><p>A connector wraps an API and exposes triggers and actions to apps, flows and agents. A connection holds the credential. Connectors are classified as standard or premium; premium connectors (for example SQL Server, Azure services, Salesforce, HTTP), custom connectors, the on-premises gateway and Dataverse generally require a standalone premium licence or pay-as-you-go rather than Microsoft 365 seeded rights.</p></div></details>
+  <details class="qa"><summary><span class="lvl b">Basic</span> What are the types of cloud flows?</summary><div><p>Automated (started by an event such as a new Dataverse row or email), instant (started manually from a button in an app, Teams, Power BI and so on) and scheduled (recurrence). Desktop flows are a separate type for RPA on Windows, and business process flows guide users through stages in model-driven apps.</p></div></details>
+  <details class="qa"><summary><span class="lvl i">Intermediate</span> What are code apps and when would you choose them?</summary><div><p>Code apps let developers build a web app in their own IDE with a framework such as React or Vue and host it on Power Platform. They get Entra ID sign-in, access to Power Platform connectors from JavaScript, data policy and Conditional Access enforcement, and solution-based ALM. Hosting and running code apps became generally available in February 2026. Choose them when a team needs full control of UI and code but wants the platform's governance and connectors; remember an admin must enable them per environment and end users need premium entitlements.</p></div></details>
+  <details class="qa"><summary><span class="lvl i">Intermediate</span> Explain the difference between Microsoft 365 seeded rights and premium licensing.</summary><div><p>Many Microsoft 365 plans include limited rights to build and run apps and flows that extend Microsoft 365 using standard connectors. Anything that uses premium or custom connectors, the on-premises gateway, or Dataverse in a standalone app needs a premium entitlement for each user (per user licence, per app capacity where still offered, or pay-as-you-go). The licence follows what the solution uses, not how it was built.</p></div></details>
+  <details class="qa"><summary><span class="lvl i">Intermediate</span> What is a fusion team?</summary><div><p>A team that combines business makers, professional developers and IT. Makers own the process and low-code parts, developers build reusable or complex extensions (plug-ins, PCF controls, custom connectors, Azure services), and IT provides environments, governance and ALM pipelines. It balances speed with quality and control.</p></div></details>
+  <details class="qa"><summary><span class="lvl i">Intermediate</span> How does AI show up in Power Platform?</summary><div><p>Two ways. Copilot helps makers build (describe an app, table, site or agent; explain formulas). AI inside solutions helps users at run time: AI Builder models and prompts for document processing, classification and generation; Copilot Studio agents; prompt columns. Billing is moving from AI Builder credits to Copilot Credits, with AI Builder add-on capacity reaching end of life in November 2026.</p></div></details>
+  <details class="qa"><summary><span class="lvl i">Intermediate</span> How do you get a developer environment now that unmanaged developer environments are deprecated?</summary><div><p>From 15 November 2026 the Developer Plan sign-up no longer creates an environment and unmanaged developer environments cannot be created. Each user can have one managed developer environment, typically provided by an admin through default environment routing into an environment group. Alternatives are a 30-day trial environment or a team sandbox. Existing unmanaged developer environments are suspended from 15 December 2026 and deleted from 15 January 2027 unless converted to managed or their solutions are moved.</p></div></details>
+  <details class="qa"><summary><span class="lvl a">Advanced</span> Where do Power Platform certifications stand in late 2026?</summary><div><p>PL-900 and PL-300 are current. PL-200 retired on 31 August 2026 with AB-410 (Intelligent Applications Builder Associate) as the suggested successor. PL-400 transitioned to AB-400 in October 2026; both lead to the Power Platform Developer Associate credential. PL-600 and PL-500 retired on 30 June 2026; architects are pointed to AB-100. Existing certifications remain valid until their normal expiry.</p></div></details>
+  <details class="qa"><summary><span class="lvl a">Advanced</span> Why should production work not happen in the Default environment?</summary><div><p>Every licensed user in the tenant is automatically a maker there, so it fills up with personal experiments; you have limited control over its security; manual backups are not supported; it cannot be deleted; and it does not fit an ALM process. Microsoft recommends renaming it to something like "Personal Productivity" and using dedicated production, sandbox and developer environments for real solutions.</p></div></details>
+  <details class="qa"><summary><span class="lvl s">Scenario</span> A department wants a leave-request app for 5,000 employees with manager approval. How would you approach the platform and licence choice?</summary><div><p>Clarify requirements first: data sensitivity, reporting, integration with HR systems, and who uses it how often. If the data is simple and can live in a SharePoint list and the flow uses only standard connectors (SharePoint, Outlook, Approvals), a canvas app plus cloud flow may run under Microsoft 365 seeded rights. If they need Dataverse (security, auditing, relational data) or a premium HR connector, every user needs a premium entitlement; with 5,000 occasional users, compare pay-as-you-go to per user licences using the current licensing guide. Build in a solution, use dev/test/prod environments, and apply a data policy.</p></div></details>
+  <details class="qa"><summary><span class="lvl s">Scenario</span> Your helpdesk wants an AI agent that answers questions and logs tickets. Which products do you combine?</summary><div><p>Copilot Studio for the agent, with the knowledge base (SharePoint or a website) as a knowledge source and published to Teams. Dataverse for the Tickets table. A tool on the agent (a Dataverse connector action or an agent flow) to create a ticket when the agent cannot answer. A model-driven app for agents to work tickets, a cloud flow for notifications and SLA, and Power BI for reporting. All inside one solution deployed through environments, with a data policy controlling connectors and Copilot Credits budgeted.</p></div></details>
+  <details class="qa"><summary><span class="lvl s">Scenario</span> A maker built a popular canvas app in the Default environment using a SharePoint list. It now needs approvals, auditing and access for an external partner. What do you recommend?</summary><div><p>Move it into a proper solution and environment strategy: create a solution in a development environment, migrate the data model to Dataverse (for auditing, security roles and relational data), rebuild or repoint the app, add the approval flow, and deploy to a production environment through a pipeline. For the external partner, consider a Power Pages site with table permissions instead of sharing the internal app. Re-check licensing because Dataverse makes the app premium, and apply data policies and Managed Environment settings in production.</p></div></details>
+</section>
+
+<section id="takeaways">
+  <h2>Key takeaways</h2>
+  <ul>
+    <li>Power Platform = Power Apps, Power Automate, Power BI, Power Pages and Copilot Studio on a shared foundation of Dataverse, connectors, AI and governance.</li>
+    <li>Choose canvas, model-driven or code apps based on UX needs, data and team skills.</li>
+    <li>Dataverse is the default choice for serious, secure, relational business data; SharePoint lists suit simpler cases.</li>
+    <li>Licensing follows what a solution touches: premium connectors, custom connectors, gateways and Dataverse need premium entitlements. Always check the current licensing guide.</li>
+    <li>Practise in a managed developer, trial or sandbox environment, never the Default environment; unmanaged developer environments are being removed.</li>
+    <li>Real projects run as fusion teams with solutions, multiple environments and data policies.</li>
+    <li>Certifications moved to new AB- exams in 2026; PL-900 and PL-300 remain, AB-400 replaced PL-400, and AB-410 is the suggested path after PL-200.</li>
+  </ul>
+</section>
+
+<section id="references">
+  <h2>References</h2>
+  <ul class="refs">
+    <li><a href="https://learn.microsoft.com/power-platform/admin/environments-overview" target="_blank" rel="noopener">Power Platform environments overview</a></li>
+    <li><a href="https://learn.microsoft.com/power-apps/developer/code-apps/overview" target="_blank" rel="noopener">Power Apps code apps overview</a></li>
+    <li><a href="https://learn.microsoft.com/en-us/power-apps/developer/code-apps/reference/cli" target="_blank" rel="noopener">Code apps CLI reference</a></li>
+    <li><a href="https://microsoft.com/en-us/power-platform/blog/power-apps/generally-available-host-and-run-code-apps-in-power-apps" target="_blank" rel="noopener">Generally available: host and run code apps in Power Apps</a></li>
+    <li><a href="https://learn.microsoft.com/power-platform/developer/plan" target="_blank" rel="noopener">About the Power Apps Developer Plan</a></li>
+    <li><a href="https://learn.microsoft.com/power-platform/developer/create-developer-environment" target="_blank" rel="noopener">Create a developer environment</a></li>
+    <li><a href="https://learn.microsoft.com/en-us/power-platform/important-changes-coming#deprecation-of-unmanaged-developer-environments-and-the-power-apps-developer-plan" target="_blank" rel="noopener">Important changes (deprecations) in Power Platform</a></li>
+    <li><a href="https://learn.microsoft.com/power-platform/admin/pricing-billing-skus" target="_blank" rel="noopener">Licensing overview for Power Platform</a></li>
+    <li><a href="https://learn.microsoft.com/en-us/power-platform/admin/powerapps-flow-licensing-faq" target="_blank" rel="noopener">Power Platform licensing FAQs</a></li>
+    <li><a href="https://learn.microsoft.com/en-us/ai-builder/endofaibcredits" target="_blank" rel="noopener">AI Builder credits retirement</a></li>
+    <li><a href="https://learn.microsoft.com/en-us/microsoft-copilot-studio/overview" target="_blank" rel="noopener">Copilot Studio overview</a></li>
+    <li><a href="https://learn.microsoft.com/power-platform/admin/new-admin-center" target="_blank" rel="noopener">Power Platform admin center</a></li>
+    <li><a href="https://learn.microsoft.com/en-us/credentials/retired-certification-exams" target="_blank" rel="noopener">Exam and assessment lab retirement</a></li>
+    <li><a href="https://techcommunity.microsoft.com/blog/skills-hub/the-ai-job-boom-continues-build-the-skills-that-move-business-forward/4494139" target="_blank" rel="noopener">The AI job boom continues (certification changes)</a></li>
+    <li><a href="https://techcommunity.microsoft.com/t5/the-skills-hub-blog/updates-to-azure-cosmos-db-and-power-platform-developer/ba-p/4528353" target="_blank" rel="noopener">Updates to Azure Cosmos DB and Power Platform Developer certifications</a></li>
+    <li><a href="https://learn.microsoft.com/en-us/credentials/certifications/intelligent-applications-builder-associate/" target="_blank" rel="noopener">Intelligent Applications Builder Associate (AB-410)</a></li>
+    <li><a href="https://learn.microsoft.com/certifications/power-platform-fundamentals/" target="_blank" rel="noopener">Power Platform Fundamentals (PL-900)</a></li>
+    <li><a href="https://learn.microsoft.com/en-us/credentials/certifications/power-bi-data-analyst-associate/" target="_blank" rel="noopener">Power BI Data Analyst Associate (PL-300)</a></li>
+  </ul>
+</section>
+
+</div>
+<div class="finish reveal"><p>Finished this module?</p><button class="btn primary done-btn" data-slug="intro"><span class="done-label">Mark as complete</span></button></div>
+<div class="pager"><span></span><a class="pager-next" href="environments-admin.html"><small>Next</small><span>Environments &amp; Admin Center</span></a></div>
+</article>
+<aside class="toc" aria-label="On this page"><div class="toc-inner"><div class="toc-title">On this page</div><a class="toc-h2" href="#overview">Overview</a><a class="toc-h3" href="#what-you-will-learn">What you will learn</a><a class="toc-h3" href="#prerequisites">Prerequisites</a><a class="toc-h2" href="#what-is-power-platform">The big picture</a><a class="toc-h3" href="#why-low-code">Why low-code matters</a><a class="toc-h2" href="#products">The products in detail</a><a class="toc-h3" href="#power-apps">Power Apps</a><a class="toc-h3" href="#power-automate">Power Automate</a><a class="toc-h3" href="#power-bi">Power BI</a><a class="toc-h3" href="#power-pages">Power Pages</a><a class="toc-h3" href="#copilot-studio">Copilot Studio</a><a class="toc-h2" href="#dataverse">Microsoft Dataverse</a><a class="toc-h2" href="#connectors">Connectors, gateways and custom connectors</a><a class="toc-h2" href="#ai-features">AI Builder and Copilot features</a><a class="toc-h2" href="#how-it-fits">How the pieces fit together</a><a class="toc-h2" href="#portals-tour">Where you work: portals and admin center</a><a class="toc-h3" href="#maker-portal-tour">A tour of make.powerapps.com</a><a class="toc-h3" href="#admin-center-glance">The admin center at a glance</a><a class="toc-h2" href="#licensing">Licensing at a high level</a><a class="toc-h3" href="#standard-vs-premium">Standard vs premium</a><a class="toc-h3" href="#licence-models">Licence models</a><a class="toc-h3" href="#licensing-example">A worked example</a><a class="toc-h2" href="#dev-environment">Getting an environment to practise in</a><a class="toc-h3" href="#developer-plan">The Power Apps Developer Plan and the late-2026 change</a><a class="toc-h2" href="#roles">Roles on a Power Platform team</a><a class="toc-h3" href="#fusion-teams">Fusion teams</a><a class="toc-h2" href="#careers-certs">Career paths and certifications</a><a class="toc-h3" href="#career-paths">Typical career paths</a><a class="toc-h3" href="#certifications">Microsoft certifications (status as of December 2026)</a><a class="toc-h2" href="#how-to-use-course">How to use this course</a><a class="toc-h2" href="#lab">Lab: your first end-to-end mini solution</a><a class="toc-h2" href="#best-practices">Best practices and common mistakes</a><a class="toc-h3" href="#do">Do</a><a class="toc-h3" href="#dont">Don&#x27;t</a><a class="toc-h2" href="#interview">Interview questions</a><a class="toc-h2" href="#takeaways">Key takeaways</a><a class="toc-h2" href="#references">References</a></div></aside>
+</main>
+</div>
+<script src="../assets/js/search-index.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/powershell.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/csharp.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/typescript.min.js"></script>
+<script src="../assets/js/app.js"></script>
+</body>
+</html>

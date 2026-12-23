@@ -1,0 +1,669 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Environments &amp; Admin Center · Power Platform Path</title>
+<meta name="description" content="How tenants and environments work, every environment type, regions, Dataverse provisioning, security groups, dev/test/prod strategy, copy/reset/backup/restore, capacity, Managed Environments, environment groups, data policies and admin automation with PAC CLI and PowerShell.">
+<script>(function(){try{var t=localStorage.getItem('ppp-theme');if(!t){t=matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'}document.documentElement.dataset.theme=t}catch(e){}})();</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github.min.css" id="hl-light">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css" id="hl-dark" disabled>
+<link rel="stylesheet" href="../assets/css/style.css">
+</head>
+<body class="" data-prefix="../" data-page="environments-admin">
+<div class="read-progress" id="readProgress"></div>
+<header class="topbar">
+  <button class="icon-btn menu-btn" id="menuBtn" aria-label="Open menu"><span></span><span></span><span></span></button>
+  <a class="brand" href="../index.html"><span class="logo" aria-hidden="true"><i></i><i></i><i></i><i></i></span>Power Platform Path</a>
+  <div class="search">
+    <input id="searchInput" type="search" placeholder="Search topics… ( / )" autocomplete="off" aria-label="Search">
+    <div class="search-results" id="searchResults" role="listbox"></div>
+  </div>
+  <a class="top-link" href="../roadmap.html">Roadmap</a>
+  <a class="top-link" href="../learn/interview.html">Interview</a>
+  <button class="icon-btn" id="themeBtn" aria-label="Toggle dark mode"><span class="sun">☀</span><span class="moon">☾</span></button>
+</header>
+<div class="shell">
+<nav class="sidebar" id="sidebar" aria-label="Course modules">
+<a class="side-link side-top" href="../roadmap.html">Roadmap &amp; progress</a>
+<div class="side-stage"><div class="side-stage-title">Stage 1 · Foundations</div>
+<a class="side-link" data-slug="intro" href="../learn/intro.html"><span class="tick" aria-hidden="true"></span><span class="side-text">What is Power Platform</span></a>
+<a class="side-link active" data-slug="environments-admin" href="../learn/environments-admin.html"><span class="tick" aria-hidden="true"></span><span class="side-text">Environments &amp; Admin Center</span></a>
+<a class="side-link" data-slug="dataverse-basics" href="../learn/dataverse-basics.html"><span class="tick" aria-hidden="true"></span><span class="side-text">Dataverse Fundamentals</span></a>
+<a class="side-link" data-slug="canvas-apps" href="../learn/canvas-apps.html"><span class="tick" aria-hidden="true"></span><span class="side-text">Canvas Apps &amp; Power Fx</span></a>
+<a class="side-link" data-slug="model-driven-apps" href="../learn/model-driven-apps.html"><span class="tick" aria-hidden="true"></span><span class="side-text">Model-Driven Apps</span></a>
+<a class="side-link" data-slug="power-automate" href="../learn/power-automate.html"><span class="tick" aria-hidden="true"></span><span class="side-text">Power Automate</span></a>
+<a class="side-link" data-slug="power-bi" href="../learn/power-bi.html"><span class="tick" aria-hidden="true"></span><span class="side-text">Power BI for Makers</span></a>
+</div>
+<div class="side-stage"><div class="side-stage-title">Stage 2 · Building real solutions</div>
+<a class="side-link" data-slug="customization" href="../learn/customization.html"><span class="tick" aria-hidden="true"></span><span class="side-text">Customization Deep Dive</span><span class="deep-dot" title="Deep dive"></span></a>
+<a class="side-link" data-slug="javascript-client-api" href="../learn/javascript-client-api.html"><span class="tick" aria-hidden="true"></span><span class="side-text">JavaScript &amp; Client API</span><span class="deep-dot" title="Deep dive"></span></a>
+<a class="side-link" data-slug="dataverse-deep-dive" href="../learn/dataverse-deep-dive.html"><span class="tick" aria-hidden="true"></span><span class="side-text">Dataverse End to End</span><span class="deep-dot" title="Deep dive"></span></a>
+<a class="side-link" data-slug="dataverse-apis" href="../learn/dataverse-apis.html"><span class="tick" aria-hidden="true"></span><span class="side-text">Dataverse APIs, FetchXML &amp; SDK</span><span class="deep-dot" title="Deep dive"></span></a>
+<a class="side-link" data-slug="sharepoint-integration" href="../learn/sharepoint-integration.html"><span class="tick" aria-hidden="true"></span><span class="side-text">SharePoint End to End</span><span class="deep-dot" title="Deep dive"></span></a>
+<a class="side-link" data-slug="connectors" href="../learn/connectors.html"><span class="tick" aria-hidden="true"></span><span class="side-text">Connectors &amp; Custom Connectors</span></a>
+<a class="side-link" data-slug="power-pages" href="../learn/power-pages.html"><span class="tick" aria-hidden="true"></span><span class="side-text">Power Pages</span></a>
+<a class="side-link" data-slug="copilot-ai" href="../learn/copilot-ai.html"><span class="tick" aria-hidden="true"></span><span class="side-text">Copilot Studio &amp; AI Builder</span></a>
+</div>
+<div class="side-stage"><div class="side-stage-title">Stage 3 · Pro developer</div>
+<a class="side-link" data-slug="plugins" href="../learn/plugins.html"><span class="tick" aria-hidden="true"></span><span class="side-text">Plugins (C#) Deep Dive</span><span class="deep-dot" title="Deep dive"></span></a>
+<a class="side-link" data-slug="custom-apis" href="../learn/custom-apis.html"><span class="tick" aria-hidden="true"></span><span class="side-text">Custom APIs, Webhooks &amp; Events</span></a>
+<a class="side-link" data-slug="pcf" href="../learn/pcf.html"><span class="tick" aria-hidden="true"></span><span class="side-text">PCF Controls Deep Dive</span><span class="deep-dot" title="Deep dive"></span></a>
+<a class="side-link" data-slug="alm" href="../learn/alm.html"><span class="tick" aria-hidden="true"></span><span class="side-text">Solutions &amp; ALM</span></a>
+<a class="side-link" data-slug="integration-azure" href="../learn/integration-azure.html"><span class="tick" aria-hidden="true"></span><span class="side-text">Integration &amp; Azure</span></a>
+<a class="side-link" data-slug="security-governance" href="../learn/security-governance.html"><span class="tick" aria-hidden="true"></span><span class="side-text">Security &amp; Governance</span></a>
+<a class="side-link" data-slug="performance-best-practices" href="../learn/performance-best-practices.html"><span class="tick" aria-hidden="true"></span><span class="side-text">Performance, Testing &amp; Troubleshooting</span></a>
+</div>
+<div class="side-stage"><div class="side-stage-title">Practice &amp; reference</div>
+<a class="side-link" data-slug="interview" href="../learn/interview.html"><span class="tick" aria-hidden="true"></span><span class="side-text">Interview Question Bank</span></a>
+<a class="side-link" data-slug="projects" href="../learn/projects.html"><span class="tick" aria-hidden="true"></span><span class="side-text">Hands-on Projects</span></a>
+<a class="side-link" data-slug="cheatsheets" href="../learn/cheatsheets.html"><span class="tick" aria-hidden="true"></span><span class="side-text">Cheat Sheets</span></a>
+</div>
+</nav>
+<div class="scrim" id="scrim"></div>
+<main class="content" id="content">
+<article class="article">
+<div class="crumbs"><a href="../roadmap.html">Stage 1 · Foundations</a></div>
+<header class="article-head reveal">
+  <div class="pills"><span class="pill lvl-beginner">Beginner</span><span class="pill">90 min read</span><span class="pill">~3 h with labs</span></div>
+  <h1>Environments &amp; Admin Center</h1>
+  <p class="lead">How tenants and environments work, every environment type, regions, Dataverse provisioning, security groups, dev/test/prod strategy, copy/reset/backup/restore, capacity, Managed Environments, environment groups, data policies and admin automation with PAC CLI and PowerShell.</p>
+  <div class="head-actions"><button class="btn done-btn" data-slug="environments-admin"><span class="done-label">Mark as complete</span></button></div>
+</header>
+<div class="prose">
+
+
+<section id="overview">
+  <h2>Overview</h2>
+  <p>Every app, flow, agent, Power Pages site and Dataverse table lives inside an <strong>environment</strong>. Environments are how Power Platform separates work by purpose (development, test, production), by audience (HR vs Finance), by region (data residency) and by security requirement. Getting environments right is the difference between a governed platform and a tenant full of orphaned apps in the Default environment.</p>
+  <p>This module is written for makers who want to understand where their work lives, for developers who need to set up ALM, and for new admins.</p>
+  <h3 id="what-you-will-learn">What you will learn</h3>
+  <ul>
+    <li>The relationship between a Microsoft Entra tenant and its environments.</li>
+    <li>Environment types (Default, Production, Sandbox, Trial, Developer, Dataverse for Teams) and what changed in late 2026.</li>
+    <li>Regions, Dataverse provisioning and security groups.</li>
+    <li>How to design a dev / test / prod environment strategy.</li>
+    <li>Environment operations: copy, reset, backup, restore, delete and recover, plus automatic cleanup.</li>
+    <li>Dataverse capacity: database, file and log storage, and what happens when you run out.</li>
+    <li>Managed Environments, environment groups and rules.</li>
+    <li>Data policies (DLP): Business, Non-business and Blocked connectors.</li>
+    <li>A tour of the Power Platform admin center and admin automation with PAC CLI and PowerShell.</li>
+    <li>Key environment settings: auditing, maker welcome content, sharing limits and solution checker enforcement.</li>
+  </ul>
+  <h3 id="prerequisites">Prerequisites</h3>
+  <ul>
+    <li>The <a href="intro.html">What is Power Platform</a> module.</li>
+    <li>To do every lab step you need the Power Platform administrator role (or a test tenant where you are admin). Without it you can still follow along and do the maker-level parts.</li>
+  </ul>
+</section>
+
+<section id="tenant-vs-environment">
+  <h2>Tenant vs environment</h2>
+  <p>A <strong>tenant</strong> is your organisation's Microsoft Entra ID directory (for example <code>contoso.onmicrosoft.com</code>). It holds users, groups, licences and tenant-wide settings. A tenant contains many <strong>environments</strong>.</p>
+  <p>An environment is a container to store, manage and share business data, apps, agents and flows. Key facts from Microsoft's documentation:</p>
+  <ul>
+    <li>Each environment is created under one Entra tenant, and its resources can only be accessed by users in that tenant.</li>
+    <li>Each environment is bound to a geographic location. Apps, flows, connections and gateways created in it are routed to datacenters in that geography.</li>
+    <li>Each environment can have <strong>zero or one Dataverse database</strong>.</li>
+    <li>An app can only connect to data sources deployed in the <em>same</em> environment (connections, gateways, flows, Dataverse). An app in Test cannot use the Dev database.</li>
+    <li>You move work between environments with <strong>solutions</strong>, not by copying apps by hand.</li>
+  </ul>
+  <div class="mermaid">
+flowchart TB
+  T["Entra tenant: contoso.onmicrosoft.com"]
+  T --> D["Default environment (renamed: Personal Productivity)"]
+  T --> P1["Helpdesk - Dev (Sandbox, Europe)"]
+  T --> P2["Helpdesk - Test (Sandbox, Europe)"]
+  T --> P3["Helpdesk - Prod (Production, Europe)"]
+  T --> P4["HR - Prod (Production, India)"]
+  T --> P5["Personal dev environments (Developer, managed)"]
+  P1 --> DB1[("Dataverse")]
+  P2 --> DB2[("Dataverse")]
+  P3 --> DB3[("Dataverse")]
+  </div>
+  <p>Some settings live at the tenant level (who can create environments, whether makers can share apps with Everyone, tenant-wide data policies), and others at the environment level (security group, auditing, features, Managed Environment settings). Knowing which level a setting lives at is a common interview question.</p>
+</section>
+
+<section id="environment-types">
+  <h2>Environment types</h2>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>Type</th><th>Purpose</th><th>Notes</th></tr></thead>
+      <tbody>
+        <tr><td>Default</td><td>Created automatically, one per tenant; meant for personal productivity and light experimentation</td><td>All licensed users get the Environment Maker role. Cannot be deleted. No manual backups (system backups are continuous). Named "{tenant name} (default)"; Microsoft recommends renaming it, for example to "Personal Productivity". Location is the tenant home location.</td></tr>
+        <tr><td>Production</td><td>Permanent work the organisation depends on</td><td>Full control. Needs 1 GB of available database capacity to create. Can be created by an admin or anyone with a Power Apps licence where tenant policy allows.</td></tr>
+        <tr><td>Sandbox</td><td>Non-production: development, testing, UAT, training</td><td>Supports copy and reset. Creation can be restricted to admins, but converting production to sandbox cannot be blocked.</td></tr>
+        <tr><td>Trial</td><td>Short-term testing</td><td>Expires after 30 days and is cleaned up automatically. Limited to one per user. Not backed up. A subscription-based trial type also exists.</td></tr>
+        <tr><td>Developer</td><td>Personal development environment for its owner only</td><td>You cannot assign security groups to developer environments. <strong>Unmanaged developer environments are deprecated</strong>; each user can create only one managed developer environment.</td></tr>
+        <tr><td>Dataverse for Teams</td><td>Auto-created when a team first builds an app in Teams</td><td><strong>Deprecated.</strong> New ones cannot be created from 15 November 2026. Environments not upgraded to Dataverse are suspended from 15 September 2027 and deleted from 30 October 2027.</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <h3 id="developer-environment-changes">The 2026 developer environment change</h3>
+  <p>This is the single biggest environment change of 2026 and it affects everyone who learns or develops on the platform:</p>
+  <ul>
+    <li><strong>15 November 2026:</strong> new unmanaged developer environments cannot be created from Power Apps, the admin center, PowerShell or the CLI. Signing up for the Power Apps Developer Plan no longer creates an environment.</li>
+    <li><strong>15 December 2026:</strong> existing unmanaged developer environments are marked as suspended. This is a warning state; apps, flows, agents and data keep working.</li>
+    <li><strong>15 January 2027:</strong> unmanaged developer environments are deleted. A tenant admin can recover them for 28 days.</li>
+  </ul>
+  <p>Admins now typically provide personal <strong>managed</strong> developer environments through <strong>default environment routing</strong>, which creates the maker's developer environment inside a chosen environment group so the group's rules apply automatically. Remember that the Developer Plan does not include Managed Environments use rights, so makers need a premium licence to run assets in a managed developer environment.</p>
+  <div class="callout warn"><strong>Watch out</strong><p>Power Pages developer sites in unmanaged developer environments become unavailable when the environment is deleted and cannot be recovered after permanent deletion. Convert the environment to managed or move the site before January 2027.</p></div>
+</section>
+
+<section id="regions">
+  <h2>Regions and data residency</h2>
+  <p>When you create a production, sandbox or trial environment you choose its region (for example United States, Europe, United Kingdom, India, Australia). The Default environment and Dataverse for Teams environments use the tenant's home location. Choosing a region matters for:</p>
+  <ul>
+    <li><strong>Data residency and compliance:</strong> data at rest stays in that geography.</li>
+    <li><strong>Latency:</strong> put the environment near most of its users and the systems it integrates with.</li>
+    <li><strong>Operations:</strong> copy and restore require source and target in the same region and tenant.</li>
+    <li><strong>Early features:</strong> some regions offer "Get new features early" (an early release cycle), available for regions such as United States, Europe, Australia and Canada at the time of writing. Use these for testing upcoming changes, not production.</li>
+  </ul>
+  <div class="callout tip"><strong>Tip</strong><p>You cannot simply "move" an environment to another region from the UI. Plan the region at creation time. Moving later usually means a support-assisted geo-migration or rebuilding through solutions and data migration.</p></div>
+</section>
+
+<section id="dataverse-or-not">
+  <h2>Environments with and without Dataverse</h2>
+  <p>You can create an environment without a Dataverse database (for example, a canvas-app-and-SharePoint environment for one department) and add Dataverse later. The reverse is not possible: once added, the Dataverse data store cannot be removed. Things to know:</p>
+  <ul>
+    <li>Without Dataverse, you can only create production or trial type environments, and you cannot use solutions-based ALM, model-driven apps, Power Pages or Dataverse-backed agents.</li>
+    <li>If you want <strong>Dynamics 365 apps</strong> (Sales, Customer Service and so on) in an environment, you must choose <em>Enable Dynamics 365 apps</em> when the database is provisioned. You cannot add that later.</li>
+    <li>Environment groups can only contain environments with Dataverse.</li>
+    <li>Environments of type Default, Teams, Trial, Developer do not count against tenant database capacity; other environments consume 1 GB of database capacity whether or not they have a database.</li>
+  </ul>
+  <p>In practice almost every new environment today is created with Dataverse, because solutions, ALM pipelines and most governance features depend on it.</p>
+</section>
+
+<section id="creating-environments">
+  <h2>Creating environments</h2>
+  <h3 id="create-in-admin-center">In the admin center</h3>
+  <ol class="steps">
+    <li><strong>Sign in</strong> to <code>https://admin.powerplatform.microsoft.com</code> as a Power Platform or Dynamics 365 admin (or as a licensed user if tenant policy allows creation).</li>
+    <li><strong>Go to Manage &gt; Environments</strong> and select <strong>New</strong>.</li>
+    <li><strong>Basics:</strong> Name, Region, optionally "Get new features early", Type (Production, Sandbox, Trial, Trial (subscription-based), Developer), Purpose (description), <strong>Add a Dataverse data store</strong> (Yes cannot be undone), and optionally pay-as-you-go with Azure.</li>
+    <li><strong>Dataverse settings:</strong> Language, URL (must be unique), Currency (base currency for reporting; choose carefully, it cannot be changed), Enable Dynamics 365 apps, Deploy sample apps and data, and <strong>Security group</strong> (now required; choose <em>None</em> for open access).</li>
+    <li><strong>Save</strong> and wait for provisioning. Track progress in the environments list.</li>
+  </ol>
+  <h3 id="create-with-pac">With PAC CLI</h3>
+  <p>The Power Platform CLI (<code>pac</code>) has a full set of <code>pac admin</code> commands. First authenticate, then create:</p>
+<pre><code class="language-bash" data-lang="Bash"># Sign in at tenant level (opens a browser)
+pac auth create --name contoso-admin
+
+# Create a sandbox with Dataverse in Europe, restricted to a security group
+pac admin create \
+  --name "Helpdesk - Dev" \
+  --type Sandbox \
+  --region europe \
+  --currency EUR \
+  --language English \
+  --domain contoso-helpdesk-dev \
+  --security-group-id 00000000-0000-0000-0000-000000000000
+
+# List sandboxes
+pac admin list --type Sandbox
+
+# Check long-running operations
+pac admin status</code></pre>
+  <p>Valid values for <code>--type</code> are <code>Trial</code>, <code>Sandbox</code>, <code>Production</code>, <code>Developer</code>, <code>Teams</code> and <code>SubscriptionBasedTrial</code>. <code>--security-group-id</code> is required for <code>Teams</code>. The domain may contain letters, digits and hyphens; a number is appended if it is already taken.</p>
+  <h3 id="create-with-powershell">With PowerShell</h3>
+  <p>The admin PowerShell modules require Windows PowerShell 5.x (they are not compatible with PowerShell 6 or later).</p>
+<pre><code class="language-powershell" data-lang="PowerShell">Install-Module -Name Microsoft.PowerApps.Administration.PowerShell -Scope CurrentUser
+Install-Module -Name Microsoft.PowerApps.PowerShell -AllowClobber -Scope CurrentUser
+
+Add-PowerAppsAccount                 # interactive sign-in
+
+# List all environments, then the Default one
+Get-AdminPowerAppEnvironment
+Get-AdminPowerAppEnvironment -Default</code></pre>
+  <div class="callout note"><strong>Note</strong><p>Who can create environments is a tenant setting. Many organisations restrict production and sandbox creation to admins and route makers to managed developer environments, so the tenant does not fill up with unowned environments.</p></div>
+</section>
+
+<section id="security-roles">
+  <h2>Securing environments: security groups and roles</h2>
+  <h3 id="security-groups">Security groups</h3>
+  <p>Associating a Microsoft Entra <strong>security group</strong> with an environment restricts which licensed users can be added to it. Only members of the group are synchronised into the environment's Dataverse as users. This is the first line of defence: if HR - Prod is tied to the "HR Staff" group, nobody outside HR can even open its apps, no matter how an app is shared.</p>
+  <ul>
+    <li>The security group field is required when creating an environment with Dataverse; choose <em>None</em> deliberately if you want open access.</li>
+    <li>You cannot assign security groups to developer environments.</li>
+    <li>You can change the group later under the environment's <em>Edit</em> pane.</li>
+  </ul>
+  <h3 id="environment-roles">Environment roles vs Dataverse security roles</h3>
+  <p>Environments without Dataverse have two built-in roles:</p>
+  <ul>
+    <li><strong>Environment Admin</strong> &ndash; full administrative actions: add users, provision Dataverse, view and manage all resources, set data policies.</li>
+    <li><strong>Environment Maker</strong> &ndash; create apps, connections, custom connectors and flows.</li>
+  </ul>
+  <p>Once Dataverse is provisioned, access is controlled by Dataverse <strong>security roles</strong> (System Administrator, System Customizer, Environment Maker, Basic User and your custom roles). Users or groups assigned to environment roles are not automatically given access to the database; they must be given security roles separately. You can assign roles to Entra groups through <strong>Dataverse group teams</strong>, which scales far better than assigning users one by one.</p>
+<pre><code class="language-bash" data-lang="Bash"># Assign a user or an Entra group a security role with PAC CLI
+pac admin assign-user  --environment &lt;env-id&gt; --user someone@contoso.com --role "Basic User"
+pac admin assign-group --environment &lt;env-id&gt; --group &lt;entra-group-id&gt; --group-name "Helpdesk Agents" --role "Helpdesk Agent" --team-type AadSecurityGroup --membership-type Members
+pac admin list-roles   --environment &lt;env-id&gt;</code></pre>
+  <div class="callout warn"><strong>Watch out</strong><p>Power Platform administrators are no longer automatically assigned the System Administrator role in the Default environment. Microsoft recommends giving System Administrator there to a few trusted users so you avoid an administrative lockout. Admins can also use <code>pac admin self-elevate</code> to elevate themselves to System Administrator in an environment when needed.</p></div>
+</section>
+
+<section id="environment-strategy">
+  <h2>Environment strategy</h2>
+  <p>An environment strategy answers: how many environments, of which types, for whom, and how work flows between them. A typical baseline used by many organisations:</p>
+  <div class="mermaid">
+flowchart LR
+  A["Personal developer environments (managed)"] --> B["Team Dev (Sandbox): unmanaged solution, source control"]
+  B -->|"Pipeline: managed solution"| C["Test / UAT (Sandbox)"]
+  C -->|"Approval then pipeline"| D["Production (Production, managed environment)"]
+  E["Default environment: Personal Productivity"] -.->|"Promote good ideas"| B
+  </div>
+  <h3 id="strategy-principles">Principles</h3>
+  <ol class="steps">
+    <li><strong>Rename and contain the Default environment.</strong> Call it "Personal Productivity", apply a strict data policy (Microsoft 365 connectors only), and use maker welcome content to point makers to the right place.</li>
+    <li><strong>Give makers a safe place to build.</strong> Use default environment routing to give each maker a managed developer environment in a "Developer" environment group.</li>
+    <li><strong>Per project or per application team:</strong> Dev (sandbox) &rarr; Test (sandbox) &rarr; Prod (production). Bigger programmes add Build, UAT, Training or Hotfix environments.</li>
+    <li><strong>Separate by data sensitivity:</strong> HR and Finance get their own production environments tied to their security groups.</li>
+    <li><strong>Make production a Managed Environment</strong> with solution checker enforcement, sharing limits and extended backup retention.</li>
+    <li><strong>Deploy with pipelines</strong> (Power Platform pipelines, Azure DevOps or GitHub Actions), never by manual import in production.</li>
+    <li><strong>Group environments</strong> (Developer, Department X, Production) with environment groups so rules are applied consistently.</li>
+  </ol>
+  <h3 id="strategy-example">Contoso Helpdesk example</h3>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>Environment</th><th>Type</th><th>Security group</th><th>Managed</th><th>Who</th></tr></thead>
+      <tbody>
+        <tr><td>Personal Productivity (Default)</td><td>Default</td><td>n/a</td><td>No</td><td>Everyone</td></tr>
+        <tr><td>Dev - personal</td><td>Developer</td><td>n/a</td><td>Yes (routed)</td><td>Each maker</td></tr>
+        <tr><td>Helpdesk - Dev</td><td>Sandbox</td><td>Helpdesk Makers</td><td>Yes</td><td>Project team</td></tr>
+        <tr><td>Helpdesk - Test</td><td>Sandbox</td><td>Helpdesk Testers</td><td>Yes</td><td>Testers and key users</td></tr>
+        <tr><td>Helpdesk - Prod</td><td>Production</td><td>All Employees</td><td>Yes</td><td>All staff</td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<section id="lifecycle-operations">
+  <h2>Environment operations</h2>
+  <h3 id="copy">Copy</h3>
+  <p>Copy overwrites a target environment with a copy of a source. Two options:</p>
+  <ul>
+    <li><strong>Everything:</strong> application data, users, customisations and schemas. Use for UAT, upgrade testing and training. Audit logs are excluded by default.</li>
+    <li><strong>Customizations and schemas only:</strong> users, customisations and schema without business data (many tables such as Account, Contact, Email and Task are truncated). Use for iterative development and proof of concept.</li>
+  </ul>
+  <p>Rules: the target must be a sandbox (production does not appear as a target; you can promote the sandbox later); you cannot copy from or to a default or trial environment; source and target must be in the same tenant and region. The target's existing contents are deleted and cannot be recovered. After a copy, the target is placed in <strong>administration mode</strong> (only System Administrators can sign in), background operations are disabled, solution flows are deleted and non-solution flows disabled, connection references need new connections, and you should disable or redirect email, SharePoint and other integrations so the copy does not email real customers.</p>
+<pre><code class="language-bash" data-lang="Bash">pac admin copy --source-env &lt;prod-id&gt; --target-env &lt;uat-id&gt; --type FullCopy --name "Helpdesk - UAT"
+# or schema only
+pac admin copy --source-env &lt;dev-id&gt; --target-env &lt;test-id&gt; --type MinimalCopy</code></pre>
+  <h3 id="reset">Reset</h3>
+  <p>Reset deletes an environment and reprovisions it with factory settings. Only <strong>sandbox and developer</strong> environments can be reset; production cannot. Canvas apps, flows, custom connectors, connections and backups are permanently deleted, so back up first.</p>
+<pre><code class="language-bash" data-lang="Bash">pac admin reset --environment &lt;sandbox-id&gt; --currency EUR --language English</code></pre>
+  <h3 id="backup-restore">Backup and restore</h3>
+  <ul>
+    <li><strong>System backups</strong> are created automatically and continuously for environments with a database. You cannot download or delete them.</li>
+    <li><strong>Manual backups</strong> are on-demand labelled restore points for production and sandbox (not default). Wait 10 to 15 minutes after creating one before restoring from it.</li>
+    <li><strong>Retention</strong> is 7 days by default. For <strong>production managed environments</strong> you can extend it to 14, 21 or 28 days. Trial environments are not backed up.</li>
+    <li><strong>You cannot restore directly to production.</strong> Restore to a sandbox, or temporarily switch the production environment to sandbox, restore, and switch back. Source and target must be in the same region; a managed environment restores only to another managed environment; you need at least 1 GB of free capacity.</li>
+    <li>After restore the environment is in administration mode, solution flows are turned off, connection references need connections, and apps shared with Everyone are no longer shared with Everyone.</li>
+  </ul>
+<pre><code class="language-bash" data-lang="Bash">pac admin backup --environment &lt;env-id&gt; --label "Before Helpdesk 2.0 import"
+pac admin list-backups --environment &lt;env-id&gt;
+pac admin restore --source-env &lt;env-id&gt; --target-env &lt;sandbox-id&gt; --selected-backup latest
+pac admin set-backup-retention-period --environment &lt;prod-id&gt; --backup-retention-period 28</code></pre>
+<pre><code class="language-powershell" data-lang="PowerShell"># Same retention change with PowerShell (production managed environments only)
+Set-AdminPowerAppEnvironmentBackupRetentionPeriod -EnvironmentName "&lt;environment-id&gt;" -NewBackupRetentionPeriodInDays 28</code></pre>
+  <div class="callout tip"><strong>Tip</strong><p>Take a manual backup of production immediately before every major solution import. It is free, quick, and it gives you a labelled point to restore to a sandbox for investigation if the release goes wrong.</p></div>
+  <h3 id="delete-recover">Delete and recover</h3>
+  <p>A deleted environment can normally be recovered within <strong>7 days</strong> (production environments with Dynamics 365 apps up to 28 days) from <em>Manage &gt; Environments &gt; Recently deleted environments</em>, or with PowerShell:</p>
+<pre><code class="language-powershell" data-lang="PowerShell">Get-AdminPowerAppSoftDeletedEnvironment
+Recover-AdminPowerAppEnvironment -EnvironmentName $environmentName -WaitUntilFinished $true</code></pre>
+  <h3 id="automatic-cleanup">Automatic cleanup of inactive environments</h3>
+  <p>Power Platform automatically disables and deletes some inactive environments. Production and sandbox are not subject to inactivity cleanup.</p>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>Type</th><th>Disabled after</th><th>Deleted</th></tr></thead>
+      <tbody>
+        <tr><td>Developer (unmanaged)</td><td>30 days inactive</td><td>15 days after disablement</td></tr>
+        <tr><td>Developer (managed, personal)</td><td>60 days inactive</td><td>15 days after disablement</td></tr>
+        <tr><td>Dataverse for Teams</td><td>90 days inactive</td><td>Day 120</td></tr>
+        <tr><td>Default without flows</td><td>n/a</td><td>Day 120 (warnings at 90 and 105)</td></tr>
+        <tr><td>Default with flows</td><td>n/a</td><td>Day 402</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p>Default environments are excluded if the tenant has premium licences or the environment contains Microsoft 365 agents or Planner. Admins and the creator receive warning emails, and a <em>Trigger environment activity</em> button resets the clock.</p>
+</section>
+
+<section id="capacity">
+  <h2>Dataverse capacity</h2>
+  <p>Dataverse storage is pooled at tenant level and split into three types:</p>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>Type</th><th>What it holds</th></tr></thead>
+      <tbody>
+        <tr><td>Database</td><td>Table rows, metadata and relational data for all tables not listed under file or log; also the Dataverse search index</td></tr>
+        <tr><td>File</td><td>Attachments (Attachment, AnnotationBase), file columns and full-size image columns, web resources</td></tr>
+        <tr><td>Log</td><td>Audit logs (AuditBase), plug-in trace logs (PlugInTraceLogBase) and elastic tables</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p>Capacity comes from a tenant default at sign-up, plus an amount per eligible user licence, plus any purchased add-ons. The Default environment includes 3 GB database, 3 GB file and 1 GB log. View usage under <strong>Licensing</strong> in the admin center (Licensing &gt; Dataverse, and Capacity add-ons), where you can also allocate capacity to specific environments.</p>
+  <h3 id="over-capacity">When you go over</h3>
+  <p>Before declaring an overage, Power Platform lets capacity flow from database to log to file (database surplus can cover the others, but file cannot cover database). If a deficit remains:</p>
+  <ul>
+    <li>Notifications go out when remaining capacity drops below 15% and 5%, and when you exceed entitlement.</li>
+    <li>Over 100%: you cannot create, copy, restore, convert, recover environments or add Dataverse.</li>
+    <li>After 30 days, sandboxes go into administration mode; after 90 days, sandboxes are disabled. Production environments do not enter administration mode or disabled status.</li>
+  </ul>
+  <p>Fix it by deleting unused environments, cleaning data (bulk delete old audit logs, attachments and trace logs), moving inactive data to long-term retention, buying capacity of the right type, or using pay-as-you-go. A temporary capacity extension (25% of consumption for up to 45 days, up to three times a year) exists for emergencies.</p>
+  <div class="callout tip"><strong>Tip</strong><p>Audit and plug-in trace logs grow silently. Set audit retention to a sensible period and turn plug-in tracing back to "Exception" or "Off" in production after debugging.</p></div>
+</section>
+
+<section id="managed-environments">
+  <h2>Managed Environments</h2>
+  <p><strong>Managed Environments</strong> is a suite of premium governance features you switch on per environment. It is included as an entitlement with standalone Power Apps, Power Automate, Copilot Studio, Power Pages and Dynamics 365 licences, which means users running assets in a managed environment need such a licence. The Developer Plan does not include it.</p>
+  <p>Features (from Microsoft's list, which is not exhaustive):</p>
+  <div class="cards">
+    <div class="card"><h4>Limit sharing</h4><p>Block sharing canvas apps with security groups and cap how many individuals an app can be shared with; disable sharing of solution-aware flows; control agent sharing.</p></div>
+    <div class="card"><h4>Weekly usage insights</h4><p>Digest emails to admins about the most used and inactive apps and flows.</p></div>
+    <div class="card"><h4>Data policies</h4><p>View and apply data policies from the environment page, including data policies for desktop flows.</p></div>
+    <div class="card"><h4>Pipelines</h4><p>Power Platform pipelines for in-product ALM deployments.</p></div>
+    <div class="card"><h4>Maker welcome content</h4><p>Custom guidance shown to makers when they first open Power Apps in this environment.</p></div>
+    <div class="card"><h4>Solution checker enforcement</h4><p>Validate solutions on import with None, Warn or Block.</p></div>
+    <div class="card"><h4>Security</h4><p>IP firewall, IP cookie binding, customer-managed keys, Lockbox, Virtual Network support, Conditional Access on individual apps, masking rules.</p></div>
+    <div class="card"><h4>Operations</h4><p>Extended backup retention, export data to Azure Application Insights, catalog administration, default environment routing, control which apps are allowed.</p></div>
+  </div>
+  <h3 id="enable-managed">Enabling it</h3>
+  <p>In the admin center open the environment, choose <strong>Enable Managed Environments</strong> (or <em>Edit Managed Environments</em> once enabled) and configure the settings. With PAC CLI:</p>
+<pre><code class="language-bash" data-lang="Bash"># Standard = managed, Basic = not managed
+pac admin set-governance-config \
+  --environment &lt;env-id&gt; \
+  --protection-level Standard \
+  --solution-checker-mode block \
+  --disable-group-sharing \
+  --max-limit-user-sharing 50 \
+  --include-insights</code></pre>
+  <div class="callout note"><strong>Note</strong><p><code>pac admin set-governance-config</code> enables, disables and edits Managed Environment settings. Other options include <code>--limit-sharing-mode</code>, <code>--maker-onboarding-markdown</code>, <code>--maker-onboarding-url</code>, <code>--checker-rule-overrides</code> and <code>--suppress-validation-emails</code>. Run <code>--help</code> on your installed CLI version to confirm.</p></div>
+  <h3 id="sharing-limits">Sharing limits in detail</h3>
+  <ul>
+    <li><strong>Canvas apps:</strong> <em>Don't set limits</em>, or <em>Exclude sharing with security groups</em>, optionally with <em>Limit total individuals who can be shared to</em> (for example 20).</li>
+    <li><strong>Solution-aware cloud flows:</strong> clear <em>Let people share solution-aware cloud flows</em> to disable sharing.</li>
+    <li><strong>Copilot Studio agents:</strong> control editor and viewer permission grants, <em>Only share with individuals (no security groups)</em>, and <em>Limit number of viewers who can access each agent</em>.</li>
+  </ul>
+  <h3 id="solution-checker-enforcement">Solution checker enforcement</h3>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>Level</th><th>Behaviour on solution import</th></tr></thead>
+      <tbody>
+        <tr><td>None</td><td>No automatic validation.</td></tr>
+        <tr><td>Warn</td><td>Custom solutions are validated; the import succeeds even with highly critical issues, but the importer sees a message and a summary email is sent.</td></tr>
+        <tr><td>Block</td><td>Validation runs first; if there are highly critical issues the import is cancelled before any change. A summary email is sent.</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p>You can exclude specific rules from enforcement. Emails go to Power Platform admins, Dynamics 365 service admins and weekly digest recipients. Enforcement is not available while the environment is in administration mode.</p>
+</section>
+
+<section id="environment-groups">
+  <h2>Environment groups and rules</h2>
+  <p>An <strong>environment group</strong> is like a folder for environments that also enforces settings. Key rules:</p>
+  <ul>
+    <li>Groups can only contain <strong>managed</strong> environments with Dataverse (an unmanaged Dataverse environment can be upgraded as you add it).</li>
+    <li>Each environment belongs to at most one group; groups cannot overlap or be nested. Environments in a group can span regions and types.</li>
+    <li>Rules are configured at group level and must be <strong>published</strong> to take effect. Published rules become read-only in member environments. Examples: sharing limits, maker welcome content, solution checker, usage insights, backup retention, generative AI settings, and a default deployment pipeline.</li>
+    <li>Removing an environment from a group keeps the last applied configuration but unlocks it.</li>
+    <li>Adding an environment overrides its matching environment-level settings (for example its maker welcome content is reset).</li>
+  </ul>
+  <ol class="steps">
+    <li><strong>Create:</strong> Manage &gt; Environment groups &gt; New group; enter name and description.</li>
+    <li><strong>Add environments:</strong> choose managed environments to add (or choose the group when creating a new environment).</li>
+    <li><strong>Configure rules</strong> and select <strong>Publish rules</strong>.</li>
+    <li><strong>Route developers:</strong> Environment groups &gt; Environment Routing &gt; pick the group, so new developer environments are created there as managed environments.</li>
+  </ol>
+<pre><code class="language-bash" data-lang="Bash">pac admin list-groups
+pac admin add-group --environment &lt;env-id&gt; --environment-group &lt;group-id&gt;</code></pre>
+</section>
+
+<section id="data-policies">
+  <h2>Data policies (DLP)</h2>
+  <p>A <strong>data policy</strong> (historically "data loss prevention policy" or DLP policy, and the PowerShell cmdlets still use DLP in their names) controls which connectors can be used together. Policies can apply to the whole tenant, to specific environments, or to all environments except some. Each connector is placed in one of three groups:</p>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>Group</th><th>Meaning</th></tr></thead>
+      <tbody>
+        <tr><td>Business</td><td>Connectors that host business data. They can share data with each other.</td></tr>
+        <tr><td>Non-business</td><td>Connectors for personal-use data. They can share data with each other but not with Business connectors. New policies put all connectors here by default.</td></tr>
+        <tr><td>Blocked</td><td>Cannot be used at all in the environments the policy covers.</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p>An app or flow cannot combine a Business connector with a Non-business connector. If SharePoint is Business and Gmail is Non-business, a flow that reads a SharePoint list and sends Gmail is blocked.</p>
+  <p>Some connectors <strong>cannot be blocked</strong> because they support core functionality: Approvals, Notifications, Dataverse, Power Apps Notifications, Microsoft Copilot Studio, and Microsoft 365 standard connectors such as SharePoint, Outlook (Microsoft 365 Outlook), Teams, OneDrive for Business, Excel Online (Business), Planner and Power BI. These can only be Business or Non-business.</p>
+  <h3 id="dlp-advanced">Going further</h3>
+  <ul>
+    <li><strong>Default group:</strong> where new connectors land after the policy is created. Microsoft advises keeping it as Non-business.</li>
+    <li><strong>Connector endpoint filtering</strong> lets you allow or deny specific endpoints (for example only certain SQL servers or HTTP hosts).</li>
+    <li><strong>Custom connector patterns:</strong> classify custom connectors by host URL pattern with an ordered Allow/Deny list.</li>
+    <li><strong>Advanced connector policies</strong> use a strict allow-list model for certified connectors.</li>
+    <li><strong>Multiple policies combine:</strong> the most restrictive result applies when several policies cover one environment.</li>
+  </ul>
+<pre><code class="language-powershell" data-lang="PowerShell">Get-DlpPolicy                         # list policies
+Get-AdminFlowWithHttpAction -EnvironmentName "&lt;env-id&gt;"   # find flows using HTTP
+
+# Custom governance error message makers see when blocked
+Set-PowerAppDlpErrorSettings -TenantId "&lt;tenant-id&gt;" -ErrorSettings @{
+  ErrorMessageDetails = @{ enabled = $True; url = "https://contoso.sharepoint.com/sites/powerplatform/governance" }
+  ContactDetails      = @{ enabled = $True; email = "powerplatform@contoso.com" }
+}</code></pre>
+<pre><code class="language-bash" data-lang="Bash">pac admin dlp-policy list
+pac admin dlp-policy show --help</code></pre>
+  <h3 id="dlp-starter">A starter policy set</h3>
+  <ol class="steps">
+    <li><strong>Tenant-wide baseline:</strong> Microsoft 365 connectors in Business; known risky consumer connectors Blocked; everything else Non-business.</li>
+    <li><strong>Default environment policy:</strong> stricter; only Microsoft 365 standard connectors usable.</li>
+    <li><strong>Project environment policies:</strong> add the premium connectors a project needs (Dataverse, SQL Server, ServiceNow) to Business for that environment only.</li>
+  </ol>
+</section>
+
+<section id="admin-center-tour">
+  <h2>Power Platform admin center tour</h2>
+  <p>The admin center lives at <code>https://admin.powerplatform.microsoft.com</code>. Its left navigation is organised into areas:</p>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>Area</th><th>What you find there</th></tr></thead>
+      <tbody>
+        <tr><td>Actions</td><td>Recommendations to improve security, reliability and health</td></tr>
+        <tr><td>Manage</td><td>Environments, environment groups and tenant settings; per-environment settings, history and operations</td></tr>
+        <tr><td>Security</td><td>Security features such as compliance (auditing), identity and access, data protection</td></tr>
+        <tr><td>Copilot</td><td>Copilot learning resources, usage tracking and governance controls</td></tr>
+        <tr><td>Monitor</td><td>Operational health metrics for apps and other resources</td></tr>
+        <tr><td>Deployment</td><td>ALM and pipeline deployments, approvals and troubleshooting</td></tr>
+        <tr><td>Licensing</td><td>Licence consumption, Dataverse capacity, capacity add-ons and environments needing licensing attention</td></tr>
+        <tr><td>Support</td><td>Self-help and support tickets</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p>The settings gear gives tenant settings, session details and theme. Links also take you to the Microsoft 365, Entra and Power BI admin centers. Inside an environment, <strong>Settings</strong> opens categories such as Product (Features, Behavior, Privacy + Security), Users + permissions (users, security roles, teams, application users, business units), Audit and logs, Email, Integration and Data management (bulk deletion, duplicate detection). The environment's <strong>History</strong> shows a timeline of operations (Edit, Copy, Reset) with who started them.</p>
+</section>
+
+<section id="key-settings">
+  <h2>Key environment settings</h2>
+  <h3 id="auditing">Auditing</h3>
+  <p>Dataverse auditing records create, update and delete changes, and optionally sign-ins and reads. Auditing must be on at three levels: environment, table, and column.</p>
+  <ol class="steps">
+    <li><strong>Environment:</strong> Manage &gt; Environments &gt; your environment &gt; Settings &gt; Audit and logs &gt; Audit settings. Turn on <strong>Start Auditing</strong>, optionally <strong>Log access</strong> (sign-ins) and <strong>Read logs</strong> (sent to Microsoft Purview), and set <strong>Retain these logs for</strong> (Forever by default, or a custom period). Alternatively Security &gt; Compliance &gt; Auditing.</li>
+    <li><strong>Table:</strong> in make.powerapps.com open the table &gt; Properties &gt; Advanced options &gt; <em>Audit changes to its data</em>.</li>
+    <li><strong>Column:</strong> open the column &gt; Advanced options &gt; <em>Enable auditing</em>.</li>
+  </ol>
+  <p>Audit data consumes <strong>log</strong> capacity. Delete old logs from the environment's Auditing page (by table, access logs, or up to a date); deletion runs as an asynchronous bulk job.</p>
+  <h3 id="maker-welcome">Maker welcome content</h3>
+  <p>A Managed Environment feature: write a short Markdown or plain-text message that makers see when they first open Power Apps in that environment, with a link to your internal guidance ("This is Helpdesk - Dev. Build only in the Contoso Helpdesk solution. Read the standards at ..."). In the Default environment, use it to explain where to go for real projects.</p>
+  <h3 id="other-settings">Other settings worth knowing</h3>
+  <ul>
+    <li><strong>Product &gt; Features:</strong> TDS endpoint (SQL read access used by Power BI), code apps enablement, Copilot and AI features, Power BI visualization embedding.</li>
+    <li><strong>Product &gt; Privacy + Security:</strong> session timeout, IP-based cookie binding, blocked attachments.</li>
+    <li><strong>Administration mode</strong> (<code>pac admin set-runtime-state</code>): restrict access to admins during maintenance, optionally disabling background operations.</li>
+    <li><strong>Tenant settings:</strong> who can create environments, trial sign-up controls, share with Everyone.</li>
+  </ul>
+<pre><code class="language-powershell" data-lang="PowerShell"># Stop makers sharing canvas apps with Everyone (tenant setting)
+$settings = Get-TenantSettings
+$settings.powerPlatform.powerApps.disableShareWithEveryone = $True
+Set-TenantSettings -RequestBody $settings
+
+# Review which self-service plans users can consent to
+Get-AllowedConsentPlans</code></pre>
+</section>
+
+<section id="automation">
+  <h2>Admin automation cheat sheet</h2>
+  <p>Two toolsets cover most admin automation. PAC CLI is cross-platform and the direction Microsoft is investing in; the PowerShell modules are older, Windows PowerShell 5.x only, but cover many inventory scenarios.</p>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>Task</th><th>PAC CLI</th><th>PowerShell</th></tr></thead>
+      <tbody>
+        <tr><td>List environments</td><td><code>pac admin list</code></td><td><code>Get-AdminPowerAppEnvironment</code></td></tr>
+        <tr><td>Create environment</td><td><code>pac admin create</code></td><td>(admin center or PAC recommended)</td></tr>
+        <tr><td>Backup / restore</td><td><code>pac admin backup</code>, <code>pac admin restore</code></td><td>Backup retention cmdlet</td></tr>
+        <tr><td>Copy / reset / delete</td><td><code>pac admin copy</code>, <code>reset</code>, <code>delete</code></td><td><code>Recover-AdminPowerAppEnvironment</code> for recovery</td></tr>
+        <tr><td>List all canvas apps</td><td>&ndash;</td><td><code>Get-AdminPowerApp</code></td></tr>
+        <tr><td>List all flows</td><td>&ndash;</td><td><code>Get-AdminFlow | Export-Csv -Path '.\FlowExport.csv'</code></td></tr>
+        <tr><td>Change app owner</td><td>&ndash;</td><td><code>Set-AdminPowerAppOwner</code></td></tr>
+        <tr><td>Restore deleted canvas app (28 days)</td><td>&ndash;</td><td><code>Get-AdminDeletedPowerAppsList</code>, <code>Get-AdminRecoverDeletedPowerApp</code></td></tr>
+        <tr><td>Data policies</td><td><code>pac admin dlp-policy list</code></td><td><code>Get-DlpPolicy</code>, <code>New-DlpPolicy</code></td></tr>
+        <tr><td>Register app user (service principal)</td><td><code>pac admin create-service-principal</code></td><td>&ndash;</td></tr>
+        <tr><td>Managed Environment settings</td><td><code>pac admin set-governance-config</code></td><td>Samples module functions</td></tr>
+      </tbody>
+    </table>
+  </div>
+<pre><code class="language-powershell" data-lang="PowerShell"># Inventory: every environment with its type and region, to CSV
+Add-PowerAppsAccount
+Get-AdminPowerAppEnvironment |
+  Select-Object DisplayName, EnvironmentName, EnvironmentType, Location, CreatedTime |
+  Export-Csv -Path .\environments.csv -NoTypeInformation</code></pre>
+  <div class="callout tip"><strong>Tip</strong><p>For tenant-wide inventory and governance at scale, look at the Center of Excellence (CoE) Starter Kit and the admin center's inventory and Monitor areas before writing your own scripts.</p></div>
+</section>
+
+<section id="lab">
+  <h2>Lab: set up a governed environment landscape</h2>
+  <div class="lab">
+    <div class="lab-head"><span class="badge">Lab</span><h4>Create Dev, Test and Prod for Contoso Helpdesk with governance</h4><span class="time">75 min</span></div>
+    <p><strong>Goal:</strong> build a small but realistic environment landscape: three environments with Dataverse, security groups, Managed Environment settings, an environment group, a data policy, auditing and a backup.</p>
+    <p><strong>You need:</strong> Power Platform administrator rights (a free test tenant works), three Entra security groups (<em>Helpdesk Makers</em>, <em>Helpdesk Testers</em>, <em>Helpdesk Users</em>), enough database capacity (1 GB per environment), and PAC CLI installed.</p>
+    <ol class="steps">
+      <li><strong>Rename the Default environment.</strong> In the admin center, Manage &gt; Environments, open the Default environment and rename it to <em>Personal Productivity</em>.</li>
+      <li><strong>Create Dev in the admin center.</strong> New &gt; Name <em>Helpdesk - Dev</em>, Type Sandbox, your region, Add a Dataverse data store: Yes. Language English, your currency, security group <em>Helpdesk Makers</em>. Save.</li>
+      <li><strong>Create Test and Prod with PAC CLI.</strong>
+<pre><code class="language-bash" data-lang="Bash">pac auth create --name lab-admin
+pac admin create --name "Helpdesk - Test" --type Sandbox --region europe --security-group-id &lt;testers-group-id&gt; --async
+pac admin create --name "Helpdesk - Prod" --type Production --region europe --security-group-id &lt;users-group-id&gt; --async
+pac admin status
+pac admin list</code></pre></li>
+      <li><strong>Enable Managed Environments</strong> on all three. On Prod set solution checker enforcement to <strong>Block</strong>, sharing to <em>Exclude sharing with security groups</em> with a limit of 50 individuals, and add maker welcome content pointing to your standards page.</li>
+      <li><strong>Create an environment group</strong> called <em>Helpdesk</em>, add the three environments, configure the Backup retention rule to 28 days (applies to production managed environments), and <strong>Publish rules</strong>.</li>
+      <li><strong>Create a data policy</strong> named <em>Helpdesk</em> scoped to the three environments: Dataverse, SharePoint, Office 365 Outlook, Microsoft Teams and Approvals in Business; Gmail, Dropbox and Twitter/X in Blocked; default group Non-business.</li>
+      <li><strong>Create a Default environment policy</strong> scoped only to Personal Productivity that keeps Microsoft 365 connectors in Business and blocks all premium connectors that can be blocked.</li>
+      <li><strong>Turn on auditing in Prod.</strong> Settings &gt; Audit and logs &gt; Audit settings: Start Auditing on, retention 365 days. Save.</li>
+      <li><strong>Back up Prod.</strong> <code>pac admin backup --environment &lt;prod-id&gt; --label "Lab baseline"</code>, then <code>pac admin list-backups --environment &lt;prod-id&gt;</code>.</li>
+      <li><strong>Verify the policy.</strong> In Helpdesk - Dev, try to create a flow that reads a SharePoint list and sends a Gmail message. Confirm the designer reports a data policy violation.</li>
+      <li><strong>Export inventory.</strong> Run the PowerShell inventory script from the automation section and open the CSV.</li>
+    </ol>
+    <p><strong>Check your work:</strong> three environments with Dataverse and the right security groups; all three managed and in the <em>Helpdesk</em> group with published rules; the data policy blocks the SharePoint-plus-Gmail flow; Prod shows auditing on and a labelled manual backup; the Default environment is renamed.</p>
+  </div>
+</section>
+
+<section id="best-practices">
+  <h2>Best practices and common mistakes</h2>
+  <h3 id="do">Do</h3>
+  <ul>
+    <li>Rename the Default environment and protect it with a strict data policy.</li>
+    <li>Give every environment with Dataverse a security group unless open access is a deliberate decision.</li>
+    <li>Use at least Dev, Test and Prod per significant solution, and deploy managed solutions through pipelines.</li>
+    <li>Make production environments managed, with solution checker enforcement and extended backup retention.</li>
+    <li>Use environment groups and default environment routing to govern personal developer environments at scale.</li>
+    <li>Plan region and base currency at creation; neither is easy to change.</li>
+    <li>Take a manual backup before every production release.</li>
+    <li>Monitor capacity monthly and clean up audit logs, trace logs and old environments.</li>
+    <li>Script repeatable admin tasks with PAC CLI and keep the scripts in source control.</li>
+  </ul>
+  <h3 id="dont">Don't</h3>
+  <ul>
+    <li>Don't let critical apps live in the Default environment or in someone's personal developer environment.</li>
+    <li>Don't copy production "Everything" into a sandbox without disabling email and integrations.</li>
+    <li>Don't create environments without Dataverse "to save capacity" if you will need solutions later.</li>
+    <li>Don't rely on unmanaged developer environments or Dataverse for Teams for anything new.</li>
+    <li>Don't make every connector Business "to stop complaints"; it defeats the purpose of the policy.</li>
+    <li>Don't give makers System Administrator in Test and Prod.</li>
+  </ul>
+</section>
+
+<section id="interview">
+  <h2>Interview questions</h2>
+  <details class="qa"><summary><span class="lvl b">Basic</span> What is a Power Platform environment?</summary><div><p>A container in a Microsoft Entra tenant that stores and isolates apps, flows, agents, connections and optionally one Dataverse database. It has a type, a region, security settings and its own users and roles. Resources in one environment cannot use data sources in another; solutions move work between environments.</p></div></details>
+  <details class="qa"><summary><span class="lvl b">Basic</span> Name the environment types and their purpose.</summary><div><p>Default (one per tenant, for personal productivity, every licensed user is a maker), Production (permanent business workloads), Sandbox (non-production, supports copy and reset), Trial (30-day short-term testing), Developer (personal, single-owner development; unmanaged ones are deprecated), and Dataverse for Teams (created from Teams; deprecated, no new ones from 15 November 2026).</p></div></details>
+  <details class="qa"><summary><span class="lvl b">Basic</span> What are the three groups in a data policy?</summary><div><p>Business, Non-business and Blocked. Connectors in the same group can share data; an app or flow cannot mix Business and Non-business connectors; Blocked connectors cannot be used at all. Some core connectors such as Dataverse, SharePoint and Outlook cannot be blocked.</p></div></details>
+  <details class="qa"><summary><span class="lvl b">Basic</span> What are the three types of Dataverse capacity?</summary><div><p>Database (table rows and metadata), File (attachments, file and full-size image columns) and Log (audit logs, plug-in trace logs, elastic tables). Capacity is pooled per tenant from a default, per-licence accrual and add-ons.</p></div></details>
+  <details class="qa"><summary><span class="lvl i">Intermediate</span> What is the difference between copy "Everything" and "Customizations and schemas only"?</summary><div><p>Everything copies data, users, customisations and schema; good for UAT and training. Customizations and schemas only copies users, customisations and schema but truncates business data; good for development and proofs of concept. Both overwrite a sandbox target, which then opens in administration mode with background operations off.</p></div></details>
+  <details class="qa"><summary><span class="lvl i">Intermediate</span> Can you restore a backup directly into production?</summary><div><p>No. You restore to a sandbox, or temporarily change the production environment's type to sandbox, restore, and change it back. Source and target must be in the same region, a managed environment can only restore to a managed environment, and you need at least 1 GB of free capacity. Default retention is 7 days; production managed environments can extend it to 14, 21 or 28 days.</p></div></details>
+  <details class="qa"><summary><span class="lvl i">Intermediate</span> What do Managed Environments give you, and what does it cost in licensing terms?</summary><div><p>A premium governance feature set: sharing limits, weekly usage insights, data policy visibility, pipelines, maker welcome content, solution checker enforcement, IP firewall and cookie binding, customer-managed keys, Lockbox, extended backup, Application Insights export, default environment routing and more. It is included with standalone Power Apps, Power Automate, Copilot Studio, Power Pages and Dynamics 365 licences, so users running assets there need such licences; the Developer Plan does not include it.</p></div></details>
+  <details class="qa"><summary><span class="lvl i">Intermediate</span> What is an environment group?</summary><div><p>A folder-like collection of managed environments with Dataverse that enforces published rules (sharing limits, solution checker, backup retention, generative AI settings, welcome content, default pipeline and more) across all members. An environment can be in only one group, groups cannot be nested, and default environment routing can create new developer environments directly inside a group.</p></div></details>
+  <details class="qa"><summary><span class="lvl i">Intermediate</span> How does associating a security group with an environment help?</summary><div><p>Only members of the Entra security group can be added as users to that environment's Dataverse, so even if an app is shared widely, non-members cannot open it. It is the coarse outer boundary; Dataverse security roles then control what members can do. Developer environments cannot have security groups.</p></div></details>
+  <details class="qa"><summary><span class="lvl a">Advanced</span> What happens when a tenant exceeds Dataverse capacity?</summary><div><p>After cross-type borrowing (database to log to file), any remaining deficit means notifications, then restrictions: you cannot create, copy, restore, convert or recover environments or add Dataverse. Sandboxes go into administration mode after 30 days and are disabled after 90; production is not put into administration mode or disabled. Remedies are cleanup, long-term retention, buying the right capacity type, pay-as-you-go or a temporary extension.</p></div></details>
+  <details class="qa"><summary><span class="lvl a">Advanced</span> Explain solution checker enforcement levels.</summary><div><p>Configured per managed environment: None (off), Warn (validate custom solutions on import, allow the import but report issues and email a summary), Block (validate before import and cancel it if highly critical issues are found). Specific rules can be excluded. It is a quality gate that complements running solution checker in your pipeline.</p></div></details>
+  <details class="qa"><summary><span class="lvl a">Advanced</span> How would you automate environment provisioning?</summary><div><p>Use PAC CLI in a pipeline with a service principal: <code>pac auth create</code> with the application ID and secret or certificate, <code>pac admin create</code> with type, region, currency, domain and security group, <code>pac admin set-governance-config</code> for Managed Environments, <code>pac admin add-group</code> to place it in an environment group, and <code>pac admin assign-group</code> to grant roles to Entra groups. Keep the script in source control and parameterise names and groups.</p></div></details>
+  <details class="qa"><summary><span class="lvl s">Scenario</span> Makers keep building business-critical apps in the Default environment. What do you do?</summary><div><p>Rename the Default environment to Personal Productivity, add maker welcome content explaining its purpose, apply a strict data policy that only allows Microsoft 365 connectors, and set up default environment routing so each maker gets a managed developer environment in a governed group. Identify critical apps with inventory reports, move them into solutions in proper Dev/Test/Prod environments, change owners to service accounts or teams, and communicate a clear intake process.</p></div></details>
+  <details class="qa"><summary><span class="lvl s">Scenario</span> A developer has six months of work in an unmanaged developer environment and it is now December 2026. What advice do you give?</summary><div><p>Act before 15 January 2027 when unmanaged developer environments are deleted. Best option: ask an admin to enable Managed Environments on it (the developer then needs a premium licence to run assets there). Otherwise export all solutions (and any non-solution assets, after adding them to solutions) and import them into a sandbox, and move any Power Pages developer sites. Then commit the solutions to source control so this never depends on one environment again.</p></div></details>
+  <details class="qa"><summary><span class="lvl s">Scenario</span> A production release broke data and the business wants to go back to yesterday. Walk through your options.</summary><div><p>First, stop further damage (administration mode if needed). Restore yesterday's system backup or the pre-release manual backup into a sandbox to inspect and extract the correct data, because you cannot restore directly into production. If a full rollback is required and the backup is within seven days, you can switch production to sandbox, restore, and switch back quickly, accepting that all changes since then are lost and flows must be turned back on and connections fixed. Often the better fix is a corrective solution plus a targeted data repair from the restored sandbox.</p></div></details>
+</section>
+
+<section id="takeaways">
+  <h2>Key takeaways</h2>
+  <ul>
+    <li>A tenant contains many environments; each has a type, region, optional Dataverse database and security boundary.</li>
+    <li>Unmanaged developer environments and Dataverse for Teams are deprecated; use managed developer environments, trials and sandboxes.</li>
+    <li>Design Dev &rarr; Test &rarr; Prod per solution, protect production as a managed environment, and deploy with pipelines.</li>
+    <li>Copy and reset target sandboxes; restore never targets production directly; default backup retention is 7 days, up to 28 for production managed environments.</li>
+    <li>Watch database, file and log capacity; audit and trace logs are common silent consumers.</li>
+    <li>Managed Environments, environment groups and data policies are the core governance tools.</li>
+    <li>Automate with PAC CLI (<code>pac admin</code>) and the admin PowerShell modules.</li>
+  </ul>
+</section>
+
+<section id="references">
+  <h2>References</h2>
+  <ul class="refs">
+    <li><a href="https://learn.microsoft.com/power-platform/admin/environments-overview" target="_blank" rel="noopener">Power Platform environments overview</a></li>
+    <li><a href="https://learn.microsoft.com/power-platform/admin/create-environment" target="_blank" rel="noopener">Create and manage environments in the Power Platform admin center</a></li>
+    <li><a href="https://learn.microsoft.com/power-platform/admin/copy-environment" target="_blank" rel="noopener">Copy an environment</a></li>
+    <li><a href="https://learn.microsoft.com/en-us/power-platform/admin/reset-environment" target="_blank" rel="noopener">Reset an environment</a></li>
+    <li><a href="https://learn.microsoft.com/power-platform/admin/backup-restore-environments" target="_blank" rel="noopener">Back up and restore environments</a></li>
+    <li><a href="https://learn.microsoft.com/power-platform/admin/recover-environment" target="_blank" rel="noopener">Recover an environment</a></li>
+    <li><a href="https://learn.microsoft.com/power-platform/admin/automatic-environment-cleanup" target="_blank" rel="noopener">Automatic deletion of inactive environments</a></li>
+    <li><a href="https://learn.microsoft.com/power-platform/admin/capacity-storage" target="_blank" rel="noopener">Dataverse capacity-based storage details</a></li>
+    <li><a href="https://learn.microsoft.com/power-platform/admin/managed-environment-overview" target="_blank" rel="noopener">Managed Environments overview</a></li>
+    <li><a href="https://learn.microsoft.com/power-platform/admin/managed-environment-sharing-limits" target="_blank" rel="noopener">Limit sharing</a></li>
+    <li><a href="https://learn.microsoft.com/power-platform/admin/managed-environment-solution-checker" target="_blank" rel="noopener">Solution checker enforcement in Managed Environments</a></li>
+    <li><a href="https://learn.microsoft.com/power-platform/admin/environment-groups" target="_blank" rel="noopener">Environment groups</a></li>
+    <li><a href="https://learn.microsoft.com/power-platform/admin/default-environment-routing" target="_blank" rel="noopener">Default environment routing</a></li>
+    <li><a href="https://learn.microsoft.com/power-platform/admin/dlp-connector-classification" target="_blank" rel="noopener">Connector classification (data policies)</a></li>
+    <li><a href="https://learn.microsoft.com/power-platform/admin/prevent-data-loss" target="_blank" rel="noopener">Data policies</a></li>
+    <li><a href="https://learn.microsoft.com/power-platform/admin/new-admin-center" target="_blank" rel="noopener">Power Platform admin center</a></li>
+    <li><a href="https://learn.microsoft.com/power-platform/admin/manage-dataverse-auditing" target="_blank" rel="noopener">Manage Dataverse auditing</a></li>
+    <li><a href="https://learn.microsoft.com/power-platform/developer/cli/reference/admin" target="_blank" rel="noopener">pac admin command reference</a></li>
+    <li><a href="https://learn.microsoft.com/power-platform/admin/powerapps-powershell" target="_blank" rel="noopener">PowerShell support for Power Apps</a></li>
+    <li><a href="https://learn.microsoft.com/power-platform/admin/powershell-getting-started" target="_blank" rel="noopener">Get started with PowerShell for Power Platform administrators</a></li>
+    <li><a href="https://learn.microsoft.com/en-us/power-platform/guidance/adoption/environment-strategy" target="_blank" rel="noopener">Environment strategy</a></li>
+    <li><a href="https://learn.microsoft.com/en-us/power-platform/important-changes-coming#deprecation-of-unmanaged-developer-environments-and-the-power-apps-developer-plan" target="_blank" rel="noopener">Important changes coming</a></li>
+  </ul>
+</section>
+
+</div>
+<div class="finish reveal"><p>Finished this module?</p><button class="btn primary done-btn" data-slug="environments-admin"><span class="done-label">Mark as complete</span></button></div>
+<div class="pager"><a class="pager-prev" href="intro.html"><small>Previous</small><span>What is Power Platform</span></a><a class="pager-next" href="dataverse-basics.html"><small>Next</small><span>Dataverse Fundamentals</span></a></div>
+</article>
+<aside class="toc" aria-label="On this page"><div class="toc-inner"><div class="toc-title">On this page</div><a class="toc-h2" href="#overview">Overview</a><a class="toc-h3" href="#what-you-will-learn">What you will learn</a><a class="toc-h3" href="#prerequisites">Prerequisites</a><a class="toc-h2" href="#tenant-vs-environment">Tenant vs environment</a><a class="toc-h2" href="#environment-types">Environment types</a><a class="toc-h3" href="#developer-environment-changes">The 2026 developer environment change</a><a class="toc-h2" href="#regions">Regions and data residency</a><a class="toc-h2" href="#dataverse-or-not">Environments with and without Dataverse</a><a class="toc-h2" href="#creating-environments">Creating environments</a><a class="toc-h3" href="#create-in-admin-center">In the admin center</a><a class="toc-h3" href="#create-with-pac">With PAC CLI</a><a class="toc-h3" href="#create-with-powershell">With PowerShell</a><a class="toc-h2" href="#security-roles">Securing environments: security groups and roles</a><a class="toc-h3" href="#security-groups">Security groups</a><a class="toc-h3" href="#environment-roles">Environment roles vs Dataverse security roles</a><a class="toc-h2" href="#environment-strategy">Environment strategy</a><a class="toc-h3" href="#strategy-principles">Principles</a><a class="toc-h3" href="#strategy-example">Contoso Helpdesk example</a><a class="toc-h2" href="#lifecycle-operations">Environment operations</a><a class="toc-h3" href="#copy">Copy</a><a class="toc-h3" href="#reset">Reset</a><a class="toc-h3" href="#backup-restore">Backup and restore</a><a class="toc-h3" href="#delete-recover">Delete and recover</a><a class="toc-h3" href="#automatic-cleanup">Automatic cleanup of inactive environments</a><a class="toc-h2" href="#capacity">Dataverse capacity</a><a class="toc-h3" href="#over-capacity">When you go over</a><a class="toc-h2" href="#managed-environments">Managed Environments</a><a class="toc-h3" href="#enable-managed">Enabling it</a><a class="toc-h3" href="#sharing-limits">Sharing limits in detail</a><a class="toc-h3" href="#solution-checker-enforcement">Solution checker enforcement</a><a class="toc-h2" href="#environment-groups">Environment groups and rules</a><a class="toc-h2" href="#data-policies">Data policies (DLP)</a><a class="toc-h3" href="#dlp-advanced">Going further</a><a class="toc-h3" href="#dlp-starter">A starter policy set</a><a class="toc-h2" href="#admin-center-tour">Power Platform admin center tour</a><a class="toc-h2" href="#key-settings">Key environment settings</a><a class="toc-h3" href="#auditing">Auditing</a><a class="toc-h3" href="#maker-welcome">Maker welcome content</a><a class="toc-h3" href="#other-settings">Other settings worth knowing</a><a class="toc-h2" href="#automation">Admin automation cheat sheet</a><a class="toc-h2" href="#lab">Lab: set up a governed environment landscape</a><a class="toc-h2" href="#best-practices">Best practices and common mistakes</a><a class="toc-h3" href="#do">Do</a><a class="toc-h3" href="#dont">Don&#x27;t</a><a class="toc-h2" href="#interview">Interview questions</a><a class="toc-h2" href="#takeaways">Key takeaways</a><a class="toc-h2" href="#references">References</a></div></aside>
+</main>
+</div>
+<script src="../assets/js/search-index.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/powershell.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/csharp.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/typescript.min.js"></script>
+<script src="../assets/js/app.js"></script>
+</body>
+</html>

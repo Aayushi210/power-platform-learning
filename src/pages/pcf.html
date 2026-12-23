@@ -1,0 +1,1767 @@
+<!--meta {"title": "PCF Controls Deep Dive", "summary": "Build, test, package and deploy Power Apps component framework (PCF) code components end to end: field and dataset controls, standard and React (virtual) controls with Fluent UI, the manifest, the lifecycle, the context API, debugging and ALM.", "level": "Advanced", "minutes": 240} -->
+
+<section id="overview">
+<h2>Overview</h2>
+<p>The Power Apps component framework (almost everyone calls it <strong>PCF</strong>) lets professional developers build their own UI controls, called <strong>code components</strong>, with TypeScript, HTML, CSS and optionally React. Once built and imported into Microsoft Dataverse inside a solution, a code component behaves like any built-in control: a maker can drop it on a model-driven form, bind it to a column, use it to render a view, or insert it into a canvas app screen, and configure it without writing code.</p>
+<p>Out-of-the-box controls cover most needs, but real projects always hit a wall somewhere: the business wants a star rating instead of a number box, a colour-coded priority selector instead of a dropdown, a Kanban or card layout instead of a grid, a signature pad, a map, an input mask for phone numbers, or a chart that pulls data from an API. Before PCF the answer was an HTML web resource in an iframe. PCF is the modern, supported, reusable answer.</p>
+<p>Throughout this page we build controls for a <strong>Contoso Helpdesk</strong> model-driven app that runs on Dataverse. It has a <code>Ticket</code> table (<code>contoso_ticket</code>) with these columns that we will use:</p>
+<div class="table-wrap"><table>
+<thead><tr><th>Column</th><th>Type</th><th>Our control</th></tr></thead>
+<tbody>
+<tr><td><code>contoso_satisfaction</code></td><td>Whole number (1 to 5)</td><td>Star rating (standard field control)</td></tr>
+<tr><td><code>contoso_priority</code></td><td>Choice (Low, Normal, High, Critical)</td><td>Priority chips (React virtual control with Fluent UI)</td></tr>
+<tr><td>Ticket view (Active Tickets)</td><td>Dataset</td><td>Ticket card gallery with paging, sorting, filtering, selection (dataset control)</td></tr>
+</tbody></table></div>
+<p><strong>What you will learn</strong></p>
+<ul>
+<li>What PCF is, where code components run, and how licensing works.</li>
+<li>The difference between field and dataset controls, and between standard and React (virtual) controls that use platform libraries.</li>
+<li>How to set up the toolchain and scaffold a project with <code>pac pcf init</code>.</li>
+<li>Every important part of <code>ControlManifest.Input.xml</code>.</li>
+<li>The component lifecycle (<code>init</code>, <code>updateView</code>, <code>getOutputs</code>, <code>destroy</code>) and the <code>context</code> object.</li>
+<li>Three complete controls with full source code.</li>
+<li>Using the Web API, localization, CSS scoping, the test harness, browser and Fiddler debugging, and unit tests.</li>
+<li>Packaging into solutions, deploying with <code>pac pcf push</code>, adding controls to forms, views, canvas apps and Power Pages, and versioning.</li>
+</ul>
+<p><strong>Prerequisites</strong></p>
+<ul>
+<li>Comfortable with TypeScript (or JavaScript plus a willingness to read type annotations), npm and the command line.</li>
+<li>You know Dataverse basics: tables, columns, forms, views and solutions (see the Dataverse and Solutions &amp; ALM modules).</li>
+<li>Access to a Dataverse environment where you have the System Customizer or System Administrator role. A free Power Apps Developer Plan environment is ideal.</li>
+<li>React basics help for the virtual control section, but are not required for the rest.</li>
+</ul>
+</section>
+
+<section id="what-is-pcf">
+<h2>What PCF is and why it exists</h2>
+<p>A code component is a small, self-contained JavaScript bundle plus a manifest file that describes it. The host (a model-driven app, a canvas app, or a Power Pages site) loads the bundle, gives the component a piece of the page (a <code>div</code>, or a React tree for virtual controls), and talks to it through a fixed set of lifecycle methods and a rich <code>context</code> object. The component never needs to know which app it is in, which form it is on, or where the data comes from. It just receives values and returns values.</p>
+
+<h3 id="pcf-vs-web-resources">PCF vs HTML web resources</h3>
+<p>HTML web resources were the old way to put custom UI on a model-driven form. They still work, but they have real problems that PCF solves:</p>
+<div class="table-wrap"><table>
+<thead><tr><th>Topic</th><th>HTML web resource</th><th>PCF code component</th></tr></thead>
+<tbody>
+<tr><td>Rendering</td><td>Separate iframe, loads after the form, often looks foreign</td><td>Renders in the same context as other controls and loads at the same time as them</td></tr>
+<tr><td>Data binding</td><td>None. You read and write the form through <code>parent.Xrm</code> or <code>formContext</code></td><td>Declarative. Bound columns arrive in <code>context.parameters</code>; you return new values from <code>getOutputs</code></td></tr>
+<tr><td>Reuse</td><td>Usually hard-coded to one table and one column</td><td>Maker binds it to any column of a supported type on any table, with configurable input properties</td></tr>
+<tr><td>Hosts</td><td>Model-driven only</td><td>Model-driven apps, canvas apps and Power Pages</td></tr>
+<tr><td>Grids and views</td><td>Not possible</td><td>Dataset controls replace a view or subgrid rendering</td></tr>
+<tr><td>Tooling</td><td>Manual upload</td><td>CLI scaffolding, TypeScript typings, local test harness, solution packaging, CI/CD</td></tr>
+</tbody></table></div>
+<p>Rule of thumb: for new custom UI on forms and grids, build a code component. Keep web resources for things PCF does not cover, such as plain JavaScript form event handlers or ribbon command scripts.</p>
+
+<h3 id="pcf-vs-canvas-components">PCF vs canvas components</h3>
+<p>Canvas apps also have <strong>canvas components</strong> (and component libraries). They are built by makers in Power Apps Studio from existing controls and Power Fx. They are a great low-code way to reuse a header, a menu or a form pattern. They are not the same as code components:</p>
+<div class="table-wrap"><table>
+<thead><tr><th>Topic</th><th>Canvas component</th><th>PCF code component</th></tr></thead>
+<tbody>
+<tr><td>Who builds it</td><td>Maker, in Power Apps Studio</td><td>Developer, in VS Code with TypeScript</td></tr>
+<tr><td>Building blocks</td><td>Existing canvas controls and Power Fx</td><td>Any HTML, CSS, TypeScript, React, npm libraries</td></tr>
+<tr><td>Where it runs</td><td>Canvas apps (and custom pages)</td><td>Model-driven apps, canvas apps, custom pages, Power Pages</td></tr>
+<tr><td>Packaging</td><td>Inside the app or a component library</td><td>Solution component (a "custom control") in Dataverse</td></tr>
+<tr><td>Best for</td><td>Composing existing controls</td><td>Brand-new UI the platform cannot draw: charts, editors, special inputs, galleries</td></tr>
+</tbody></table></div>
+<div class="callout tip"><strong>Tip</strong><p>Before writing a code component, check whether a canvas component, a built-in modern control, or a community control already does the job. PCF adds a build pipeline and code to maintain, so use it when it pays off.</p></div>
+</section>
+
+<section id="hosts-licensing">
+<h2>Where code components run, and licensing</h2>
+<h3 id="hosts">Hosts</h3>
+<div class="cards">
+<div class="card"><h4>Model-driven apps</h4><p>On forms (bound to a column), in views and subgrids (dataset controls), on dashboards and inside custom pages. Enabled by default.</p></div>
+<div class="card"><h4>Canvas apps</h4><p>Imported through Get more components, Code tab. An administrator must turn on the environment feature "Power Apps component framework for canvas apps" first.</p></div>
+<div class="card"><h4>Power Pages</h4><p>Field components on basic forms, configured in the design studio or with basic form metadata. Some APIs are not supported, and React virtual controls are not supported.</p></div>
+</div>
+<p>The API surface differs per host. For example, Microsoft's best practices note that <code>context.webAPI</code> is not available in canvas apps, and the Power Pages documentation lists device APIs and the Utility API as unsupported there. Always check the "Available for" line on each API reference page before you rely on an API.</p>
+<div class="callout warn"><strong>Watch out</strong><p>Code components are not supported for on-premises (Dynamics 365 Server) environments. PCF is a cloud feature.</p></div>
+
+<h3 id="licensing">Licensing</h3>
+<p>Licensing follows the same idea as connectors: it depends on what data the component touches.</p>
+<ul>
+<li><strong>Standard components</strong> do not connect to external services or data. Put one in an app that only uses standard features and the app stays standard; users need at least an Office 365 (Microsoft 365) license that includes Power Apps use rights.</li>
+<li><strong>Premium components</strong> connect to external services or data directly from the browser (not through connectors). Using one makes the app premium and users need a Power Apps license. You declare this in the manifest with <code>&lt;external-service-usage enabled="true"&gt;</code> and list every domain.</li>
+<li><strong>Dataverse</strong>: Microsoft's overview states that if you use code components in model-driven apps connected to Dataverse, end users need Power Apps licenses. Dataverse itself is a premium data source, so in practice any model-driven or Dataverse-backed canvas app needs Power Apps (premium) licensing regardless of PCF.</li>
+<li>The canvas apps page for code components also states that a Power Apps license is required.</li>
+</ul>
+<div class="callout note"><strong>Note</strong><p>Licensing terms change over time. Treat this section as orientation and confirm the current position with the Microsoft Power Platform Licensing Guide for your tenant before you design a solution around a license assumption.</p></div>
+<div class="callout warn"><strong>Watch out</strong><p>A code component runs with the signed-in user's session and can access data and security tokens available to the page. Only import components from sources you trust, and have someone review third-party components before they go into production.</p></div>
+</section>
+
+<section id="control-types">
+<h2>Control types: field vs dataset, standard vs virtual</h2>
+<p>Two independent choices define every code component. You make the first with <code>--template</code> and the second with <code>--framework</code> when you run <code>pac pcf init</code>.</p>
+
+<h3 id="field-vs-dataset">Field controls vs dataset controls</h3>
+<div class="table-wrap"><table>
+<thead><tr><th></th><th>Field control (<code>--template field</code>)</th><th>Dataset control (<code>--template dataset</code>)</th></tr></thead>
+<tbody>
+<tr><td>Binds to</td><td>One column value (plus optional input properties)</td><td>A set of rows: a view, subgrid, or a canvas data source / collection</td></tr>
+<tr><td>Manifest</td><td><code>&lt;property usage="bound"&gt;</code></td><td><code>&lt;data-set&gt;</code> with optional <code>&lt;property-set&gt;</code> columns</td></tr>
+<tr><td>Typical UI</td><td>Slider, rating, toggle, masked input, colour picker, map pin</td><td>Card gallery, Kanban board, calendar, tree, chart, editable grid</td></tr>
+<tr><td>Output</td><td>Returns a new value via <code>getOutputs</code></td><td>Usually no output; you call dataset methods (select, open, page, sort, filter)</td></tr>
+<tr><td>Model-driven placement</td><td>Form column</td><td>View, homepage grid, subgrid on a form</td></tr>
+</tbody></table></div>
+
+<h3 id="standard-vs-virtual">Standard controls vs React (virtual) controls</h3>
+<p>A <strong>standard control</strong> (<code>control-type="standard"</code>) receives a real <code>HTMLDivElement</code> in <code>init</code> and owns everything inside it. You can use plain DOM APIs or bring your own UI library (including your own copy of React) and bundle it.</p>
+<p>A <strong>React control</strong>, also called a <strong>virtual control</strong> (<code>control-type="virtual"</code>), does not get a <code>div</code>. Instead, <code>updateView</code> returns a <code>React.ReactElement</code>, and the host renders it inside its own React tree. React and Fluent UI are not bundled into your control; they are provided by the platform as <strong>platform libraries</strong>, declared in the manifest with <code>&lt;platform-library&gt;</code>.</p>
+<p>Benefits of virtual controls, as listed by Microsoft:</p>
+<ul>
+<li>Much smaller bundle, because React and Fluent are not inside <code>bundle.js</code>.</li>
+<li>Optimised solution packaging and faster transfer, scripting and rendering at runtime.</li>
+<li>All controls share one React and Fluent instance, so many controls on a page do not each load a copy.</li>
+<li>Visual and theme alignment with the Power Apps Fluent design system.</li>
+</ul>
+<p>Microsoft announced general availability of React and Fluent based virtual code components in December 2024. Some reference pages (for example the <code>control</code> element and <code>platform-library</code> pages) still carry older "preview" wording, so if your organisation has a strict "no preview" policy, check the current status on the React controls &amp; platform libraries page.</p>
+
+<h3 id="platform-libraries">Platform library versions</h3>
+<p>The manifest declares a version from the allowed range; the host may load a higher compatible version at runtime. At the time of writing, Microsoft documents:</p>
+<div class="table-wrap"><table>
+<thead><tr><th>Name in manifest</th><th>npm package</th><th>Allowed version in manifest</th><th>Version loaded at runtime</th></tr></thead>
+<tbody>
+<tr><td><code>React</code></td><td><code>react</code></td><td>16.14.0</td><td>17.0.2 (model-driven), 16.14.0 (canvas)</td></tr>
+<tr><td><code>Fluent</code></td><td><code>@fluentui/react</code> (Fluent UI v8)</td><td>8.29.0</td><td>8.29.0</td></tr>
+<tr><td><code>Fluent</code></td><td><code>@fluentui/react</code> (Fluent UI v8)</td><td>8.121.1</td><td>8.121.1</td></tr>
+<tr><td><code>Fluent</code></td><td><code>@fluentui/react-components</code> (Fluent UI v9)</td><td>9.4.0 to 9.46.2</td><td>9.68.0</td></tr>
+</tbody></table></div>
+<div class="callout warn"><strong>Watch out</strong><p>You can declare Fluent 8 or Fluent 9 in one manifest, never both. Write your code against the React 16.14 API surface (no React 18-only APIs such as <code>useId</code> from React itself or concurrent features), because canvas apps load React 16.14.0. Fluent v9 provides its own <code>useId</code> helper, which is safe to use. These version numbers change as the platform is updated; always re-check the table on Microsoft Learn before starting a new project.</p></div>
+<p>Other important limits of virtual controls:</p>
+<ul>
+<li>React controls and platform libraries are not supported in Power Pages.</li>
+<li>You cannot convert an existing standard control to virtual by editing <code>control-type</code>. Create a new project with <code>--framework react</code> and move your code across.</li>
+</ul>
+</section>
+
+<section id="prerequisites">
+<h2>Toolchain and prerequisites</h2>
+<p>Install these once on your development machine:</p>
+<ol class="steps">
+<li><strong>Node.js (LTS version)</strong> Microsoft's tutorial asks for the current LTS release. Check with <code>node -v</code> and <code>npm -v</code>. The PCF build is webpack and TypeScript driven by npm scripts, so Node is mandatory.</li>
+<li><strong>Visual Studio Code</strong> Tick "Add to PATH" during installation so you can type <code>code .</code>.</li>
+<li><strong>Microsoft Power Platform CLI (PAC CLI)</strong> The easiest route is the <strong>Power Platform Tools</strong> extension for VS Code, which installs <code>pac</code> into the integrated terminal. You can also install it as a .NET tool or with the Windows MSI. Update with <code>pac install latest</code> (Windows MSI) or by letting the VS Code extension update.</li>
+<li><strong>.NET SDK (6 or later) or Visual Studio / Build Tools for Visual Studio</strong> Only needed to build the <em>solution project</em> (<code>.cdsproj</code>) that packages your control into a solution zip. With the .NET SDK you run <code>dotnet build</code>; with Visual Studio Build Tools you run <code>msbuild</code>. You do not need either for <code>npm start</code> or <code>pac pcf push</code>.</li>
+<li><strong>A browser with developer tools</strong> Edge or Chrome. Optional: Fiddler Classic or Requestly for live debugging against a real environment.</li>
+</ol>
+<pre><code class="language-bash" data-lang="Bash"># Verify the toolchain
+node -v
+npm -v
+pac           # prints the version banner and the list of command groups
+dotnet --version
+
+# Sign in to your dev environment once (creates an auth profile)
+pac auth create --environment "https://contosohelpdesk-dev.crm.dynamics.com"
+pac auth list
+pac org who   # shows which environment the active profile points to</code></pre>
+<div class="callout tip"><strong>Tip</strong><p>Keep a separate auth profile per environment (<code>pac auth create --name Dev ...</code>, <code>pac auth create --name Test ...</code>) and switch with <code>pac auth select --name Dev</code>. It avoids the classic mistake of pushing a half-finished control into the wrong environment.</p></div>
+</section>
+
+<section id="create-project">
+<h2>Scaffolding a project with pac pcf init</h2>
+<p><code>pac pcf init</code> creates a new code component project in the current folder (or in <code>--outputDirectory</code>). Each project contains exactly one control.</p>
+<div class="table-wrap"><table>
+<thead><tr><th>Parameter</th><th>Alias</th><th>Meaning</th></tr></thead>
+<tbody>
+<tr><td><code>--namespace</code></td><td><code>-ns</code></td><td>Namespace of the control. Letters, digits and dots; cannot start or end with a dot, no consecutive dots, no digit first or right after a dot. Example: <code>Contoso.Helpdesk</code></td></tr>
+<tr><td><code>--name</code></td><td><code>-n</code></td><td>Control name. Letters and digits only, cannot start with a digit. Example: <code>StarRating</code></td></tr>
+<tr><td><code>--template</code></td><td><code>-t</code></td><td><code>field</code> or <code>dataset</code></td></tr>
+<tr><td><code>--framework</code></td><td><code>-fw</code></td><td><code>none</code> (default, plain HTML/TypeScript standard control) or <code>react</code> (virtual control with platform libraries)</td></tr>
+<tr><td><code>--run-npm-install</code></td><td><code>-npm</code></td><td>Switch: run <code>npm install</code> automatically after scaffolding. The CLI reference lists the default as false, so pass the switch if you want it</td></tr>
+<tr><td><code>--outputDirectory</code></td><td><code>-o</code></td><td>Folder to create the project in</td></tr>
+</tbody></table></div>
+<pre><code class="language-bash" data-lang="Bash"># Standard field control
+mkdir StarRating &amp;&amp; cd StarRating
+pac pcf init --namespace Contoso.Helpdesk --name StarRating --template field --run-npm-install
+
+# React (virtual) field control, short aliases
+pac pcf init -ns Contoso.Helpdesk -n PriorityChips -t field -fw react -npm
+
+# Dataset control
+pac pcf init --namespace Contoso.Helpdesk --name TicketGallery --template dataset --run-npm-install</code></pre>
+
+<h3 id="project-structure">Project structure</h3>
+<p>For the StarRating project you get roughly this layout:</p>
+<pre><code class="language-plaintext" data-lang="Text">StarRating/
+  StarRating/                      &lt;- the control folder (same name as --name)
+    ControlManifest.Input.xml      &lt;- the manifest you edit
+    index.ts                       &lt;- the control class
+    generated/
+      ManifestTypes.d.ts           &lt;- IInputs / IOutputs generated from the manifest (do not edit)
+  node_modules/
+  out/                             &lt;- build output (bundle.js, compiled manifest), git-ignored
+  .gitignore
+  eslint config file
+  package.json                     &lt;- npm scripts: build, clean, rebuild, start, refreshTypes
+  pcfconfig.json                   &lt;- output directory setting
+  StarRating.pcfproj               &lt;- MSBuild project used by pac pcf push and solution builds
+  tsconfig.json</code></pre>
+<p>The npm scripts you will use every day:</p>
+<div class="table-wrap"><table>
+<thead><tr><th>Command</th><th>What it does</th></tr></thead>
+<tbody>
+<tr><td><code>npm run build</code></td><td>Development build into <code>out/controls</code>. Validates the manifest and regenerates <code>ManifestTypes.d.ts</code></td></tr>
+<tr><td><code>npm run build -- --buildMode production</code></td><td>Minified production build (what you should deploy)</td></tr>
+<tr><td><code>npm start</code> / <code>npm start watch</code></td><td>Builds and opens the local test harness; <code>watch</code> rebuilds and reloads on change</td></tr>
+<tr><td><code>npm run refreshTypes</code></td><td>Regenerates <code>ManifestTypes.d.ts</code> after you change properties in the manifest</td></tr>
+<tr><td><code>npm run rebuild</code> / <code>npm run clean</code></td><td>Clean and build again / delete build output</td></tr>
+</tbody></table></div>
+<div class="callout note"><strong>Note</strong><p>The generated file <code>ManifestTypes.d.ts</code> is the bridge between XML and TypeScript. If you add a property called <code>maxStars</code> in the manifest, after a build you can write <code>context.parameters.maxStars.raw</code> with full IntelliSense. If IntelliSense shows an old shape, run <code>npm run refreshTypes</code>.</p></div>
+</section>
+
+<section id="manifest">
+<h2>ControlManifest.Input.xml in depth</h2>
+<p>The manifest is the contract between your control and the platform. It tells the host what the control is called, what data it needs, what types it accepts, which files to load and which platform features it uses. The designer (form editor, canvas Studio) reads it to show the configuration dialog. The build reads it to generate TypeScript types. Get the manifest right and the rest is easy.</p>
+<p>Here is a complete manifest for the Contoso star rating control, which we will dissect element by element:</p>
+<pre><code class="language-xml" data-lang="XML">&lt;?xml version="1.0" encoding="utf-8" ?&gt;
+&lt;manifest&gt;
+  &lt;control namespace="Contoso.Helpdesk"
+           constructor="StarRating"
+           version="1.0.0"
+           display-name-key="StarRating_Display_Key"
+           description-key="StarRating_Desc_Key"
+           control-type="standard"&gt;
+
+    &lt;!-- Allow the maker to bind to whole number OR decimal columns --&gt;
+    &lt;type-group name="numbers"&gt;
+      &lt;type&gt;Whole.None&lt;/type&gt;
+      &lt;type&gt;Decimal&lt;/type&gt;
+    &lt;/type-group&gt;
+
+    &lt;!-- The bound column: read and written by the control --&gt;
+    &lt;property name="rating"
+              display-name-key="Rating_Display_Key"
+              description-key="Rating_Desc_Key"
+              of-type-group="numbers"
+              usage="bound"
+              required="true" /&gt;
+
+    &lt;!-- Configuration inputs: set by the maker, read-only for the control --&gt;
+    &lt;property name="maxStars"
+              display-name-key="MaxStars_Display_Key"
+              description-key="MaxStars_Desc_Key"
+              of-type="Whole.None"
+              usage="input"
+              default-value="5" /&gt;
+    &lt;property name="starColor"
+              display-name-key="StarColor_Display_Key"
+              description-key="StarColor_Desc_Key"
+              of-type="SingleLine.Text"
+              usage="input"
+              default-value="#F5B301" /&gt;
+
+    &lt;resources&gt;
+      &lt;code path="index.ts" order="1" /&gt;
+      &lt;css path="css/StarRating.css" order="1" /&gt;
+      &lt;resx path="strings/StarRating.1033.resx" version="1.0.0" /&gt;
+    &lt;/resources&gt;
+  &lt;/control&gt;
+&lt;/manifest&gt;</code></pre>
+
+<h3 id="manifest-control">The control element</h3>
+<div class="table-wrap"><table>
+<thead><tr><th>Attribute</th><th>Required</th><th>Purpose</th></tr></thead>
+<tbody>
+<tr><td><code>namespace</code></td><td>Yes</td><td>Namespace of the component. Together with <code>constructor</code> it forms the full control name, for example <code>Contoso.Helpdesk.StarRating</code>. Combined with the publisher prefix it becomes the unique name in Dataverse</td></tr>
+<tr><td><code>constructor</code></td><td>Yes</td><td>Name of the exported class in <code>index.ts</code>. Must match exactly</td></tr>
+<tr><td><code>version</code></td><td>Yes</td><td>Semantic version <code>MAJOR.MINOR.PATCH</code>. The platform only picks up a new build when this number increases</td></tr>
+<tr><td><code>display-name-key</code></td><td>Yes</td><td>Name shown in the designer. Either literal text or a key in a resx file</td></tr>
+<tr><td><code>description-key</code></td><td>No</td><td>Description shown in the designer</td></tr>
+<tr><td><code>control-type</code></td><td>No</td><td><code>standard</code> (default) or <code>virtual</code> (React control using platform libraries)</td></tr>
+<tr><td><code>preview-image</code></td><td>No</td><td>Image shown in customization screens, for example <code>img/preview.png</code> (also listed as an <code>img</code> resource)</td></tr>
+</tbody></table></div>
+<p>Child elements of <code>control</code>: <code>property</code> (0 or more), <code>data-set</code> (0 or more), <code>type-group</code> (0 or more), <code>resources</code> (exactly 1), <code>external-service-usage</code> (0 or 1), <code>property-dependencies</code> (canvas), <code>platform-action</code>, and <code>feature-usage</code>. Canvas apps also support <code>event</code> elements that let a maker attach Power Fx to events your control raises.</p>
+
+<h3 id="manifest-property">The property element</h3>
+<div class="table-wrap"><table>
+<thead><tr><th>Attribute</th><th>Required</th><th>Notes</th></tr></thead>
+<tbody>
+<tr><td><code>name</code></td><td>Yes</td><td>Becomes <code>context.parameters.&lt;name&gt;</code> and the key in <code>IOutputs</code></td></tr>
+<tr><td><code>display-name-key</code></td><td>Yes</td><td>Label in the designer</td></tr>
+<tr><td><code>description-key</code></td><td>No</td><td>Help text in the designer</td></tr>
+<tr><td><code>usage</code></td><td>Yes</td><td><code>bound</code>: bound to a column, read and write. <code>input</code>: configuration or a read-only value. <code>output</code>: a value the control produces (mainly canvas apps)</td></tr>
+<tr><td><code>of-type</code></td><td>No*</td><td>The data type (list below). *Use either <code>of-type</code> or <code>of-type-group</code></td></tr>
+<tr><td><code>of-type-group</code></td><td>No*</td><td>Name of a <code>type-group</code> defined in this manifest, so one property can accept several types</td></tr>
+<tr><td><code>default-value</code></td><td>No</td><td>Default configuration value. In model-driven apps only allowed on <code>input</code> properties</td></tr>
+<tr><td><code>pfx-default-value</code></td><td>No</td><td>Default Power Fx expression for canvas apps; wins over <code>default-value</code> there</td></tr>
+<tr><td><code>required</code></td><td>No</td><td>Whether the maker must configure it</td></tr>
+</tbody></table></div>
+<p>Supported <code>of-type</code> values: <code>Currency</code>, <code>DateAndTime.DateAndTime</code>, <code>DateAndTime.DateOnly</code>, <code>Decimal</code>, <code>Enum</code>, <code>FP</code>, <code>Lookup.Simple</code> (model-driven only), <code>Multiple</code>, <code>MultiSelectOptionSet</code>, <code>Object</code> (output only), <code>OptionSet</code>, <code>SingleLine.Email</code>, <code>SingleLine.Phone</code>, <code>SingleLine.Text</code>, <code>SingleLine.TextArea</code>, <code>SingleLine.Ticker</code>, <code>SingleLine.URL</code>, <code>TwoOptions</code>, <code>Whole.None</code>.</p>
+<p>Not currently supported: <code>Lookup.Customer</code>, <code>Lookup.Owner</code>, <code>Lookup.PartyList</code>, <code>Lookup.Regarding</code>, Status, Status Reason, <code>Whole.Duration</code>, <code>Whole.Language</code>, <code>Whole.TimeZone</code>, and file columns.</p>
+<div class="callout tip"><strong>Tip</strong><p>Use <code>input</code> properties for configuration that a maker should be able to change without a code release: colours, maximum values, labels, a URL. In model-driven apps a maker can set an input to a static value or bind it to another column. That is how one control serves many forms.</p></div>
+<p>An <code>Enum</code> property gives the maker a fixed dropdown in the designer:</p>
+<pre><code class="language-xml" data-lang="XML">&lt;property name="size" display-name-key="Size" of-type="Enum" usage="input" default-value="medium"&gt;
+  &lt;value name="small" display-name-key="Small"&gt;small&lt;/value&gt;
+  &lt;value name="medium" display-name-key="Medium"&gt;medium&lt;/value&gt;
+  &lt;value name="large" display-name-key="Large"&gt;large&lt;/value&gt;
+&lt;/property&gt;</code></pre>
+
+<h3 id="manifest-type-group">type-group and types</h3>
+<p>A <code>type-group</code> is a named list of <code>type</code> children. Reference it with <code>of-type-group</code> when a control works with several column types, such as a progress bar that can bind to whole number, decimal or currency. In TypeScript the property becomes a union of the matching property types, so test the value before using it.</p>
+
+<h3 id="manifest-dataset">data-set and property-set</h3>
+<p>A dataset control declares a <code>data-set</code>. Inside it, optional <code>property-set</code> elements describe columns the control expects, so a maker can map "the column that holds the title" to whichever column the view actually has.</p>
+<pre><code class="language-xml" data-lang="XML">&lt;data-set name="tickets"
+          display-name-key="Tickets_Display_Key"
+          cds-data-set-options="displayCommandBar:true;displayViewSelector:true;displayQuickFind:true"&gt;
+  &lt;property-set name="cardTitle"    display-name-key="Card title"    of-type="SingleLine.Text" usage="bound" required="true" /&gt;
+  &lt;property-set name="cardSubtitle" display-name-key="Card subtitle" of-type="SingleLine.Text" usage="bound" required="false" /&gt;
+  &lt;property-set name="cardStatus"   display-name-key="Status column" of-type="OptionSet"       usage="bound" required="false" /&gt;
+&lt;/data-set&gt;</code></pre>
+<ul>
+<li><code>name</code> and <code>display-name-key</code> are required. <code>cds-data-set-options</code> controls whether the command bar, view selector and quick find appear around the control in model-driven apps.</li>
+<li>You can declare more than one dataset. The first one is the primary dataset. In canvas apps the primary dataset property is always called <code>Items</code> and others get an <code>_Items</code> suffix.</li>
+<li>If the manifest has a dataset, any <code>Lookup.Simple</code> property should be wrapped inside the <code>data-set</code> element.</li>
+</ul>
+
+<h3 id="manifest-resources">resources</h3>
+<p>Exactly one <code>resources</code> element lists every file the control needs. The build bundles them into the solution.</p>
+<div class="table-wrap"><table>
+<thead><tr><th>Child</th><th>Example</th><th>Purpose</th></tr></thead>
+<tbody>
+<tr><td><code>code</code></td><td><code>&lt;code path="index.ts" order="1" /&gt;</code></td><td>Entry point. Exactly one. The build compiles and bundles it into <code>bundle.js</code></td></tr>
+<tr><td><code>css</code></td><td><code>&lt;css path="css/StarRating.css" order="1" /&gt;</code></td><td>Stylesheets loaded with the control</td></tr>
+<tr><td><code>resx</code></td><td><code>&lt;resx path="strings/StarRating.1033.resx" version="1.0.0" /&gt;</code></td><td>Localized strings, one file per language (LCID in the file name)</td></tr>
+<tr><td><code>img</code></td><td><code>&lt;img path="img/star.svg" /&gt;</code></td><td>Images, read at runtime with <code>context.resources.getResource</code></td></tr>
+<tr><td><code>platform-library</code></td><td><code>&lt;platform-library name="React" version="16.14.0" /&gt;</code></td><td>Virtual controls only: use the platform's React and Fluent</td></tr>
+<tr><td><code>dependency</code></td><td>(advanced)</td><td>References a library in another component that this component depends on</td></tr>
+</tbody></table></div>
+<p>A virtual control's resources look like this:</p>
+<pre><code class="language-xml" data-lang="XML">&lt;resources&gt;
+  &lt;code path="index.ts" order="1" /&gt;
+  &lt;platform-library name="React" version="16.14.0" /&gt;
+  &lt;platform-library name="Fluent" version="9.46.2" /&gt;
+&lt;/resources&gt;</code></pre>
+
+<h3 id="manifest-feature-usage">feature-usage and uses-feature</h3>
+<p>Some <code>context</code> APIs are only available if the control declares them. <code>feature-usage</code> is a wrapper for one or more <code>uses-feature</code> elements, each with a <code>name</code> and a <code>required</code> flag.</p>
+<pre><code class="language-xml" data-lang="XML">&lt;feature-usage&gt;
+  &lt;uses-feature name="WebAPI" required="true" /&gt;
+  &lt;uses-feature name="Utility" required="true" /&gt;
+  &lt;uses-feature name="Device.captureImage" required="false" /&gt;
+&lt;/feature-usage&gt;</code></pre>
+<p>How <code>required</code> behaves, using a device API as the example:</p>
+<ul>
+<li><code>required="true"</code>: if the host supports the feature, the API is there. If the host does not support it, the maker gets a design-time warning and the control fails to load at runtime.</li>
+<li><code>required="false"</code>: if the host does not support it, the API is <code>null</code> and your code can check and adapt (for example hide the camera button).</li>
+<li>Not declared: the API is <code>null</code>.</li>
+</ul>
+<div class="callout note"><strong>Note</strong><p>Feature names follow the API names (for example <code>WebAPI</code>, <code>Utility</code>, <code>Device.captureImage</code>, <code>Device.getCurrentPosition</code>). The uses-feature reference page shows the casing <code>device.captureImage</code> in one table and the samples use <code>Device.captureImage</code>; copy the exact casing used by the sample you start from. In Power Pages, <code>uses-feature</code> must not be set to <code>required="true"</code>.</p></div>
+
+<h3 id="manifest-external-service">external-service-usage</h3>
+<p>If your control calls an external service directly from the browser (for example a geocoding API), declare it so the platform can classify the app as premium:</p>
+<pre><code class="language-xml" data-lang="XML">&lt;external-service-usage enabled="true"&gt;
+  &lt;domain&gt;api.contoso-geo.com&lt;/domain&gt;
+  &lt;domain&gt;tiles.contoso-geo.com&lt;/domain&gt;
+&lt;/external-service-usage&gt;</code></pre>
+<p>If the control does not call any external service, either omit the element or set <code>enabled="false"</code>.</p>
+</section>
+
+<section id="lifecycle">
+<h2>The component lifecycle in depth</h2>
+<p>Every code component is a class that implements <code>ComponentFramework.StandardControl&lt;IInputs, IOutputs&gt;</code> (standard) or <code>ComponentFramework.ReactControl&lt;IInputs, IOutputs&gt;</code> (virtual). The host calls four methods. Understanding exactly when each runs is the single most important PCF skill.</p>
+<div class="mermaid">
+sequenceDiagram
+  participant Host as Host app
+  participant Ctrl as Code component
+  participant User as User
+  Host-&gt;&gt;Ctrl: constructor()
+  Host-&gt;&gt;Ctrl: init(context, notifyOutputChanged, state, container)
+  Host-&gt;&gt;Ctrl: updateView(context) first render
+  User-&gt;&gt;Ctrl: clicks a star
+  Ctrl-&gt;&gt;Host: notifyOutputChanged()
+  Host-&gt;&gt;Ctrl: getOutputs()
+  Ctrl--&gt;&gt;Host: new value for bound property
+  Host-&gt;&gt;Ctrl: updateView(context) with new value
+  Host-&gt;&gt;Ctrl: updateView(context) on resize or form change
+  Host-&gt;&gt;Ctrl: destroy() when removed
+</div>
+
+<h3 id="lc-init">init(context, notifyOutputChanged, state, container)</h3>
+<p>Called once when the control instance is created. Use it to:</p>
+<ul>
+<li>Store <code>notifyOutputChanged</code> (a callback) and <code>container</code> (the <code>HTMLDivElement</code> you own) in private fields.</li>
+<li>Create the static DOM skeleton and attach event listeners to elements inside your container.</li>
+<li>Call <code>context.mode.trackContainerResize(true)</code> if your layout depends on the allocated size.</li>
+<li>Kick off network requests you know you will need (metadata, lookups through <code>context.webAPI</code>), so data is ready sooner. Microsoft's guidance is to request network resources in <code>init</code> rather than waiting for <code>updateView</code>.</li>
+<li>Restore the <code>state</code> dictionary you saved earlier with <code>context.mode.setControlState</code> (useful when a control is destroyed and recreated within a session).</li>
+</ul>
+<p>Do not render data-dependent UI in <code>init</code>; the values may not be ready, and for datasets they are not available at all. Do the real rendering in <code>updateView</code>.</p>
+<p>Virtual controls get <code>init(context, notifyOutputChanged, state)</code> with no container, because they never touch the DOM directly.</p>
+
+<h3 id="lc-updateview">updateView(context)</h3>
+<p>Called after <code>init</code> and then every time anything in the property bag changes: a bound value, an input property, dataset records, the container size, the disabled state, visibility, offline status or metadata such as the label. It may be called many times per second during resizes. Rules:</p>
+<ul>
+<li>Treat it as "render the current state". Read everything from the new <code>context</code>, never from a cached old one.</li>
+<li>Expect <code>null</code> values. When data is not ready the platform passes nulls, then calls <code>updateView</code> again with real values.</li>
+<li>Check <code>context.updatedProperties</code> to skip expensive work when only something irrelevant changed. Typical entries are the property names from your manifest, plus framework values like <code>"layout"</code> or <code>"dataset"</code> names.</li>
+<li>Respect <code>context.mode.isControlDisabled</code> and <code>context.mode.isVisible</code>.</li>
+<li>Never call <code>notifyOutputChanged</code> from inside <code>updateView</code> just because a value arrived; that creates loops.</li>
+</ul>
+<p>For a <strong>virtual control</strong>, <code>updateView</code> must return a <code>React.ReactElement</code>:</p>
+<pre><code class="language-typescript" data-lang="TypeScript">public updateView(context: ComponentFramework.Context&lt;IInputs&gt;): React.ReactElement {
+  const props: IPriorityChipsProps = {
+    value: context.parameters.priority.raw,
+    disabled: context.mode.isControlDisabled,
+    onChange: this.handleChange
+  };
+  return React.createElement(PriorityChips, props);
+}</code></pre>
+<p>The host reconciles that element, so React only updates what changed. You do not call <code>ReactDOM.render</code> yourself.</p>
+
+<h3 id="lc-getoutputs">getOutputs()</h3>
+<p>Called by the framework after you call <code>notifyOutputChanged()</code> (and before the control receives new data). Return an object whose keys match <code>bound</code> or <code>output</code> property names. Only include what changed, and return <code>undefined</code> for a key to clear the value:</p>
+<pre><code class="language-typescript" data-lang="TypeScript">public getOutputs(): IOutputs {
+  return { rating: this.currentValue ?? undefined };
+}</code></pre>
+
+<h3 id="lc-destroy">destroy()</h3>
+<p>Called when the control is removed from the DOM: the user navigates away, the form tab is unloaded, or the canvas screen is left. Release everything: remove event listeners you added on <code>window</code> or <code>document</code>, cancel timers, close WebSockets, unmount a React root you created yourself in a standard control. Leaking here causes slowdowns that only appear after an hour of use, which are the hardest bugs to find.</p>
+
+<h3 id="notify-flow">The notifyOutputChanged flow</h3>
+<p>The control never writes to the column directly. Instead:</p>
+<ol class="steps">
+<li><strong>User interacts</strong> Your event handler updates an internal field, for example <code>this.currentValue = 4</code>.</li>
+<li><strong>Tell the host</strong> Call the stored <code>notifyOutputChanged()</code>. It is asynchronous and takes no arguments.</li>
+<li><strong>Host asks for the value</strong> The framework calls <code>getOutputs()</code> and takes the returned value.</li>
+<li><strong>Host updates the column</strong> On a model-driven form this marks the form dirty and runs the column's OnChange handlers and business rules. In canvas apps the control's output property changes and dependent formulas recalculate.</li>
+<li><strong>Host re-renders you</strong> <code>updateView</code> is called with the new value in <code>context.parameters</code>. Render from that, not from your local copy, because a business rule or script might have changed it again.</li>
+</ol>
+<div class="callout warn"><strong>Watch out</strong><p>Do not call <code>notifyOutputChanged</code> on every keystroke or mouse move. Each call can trigger form events, recalculation and re-renders. Debounce text input, or notify on <code>blur</code> or when a drag ends.</p></div>
+</section>
+
+<section id="context">
+<h2>The context object</h2>
+<p><code>context</code> (type <code>ComponentFramework.Context&lt;IInputs&gt;</code>) is your window into the platform. A fresh one is passed to <code>init</code> and to every <code>updateView</code>. The main members:</p>
+<div class="table-wrap"><table>
+<thead><tr><th>Member</th><th>What it gives you</th><th>Typical use</th></tr></thead>
+<tbody>
+<tr><td><code>parameters</code></td><td>Typed values for every property and dataset in the manifest (<code>IInputs</code>)</td><td><code>context.parameters.rating.raw</code>, <code>.formatted</code>, <code>.attributes</code>, <code>.error</code>; a dataset's <code>records</code>, <code>columns</code>, <code>paging</code></td></tr>
+<tr><td><code>mode</code></td><td>State of the control: <code>isControlDisabled</code>, <code>isVisible</code>, <code>label</code>, <code>allocatedWidth</code>, <code>allocatedHeight</code>, plus <code>trackContainerResize()</code>, <code>setControlState()</code>, <code>setFullScreen()</code></td><td>Read-only rendering, responsive layout, full-screen editors</td></tr>
+<tr><td><code>webAPI</code></td><td><code>createRecord</code>, <code>retrieveRecord</code>, <code>retrieveMultipleRecords</code>, <code>updateRecord</code>, <code>deleteRecord</code></td><td>Read related data; model-driven (and portal) hosts. Not available in canvas apps</td></tr>
+<tr><td><code>navigation</code></td><td><code>openForm</code>, <code>openUrl</code>, <code>openAlertDialog</code>, <code>openConfirmDialog</code>, <code>openErrorDialog</code>, <code>openFile</code>, <code>openWebResource</code></td><td>Open a related row, show a confirm dialog</td></tr>
+<tr><td><code>utils</code></td><td><code>getEntityMetadata</code>, <code>hasEntityPrivilege</code>, <code>lookupObjects</code></td><td>Read option set labels, check create privilege, show the lookup dialog</td></tr>
+<tr><td><code>formatting</code></td><td><code>formatCurrency</code>, <code>formatDecimal</code>, <code>formatDateShort</code>, <code>formatTime</code>, <code>formatInteger</code>, and more</td><td>Format numbers and dates using the user's settings</td></tr>
+<tr><td><code>resources</code></td><td><code>getString(key)</code>, <code>getResource(id, success, failure)</code></td><td>Localized strings from resx, images</td></tr>
+<tr><td><code>userSettings</code></td><td><code>userId</code>, <code>userName</code>, <code>languageId</code>, <code>isRTL</code>, <code>dateFormattingInfo</code>, <code>numberFormattingInfo</code>, <code>securityRoles</code></td><td>Right-to-left layout, personalisation</td></tr>
+<tr><td><code>client</code></td><td><code>getClient()</code>, <code>getFormFactor()</code>, <code>isOffline()</code>, <code>disableScroll</code></td><td>Adapt to phone vs web, handle offline</td></tr>
+<tr><td><code>device</code></td><td><code>captureImage</code>, <code>captureAudio</code>, <code>captureVideo</code>, <code>getBarcodeValue</code>, <code>getCurrentPosition</code>, <code>pickFile</code></td><td>Mobile scenarios (declare in <code>feature-usage</code>)</td></tr>
+<tr><td><code>factory</code></td><td>Popup service (<code>getPopupService</code>) and <code>requestRender()</code></td><td>Popups; ask the host to call <code>updateView</code> again</td></tr>
+<tr><td><code>updatedProperties</code></td><td><code>string[]</code> of what changed since the last call</td><td>Skip unnecessary work</td></tr>
+<tr><td><code>events</code></td><td>Raise events defined in the manifest</td><td>Canvas Power Fx event handlers (OnSelect-style)</td></tr>
+<tr><td><code>copilot</code></td><td>Execute registered Copilot Studio topics</td><td>Newer AI scenarios; check availability for your host</td></tr>
+</tbody></table></div>
+<p>A bound field property (type <code>ComponentFramework.PropertyTypes.Property</code> and subtypes) has these key members:</p>
+<ul>
+<li><code>raw</code>: the typed value (<code>number | null</code> for numbers, <code>string | null</code> for text, <code>boolean</code> for two options, <code>Date | null</code> for dates).</li>
+<li><code>formatted</code>: the display string using the user's format settings.</li>
+<li><code>attributes</code>: column metadata, such as <code>DisplayName</code>, <code>LogicalName</code>, <code>MinValue</code>/<code>MaxValue</code>/<code>Precision</code> for numbers, <code>Options</code> for choices, <code>RequiredLevel</code>.</li>
+<li><code>security</code>: field-level security flags (<code>readable</code>, <code>editable</code>, <code>secured</code>).</li>
+<li><code>error</code> and <code>errorMessage</code>: the platform's validation state.</li>
+</ul>
+<pre><code class="language-typescript" data-lang="TypeScript">// Defensive reading of a bound whole number, plus disabled and security state
+const prop = context.parameters.rating;
+const value: number | null = prop.raw;               // may be null
+const isReadOnly =
+  context.mode.isControlDisabled ||
+  (prop.security ? !prop.security.editable : false);
+const isMasked = prop.security ? !prop.security.readable : false;
+const label = prop.attributes?.DisplayName ?? context.mode.label;</code></pre>
+<div class="callout tip"><strong>Tip</strong><p>Read-only can come from three places: the form designer setting, the row being inactive or the user lacking update privilege (all surfaced via <code>isControlDisabled</code>), and field-level security (via <code>security.editable</code>). Handle all of them, and never show a masked secured value.</p></div>
+</section>
+
+<section id="field-control">
+<h2>Sample A: a standard field control (star rating)</h2>
+<p>The Helpdesk team wants agents to record customer satisfaction as 1 to 5 stars instead of typing a number. The control binds to the whole number column <code>contoso_satisfaction</code>, lets the maker configure the number of stars and the colour, supports keyboard use, respects disabled state, and handles null (no rating yet).</p>
+<p>The manifest is the one shown in the manifest section. Here is the complete <code>index.ts</code>:</p>
+<pre><code class="language-typescript" data-lang="TypeScript">import { IInputs, IOutputs } from "./generated/ManifestTypes";
+
+export class StarRating implements ComponentFramework.StandardControl&lt;IInputs, IOutputs&gt; {
+  private container!: HTMLDivElement;
+  private notifyOutputChanged!: () =&gt; void;
+  private context!: ComponentFramework.Context&lt;IInputs&gt;;
+
+  private root!: HTMLDivElement;
+  private clearButton!: HTMLButtonElement;
+  private currentValue: number | null = null;
+  private maxStars = 5;
+  private disabled = false;
+
+  // Bound handlers so we can remove them in destroy()
+  private onRootClick = (e: MouseEvent): void =&gt; this.handleClick(e);
+  private onRootKeyDown = (e: KeyboardEvent): void =&gt; this.handleKeyDown(e);
+  private onClearClick = (): void =&gt; this.setValue(null);
+
+  constructor() {
+    // Nothing here. The framework calls init() next.
+  }
+
+  public init(
+    context: ComponentFramework.Context&lt;IInputs&gt;,
+    notifyOutputChanged: () =&gt; void,
+    state: ComponentFramework.Dictionary,
+    container: HTMLDivElement
+  ): void {
+    this.context = context;
+    this.container = container;
+    this.notifyOutputChanged = notifyOutputChanged;
+
+    // Static skeleton. Everything lives inside our own container.
+    this.root = document.createElement("div");
+    this.root.className = "star-rating";
+    this.root.setAttribute("role", "radiogroup");
+    this.root.addEventListener("click", this.onRootClick);
+    this.root.addEventListener("keydown", this.onRootKeyDown);
+
+    this.clearButton = document.createElement("button");
+    this.clearButton.type = "button";
+    this.clearButton.className = "star-rating__clear";
+    this.clearButton.textContent = context.resources.getString("Clear_Label");
+    this.clearButton.addEventListener("click", this.onClearClick);
+
+    this.container.appendChild(this.root);
+    this.container.appendChild(this.clearButton);
+  }
+
+  public updateView(context: ComponentFramework.Context&lt;IInputs&gt;): void {
+    this.context = context;
+
+    // 1. Read inputs defensively (any of them can be null)
+    const configuredMax = context.parameters.maxStars.raw;
+    this.maxStars = configuredMax &amp;&amp; configuredMax &gt; 0 &amp;&amp; configuredMax &lt;= 10 ? configuredMax : 5;
+
+    const raw = context.parameters.rating.raw;
+    this.currentValue = raw === null || raw === undefined ? null : Math.round(Number(raw));
+
+    const security = context.parameters.rating.security;
+    this.disabled = context.mode.isControlDisabled || (security ? !security.editable : false);
+
+    const color = context.parameters.starColor.raw || "#F5B301";
+    this.root.style.setProperty("--star-color", color);
+
+    // 2. Render
+    this.render();
+  }
+
+  private render(): void {
+    const label = this.context.parameters.rating.attributes?.DisplayName ?? this.context.mode.label;
+    this.root.setAttribute("aria-label", label);
+    this.root.setAttribute("aria-disabled", String(this.disabled));
+    this.root.classList.toggle("star-rating--disabled", this.disabled);
+
+    // Rebuild stars only if the count changed, otherwise just update state
+    if (this.root.childElementCount !== this.maxStars) {
+      this.root.innerHTML = "";
+      for (let i = 1; i &lt;= this.maxStars; i++) {
+        const star = document.createElement("span");
+        star.className = "star-rating__star";
+        star.dataset.value = String(i);
+        star.setAttribute("role", "radio");
+        star.textContent = "\u2605"; // black star character
+        this.root.appendChild(star);
+      }
+    }
+
+    const stars = Array.from(this.root.children) as HTMLSpanElement[];
+    stars.forEach((star, index) =&gt; {
+      const value = index + 1;
+      const selected = this.currentValue !== null &amp;&amp; value &lt;= this.currentValue;
+      star.classList.toggle("star-rating__star--on", selected);
+      star.setAttribute("aria-checked", String(this.currentValue === value));
+      star.setAttribute("aria-label", `${value} of ${this.maxStars}`);
+      // Roving tabindex: only one star is focusable
+      const focusTarget = this.currentValue ?? 1;
+      star.tabIndex = !this.disabled &amp;&amp; value === focusTarget ? 0 : -1;
+    });
+
+    this.clearButton.disabled = this.disabled || this.currentValue === null;
+  }
+
+  private handleClick(e: MouseEvent): void {
+    if (this.disabled) return;
+    const target = e.target as HTMLElement;
+    const value = target.dataset.value ? parseInt(target.dataset.value, 10) : NaN;
+    if (!isNaN(value)) {
+      this.setValue(value);
+    }
+  }
+
+  private handleKeyDown(e: KeyboardEvent): void {
+    if (this.disabled) return;
+    const current = this.currentValue ?? 0;
+    let next: number | null = null;
+    switch (e.key) {
+      case "ArrowRight":
+      case "ArrowUp":
+        next = Math.min(this.maxStars, current + 1);
+        break;
+      case "ArrowLeft":
+      case "ArrowDown":
+        next = Math.max(1, current - 1);
+        break;
+      case "Home":
+        next = 1;
+        break;
+      case "End":
+        next = this.maxStars;
+        break;
+      default:
+        return;
+    }
+    e.preventDefault();
+    this.setValue(next);
+    const focused = this.root.querySelector&lt;HTMLElement&gt;(`[data-value="${next}"]`);
+    focused?.focus();
+  }
+
+  private setValue(value: number | null): void {
+    if (value === this.currentValue) return;
+    this.currentValue = value;
+    this.render();               // instant feedback
+    this.notifyOutputChanged();  // ask the host to call getOutputs()
+  }
+
+  public getOutputs(): IOutputs {
+    // undefined clears the column
+    return { rating: this.currentValue === null ? undefined : this.currentValue };
+  }
+
+  public destroy(): void {
+    this.root.removeEventListener("click", this.onRootClick);
+    this.root.removeEventListener("keydown", this.onRootKeyDown);
+    this.clearButton.removeEventListener("click", this.onClearClick);
+  }
+}</code></pre>
+<p>And the CSS, scoped under our own class names (more on scoping later). Save it as <code>StarRating/css/StarRating.css</code>:</p>
+<pre><code class="language-plaintext" data-lang="CSS">.Contoso\.Helpdesk\.StarRating .star-rating {
+  display: inline-flex;
+  gap: 4px;
+  font-size: 24px;
+  line-height: 1;
+  user-select: none;
+}
+.Contoso\.Helpdesk\.StarRating .star-rating__star {
+  color: #c8c6c4;
+  cursor: pointer;
+  outline-offset: 2px;
+}
+.Contoso\.Helpdesk\.StarRating .star-rating__star--on {
+  color: var(--star-color, #F5B301);
+}
+.Contoso\.Helpdesk\.StarRating .star-rating__star:focus-visible {
+  outline: 2px solid #0f6cbd;
+  border-radius: 2px;
+}
+.Contoso\.Helpdesk\.StarRating .star-rating--disabled .star-rating__star {
+  cursor: default;
+  opacity: 0.6;
+}
+.Contoso\.Helpdesk\.StarRating .star-rating__clear {
+  margin-left: 8px;
+  font-size: 12px;
+}</code></pre>
+<p>And the default string file <code>StarRating/strings/StarRating.1033.resx</code> (only the <code>data</code> entries are shown; keep the standard resx header that any resx editor creates):</p>
+<pre><code class="language-xml" data-lang="XML">&lt;data name="StarRating_Display_Key" xml:space="preserve"&gt;&lt;value&gt;Star rating&lt;/value&gt;&lt;/data&gt;
+&lt;data name="StarRating_Desc_Key" xml:space="preserve"&gt;&lt;value&gt;Shows a whole number as clickable stars.&lt;/value&gt;&lt;/data&gt;
+&lt;data name="Rating_Display_Key" xml:space="preserve"&gt;&lt;value&gt;Rating&lt;/value&gt;&lt;/data&gt;
+&lt;data name="Rating_Desc_Key" xml:space="preserve"&gt;&lt;value&gt;The column that stores the rating.&lt;/value&gt;&lt;/data&gt;
+&lt;data name="MaxStars_Display_Key" xml:space="preserve"&gt;&lt;value&gt;Number of stars&lt;/value&gt;&lt;/data&gt;
+&lt;data name="MaxStars_Desc_Key" xml:space="preserve"&gt;&lt;value&gt;Between 1 and 10. Default 5.&lt;/value&gt;&lt;/data&gt;
+&lt;data name="StarColor_Display_Key" xml:space="preserve"&gt;&lt;value&gt;Star colour&lt;/value&gt;&lt;/data&gt;
+&lt;data name="StarColor_Desc_Key" xml:space="preserve"&gt;&lt;value&gt;Any CSS colour, for example #F5B301.&lt;/value&gt;&lt;/data&gt;
+&lt;data name="Clear_Label" xml:space="preserve"&gt;&lt;value&gt;Clear&lt;/value&gt;&lt;/data&gt;</code></pre>
+<p>Things to notice in this sample, because each one is a pattern you will reuse:</p>
+<ul>
+<li>The DOM skeleton is created once in <code>init</code>; <code>updateView</code> only updates state. Rebuilding the whole DOM on each call causes flicker and loses focus.</li>
+<li>Event handlers are stored as arrow-function fields so the same reference can be removed in <code>destroy</code>.</li>
+<li>All inputs are validated and defaulted, because a maker can bind <code>maxStars</code> to an empty column.</li>
+<li>The control renders immediately on click (optimistic UI) but then trusts the next <code>updateView</code> as the source of truth.</li>
+<li>Keyboard support (arrow keys, Home, End) and ARIA roles make it usable with a screen reader.</li>
+</ul>
+</section>
+
+<section id="react-control">
+<h2>Sample B: a React virtual control with Fluent UI v9 (priority chips)</h2>
+<p>Agents find the Priority dropdown slow. The team wants a row of colour-coded chips (Low, Normal, High, Critical) bound to the choice column <code>contoso_priority</code>. The options must come from Dataverse metadata, so if an admin adds a "Blocker" option later, the control shows it automatically.</p>
+<p>Scaffold it with the React framework:</p>
+<pre><code class="language-bash" data-lang="Bash">pac pcf init --namespace Contoso.Helpdesk --name PriorityChips --template field --framework react --run-npm-install
+cd PriorityChips
+npm install @fluentui/react-components@9.46.2 --save-exact</code></pre>
+<p>The React template already references <code>react</code> and the React types as dev dependencies, and adds the React <code>platform-library</code> to the manifest. Pinning Fluent 9 to the version you declare in the manifest keeps your typings aligned with the platform. Because the platform provides the libraries at runtime, they are not bundled.</p>
+
+<h3 id="react-manifest">Manifest</h3>
+<pre><code class="language-xml" data-lang="XML">&lt;?xml version="1.0" encoding="utf-8" ?&gt;
+&lt;manifest&gt;
+  &lt;control namespace="Contoso.Helpdesk"
+           constructor="PriorityChips"
+           version="1.0.0"
+           display-name-key="Priority chips"
+           description-key="Shows a choice column as selectable chips"
+           control-type="virtual"&gt;
+    &lt;property name="priority"
+              display-name-key="Choice column"
+              description-key="The choice column to bind"
+              of-type="OptionSet"
+              usage="bound"
+              required="true" /&gt;
+    &lt;property name="showColors"
+              display-name-key="Use option colours"
+              description-key="Use the colour defined on each choice"
+              of-type="TwoOptions"
+              usage="input"
+              default-value="true" /&gt;
+    &lt;resources&gt;
+      &lt;code path="index.ts" order="1" /&gt;
+      &lt;platform-library name="React" version="16.14.0" /&gt;
+      &lt;platform-library name="Fluent" version="9.46.2" /&gt;
+    &lt;/resources&gt;
+  &lt;/control&gt;
+&lt;/manifest&gt;</code></pre>
+
+<h3 id="react-index">index.ts</h3>
+<pre><code class="language-typescript" data-lang="TypeScript">import { IInputs, IOutputs } from "./generated/ManifestTypes";
+import * as React from "react";
+import { PriorityChips as PriorityChipsView, IPriorityChipsProps, IChipOption } from "./PriorityChips";
+
+export class PriorityChips implements ComponentFramework.ReactControl&lt;IInputs, IOutputs&gt; {
+  private notifyOutputChanged!: () =&gt; void;
+  private selectedValue: number | null = null;
+
+  public init(
+    context: ComponentFramework.Context&lt;IInputs&gt;,
+    notifyOutputChanged: () =&gt; void,
+    state: ComponentFramework.Dictionary
+  ): void {
+    this.notifyOutputChanged = notifyOutputChanged;
+  }
+
+  public updateView(context: ComponentFramework.Context&lt;IInputs&gt;): React.ReactElement {
+    const prop = context.parameters.priority;
+    this.selectedValue = prop.raw ?? null;
+
+    // Options come from column metadata, so new choices appear automatically
+    const options: IChipOption[] = (prop.attributes?.Options ?? []).map((o) =&gt; ({
+      value: o.Value,
+      label: o.Label,
+      color: o.Color
+    }));
+
+    const props: IPriorityChipsProps = {
+      label: prop.attributes?.DisplayName ?? context.mode.label,
+      options,
+      selectedValue: this.selectedValue,
+      disabled: context.mode.isControlDisabled || (prop.security ? !prop.security.editable : false),
+      useColors: context.parameters.showColors.raw !== false,
+      onChange: this.handleChange
+    };
+
+    return React.createElement(PriorityChipsView, props);
+  }
+
+  // Arrow function keeps "this" and keeps a stable reference between renders
+  private handleChange = (value: number | null): void =&gt; {
+    if (value === this.selectedValue) return;
+    this.selectedValue = value;
+    this.notifyOutputChanged();
+  };
+
+  public getOutputs(): IOutputs {
+    return { priority: this.selectedValue ?? undefined };
+  }
+
+  public destroy(): void {
+    // The host unmounts the React tree. Nothing else to clean up.
+  }
+}</code></pre>
+
+<h3 id="react-component">PriorityChips.tsx</h3>
+<pre><code class="language-typescript" data-lang="TSX">import * as React from "react";
+import {
+  FluentProvider,
+  webLightTheme,
+  ToggleButton,
+  makeStyles,
+  tokens
+} from "@fluentui/react-components";
+
+export interface IChipOption {
+  value: number;
+  label: string;
+  color?: string;
+}
+
+export interface IPriorityChipsProps {
+  label: string;
+  options: IChipOption[];
+  selectedValue: number | null;
+  disabled: boolean;
+  useColors: boolean;
+  onChange: (value: number | null) =&gt; void;
+}
+
+const useStyles = makeStyles({
+  root: { display: "flex", flexDirection: "column", rowGap: tokens.spacingVerticalXS },
+  row: { display: "flex", flexWrap: "wrap", columnGap: tokens.spacingHorizontalS, rowGap: tokens.spacingVerticalS },
+  dot: { width: "8px", height: "8px", borderRadius: tokens.borderRadiusCircular, display: "inline-block" }
+});
+
+const PriorityChipsInner: React.FC&lt;IPriorityChipsProps&gt; = (props) =&gt; {
+  const styles = useStyles();
+  const { options, selectedValue, disabled, useColors, onChange } = props;
+
+  return (
+    &lt;div className={styles.root}&gt;
+      &lt;div role="radiogroup" aria-label={props.label} className={styles.row}&gt;
+        {options.map((o) =&gt; {
+          const checked = o.value === selectedValue;
+          return (
+            &lt;ToggleButton
+              key={o.value}
+              role="radio"
+              aria-checked={checked}
+              checked={checked}
+              disabled={disabled}
+              shape="circular"
+              size="small"
+              appearance={checked ? "primary" : "outline"}
+              icon={useColors &amp;&amp; o.color
+                ? &lt;span className={styles.dot} style={{ backgroundColor: o.color }} /&gt;
+                : undefined}
+              onClick={() =&gt; onChange(checked ? null : o.value)}
+            &gt;
+              {o.label}
+            &lt;/ToggleButton&gt;
+          );
+        })}
+      &lt;/div&gt;
+    &lt;/div&gt;
+  );
+};
+
+// memo: skip re-rendering when the host calls updateView with identical props
+const Memoized = React.memo(PriorityChipsInner);
+
+export const PriorityChips: React.FC&lt;IPriorityChipsProps&gt; = (props) =&gt; (
+  &lt;FluentProvider theme={webLightTheme}&gt;
+    &lt;Memoized {...props} /&gt;
+  &lt;/FluentProvider&gt;
+);</code></pre>
+<div class="callout note"><strong>Note</strong><p>Wrapping in <code>FluentProvider</code> guarantees tokens are available in every host (model-driven forms already render inside Fluent, canvas apps may not). If you want to follow the app's theme in canvas apps, expose input properties for colours (Microsoft's best practice for canvas apps) and build a custom theme from them. Clicking the selected chip again clears the value, which mirrors the "--Select--" option of the default control.</p></div>
+<p>Why this is better than bundling React yourself:</p>
+<ul>
+<li><code>bundle.js</code> for this control is a few kilobytes instead of several hundred, because React and Fluent are not inside it.</li>
+<li>Ten instances of ten different virtual controls on one form share one React and one Fluent.</li>
+<li>Your control looks native, because it uses the same Fluent tokens as the host.</li>
+</ul>
+<div class="callout warn"><strong>Watch out</strong><p>If you install a different major version of Fluent (for example the newest 9.x) your code may compile against APIs that the declared platform version does not have. Keep the npm version inside the allowed range shown in the platform libraries table.</p></div>
+
+<h3 id="react-in-standard">React inside a standard control (for comparison)</h3>
+<p>Before virtual controls, React developers wrote standard controls that bundled their own React and rendered into the container. You will still find this in older code and community controls. With React 18 you would use <code>createRoot</code> once in <code>init</code>, call <code>root.render(...)</code> in <code>updateView</code>, and <code>root.unmount()</code> in <code>destroy</code>. With React 16/17 it was <code>ReactDOM.render</code> and <code>ReactDOM.unmountComponentAtNode</code>. It works everywhere (including Power Pages, where virtual controls are not supported), but every control ships its own copy of React. Prefer virtual controls for model-driven and canvas apps.</p>
+</section>
+
+<section id="dataset-control">
+<h2>Sample C: a dataset control (ticket card gallery)</h2>
+<p>Team leads want the "Active Tickets" view shown as cards: title, customer, priority colour bar and created date, with a search box, a sort dropdown, a "Load more" button, multi-select with checkboxes (so the command bar's Assign and Deactivate buttons work on the selection), and double-click to open the ticket.</p>
+<h3 id="dataset-api">The dataset API you need</h3>
+<div class="table-wrap"><table>
+<thead><tr><th>Member</th><th>Use</th></tr></thead>
+<tbody>
+<tr><td><code>dataset.loading</code></td><td><code>true</code> while data is being fetched. Show a spinner and do not read records yet</td></tr>
+<tr><td><code>dataset.error</code>, <code>errorMessage</code></td><td>Show a friendly message if retrieval failed</td></tr>
+<tr><td><code>dataset.sortedRecordIds</code></td><td>Row ids in the order returned by the query. Always iterate this, not <code>Object.keys(records)</code></td></tr>
+<tr><td><code>dataset.records[id]</code></td><td><code>EntityRecord</code>: <code>getRecordId()</code>, <code>getValue(col)</code>, <code>getFormattedValue(col)</code>, <code>getNamedReference()</code></td></tr>
+<tr><td><code>dataset.columns</code></td><td>Column metadata: <code>name</code>, <code>displayName</code>, <code>dataType</code>, <code>alias</code>, <code>order</code>, <code>visualSizeFactor</code>, <code>isPrimary</code>, <code>isHidden</code></td></tr>
+<tr><td><code>dataset.paging</code></td><td><code>pageSize</code>, <code>hasNextPage</code>, <code>hasPreviousPage</code>, <code>totalResultCount</code>, <code>setPageSize()</code>, <code>loadNextPage()</code>, <code>loadPreviousPage()</code>, <code>loadExactPage()</code>, <code>reset()</code></td></tr>
+<tr><td><code>dataset.sorting</code></td><td>Array of <code>{ name, sortDirection }</code> (0 ascending, 1 descending). Set it, then call <code>refresh()</code>. Changing sorting resets filters</td></tr>
+<tr><td><code>dataset.filtering</code></td><td><code>setFilter(expression)</code>, <code>clearFilter()</code>, <code>getFilter()</code>; then <code>refresh()</code></td></tr>
+<tr><td><code>setSelectedRecordIds(ids)</code>, <code>getSelectedRecordIds()</code>, <code>clearSelectedRecordIds()</code></td><td>Tell the host which rows are selected so command bar buttons act on them</td></tr>
+<tr><td><code>openDatasetItem(entityReference)</code></td><td>Open a row. Runs the <code>Mscrm.OpenRecordItem</code> command if present, otherwise navigates to the form</td></tr>
+<tr><td><code>refresh()</code></td><td>Reload with current filter, sort, linking and columns. Resets paging to page 1. Do not call it needlessly</td></tr>
+<tr><td><code>getTargetEntityType()</code>, <code>getViewId()</code>, <code>getTitle()</code></td><td>Table logical name, current view id and display name</td></tr>
+</tbody></table></div>
+<div class="callout warn"><strong>Watch out</strong><p><code>loadNextPage</code>, <code>loadPreviousPage</code> and <code>loadExactPage</code> must not be called in parallel. Each call triggers <code>updateView</code> with the new results. Disable your "Load more" button while <code>dataset.loading</code> is true. Whether the next page replaces the current records or is added to them is host behaviour you should not depend on, so the sample keeps its own de-duplicated list of ids to build a "Load more" experience that works either way.</p></div>
+
+<h3 id="dataset-manifest">Manifest</h3>
+<pre><code class="language-xml" data-lang="XML">&lt;?xml version="1.0" encoding="utf-8" ?&gt;
+&lt;manifest&gt;
+  &lt;control namespace="Contoso.Helpdesk"
+           constructor="TicketGallery"
+           version="1.0.0"
+           display-name-key="Ticket card gallery"
+           description-key="Shows a view as cards with search, sort, paging and selection"
+           control-type="standard"&gt;
+    &lt;data-set name="tickets"
+              display-name-key="Records"
+              cds-data-set-options="displayCommandBar:true;displayViewSelector:true;displayQuickFind:false"&gt;
+      &lt;property-set name="cardTitle"    display-name-key="Card title"    of-type="SingleLine.Text" usage="bound" required="true" /&gt;
+      &lt;property-set name="cardSubtitle" display-name-key="Card subtitle" of-type="SingleLine.Text" usage="bound" required="false" /&gt;
+      &lt;property-set name="cardPriority" display-name-key="Priority"      of-type="OptionSet"       usage="bound" required="false" /&gt;
+    &lt;/data-set&gt;
+    &lt;property name="pageSize" display-name-key="Page size" of-type="Whole.None" usage="input" default-value="25" /&gt;
+    &lt;resources&gt;
+      &lt;code path="index.ts" order="1" /&gt;
+      &lt;css path="css/TicketGallery.css" order="1" /&gt;
+    &lt;/resources&gt;
+  &lt;/control&gt;
+&lt;/manifest&gt;</code></pre>
+<p>When a maker adds this control to a view, they map <strong>Card title</strong> to the view column <code>contoso_title</code>, <strong>Card subtitle</strong> to <code>customerid</code>, and <strong>Priority</strong> to <code>contoso_priority</code>. In the code, mapped columns are found by their <code>alias</code>, which equals the property-set <code>name</code>.</p>
+
+<h3 id="dataset-index">index.ts</h3>
+<pre><code class="language-typescript" data-lang="TypeScript">import { IInputs, IOutputs } from "./generated/ManifestTypes";
+
+type DataSet = ComponentFramework.PropertyTypes.DataSet;
+type EntityRecord = ComponentFramework.PropertyHelper.DataSetApi.EntityRecord;
+type Column = ComponentFramework.PropertyHelper.DataSetApi.Column;
+
+const PRIORITY_COLORS: Record&lt;number, string&gt; = {
+  1: "#8a8886", // Low
+  2: "#0f6cbd", // Normal
+  3: "#ca5010", // High
+  4: "#c50f1f"  // Critical
+};
+
+export class TicketGallery implements ComponentFramework.StandardControl&lt;IInputs, IOutputs&gt; {
+  private context!: ComponentFramework.Context&lt;IInputs&gt;;
+  private container!: HTMLDivElement;
+
+  private toolbar!: HTMLDivElement;
+  private searchBox!: HTMLInputElement;
+  private sortSelect!: HTMLSelectElement;
+  private grid!: HTMLDivElement;
+  private footer!: HTMLDivElement;
+  private loadMoreButton!: HTMLButtonElement;
+  private status!: HTMLSpanElement;
+
+  private selected = new Set&lt;string&gt;();
+  private accumulatedIds: string[] = [];      // ids across pages for "Load more"
+  private appending = false;
+  private searchTimer: number | undefined;
+  private pageSizeApplied = false;
+
+  public init(
+    context: ComponentFramework.Context&lt;IInputs&gt;,
+    notifyOutputChanged: () =&gt; void,
+    state: ComponentFramework.Dictionary,
+    container: HTMLDivElement
+  ): void {
+    this.context = context;
+    this.container = container;
+    context.mode.trackContainerResize(true);
+
+    // Toolbar: search + sort
+    this.toolbar = this.el("div", "tg-toolbar");
+    this.searchBox = document.createElement("input");
+    this.searchBox.type = "search";
+    this.searchBox.placeholder = "Search title";
+    this.searchBox.setAttribute("aria-label", "Search tickets by title");
+    this.searchBox.addEventListener("input", this.onSearchInput);
+
+    this.sortSelect = document.createElement("select");
+    this.sortSelect.setAttribute("aria-label", "Sort tickets");
+    this.sortSelect.addEventListener("change", this.onSortChange);
+
+    this.toolbar.append(this.searchBox, this.sortSelect);
+
+    // Card area and footer
+    this.grid = this.el("div", "tg-grid");
+    this.grid.setAttribute("role", "list");
+    this.grid.addEventListener("click", this.onGridClick);
+    this.grid.addEventListener("dblclick", this.onGridDoubleClick);
+    this.grid.addEventListener("keydown", this.onGridKeyDown);
+
+    this.footer = this.el("div", "tg-footer");
+    this.status = this.el("span", "tg-status") as HTMLSpanElement;
+    this.loadMoreButton = document.createElement("button");
+    this.loadMoreButton.type = "button";
+    this.loadMoreButton.textContent = "Load more";
+    this.loadMoreButton.addEventListener("click", this.onLoadMore);
+    this.footer.append(this.status, this.loadMoreButton);
+
+    this.container.append(this.toolbar, this.grid, this.footer);
+  }
+
+  public updateView(context: ComponentFramework.Context&lt;IInputs&gt;): void {
+    this.context = context;
+    const dataset = context.parameters.tickets;
+
+    // Apply the configured page size once, then refresh.
+    if (!this.pageSizeApplied) {
+      this.pageSizeApplied = true;
+      const size = context.parameters.pageSize.raw;
+      if (size &amp;&amp; size &gt; 0 &amp;&amp; size !== dataset.paging.pageSize) {
+        dataset.paging.setPageSize(size);
+        dataset.refresh();
+        return;
+      }
+    }
+
+    if (dataset.loading) {
+      this.status.textContent = "Loading...";
+      this.loadMoreButton.disabled = true;
+      return;
+    }
+
+    if (dataset.error) {
+      this.grid.innerHTML = "";
+      this.status.textContent = dataset.errorMessage || "Could not load records.";
+      return;
+    }
+
+    this.renderSortOptions(dataset.columns);
+
+    // Build the list of ids to show (append when "Load more" was used)
+    if (this.appending) {
+      const existing = new Set(this.accumulatedIds);
+      dataset.sortedRecordIds.forEach((id) =&gt; { if (!existing.has(id)) this.accumulatedIds.push(id); });
+      this.appending = false;
+    } else {
+      this.accumulatedIds = [...dataset.sortedRecordIds];
+    }
+
+    this.renderCards(dataset);
+
+    const total = dataset.paging.totalResultCount;
+    const shown = this.accumulatedIds.length;
+    this.status.textContent = total &gt;= 0 ? `${shown} of ${total}` : `${shown} shown`;
+    this.loadMoreButton.disabled = !dataset.paging.hasNextPage;
+
+    // Simple responsive layout using the allocated width
+    const width = context.mode.allocatedWidth;
+    const columns = width &gt; 0 ? Math.max(1, Math.floor(width / 280)) : 3;
+    this.grid.style.gridTemplateColumns = `repeat(${columns}, minmax(0, 1fr))`;
+  }
+
+  // ---------- rendering ----------
+
+  private renderCards(dataset: DataSet): void {
+    this.grid.innerHTML = "";
+    if (this.accumulatedIds.length === 0) {
+      const empty = this.el("div", "tg-empty");
+      empty.textContent = "No tickets match.";
+      this.grid.appendChild(empty);
+      return;
+    }
+
+    for (const id of this.accumulatedIds) {
+      const record = dataset.records[id];
+      if (!record) continue;   // rows from an earlier page may be gone after a refresh
+      this.grid.appendChild(this.renderCard(record));
+    }
+  }
+
+  // Find the real column name that the maker mapped to a property-set alias
+  private col(alias: string): string {
+    const c = this.context.parameters.tickets.columns.find((x) =&gt; x.alias === alias);
+    return c ? c.name : alias;
+  }
+
+  private renderCard(record: EntityRecord): HTMLElement {
+    const id = record.getRecordId();
+    const card = this.el("div", "tg-card");
+    card.dataset.id = id;
+    card.tabIndex = 0;
+    card.setAttribute("role", "listitem");
+    card.setAttribute("aria-selected", String(this.selected.has(id)));
+    card.classList.toggle("tg-card--selected", this.selected.has(id));
+
+    const priorityValue = record.getValue(this.col("cardPriority")) as number | null;
+    const bar = this.el("div", "tg-card__bar");
+    bar.style.backgroundColor = (priorityValue !== null &amp;&amp; PRIORITY_COLORS[priorityValue]) || "#e1dfdd";
+
+    const check = document.createElement("input");
+    check.type = "checkbox";
+    check.className = "tg-card__check";
+    check.checked = this.selected.has(id);
+    check.setAttribute("aria-label", "Select ticket");
+
+    const title = this.el("div", "tg-card__title");
+    title.textContent = record.getFormattedValue(this.col("cardTitle")) || "(no title)";
+
+    const subtitle = this.el("div", "tg-card__subtitle");
+    subtitle.textContent = record.getFormattedValue(this.col("cardSubtitle")) || "";
+
+    const priority = this.el("div", "tg-card__meta");
+    priority.textContent = record.getFormattedValue(this.col("cardPriority")) || "";
+
+    // textContent (never innerHTML) for data values: no script injection
+    card.append(bar, check, title, subtitle, priority);
+    return card;
+  }
+
+  private renderSortOptions(columns: Column[]): void {
+    if (this.sortSelect.options.length &gt; 0) return;  // build once
+    const none = new Option("Sort: view default", "");
+    this.sortSelect.add(none);
+    columns
+      .filter((c) =&gt; !c.isHidden)
+      .sort((a, b) =&gt; a.order - b.order)
+      .forEach((c) =&gt; {
+        this.sortSelect.add(new Option(`${c.displayName} (A to Z)`, `${c.name}|0`));
+        this.sortSelect.add(new Option(`${c.displayName} (Z to A)`, `${c.name}|1`));
+      });
+  }
+
+  // ---------- events ----------
+
+  private onGridClick = (e: MouseEvent): void =&gt; {
+    const card = (e.target as HTMLElement).closest&lt;HTMLElement&gt;(".tg-card");
+    if (!card || !card.dataset.id) return;
+    this.toggleSelection(card.dataset.id, e.ctrlKey || e.metaKey || (e.target as HTMLElement).classList.contains("tg-card__check"));
+  };
+
+  private onGridDoubleClick = (e: MouseEvent): void =&gt; {
+    const card = (e.target as HTMLElement).closest&lt;HTMLElement&gt;(".tg-card");
+    if (card?.dataset.id) this.openRecord(card.dataset.id);
+  };
+
+  private onGridKeyDown = (e: KeyboardEvent): void =&gt; {
+    const card = (e.target as HTMLElement).closest&lt;HTMLElement&gt;(".tg-card");
+    if (!card?.dataset.id) return;
+    if (e.key === "Enter") { e.preventDefault(); this.openRecord(card.dataset.id); }
+    if (e.key === " ") { e.preventDefault(); this.toggleSelection(card.dataset.id, true); }
+  };
+
+  private toggleSelection(id: string, additive: boolean): void {
+    if (!additive) {
+      const only = this.selected.has(id) &amp;&amp; this.selected.size === 1;
+      this.selected.clear();
+      if (!only) this.selected.add(id);
+    } else if (this.selected.has(id)) {
+      this.selected.delete(id);
+    } else {
+      this.selected.add(id);
+    }
+    // Tell the host so command bar buttons (Assign, Deactivate, ...) act on these rows
+    this.context.parameters.tickets.setSelectedRecordIds([...this.selected]);
+    this.renderCards(this.context.parameters.tickets);
+  }
+
+  private openRecord(id: string): void {
+    const record = this.context.parameters.tickets.records[id];
+    if (record) {
+      this.context.parameters.tickets.openDatasetItem(record.getNamedReference());
+    }
+  }
+
+  private onLoadMore = (): void =&gt; {
+    const dataset = this.context.parameters.tickets;
+    if (dataset.loading || !dataset.paging.hasNextPage) return;
+    this.appending = true;
+    this.loadMoreButton.disabled = true;
+    dataset.paging.loadNextPage();   // triggers updateView with the next page
+  };
+
+  private onSortChange = (): void =&gt; {
+    const dataset = this.context.parameters.tickets;
+    const [name, dir] = this.sortSelect.value.split("|");
+    // Assigning sorting resets the filter, so re-apply the search afterwards
+    dataset.sorting = name
+      ? [{ name, sortDirection: Number(dir) as ComponentFramework.PropertyHelper.DataSetApi.Types.SortDirection }]
+      : [];
+    this.applySearch(this.searchBox.value, false);
+    this.resetAndRefresh();
+  };
+
+  private onSearchInput = (): void =&gt; {
+    // Debounce: refresh 400 ms after the user stops typing
+    window.clearTimeout(this.searchTimer);
+    this.searchTimer = window.setTimeout(() =&gt; {
+      this.applySearch(this.searchBox.value, true);
+    }, 400);
+  };
+
+  private applySearch(term: string, refresh: boolean): void {
+    const dataset = this.context.parameters.tickets;
+    const titleColumn = dataset.columns.find((c) =&gt; c.alias === "cardTitle");
+    if (!titleColumn) return;
+
+    if (term.trim().length === 0) {
+      dataset.filtering.clearFilter();
+    } else {
+      dataset.filtering.setFilter({
+        filterOperator: 0,                       // And
+        conditions: [{
+          attributeName: titleColumn.name,
+          conditionOperator: 6,                  // Like
+          value: `%${term.trim()}%`
+        }]
+      } as ComponentFramework.PropertyHelper.DataSetApi.FilterExpression);
+    }
+    if (refresh) this.resetAndRefresh();
+  }
+
+  private resetAndRefresh(): void {
+    const dataset = this.context.parameters.tickets;
+    this.selected.clear();
+    dataset.clearSelectedRecordIds();
+    this.accumulatedIds = [];
+    dataset.refresh();   // resets to page 1 and calls updateView again
+  }
+
+  // ---------- plumbing ----------
+
+  private el(tag: string, className: string): HTMLDivElement {
+    const e = document.createElement(tag) as HTMLDivElement;
+    e.className = className;
+    return e;
+  }
+
+  public getOutputs(): IOutputs {
+    return {};
+  }
+
+  public destroy(): void {
+    window.clearTimeout(this.searchTimer);
+    this.searchBox.removeEventListener("input", this.onSearchInput);
+    this.sortSelect.removeEventListener("change", this.onSortChange);
+    this.grid.removeEventListener("click", this.onGridClick);
+    this.grid.removeEventListener("dblclick", this.onGridDoubleClick);
+    this.grid.removeEventListener("keydown", this.onGridKeyDown);
+    this.loadMoreButton.removeEventListener("click", this.onLoadMore);
+  }
+}</code></pre>
+<p>Key design decisions in this sample:</p>
+<ul>
+<li><strong>Columns by alias.</strong> A column mapped to a property-set carries the property-set name as its <code>alias</code>. The <code>col()</code> helper turns the alias into the real column name, so the code never hard-codes <code>contoso_title</code> and the same control works on any table.</li>
+<li><strong>Selection goes to the host.</strong> Calling <code>setSelectedRecordIds</code> is what makes the standard command bar buttons operate on the cards the user ticked.</li>
+<li><strong>Opening uses the platform.</strong> <code>openDatasetItem</code> respects any customised open command, unlike building a URL yourself.</li>
+<li><strong>Search uses server filtering</strong> (<code>Like</code> with wildcards) instead of filtering the current page in the browser, so it searches all rows. The filtering API is Dataverse only; for a canvas app over SharePoint you would filter in the app's Items formula instead.</li>
+<li><strong>Debounced refresh.</strong> Refreshing on every keystroke would hammer the server.</li>
+<li><strong>Data rendered with <code>textContent</code></strong>, never <code>innerHTML</code>, so a ticket title containing markup cannot inject script.</li>
+</ul>
+<div class="callout note"><strong>Note</strong><p>Remember the test harness limitation: paging, sorting and filtering APIs throw in the local harness. Develop the layout with a CSV in the harness, then test paging, sorting and filtering in a real environment (or with Fiddler, described below).</p></div>
+<p>A starting stylesheet <code>css/TicketGallery.css</code>:</p>
+<pre><code class="language-plaintext" data-lang="CSS">.Contoso\.Helpdesk\.TicketGallery .tg-toolbar { display: flex; gap: 8px; margin-bottom: 8px; }
+.Contoso\.Helpdesk\.TicketGallery .tg-grid { display: grid; gap: 12px; }
+.Contoso\.Helpdesk\.TicketGallery .tg-card {
+  position: relative; padding: 12px 12px 12px 18px; border: 1px solid #e1dfdd;
+  border-radius: 6px; background: #fff; cursor: pointer;
+}
+.Contoso\.Helpdesk\.TicketGallery .tg-card:focus-visible { outline: 2px solid #0f6cbd; }
+.Contoso\.Helpdesk\.TicketGallery .tg-card--selected { border-color: #0f6cbd; background: #ebf3fc; }
+.Contoso\.Helpdesk\.TicketGallery .tg-card__bar { position: absolute; left: 0; top: 0; bottom: 0; width: 6px; border-radius: 6px 0 0 6px; }
+.Contoso\.Helpdesk\.TicketGallery .tg-card__check { position: absolute; right: 8px; top: 8px; }
+.Contoso\.Helpdesk\.TicketGallery .tg-card__title { font-weight: 600; margin-right: 24px; }
+.Contoso\.Helpdesk\.TicketGallery .tg-card__subtitle,
+.Contoso\.Helpdesk\.TicketGallery .tg-card__meta { color: #605e5c; font-size: 12px; margin-top: 4px; }
+.Contoso\.Helpdesk\.TicketGallery .tg-footer { display: flex; justify-content: space-between; align-items: center; margin-top: 8px; }</code></pre>
+</section>
+
+<section id="webapi">
+<h2>Calling Dataverse with context.webAPI</h2>
+<p>Sometimes a control needs data that is not in its bound properties. Example: the star rating should show "Team average: 4.2" for the ticket's queue. The Web API wrapper on <code>context.webAPI</code> gives you CRUD and query methods that run as the signed-in user, respecting their security roles. It is available in model-driven apps and Power Pages (portal Web API), but not in canvas apps.</p>
+<p>First declare the feature in the manifest:</p>
+<pre><code class="language-xml" data-lang="XML">&lt;feature-usage&gt;
+  &lt;uses-feature name="WebAPI" required="true" /&gt;
+&lt;/feature-usage&gt;</code></pre>
+<p>Then call it. All methods return promises:</p>
+<pre><code class="language-typescript" data-lang="TypeScript">private async loadTeamAverage(queueId: string): Promise&lt;void&gt; {
+  try {
+    // OData query options start with "?"
+    const query =
+      "?$select=contoso_satisfaction" +
+      `&amp;$filter=_contoso_queueid_value eq ${queueId} and contoso_satisfaction ne null` +
+      "&amp;$top=500";
+
+    const result = await this.context.webAPI.retrieveMultipleRecords("contoso_ticket", query);
+    const values = result.entities
+      .map((e) =&gt; e["contoso_satisfaction"] as number)
+      .filter((v) =&gt; typeof v === "number");
+
+    this.teamAverage = values.length
+      ? values.reduce((a, b) =&gt; a + b, 0) / values.length
+      : null;
+    this.render();
+  } catch (err) {
+    // Never let an exception escape: show a soft message instead
+    this.teamAverage = null;
+    console.error("TicketGallery: could not load team average", err);
+  }
+}
+
+// Other methods, same pattern:
+// await context.webAPI.retrieveRecord("account", id, "?$select=name,telephone1");
+// await context.webAPI.createRecord("contoso_ticketnote", { "contoso_text": "Hi", "contoso_ticketid@odata.bind": `/contoso_tickets(${id})` });
+// await context.webAPI.updateRecord("contoso_ticket", id, { "contoso_satisfaction": 5 });
+// await context.webAPI.deleteRecord("contoso_ticketnote", noteId);</code></pre>
+<p>Guidelines:</p>
+<ul>
+<li>Start the request in <code>init</code> if you know you will need it, and show a loading state in <code>updateView</code> until it returns.</li>
+<li>Always use <code>$select</code> and <code>$top</code>; every call counts against the user's API entitlement and service protection limits.</li>
+<li>Do not use the Web API to write the control's own bound column. Use <code>notifyOutputChanged</code>, so the form's save, dirty tracking and business rules work.</li>
+<li>Feature-detect if the control is also used in canvas apps: <code>if (!this.context.webAPI) { /* hide the feature */ }</code>, and declare the feature with <code>required="false"</code> in that case.</li>
+<li>For aggregates on large tables use FetchXML aggregation (<code>retrieveMultipleRecords("contoso_ticket", "?fetchXml=" + encodeURIComponent(fetch))</code>) rather than downloading rows.</li>
+</ul>
+</section>
+
+<section id="localization">
+<h2>Localization with resx files</h2>
+<p>Dataverse is multi-language. A control used by Contoso's support centres in the US, Spain and Finland should show its labels in each user's language. PCF uses resx files:</p>
+<ol class="steps">
+<li><strong>Create one resx per language</strong> named <code>{name}.{LCID}.resx</code>, for example <code>StarRating.1033.resx</code> (English), <code>StarRating.3082.resx</code> (Spanish), <code>StarRating.1035.resx</code> (Finnish). The framework uses the LCID suffix to pick the file. Keys must be identical in every file.</li>
+<li><strong>List each file in the manifest</strong>:
+<pre><code class="language-xml" data-lang="XML">&lt;resources&gt;
+  &lt;code path="index.ts" order="1" /&gt;
+  &lt;resx path="strings/StarRating.1033.resx" version="1.0.0" /&gt;
+  &lt;resx path="strings/StarRating.3082.resx" version="1.0.0" /&gt;
+  &lt;resx path="strings/StarRating.1035.resx" version="1.0.0" /&gt;
+&lt;/resources&gt;</code></pre></li>
+<li><strong>Use keys in the manifest</strong> for <code>display-name-key</code> and <code>description-key</code>; the designer shows the translated text.</li>
+<li><strong>Use keys in code</strong> with <code>context.resources.getString("Clear_Label")</code>. The framework returns the value for the user's UI language, falling back to the base language.</li>
+</ol>
+<p>Localization is more than strings. Use <code>context.formatting</code> for numbers and dates and <code>context.userSettings.isRTL</code> to flip layout for right-to-left languages such as Arabic and Hebrew.</p>
+</section>
+
+<section id="styling">
+<h2>Styling and CSS scoping</h2>
+<p>Your CSS is loaded into the same page as the host app. A rule like <code>button { color: red; }</code> would turn every button on the form red. The platform wraps your container in an element whose class is your full control name (namespace dot constructor), so scope every rule under it. Because the class contains a dot, escape it with a backslash:</p>
+<pre><code class="language-plaintext" data-lang="CSS">/* Good: only affects this control */
+.Contoso\.Helpdesk\.StarRating .star-rating__star { color: #c8c6c4; }
+
+/* Bad: leaks into the whole form */
+span { color: #c8c6c4; }</code></pre>
+<ul>
+<li>Use a naming convention (BEM-style <code>block__element--modifier</code>) inside that scope.</li>
+<li>If you pull in a third-party CSS framework, use a namespaced build or wrap it with a CSS preprocessor, as Microsoft recommends.</li>
+<li>For React virtual controls, Fluent v9's <code>makeStyles</code> generates atomic class names, so styles are automatically scoped and you rarely need a CSS file.</li>
+<li>Prefer relative units and flex or grid layouts; read <code>allocatedWidth</code> when you need to change layout by breakpoint.</li>
+<li>Use the host's colours where possible (Fluent tokens) and expose colour inputs for canvas apps.</li>
+</ul>
+</section>
+
+<section id="testing-debugging">
+<h2>Testing and debugging</h2>
+<h3 id="test-harness">The local test harness</h3>
+<p>Run <code>npm start watch</code> from the project folder. It builds the control and opens a browser page (the test harness) that hosts it with a fake context. In watch mode it rebuilds and reloads when <code>index.ts</code>, imported modules, CSS or resx files change. If you change <code>ControlManifest.Input.xml</code>, stop and restart it.</p>
+<p>The harness has the rendered control on the left and three panels on the right:</p>
+<ul>
+<li><strong>Context Inputs</strong>: form factor (web, tablet, phone) and container width and height, so you can test responsive layouts.</li>
+<li><strong>Data Inputs</strong>: a box per property to type mock values, and for datasets a way to load a CSV file and map each property-set to a CSV column (mappings are not remembered after reload).</li>
+<li><strong>Outputs</strong>: shows what <code>getOutputs</code> returned, so you can confirm the value your control sends back.</li>
+</ul>
+<p>Know its limits. In the harness:</p>
+<ul>
+<li><code>context.updatedProperties</code> is not filled in when you change Data Inputs.</li>
+<li>Features declared in <code>feature-usage</code> fail, for example <code>context.webAPI</code> calls throw.</li>
+<li>Dataset paging, sorting and filtering APIs throw.</li>
+<li>Complex metadata is simplified (choice columns get three dummy options).</li>
+<li>Model-driven specifics such as field-level security, read-only rules, dataset selection with the command bar, and navigation or utility methods are not simulated.</li>
+</ul>
+<p>So the harness is for fast UI iteration. Real behaviour must be tested in an environment.</p>
+
+<h3 id="browser-debugging">Debugging in the browser</h3>
+<ol class="steps">
+<li><strong>Open developer tools</strong> with Ctrl+Shift+I. (In Power Apps Studio F12 is bound to "Download app", so use Ctrl+Shift+I there.)</li>
+<li><strong>Find your source</strong> On the Sources tab press Ctrl+P and type <code>index.ts</code>; pick the file under <code>webpack://.../YourControl/index.ts</code>. Source maps exist only in development builds.</li>
+<li><strong>Set a breakpoint</strong> in <code>updateView</code>, then change a value to trigger it, and inspect <code>context</code>.</li>
+<li><strong>Watch the DOM</strong> In Elements, right-click your root element and choose Break on, subtree modifications, to catch who changes it.</li>
+</ol>
+<div class="callout tip"><strong>Tip</strong><p>The default TypeScript target is ES5, which makes source maps harder to read (async/await becomes a state machine). Temporarily setting <code>"target": "ES6"</code> in <code>tsconfig.json</code> while debugging gives clearer maps; Microsoft suggests reverting to ES5 for production if you need older browser support.</p></div>
+
+<h3 id="fiddler">Live debugging against a real environment with Fiddler AutoResponder</h3>
+<p>Deploying for every small change is slow. Instead, deploy once, then redirect the browser's request for your <code>bundle.js</code> to the file on your disk. Each local build then appears in the real app after a refresh, with real data, real security and real metadata.</p>
+<ol class="steps">
+<li><strong>Deploy once</strong> (with <code>pac pcf push</code> or a solution). Set <code>&lt;PcfBuildMode&gt;production&lt;/PcfBuildMode&gt;</code> in the <code>.pcfproj</code> if you deploy with push, so the deployed version is a release build.</li>
+<li><strong>Install Fiddler Classic</strong> and under Tools, Options, HTTPS, enable Capture HTTPS CONNECTs and Decrypt HTTPS traffic, install the certificate and restart.</li>
+<li><strong>Add an AutoResponder rule</strong> On the AutoResponder tab tick Enable Rules and Unmatched requests passthrough, then add this rule (replace namespace and control name):
+<pre><code class="language-plaintext" data-lang="Text">REGEX:(.*?)((?'folder'css|html)(%252f|\/))?Contoso\.Helpdesk\.StarRating[\.\/](?'fname'[^?]*\.*)(.*?)$</code></pre>
+with the response path:
+<pre><code class="language-plaintext" data-lang="Text">C:\src\StarRating\out\controls\StarRating\${folder}\${fname}</code></pre></li>
+<li><strong>Canvas apps only</strong> On Filters tick Use Filters and add the response header <code>Access-Control-Allow-Origin: *</code>, because canvas apps load resources from blob storage. Turn this off when you stop debugging, because it changes headers for every site.</li>
+<li><strong>Clear the cache</strong> With developer tools open, right-click the browser refresh button and choose Empty cache and hard refresh. After that, a normal refresh picks up each new build.</li>
+<li><strong>Iterate</strong> Run <code>npm start watch</code> (or <code>npm run build</code>) and refresh the form. Your new code runs against live data.</li>
+</ol>
+<p>Requestly is an alternative: host <code>out\controls\YourControl</code> on a local IIS site and create a Replace Host rule from <code>https://[org]/[app id]/webresources/[namespace].[control]/</code> to <code>http://localhost:[port]</code>.</p>
+<div class="callout warn"><strong>Watch out</strong><p>The redirect only affects your browser. Colleagues still see the deployed version. Remember to deploy a proper release when you are done, and to turn off HTTPS decryption.</p></div>
+</section>
+
+<section id="unit-testing">
+<h2>Unit testing with Jest</h2>
+<p>The <code>pac pcf init</code> template does not include a test framework, but the logic in a control (validation, mapping metadata to view models, keyboard handling) is ordinary TypeScript and easy to test with Jest, a widely used community choice for PCF projects. The trick is to keep logic in pure functions and to mock the small part of <code>context</code> you need.</p>
+<pre><code class="language-bash" data-lang="Bash">npm install --save-dev jest ts-jest @types/jest jest-environment-jsdom
+npx ts-jest config:init</code></pre>
+<p>Set <code>testEnvironment</code> to <code>jsdom</code> in the generated <code>jest.config.js</code> so <code>document</code> exists, and add <code>"test": "jest"</code> to the <code>scripts</code> in <code>package.json</code>. Then test the control with a minimal fake context:</p>
+<pre><code class="language-typescript" data-lang="TypeScript">// StarRating/__tests__/StarRating.test.ts
+import { StarRating } from "../index";
+
+function makeContext(rating: number | null, disabled = false): any {
+  return {
+    parameters: {
+      rating: { raw: rating, attributes: { DisplayName: "Satisfaction" }, security: { editable: true, readable: true } },
+      maxStars: { raw: 5 },
+      starColor: { raw: null }
+    },
+    mode: { isControlDisabled: disabled, label: "Satisfaction", trackContainerResize: jest.fn() },
+    resources: { getString: (k: string) =&gt; k }
+  };
+}
+
+describe("StarRating", () =&gt; {
+  let container: HTMLDivElement;
+  let notify: jest.Mock;
+  let control: StarRating;
+
+  beforeEach(() =&gt; {
+    container = document.createElement("div");
+    notify = jest.fn();
+    control = new StarRating();
+    control.init(makeContext(null), notify, {}, container);
+  });
+
+  it("renders five stars and none selected for null", () =&gt; {
+    control.updateView(makeContext(null));
+    expect(container.querySelectorAll(".star-rating__star").length).toBe(5);
+    expect(container.querySelectorAll(".star-rating__star--on").length).toBe(0);
+  });
+
+  it("notifies the host and returns the clicked value", () =&gt; {
+    control.updateView(makeContext(null));
+    const third = container.querySelector&lt;HTMLElement&gt;('[data-value="3"]')!;
+    third.click();
+    expect(notify).toHaveBeenCalledTimes(1);
+    expect(control.getOutputs()).toEqual({ rating: 3 });
+  });
+
+  it("ignores clicks when disabled", () =&gt; {
+    control.updateView(makeContext(2, true));
+    container.querySelector&lt;HTMLElement&gt;('[data-value="5"]')!.click();
+    expect(notify).not.toHaveBeenCalled();
+  });
+});</code></pre>
+<p>For React virtual controls, test the presentational component (<code>PriorityChips.tsx</code>) with React Testing Library and test <code>index.ts</code> by asserting on the props of the element returned from <code>updateView</code>. Add the test run to your build pipeline before packaging, so a failing test blocks the release.</p>
+</section>
+
+<section id="build-package">
+<h2>Building and packaging into a solution</h2>
+<p>Everything in Dataverse travels in solutions, and code components are no exception. The production route is a <strong>solution project</strong> (<code>.cdsproj</code>) that references one or more control projects (<code>.pcfproj</code>) and builds a solution zip.</p>
+<ol class="steps">
+<li><strong>Build the control in release mode</strong>
+<pre><code class="language-bash" data-lang="Bash">cd C:\src\StarRating
+npm run build -- --buildMode production</code></pre></li>
+<li><strong>Create a solution project</strong> in a sibling folder. The publisher prefix must match the publisher you use in the environment (here <code>contoso</code>):
+<pre><code class="language-bash" data-lang="Bash">mkdir C:\src\HelpdeskControls &amp;&amp; cd C:\src\HelpdeskControls
+pac solution init --publisher-name Contoso --publisher-prefix contoso</code></pre></li>
+<li><strong>Reference each control project</strong> (path to the folder that contains the <code>.pcfproj</code>):
+<pre><code class="language-bash" data-lang="Bash">pac solution add-reference --path C:\src\StarRating
+pac solution add-reference --path C:\src\PriorityChips
+pac solution add-reference --path C:\src\TicketGallery</code></pre></li>
+<li><strong>Build the solution</strong> with the .NET SDK or MSBuild:
+<pre><code class="language-bash" data-lang="Bash"># .NET SDK 6 or later
+dotnet build                          # Debug configuration: unmanaged zip
+dotnet build --configuration Release  # Release configuration: managed zip
+
+# or Visual Studio Build Tools / Developer Command Prompt
+msbuild /t:restore                    # first time only
+msbuild /p:configuration=Release</code></pre></li>
+<li><strong>Find the output</strong> in <code>bin\Debug\</code> or <code>bin\Release\</code> of the solution project, named after the folder, for example <code>HelpdeskControls.zip</code>.</li>
+<li><strong>Import it</strong> through Power Apps (Solutions, Import solution) or the CLI: <code>pac solution import --path bin\Release\HelpdeskControls.zip</code>.</li>
+</ol>
+<h3 id="managed-unmanaged-output">Managed vs unmanaged output</h3>
+<p>By default the Debug configuration produces an <strong>unmanaged</strong> solution and Release produces a <strong>managed</strong> solution. Override it in the <code>.cdsproj</code> with <code>SolutionPackageType</code> (<code>Unmanaged</code>, <code>Managed</code> or <code>Both</code>):</p>
+<pre><code class="language-xml" data-lang="XML">&lt;PropertyGroup&gt;
+  &lt;SolutionPackageType&gt;Both&lt;/SolutionPackageType&gt;
+&lt;/PropertyGroup&gt;</code></pre>
+<p>Import the unmanaged build into development environments and the managed build into test and production. See the Solutions &amp; ALM module for why.</p>
+<div class="callout warn"><strong>Watch out</strong><p>Never ship a development build. It contains source maps and unminified code, can be several megabytes, slows the form down, and may be too large to import. Microsoft calls this out as a top best practice.</p></div>
+<div class="callout tip"><strong>Tip</strong><p>If <code>msbuild</code> reports "Ambiguous project name", your solution folder name and a control project name are the same. Rename the solution folder (for example <code>HelpdeskControlsSolution</code>).</p></div>
+</section>
+
+<section id="pcf-push">
+<h2>Quick deployment with pac pcf push</h2>
+<p>During development, <code>pac pcf push</code> is the fastest way to get a control into your dev environment. Run it from the control project folder with an active auth profile:</p>
+<pre><code class="language-bash" data-lang="Bash">pac auth select --name Dev
+pac pcf push --publisher-prefix contoso
+
+# Push into an existing unmanaged solution instead of the default one
+pac pcf push --publisher-prefix contoso --solution-unique-name ContosoHelpdeskControls
+
+# Only send files that changed (faster)
+pac pcf push --publisher-prefix contoso --incremental</code></pre>
+<div class="table-wrap"><table>
+<thead><tr><th>Parameter</th><th>Alias</th><th>Notes</th></tr></thead>
+<tbody>
+<tr><td><code>--publisher-prefix</code></td><td><code>-pp</code></td><td>2 to 8 alphanumeric characters, starts with a letter, not <code>mscrm</code>. Should match the prefix of the solution you will finally ship in</td></tr>
+<tr><td><code>--solution-unique-name</code></td><td></td><td>Add the component to this existing solution</td></tr>
+<tr><td><code>--incremental</code></td><td><code>-inc</code></td><td>Push only changed files using entity updates</td></tr>
+<tr><td><code>--environment</code></td><td><code>-env</code></td><td>Target environment (GUID or URL); default is the active profile's environment</td></tr>
+<tr><td><code>--interactive</code></td><td><code>-i</code></td><td>Allow interactive prompts; do not use in automation</td></tr>
+<tr><td><code>--verbosity</code></td><td><code>-v</code></td><td>MSBuild verbosity: minimal, normal, detailed, diagnostic</td></tr>
+<tr><td><code>--force-import</code></td><td><code>-f</code></td><td>Deprecated and ignored</td></tr>
+</tbody></table></div>
+<p>Caveats you must know:</p>
+<ul>
+<li>Push wraps your control in a temporary solution and imports it. If you do not pass <code>--solution-unique-name</code>, the control ends up in an unmanaged solution named after the tool (Microsoft's ALM page describes it as <code>PowerAppsTools_</code> plus your prefix; build output may show a temporary wrapper such as <code>PowerAppsToolsTemp_</code> plus your prefix). Add the control to your real solution afterwards.</li>
+<li>Push bypasses the version check, so you do not need to bump the version for each push. That is exactly why it must not be your release process: test and production need a versioned, managed solution.</li>
+<li>By default push builds in development mode. Set <code>&lt;PcfBuildMode&gt;production&lt;/PcfBuildMode&gt;</code> in the <code>.pcfproj</code> to push a release build.</li>
+<li>Push one control at a time. Solution projects handle many.</li>
+<li>If the control does not seem to update, hard-refresh the browser (cache) and for canvas apps close and reopen the app in Studio.</li>
+</ul>
+</section>
+
+<section id="use-in-apps">
+<h2>Adding controls to apps</h2>
+<h3 id="model-driven-form">Model-driven form (field control)</h3>
+<ol class="steps">
+<li><strong>Open the form</strong> In Power Apps, open your solution, the Ticket table, Forms, Main form. The modern form designer opens.</li>
+<li><strong>Select the column</strong> Select Satisfaction (<code>contoso_satisfaction</code>) on the canvas.</li>
+<li><strong>Add the component</strong> In the property pane, under Components, choose + Component. The Add component dialog lists components compatible with the column type. If yours is missing, choose Get more components, find it under Built by others, and Add it.</li>
+<li><strong>Configure</strong> Set input properties (Number of stars = 5, Star colour). Each can be a static value or bound to another column. Under Show component on, keep Web, Mobile and Tablet ticked or clear the ones you do not want.</li>
+<li><strong>Save and publish</strong> Select Done, then Save and Publish.</li>
+</ol>
+<p>The classic route (still documented) is the column's Field Properties, Controls tab, Add Control, then pick the client (Web, Phone, Tablet) and configure properties with the pencil icons. The Hide Default Control option hides the column in clients that do not support the component.</p>
+
+<h3 id="model-driven-view">Model-driven view, homepage grid and subgrid (dataset control)</h3>
+<ul>
+<li><strong>Subgrid on a form</strong>: select the subgrid in the form designer and add the component through the Components area of its property pane, the same way as a column, then map the property-sets (Card title, Card subtitle, Priority) to view columns.</li>
+<li><strong>Table-level (all views and the homepage grid)</strong>: the documented route is the classic table editor: Settings, Customizations, Customize the System, expand Entities, select the table, Controls tab, Add Control, pick the component and the clients. In the modern maker portal use Switch to classic from the table to reach this.</li>
+</ul>
+<p>The view still decides which rows and columns the dataset receives. Your control decides how they look. If a mapped column is not in the view, it will not be in <code>dataset.columns</code>.</p>
+
+<h3 id="canvas-apps">Canvas apps</h3>
+<ol class="steps">
+<li><strong>Enable the feature</strong> (once per environment, System Administrator): Power Platform admin center, Environments, select the environment, Settings, Product, Features, turn on Power Apps component framework for canvas apps, Save.</li>
+<li><strong>Import the solution</strong> that contains the component into Dataverse.</li>
+<li><strong>Import the component into the app</strong>: in Power Apps Studio select Add (+) in the left pane, Get more components, the Code tab, select the component and Import.</li>
+<li><strong>Insert it</strong>: select +, expand Code components, select your component. Set its properties with Power Fx, for example <code>StarRating1.rating = ThisItem.Satisfaction</code>, and read output properties in formulas, for example in a Patch on a Save button.</li>
+</ol>
+<p>The older Insert, Custom, Import component route is deprecated. Remember that <code>context.webAPI</code> is not available in canvas apps, and that a canvas app embeds a copy of the component version it was built with: after you deploy a new version, makers must open the app, accept the Update code components prompt, then save and publish. If they choose Skip, the app keeps the old version.</p>
+
+<h3 id="power-pages">Power Pages</h3>
+<ol class="steps">
+<li><strong>Prerequisites</strong> Site version 9.3.3.x or higher, starter site package 9.2.2103.x or higher, and the component imported into the site's Dataverse environment.</li>
+<li><strong>Add it to the form column</strong> in the Dataverse form designer (Data workspace), using + Component, then save and publish the form. This applies to the Web client.</li>
+<li><strong>Enable it on the site</strong> In the design studio select the field on the page, Edit field, and tick Enable custom component. Or, in the Portal Management app, add Basic Form Metadata to the basic form with Type = Attribute, the column's logical name, and Control Style = Code Component.</li>
+</ol>
+<p>Power Pages limitations: device APIs (<code>captureAudio</code>, <code>captureImage</code>, <code>captureVideo</code>, <code>getBarcodeValue</code>, <code>getCurrentPosition</code>, <code>pickFile</code>) and the Utility API are not supported, <code>uses-feature</code> must not be required, controls bound to multiple fields are not supported, and React virtual controls with platform libraries are not supported. Use standard controls (bundling React yourself if needed) for Power Pages. Dataset components are supported on Power Pages lists through a separate tutorial; check it before designing one.</p>
+</section>
+
+<section id="versioning">
+<h2>Versioning and upgrades</h2>
+<p>The platform caches code components aggressively. A new build is only picked up when the <strong>manifest version increases</strong>, at minimum the PATCH part.</p>
+<ul>
+<li>Bump by hand (<code>1.0.0</code> to <code>1.0.1</code>) or with the CLI: <code>pac pcf version --strategy manifest</code> adds 1 to PATCH; <code>pac pcf version --patchversion 7</code> sets PATCH to 7 (useful in pipelines). Strategies also include <code>gittags</code> and <code>filetracking</code>.</li>
+<li>Keep MAJOR.MINOR of the control aligned with the solution version (control <code>1.1.x</code> in solution <code>1.1.x.x</code>) so anyone can trace what shipped.</li>
+<li>Also bump the solution version in <code>Other/Solution.xml</code> (or with <code>pac solution version</code>) before each release build.</li>
+<li>Adding a new optional property is backwards compatible. Renaming or removing a property, or changing its type, breaks existing form configurations and canvas apps. Treat it like a breaking API change: bump MAJOR, and if needed ship a new control (new constructor name) alongside the old one.</li>
+<li>Model-driven apps pick up the new version after import and publish. Canvas apps need makers to accept the update prompt.</li>
+</ul>
+</section>
+
+<section id="performance">
+<h2>Performance, security and accessibility</h2>
+<div class="cards">
+<div class="card"><h4>Small bundles</h4><p>Ship production builds only. Prefer virtual controls. With Fluent v8 use path imports such as <code>@fluentui/react/lib/Button</code> instead of the package root. Enable tree shaking by setting <code>"module": "es2015"</code> and <code>"moduleResolution": "node"</code> in <code>tsconfig.json</code>.</p></div>
+<div class="card"><h4>Cheap updateView</h4><p>Create DOM once, update in place, check <code>updatedProperties</code>, memoize React components, avoid inline functions that force child re-renders.</p></div>
+<div class="card"><h4>Few notifications</h4><p>Call <code>notifyOutputChanged</code> on commit (blur, click, drag end), not on each keystroke.</p></div>
+<div class="card"><h4>Few server calls</h4><p>Limit <code>refresh()</code> and Web API calls; use <code>$select</code>, <code>$top</code>, aggregates. Always asynchronous, never synchronous XHR.</p></div>
+<div class="card"><h4>Stay in your box</h4><p>Never touch the host DOM outside your container, never use undocumented context members or <code>formContext</code>/<code>Xrm</code>. They break without notice and do not exist in canvas apps.</p></div>
+<div class="card"><h4>Accessible by default</h4><p>Keyboard support for every action, ARIA roles and labels, visible focus, sufficient contrast, respect disabled and read-only state.</p></div>
+</div>
+<ul>
+<li><strong>Bundle everything</strong> your control needs through npm imports. Loading libraries with <code>&lt;script&gt;</code> tags is not supported.</li>
+<li><strong>Degrade gracefully</strong>: if the allocated space is too small, show a compact view or a message rather than a broken layout. <code>setFullScreen(true)</code> can open a large editor.</li>
+<li><strong>Canvas apps</strong>: each control adds render time, so limit the number per screen and measure with the canvas performance tools.</li>
+<li><strong>Need form logic?</strong> A code component must not depend on <code>formContext</code>. Microsoft's workaround: have the control update its bound column, and put an OnChange handler on that column that does the form-level work.</li>
+<li><strong>Lint</strong>: the template installs ESLint. Configure it for TypeScript and React (<code>npx eslint --init</code>) and add <code>lint</code> and <code>lint:fix</code> scripts so issues are caught in the pipeline.</li>
+</ul>
+</section>
+
+<section id="troubleshooting">
+<h2>Common errors and fixes</h2>
+<div class="table-wrap"><table>
+<thead><tr><th>Symptom</th><th>Likely cause</th><th>Fix</th></tr></thead>
+<tbody>
+<tr><td>Control does not appear in the Add component list</td><td>Column type not in the property's <code>of-type</code>/<code>type-group</code>; solution not imported or not published</td><td>Check types; import and Publish all customizations; refresh the designer</td></tr>
+<tr><td>Changes not visible after import</td><td>Manifest version not increased; browser cache</td><td>Bump PATCH; Empty cache and hard refresh; for canvas, close and reopen the app and accept the update</td></tr>
+<tr><td>Import fails with a size error or the form is slow</td><td>Development build deployed</td><td>Build with <code>--buildMode production</code> or Release configuration; set <code>PcfBuildMode</code> for push</td></tr>
+<tr><td><code>context.webAPI</code> is undefined</td><td>Feature not declared, or running in a canvas app</td><td>Add <code>uses-feature name="WebAPI"</code>; feature-detect and hide the feature in canvas</td></tr>
+<tr><td>Calls fail in the test harness</td><td>WebAPI, paging, sorting, filtering are not supported there</td><td>Test those in a real environment or with Fiddler</td></tr>
+<tr><td>TypeScript errors on new properties</td><td><code>ManifestTypes.d.ts</code> out of date</td><td><code>npm run refreshTypes</code> or <code>npm run build</code></td></tr>
+<tr><td>Manifest validation error on build</td><td>Typo in element/attribute, constructor not matching the class, invalid name characters</td><td>Read the error line; check constructor equals the exported class name</td></tr>
+<tr><td>"Ambiguous project name" in msbuild</td><td>Solution and control project share a name</td><td>Rename the solution folder</td></tr>
+<tr><td>Form styles break when the control loads</td><td>Unscoped CSS</td><td>Prefix every rule with the escaped control class</td></tr>
+<tr><td>Endless re-render or form always dirty</td><td><code>notifyOutputChanged</code> called from <code>updateView</code>, or returning a value that differs only in type (string vs number)</td><td>Only notify on user action; return the exact type of the column</td></tr>
+<tr><td>Virtual control renders blank in canvas</td><td>Using React APIs newer than the version loaded in canvas (16.14.0)</td><td>Stick to React 16.14 APIs; check the browser console</td></tr>
+<tr><td><code>pac pcf push</code> fails with publisher error</td><td>Prefix format invalid or does not match an existing publisher you can use</td><td>Use 2 to 8 alphanumeric characters starting with a letter; match your solution's publisher</td></tr>
+</tbody></table></div>
+</section>
+
+<section id="community">
+<h2>Community resources</h2>
+<ul>
+<li><strong>PCF Gallery</strong> (pcf.gallery): a community catalogue of hundreds of open-source code components. Search it before building; reading other people's source is also a great way to learn. Review any component's code and licence before using it in production.</li>
+<li><strong>Microsoft sample components</strong>: the official samples (increment control, linear input, data set grid, table grid, localization API, Web API, React samples such as ChoicesPickerReact and FacepileReact) are on Microsoft Learn with source on GitHub.</li>
+<li><strong>Microsoft Learn training</strong>: the "Create components with Power Apps Component Framework" learning path includes exercises for packaging and debugging.</li>
+<li><strong>Power Platform Community forums</strong> (Power Apps Pro Dev and ISV) for questions.</li>
+<li><strong>Community resources page</strong> on Microsoft Learn lists community tools and blogs.</li>
+</ul>
+</section>
+
+<section id="lab">
+<h2>Lab 1: Star rating field control end to end</h2>
+<div class="lab">
+<div class="lab-head"><span class="badge">Lab</span><h4>Build, test, package and deploy the star rating control</h4><span class="time">90 min</span></div>
+<p><strong>Goal:</strong> Replace the Satisfaction number box on the Ticket main form with a working, keyboard-accessible star rating, shipped in a managed solution.</p>
+<ol class="steps">
+<li><strong>Prepare Dataverse</strong> In your dev environment create (or reuse) an unmanaged solution "Contoso Helpdesk" with publisher prefix <code>contoso</code>. Add a Ticket table with a whole number column Satisfaction (<code>contoso_satisfaction</code>), minimum 0, maximum 10. Put it on the main form and on a model-driven app.</li>
+<li><strong>Scaffold</strong> <code>pac pcf init --namespace Contoso.Helpdesk --name StarRating --template field --run-npm-install</code> in <code>C:\src\StarRating</code>. Open it with <code>code .</code>.</li>
+<li><strong>Write the manifest</strong> Replace <code>ControlManifest.Input.xml</code> with the manifest from the manifest section (bound <code>rating</code>, inputs <code>maxStars</code> and <code>starColor</code>, css and resx resources).</li>
+<li><strong>Add resources</strong> Create <code>StarRating/css/StarRating.css</code> and <code>StarRating/strings/StarRating.1033.resx</code> with the content from Sample A. A quick way to get a valid resx header is to copy one from a Microsoft sample, then add the <code>data</code> elements.</li>
+<li><strong>Write the code</strong> Replace <code>index.ts</code> with the Sample A class. Run <code>npm run build</code>; fix any errors (they are usually typos in property names, which the generated types catch).</li>
+<li><strong>Test in the harness</strong> <code>npm start watch</code>. In Data Inputs type 3 for rating: three stars light up. Click the fifth star: Outputs shows 5. Set maxStars to 7 and starColor to <code>#c50f1f</code>. Use Tab and the arrow keys to change the rating without a mouse.</li>
+<li><strong>Quick deploy</strong> Stop the harness. <code>pac auth select</code> your dev profile, then <code>pac pcf push --publisher-prefix contoso --solution-unique-name ContosoHelpdesk</code> (use your solution's unique name).</li>
+<li><strong>Add to the form</strong> Open the Ticket main form, select Satisfaction, + Component, pick Star rating, set Number of stars to 5, save and publish. Open a ticket in the app and click a star. The form becomes dirty; save it and confirm the value in a view.</li>
+<li><strong>Test read-only</strong> Deactivate the ticket (or set the column read-only on the form). Confirm the stars render but cannot be changed, and the Clear button is disabled.</li>
+<li><strong>Build a real release</strong> Bump the manifest version to <code>1.0.1</code>. Create <code>C:\src\HelpdeskControlsSolution</code>, run <code>pac solution init --publisher-name Contoso --publisher-prefix contoso</code>, <code>pac solution add-reference --path C:\src\StarRating</code>, then <code>dotnet build --configuration Release</code>.</li>
+<li><strong>Import managed into test</strong> <code>pac auth select</code> your test profile, then <code>pac solution import --path bin\Release\HelpdeskControlsSolution.zip</code>. (Your app solution must also be deployed there for the form configuration to exist.)</li>
+</ol>
+<p><strong>Check your work:</strong> In dev and test, the rating saves and reloads correctly, null shows no stars, disabled state works, keyboard works, the form's other controls are not restyled, and the solution in test is managed with control version 1.0.1.</p>
+</div>
+</section>
+
+<section id="lab-2">
+<h2>Lab 2: React virtual control with Fluent UI</h2>
+<div class="lab">
+<div class="lab-head"><span class="badge">Lab</span><h4>Priority chips as a virtual control</h4><span class="time">60 min</span></div>
+<p><strong>Goal:</strong> Build the priority chips control from Sample B, see the bundle size benefit of platform libraries, and use it on a model-driven form and in a canvas app.</p>
+<ol class="steps">
+<li><strong>Prepare data</strong> Add a Choice column Priority (<code>contoso_priority</code>) to Ticket with options Low (1), Normal (2), High (3), Critical (4), and give each option a colour in the column editor.</li>
+<li><strong>Scaffold</strong> <code>pac pcf init -ns Contoso.Helpdesk -n PriorityChips -t field -fw react -npm</code>, then <code>npm install @fluentui/react-components@9.46.2 --save-exact</code>.</li>
+<li><strong>Manifest</strong> Use the Sample B manifest: <code>control-type="virtual"</code>, bound <code>OptionSet</code> property, <code>showColors</code> input, React and Fluent platform libraries.</li>
+<li><strong>Code</strong> Replace <code>index.ts</code> and create <code>PriorityChips.tsx</code> from Sample B. Delete the template's sample component file if you no longer import it.</li>
+<li><strong>Harness</strong> <code>npm start watch</code>. The harness provides three dummy options. Click one and check Outputs.</li>
+<li><strong>Measure</strong> Run <code>npm run build -- --buildMode production</code> and check the size of <code>out/controls/PriorityChips/bundle.js</code>. Note the number. (Optional experiment: change the manifest to <code>standard</code> in a throwaway copy that bundles React and compare. The virtual version should be dramatically smaller.)</li>
+<li><strong>Deploy</strong> <code>pac pcf push --publisher-prefix contoso --solution-unique-name ContosoHelpdesk</code>. Add it to the Priority column on the Ticket form, publish and test. Add a new option "Blocker" to the column; refresh the form; the new chip appears without a code change.</li>
+<li><strong>Canvas</strong> Ensure the environment feature for canvas code components is on. In a canvas app connected to Tickets, Get more components, Code tab, import Priority chips, insert it inside a gallery or form and bind its <code>priority</code> property to the current item's priority value.</li>
+</ol>
+<p><strong>Check your work:</strong> Chips reflect option colours, keyboard Tab and Space/Enter work, disabled state works on inactive tickets, the production bundle is small, and the control works in both app types.</p>
+</div>
+</section>
+
+<section id="lab-3">
+<h2>Lab 3: Dataset card gallery deployed to a view</h2>
+<div class="lab">
+<div class="lab-head"><span class="badge">Lab</span><h4>Ticket card gallery with paging, sorting, filtering and selection</h4><span class="time">120 min</span></div>
+<p><strong>Goal:</strong> Render the Active Tickets view as cards, and prove that selection integrates with the command bar.</p>
+<ol class="steps">
+<li><strong>Data</strong> Create at least 60 tickets (use Excel import or a quick cloud flow) so paging is visible with a page size of 25. Make sure the Active Tickets view includes Title, Customer and Priority.</li>
+<li><strong>Scaffold</strong> <code>pac pcf init --namespace Contoso.Helpdesk --name TicketGallery --template dataset --run-npm-install</code>.</li>
+<li><strong>Manifest and code</strong> Use the Sample C manifest, <code>index.ts</code> and CSS. Build with <code>npm run build</code>.</li>
+<li><strong>Harness layout test</strong> <code>npm start watch</code>, load a small CSV (columns title, customer, priority), map the property-sets and check the card layout at different widths in Context Inputs. Expect "Load more", sort and search to fail here; that is a harness limitation.</li>
+<li><strong>Deploy</strong> <code>pac pcf push --publisher-prefix contoso --solution-unique-name ContosoHelpdesk</code>.</li>
+<li><strong>Configure the table</strong> Open the Ticket table in classic customization (Switch to classic), Controls tab, Add Control, Ticket card gallery, enable it for Web, map Card title to Title, Card subtitle to Customer, Priority to Priority, set page size 25. Save and publish. (Alternatively, add the control to a Tickets subgrid on an Account form through the subgrid's Components area.)</li>
+<li><strong>Test paging</strong> Open the Active Tickets view. You see 25 cards and "25 of N". Click Load more until the button disables.</li>
+<li><strong>Test sort and search</strong> Sort by Title (Z to A), then search for a word. Confirm results come from the server (search finds tickets beyond the first page).</li>
+<li><strong>Test selection</strong> Tick three cards. The command bar shows the multi-select commands (for example Assign, Deactivate). Run Deactivate and confirm the three rows are deactivated and the gallery refreshes.</li>
+<li><strong>Test open</strong> Double-click a card, or focus it and press Enter: the ticket form opens.</li>
+<li><strong>Live-debug a change</strong> Set up the Fiddler AutoResponder rule for <code>Contoso.Helpdesk.TicketGallery</code>, change the card title to bold red for Critical tickets, run <code>npm run build</code>, hard-refresh the view and see the change without redeploying.</li>
+<li><strong>Ship</strong> Bump the version, add the project to your solution project with <code>pac solution add-reference</code>, and build Release.</li>
+</ol>
+<p><strong>Check your work:</strong> Paging, server-side search, sorting, selection with command bar actions, open record and responsive columns all work in the real app; the control's CSS does not affect the rest of the page; the release build is minified.</p>
+</div>
+</section>
+
+<section id="best-practices">
+<h2>Best practices</h2>
+<h3 id="bp-do">Do</h3>
+<ul>
+<li>Choose the right type up front: field vs dataset, standard vs virtual. Prefer virtual (React plus platform libraries) for model-driven and canvas apps; use standard for Power Pages.</li>
+<li>Treat the manifest as a public API: clear names, localized display names, sensible defaults, input properties for anything a maker might want to change.</li>
+<li>Create DOM in <code>init</code>, render state in <code>updateView</code>, clean up in <code>destroy</code>.</li>
+<li>Handle <code>null</code> for every value and respect <code>isControlDisabled</code>, <code>isVisible</code> and field-level security.</li>
+<li>Scope all CSS under the control class; use Fluent tokens to look native.</li>
+<li>Build for keyboard and screen readers from day one.</li>
+<li>Ship only production builds, in managed solutions, from a pipeline. Bump the manifest version on every release.</li>
+<li>Keep logic in pure functions and cover it with unit tests; run lint and tests in CI.</li>
+<li>Declare <code>feature-usage</code> and <code>external-service-usage</code> honestly.</li>
+</ul>
+<h3 id="bp-dont">Don't</h3>
+<ul>
+<li>Don't access the host DOM, <code>Xrm</code>, <code>formContext</code> or undocumented context members.</li>
+<li>Don't call <code>notifyOutputChanged</code> from <code>updateView</code> or on every keystroke.</li>
+<li>Don't call <code>dataset.refresh()</code> or the Web API in a loop or on every render.</li>
+<li>Don't use <code>innerHTML</code> with record data, or store data in <code>localStorage</code>.</li>
+<li>Don't load scripts with <code>&lt;script&gt;</code> tags or from CDNs at runtime; bundle them (and if you must call an external service, declare it).</li>
+<li>Don't use <code>pac pcf push</code> as a release mechanism.</li>
+<li>Don't rename or remove manifest properties in a minor version.</li>
+<li>Don't declare both Fluent 8 and Fluent 9, and don't use React APIs newer than the platform version.</li>
+</ul>
+</section>
+
+<section id="interview">
+<h2>Interview questions</h2>
+<details class="qa"><summary><span class="lvl b">Basic</span> What is the Power Apps component framework and what problem does it solve?</summary><div><p>PCF is a framework for building custom UI controls (code components) with TypeScript, HTML, CSS and optionally React. It solves the gap between the built-in controls and what the business needs: custom inputs, visualisations and grid layouts. Components render in the same context as built-in controls, bind declaratively to data, are reusable across tables and apps, run in model-driven apps, canvas apps and Power Pages, and are packaged in solutions for ALM.</p></div></details>
+<details class="qa"><summary><span class="lvl b">Basic</span> How is a code component different from an HTML web resource?</summary><div><p>A web resource runs in an iframe, loads separately, has no data binding and must talk to the form through the client API. A code component renders inline with the other controls, loads at the same time, receives bound values through <code>context.parameters</code> and returns values through <code>getOutputs</code>, can be configured by makers, works in more hosts and can replace grids as a dataset control.</p></div></details>
+<details class="qa"><summary><span class="lvl b">Basic</span> What is the difference between a field and a dataset component?</summary><div><p>A field component binds to a single column value (manifest <code>property</code> with <code>usage="bound"</code>) and is placed on a form column. A dataset component binds to a set of rows (manifest <code>data-set</code>), such as a view, subgrid or canvas data source, and uses the dataset API for records, columns, paging, sorting, filtering and selection.</p></div></details>
+<details class="qa"><summary><span class="lvl b">Basic</span> Name the four lifecycle methods and when each is called.</summary><div><p><code>init</code> once when the control is created (set up DOM, store callbacks, start data requests). <code>updateView</code> after init and whenever anything in the property bag changes (render). <code>getOutputs</code> after the control calls <code>notifyOutputChanged</code>, to collect new values. <code>destroy</code> when the control is removed (clean up listeners, timers, sockets).</p></div></details>
+<details class="qa"><summary><span class="lvl b">Basic</span> What does pac pcf init do, and which parameters does it take?</summary><div><p>It scaffolds a code component project: manifest, <code>index.ts</code>, npm configuration, TypeScript config and the <code>.pcfproj</code>. Key parameters are <code>--namespace</code>, <code>--name</code>, <code>--template field|dataset</code>, <code>--framework none|react</code>, <code>--run-npm-install</code> and <code>--outputDirectory</code>.</p></div></details>
+<details class="qa"><summary><span class="lvl b">Basic</span> What are the possible values of usage on a property?</summary><div><p><code>bound</code> (bound to a column, read and write), <code>input</code> (configuration or read-only value set by the maker, static or bound to another column) and <code>output</code> (a value the component produces, mainly used in canvas apps).</p></div></details>
+<details class="qa"><summary><span class="lvl b">Basic</span> How does a component write a value back to its bound column?</summary><div><p>It updates internal state, calls the <code>notifyOutputChanged</code> callback received in <code>init</code>, and the framework then calls <code>getOutputs</code>, which returns an object keyed by property name. The host updates the column (making the form dirty and firing OnChange) and calls <code>updateView</code> again with the new value.</p></div></details>
+<details class="qa"><summary><span class="lvl i">Intermediate</span> What is a virtual (React) control and what are platform libraries?</summary><div><p>A virtual control has <code>control-type="virtual"</code>. It does not receive a container; <code>updateView</code> returns a React element that the host renders in its own React tree. React and Fluent UI are supplied by the platform (declared with <code>platform-library</code> elements), so they are not bundled. Benefits: much smaller bundles, one shared library instance across controls, faster load and rendering, native Fluent look. Limits: only the documented library versions, Fluent 8 or 9 but not both, not supported in Power Pages, and a standard control cannot be converted by just changing the manifest.</p></div></details>
+<details class="qa"><summary><span class="lvl i">Intermediate</span> What is a type-group and when would you use one?</summary><div><p>A named list of data types declared in the manifest. A property references it with <code>of-type-group</code> so it can bind to any of those types, for example a progress bar that works with whole number, decimal and currency columns. In code the property type becomes a union, so you check before using it.</p></div></details>
+<details class="qa"><summary><span class="lvl i">Intermediate</span> What is the purpose of feature-usage?</summary><div><p>It declares platform features the component uses, such as <code>WebAPI</code>, <code>Utility</code> or device capabilities, through <code>uses-feature</code> elements. With <code>required="true"</code> the control fails to load on hosts without the feature (with a design-time warning); with <code>required="false"</code> the API is null on unsupported hosts so the control can adapt. Undeclared features are null.</p></div></details>
+<details class="qa"><summary><span class="lvl i">Intermediate</span> When does a code component make an app premium?</summary><div><p>When it connects to external services or data directly from the browser rather than through connectors. You declare that with <code>external-service-usage enabled="true"</code> and list the domains. Separately, Dataverse is a premium data source, so model-driven apps and Dataverse-based canvas apps already need Power Apps licences.</p></div></details>
+<details class="qa"><summary><span class="lvl i">Intermediate</span> How do you localize a code component?</summary><div><p>Add one resx file per language named with the LCID (for example <code>Control.1033.resx</code>, <code>Control.3082.resx</code>), list them in <code>resources</code>, use the keys in <code>display-name-key</code>/<code>description-key</code> and call <code>context.resources.getString(key)</code> in code. Use <code>context.formatting</code> for numbers and dates and <code>userSettings.isRTL</code> for right-to-left layout.</p></div></details>
+<details class="qa"><summary><span class="lvl i">Intermediate</span> How do you prevent your CSS from breaking the host form?</summary><div><p>Scope every rule under the control's generated container class, which is the namespace and constructor with the dot escaped, for example <code>.Contoso\.Helpdesk\.StarRating .star</code>. Avoid global element selectors, namespace any third-party CSS, or use Fluent v9 <code>makeStyles</code>, which generates scoped atomic classes.</p></div></details>
+<details class="qa"><summary><span class="lvl i">Intermediate</span> What are the limitations of the local test harness?</summary><div><p><code>updatedProperties</code> is not populated, declared features such as WebAPI throw, dataset paging/sorting/filtering throw, metadata is simplified, and model-driven behaviours (field security, read-only, selection with the command bar, navigation and utility) are not simulated. Use it for UI iteration and test the rest in a real environment or with Fiddler AutoResponder.</p></div></details>
+<details class="qa"><summary><span class="lvl i">Intermediate</span> Explain pac pcf push and its caveats.</summary><div><p>It builds the control, wraps it in a temporary solution and imports it into the environment of the active auth profile, using <code>--publisher-prefix</code> (and optionally <code>--solution-unique-name</code> to add it to an existing solution, <code>--incremental</code> for changed files only). It bypasses version checks and by default produces a development build, so it is for the inner dev loop only; releases go through a solution project with a Release build and a version bump.</p></div></details>
+<details class="qa"><summary><span class="lvl i">Intermediate</span> How do you package a code component for production?</summary><div><p>Run <code>pac solution init</code> with the publisher name and prefix, <code>pac solution add-reference</code> to each control project, then <code>dotnet build</code> or <code>msbuild</code> with the Release configuration, which by default produces a managed solution (override with <code>SolutionPackageType</code> in the <code>.cdsproj</code>). Import the zip, ideally through a pipeline.</p></div></details>
+<details class="qa"><summary><span class="lvl i">Intermediate</span> Why might a newly imported version of your control not show up?</summary><div><p>The manifest version was not increased (at least PATCH), customizations were not published, the browser cached the old bundle, or in canvas apps the maker has not opened the app and accepted the Update code components prompt.</p></div></details>
+<details class="qa"><summary><span class="lvl a">Advanced</span> How does selection in a dataset control integrate with the model-driven command bar?</summary><div><p>The control calls <code>dataset.setSelectedRecordIds(ids)</code> whenever the user's selection changes. The host then knows which rows are selected, so built-in and custom commands that act on selected rows (Assign, Deactivate, Delete, custom ribbon buttons) work on the control's selection. Use <code>clearSelectedRecordIds</code> when the data refreshes.</p></div></details>
+<details class="qa"><summary><span class="lvl a">Advanced</span> How do you implement server-side search, sort and paging in a dataset control?</summary><div><p>Set <code>dataset.filtering.setFilter</code> with a FilterExpression (for example a <code>Like</code> condition with wildcards) or <code>dataset.sorting = [{ name, sortDirection }]</code>, then call <code>dataset.refresh()</code>, which reloads from page 1. Use <code>paging.setPageSize</code>, <code>loadNextPage</code>/<code>loadPreviousPage</code>/<code>loadExactPage</code> and <code>hasNextPage</code>. Do not run paging calls in parallel, debounce search input, remember that changing sorting resets the filter, and that filtering and sorting are Dataverse-only.</p></div></details>
+<details class="qa"><summary><span class="lvl a">Advanced</span> How would you make a component behave correctly when the column is read-only or secured?</summary><div><p>Read <code>context.mode.isControlDisabled</code> (form setting, inactive record, missing privilege) and the property's <code>security</code> object (<code>editable</code>, <code>readable</code>, <code>secured</code>). Disable interaction when not editable, mask the value when not readable, and never call <code>notifyOutputChanged</code> in that state. Re-evaluate on every <code>updateView</code>, because the state can change while the form is open.</p></div></details>
+<details class="qa"><summary><span class="lvl a">Advanced</span> What are the most effective ways to reduce a code component's bundle size?</summary><div><p>Ship production builds only; use a virtual control so React and Fluent come from the platform; with Fluent v8 use path-based imports; enable tree shaking with ES2015 modules and node module resolution in <code>tsconfig.json</code>; avoid heavy dependencies (for example use native Date and Intl instead of large date libraries); and analyse the bundle to find the biggest modules.</p></div></details>
+<details class="qa"><summary><span class="lvl a">Advanced</span> How do you debug a deployed component against live data without redeploying each change?</summary><div><p>Deploy once, then use Fiddler Classic's AutoResponder (or Requestly) to map requests for your control's files to the local <code>out/controls/&lt;Control&gt;</code> folder with the documented regex rule. Enable HTTPS decryption, add an <code>Access-Control-Allow-Origin</code> header for canvas apps, empty the cache and hard refresh once, then each local build appears on refresh with real data, security and metadata.</p></div></details>
+<details class="qa"><summary><span class="lvl a">Advanced</span> A component needs to set another column on the form when its value changes. How do you design it?</summary><div><p>Code components must not depend on <code>formContext</code>, because they also run in canvas apps and Power Pages. Options: expose a second bound property and return both values from <code>getOutputs</code>; or have the component update its own bound column and register an OnChange handler (JavaScript or a business rule) on that column that sets the other column. If the logic is a business rule that must always hold, enforce it server-side with a plug-in or a Power Fx/low-code plug-in as well.</p></div></details>
+<details class="qa"><summary><span class="lvl s">Scenario</span> Your control works in the test harness but shows nothing on the form in test. How do you troubleshoot?</summary><div><p>Open the browser console for script errors (often an unhandled null, or a <code>webAPI</code> call failing). Check that the solution imported successfully and was published, that the form actually uses the component for Web, and that the manifest version increased. Confirm the production bundle was deployed, not a broken dev build. Verify the column type is supported by the property. Then reproduce with Fiddler AutoResponder and breakpoints in <code>updateView</code> to inspect the real context.</p></div></details>
+<details class="qa"><summary><span class="lvl s">Scenario</span> The form becomes slow and freezes while typing in your masked phone input. What do you change?</summary><div><p>The control is probably calling <code>notifyOutputChanged</code> on every keystroke, which triggers OnChange handlers, business rules and re-renders. Keep the typed text in local state and notify on blur or after a debounce. Make <code>updateView</code> cheap: do not rebuild the DOM, ignore updates that do not change the bound value (use <code>updatedProperties</code>), and avoid resetting the input's value while the user types, which also breaks the caret position.</p></div></details>
+<details class="qa"><summary><span class="lvl s">Scenario</span> The same control must run in a model-driven app, a canvas app and a Power Pages site. What do you plan for?</summary><div><p>Use a standard control (virtual controls are not supported in Power Pages) and bundle a small UI library if needed. Avoid <code>webAPI</code> or feature-detect it (not available in canvas; in Power Pages the portal Web API applies), avoid device and Utility APIs on Power Pages, declare features with <code>required="false"</code>, and expose styling inputs for canvas makers. Keep the binding to a single field for Power Pages. Test in all three hosts, and remember canvas apps embed a copy of the version and must be updated by makers.</p></div></details>
+<details class="qa"><summary><span class="lvl s">Scenario</span> A business user found a great control on PCF Gallery and wants it in production next week. What is your process?</summary><div><p>Review the source code and licence, check it does not call external services you have not approved (and that <code>external-service-usage</code> is declared if it does), check maintenance activity and supported hosts, build it yourself from source rather than importing an unknown zip, put it in your own managed solution with your publisher or the author's as appropriate, run solution checker, test it in a test environment with real security roles, and agree who supports it. Code components run with the user's session, so treat them like any other third-party code.</p></div></details>
+<details class="qa"><summary><span class="lvl s">Scenario</span> You need to rename a property in a control that is already used on 40 forms. How do you handle it?</summary><div><p>Renaming breaks existing configurations, so avoid it in place. Add the new property alongside the old one, make the code read whichever is set, mark the old one as deprecated in its description, bump the version, and migrate forms over time. If the change is truly breaking, ship it as a new control (new constructor name) and keep the old one until all forms are moved.</p></div></details>
+</section>
+
+<section id="takeaways">
+<h2>Key takeaways</h2>
+<ul>
+<li>PCF code components are the supported way to build custom UI for model-driven apps, canvas apps and Power Pages; they replace most HTML web resource use cases.</li>
+<li>Two choices define every control: field vs dataset (<code>--template</code>) and standard vs virtual React (<code>--framework react</code>, <code>control-type="virtual"</code> with platform libraries).</li>
+<li>The manifest is the contract: properties with <code>usage</code> and types, data-sets and property-sets, resources, feature-usage and external-service-usage.</li>
+<li>Lifecycle: create in <code>init</code>, render in <code>updateView</code>, return values from <code>getOutputs</code> after <code>notifyOutputChanged</code>, clean up in <code>destroy</code>. Always handle nulls and disabled state.</li>
+<li>Use the harness for fast UI work, but test Web API, paging, sorting, filtering and security in a real environment; Fiddler AutoResponder makes that fast.</li>
+<li><code>pac pcf push</code> is for development; releases are versioned, production-built, managed solutions built from a solution project.</li>
+<li>Bump the manifest version for every release, scope CSS, keep bundles small, and build accessible controls.</li>
+</ul>
+</section>
+
+<section id="references">
+<h2>References</h2>
+<ul class="refs">
+<li><a href="https://learn.microsoft.com/en-us/power-apps/developer/component-framework/overview" target="_blank" rel="noopener">Power Apps component framework overview</a></li>
+<li><a href="https://learn.microsoft.com/en-us/power-apps/developer/component-framework/create-custom-controls-using-pcf" target="_blank" rel="noopener">Create and build a code component</a></li>
+<li><a href="https://learn.microsoft.com/en-us/power-platform/developer/cli/reference/pcf" target="_blank" rel="noopener">pac pcf command reference</a></li>
+<li><a href="https://learn.microsoft.com/en-us/power-apps/developer/component-framework/react-controls-platform-libraries" target="_blank" rel="noopener">React controls and platform libraries</a></li>
+<li><a href="https://www.microsoft.com/en-us/power-platform/blog/power-apps/react-and-fluent-based-virtual-code-components-are-now-generally-available/" target="_blank" rel="noopener">React and Fluent based virtual code components are now generally available (blog)</a></li>
+<li><a href="https://learn.microsoft.com/powerapps/developer/component-framework/manifest-schema-reference/" target="_blank" rel="noopener">Manifest schema reference</a></li>
+<li><a href="https://learn.microsoft.com/en-us/power-apps/developer/component-framework/manifest-schema-reference/control" target="_blank" rel="noopener">control element</a></li>
+<li><a href="https://learn.microsoft.com/en-us/power-apps/developer/component-framework/manifest-schema-reference/property" target="_blank" rel="noopener">property element</a></li>
+<li><a href="https://learn.microsoft.com/en-us/power-apps/developer/component-framework/manifest-schema-reference/data-set" target="_blank" rel="noopener">data-set element</a></li>
+<li><a href="https://learn.microsoft.com/en-us/power-apps/developer/component-framework/manifest-schema-reference/uses-feature" target="_blank" rel="noopener">uses-feature element</a></li>
+<li><a href="https://learn.microsoft.com/en-us/power-apps/developer/component-framework/reference/context" target="_blank" rel="noopener">Context reference</a></li>
+<li><a href="https://learn.microsoft.com/en-us/power-apps/developer/component-framework/reference/mode" target="_blank" rel="noopener">Mode reference</a></li>
+<li><a href="https://learn.microsoft.com/en-gb/power-apps/developer/component-framework/reference/dataset" target="_blank" rel="noopener">DataSet reference</a></li>
+<li><a href="https://learn.microsoft.com/en-us/power-apps/developer/component-framework/reference/paging" target="_blank" rel="noopener">Paging reference</a></li>
+<li><a href="https://learn.microsoft.com/en-us/power-apps/developer/component-framework/reference/dataset/opendatasetitem" target="_blank" rel="noopener">openDatasetItem</a></li>
+<li><a href="https://learn.microsoft.com/en-us/powerapps/developer/component-framework/reference/filterexpression" target="_blank" rel="noopener">FilterExpression</a></li>
+<li><a href="https://learn.microsoft.com/en-my/power-apps/developer/component-framework/reference/conditionexpression" target="_blank" rel="noopener">ConditionExpression</a></li>
+<li><a href="https://learn.microsoft.com/en-au/power-apps/developer/component-framework/sample-controls/localization-api-control" target="_blank" rel="noopener">Localization API component sample</a></li>
+<li><a href="https://learn.microsoft.com/power-apps/developer/component-framework/debugging-custom-controls" target="_blank" rel="noopener">Debug code components</a></li>
+<li><a href="https://learn.microsoft.com/powerapps/developer/component-framework/import-custom-controls" target="_blank" rel="noopener">Package a code component</a></li>
+<li><a href="https://learn.microsoft.com/power-apps/developer/component-framework/code-components-alm" target="_blank" rel="noopener">Code components application lifecycle management (ALM)</a></li>
+<li><a href="https://learn.microsoft.com/power-apps/developer/component-framework/code-components-best-practices" target="_blank" rel="noopener">Best practices for code components</a></li>
+<li><a href="https://learn.microsoft.com/power-apps/developer/component-framework/component-framework-for-canvas-apps" target="_blank" rel="noopener">Code components for canvas apps</a></li>
+<li><a href="https://learn.microsoft.com/powerapps/developer/component-framework/add-custom-controls-to-a-field-or-entity" target="_blank" rel="noopener">Add code components to a column or table in model-driven apps</a></li>
+<li><a href="https://learn.microsoft.com/en-us/power-apps/maker/model-Driven-apps/add-move-configure-or-delete-components-on-form" target="_blank" rel="noopener">Add, configure, move, or delete components on a form</a></li>
+<li><a href="https://learn.microsoft.com/en-us/power-pages/configure/component-framework" target="_blank" rel="noopener">Use code components in Power Pages</a></li>
+<li><a href="https://learn.microsoft.com/power-pages/configure/tutorial-pcf-code" target="_blank" rel="noopener">Tutorial: Use dataset code components (Power Pages)</a></li>
+<li><a href="https://learn.microsoft.com/en-us/powerapps/developer/component-framework/community-resources" target="_blank" rel="noopener">Community resources for Power Apps component framework</a></li>
+<li><a href="https://learn.microsoft.com/en-gb/training/modules/build-power-apps-component/introduction" target="_blank" rel="noopener">Microsoft Learn training: Introduction to creating a code component</a></li>
+</ul>
+</section>

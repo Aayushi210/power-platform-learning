@@ -1,0 +1,708 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Power Pages · Power Platform Path</title>
+<meta name="description" content="Build secure, data-driven external websites on Dataverse: design studio, lists and forms, authentication, web roles and table permissions, Liquid, the Web API, code components, ALM with PAC CLI, performance and security.">
+<script>(function(){try{var t=localStorage.getItem('ppp-theme');if(!t){t=matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'}document.documentElement.dataset.theme=t}catch(e){}})();</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github.min.css" id="hl-light">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css" id="hl-dark" disabled>
+<link rel="stylesheet" href="../assets/css/style.css">
+</head>
+<body class="" data-prefix="../" data-page="power-pages">
+<div class="read-progress" id="readProgress"></div>
+<header class="topbar">
+  <button class="icon-btn menu-btn" id="menuBtn" aria-label="Open menu"><span></span><span></span><span></span></button>
+  <a class="brand" href="../index.html"><span class="logo" aria-hidden="true"><i></i><i></i><i></i><i></i></span>Power Platform Path</a>
+  <div class="search">
+    <input id="searchInput" type="search" placeholder="Search topics… ( / )" autocomplete="off" aria-label="Search">
+    <div class="search-results" id="searchResults" role="listbox"></div>
+  </div>
+  <a class="top-link" href="../roadmap.html">Roadmap</a>
+  <a class="top-link" href="../learn/interview.html">Interview</a>
+  <button class="icon-btn" id="themeBtn" aria-label="Toggle dark mode"><span class="sun">☀</span><span class="moon">☾</span></button>
+</header>
+<div class="shell">
+<nav class="sidebar" id="sidebar" aria-label="Course modules">
+<a class="side-link side-top" href="../roadmap.html">Roadmap &amp; progress</a>
+<div class="side-stage"><div class="side-stage-title">Stage 1 · Foundations</div>
+<a class="side-link" data-slug="intro" href="../learn/intro.html"><span class="tick" aria-hidden="true"></span><span class="side-text">What is Power Platform</span></a>
+<a class="side-link" data-slug="environments-admin" href="../learn/environments-admin.html"><span class="tick" aria-hidden="true"></span><span class="side-text">Environments &amp; Admin Center</span></a>
+<a class="side-link" data-slug="dataverse-basics" href="../learn/dataverse-basics.html"><span class="tick" aria-hidden="true"></span><span class="side-text">Dataverse Fundamentals</span></a>
+<a class="side-link" data-slug="canvas-apps" href="../learn/canvas-apps.html"><span class="tick" aria-hidden="true"></span><span class="side-text">Canvas Apps &amp; Power Fx</span></a>
+<a class="side-link" data-slug="model-driven-apps" href="../learn/model-driven-apps.html"><span class="tick" aria-hidden="true"></span><span class="side-text">Model-Driven Apps</span></a>
+<a class="side-link" data-slug="power-automate" href="../learn/power-automate.html"><span class="tick" aria-hidden="true"></span><span class="side-text">Power Automate</span></a>
+<a class="side-link" data-slug="power-bi" href="../learn/power-bi.html"><span class="tick" aria-hidden="true"></span><span class="side-text">Power BI for Makers</span></a>
+</div>
+<div class="side-stage"><div class="side-stage-title">Stage 2 · Building real solutions</div>
+<a class="side-link" data-slug="customization" href="../learn/customization.html"><span class="tick" aria-hidden="true"></span><span class="side-text">Customization Deep Dive</span><span class="deep-dot" title="Deep dive"></span></a>
+<a class="side-link" data-slug="javascript-client-api" href="../learn/javascript-client-api.html"><span class="tick" aria-hidden="true"></span><span class="side-text">JavaScript &amp; Client API</span><span class="deep-dot" title="Deep dive"></span></a>
+<a class="side-link" data-slug="dataverse-deep-dive" href="../learn/dataverse-deep-dive.html"><span class="tick" aria-hidden="true"></span><span class="side-text">Dataverse End to End</span><span class="deep-dot" title="Deep dive"></span></a>
+<a class="side-link" data-slug="dataverse-apis" href="../learn/dataverse-apis.html"><span class="tick" aria-hidden="true"></span><span class="side-text">Dataverse APIs, FetchXML &amp; SDK</span><span class="deep-dot" title="Deep dive"></span></a>
+<a class="side-link" data-slug="sharepoint-integration" href="../learn/sharepoint-integration.html"><span class="tick" aria-hidden="true"></span><span class="side-text">SharePoint End to End</span><span class="deep-dot" title="Deep dive"></span></a>
+<a class="side-link" data-slug="connectors" href="../learn/connectors.html"><span class="tick" aria-hidden="true"></span><span class="side-text">Connectors &amp; Custom Connectors</span></a>
+<a class="side-link active" data-slug="power-pages" href="../learn/power-pages.html"><span class="tick" aria-hidden="true"></span><span class="side-text">Power Pages</span></a>
+<a class="side-link" data-slug="copilot-ai" href="../learn/copilot-ai.html"><span class="tick" aria-hidden="true"></span><span class="side-text">Copilot Studio &amp; AI Builder</span></a>
+</div>
+<div class="side-stage"><div class="side-stage-title">Stage 3 · Pro developer</div>
+<a class="side-link" data-slug="plugins" href="../learn/plugins.html"><span class="tick" aria-hidden="true"></span><span class="side-text">Plugins (C#) Deep Dive</span><span class="deep-dot" title="Deep dive"></span></a>
+<a class="side-link" data-slug="custom-apis" href="../learn/custom-apis.html"><span class="tick" aria-hidden="true"></span><span class="side-text">Custom APIs, Webhooks &amp; Events</span></a>
+<a class="side-link" data-slug="pcf" href="../learn/pcf.html"><span class="tick" aria-hidden="true"></span><span class="side-text">PCF Controls Deep Dive</span><span class="deep-dot" title="Deep dive"></span></a>
+<a class="side-link" data-slug="alm" href="../learn/alm.html"><span class="tick" aria-hidden="true"></span><span class="side-text">Solutions &amp; ALM</span></a>
+<a class="side-link" data-slug="integration-azure" href="../learn/integration-azure.html"><span class="tick" aria-hidden="true"></span><span class="side-text">Integration &amp; Azure</span></a>
+<a class="side-link" data-slug="security-governance" href="../learn/security-governance.html"><span class="tick" aria-hidden="true"></span><span class="side-text">Security &amp; Governance</span></a>
+<a class="side-link" data-slug="performance-best-practices" href="../learn/performance-best-practices.html"><span class="tick" aria-hidden="true"></span><span class="side-text">Performance, Testing &amp; Troubleshooting</span></a>
+</div>
+<div class="side-stage"><div class="side-stage-title">Practice &amp; reference</div>
+<a class="side-link" data-slug="interview" href="../learn/interview.html"><span class="tick" aria-hidden="true"></span><span class="side-text">Interview Question Bank</span></a>
+<a class="side-link" data-slug="projects" href="../learn/projects.html"><span class="tick" aria-hidden="true"></span><span class="side-text">Hands-on Projects</span></a>
+<a class="side-link" data-slug="cheatsheets" href="../learn/cheatsheets.html"><span class="tick" aria-hidden="true"></span><span class="side-text">Cheat Sheets</span></a>
+</div>
+</nav>
+<div class="scrim" id="scrim"></div>
+<main class="content" id="content">
+<article class="article">
+<div class="crumbs"><a href="../roadmap.html">Stage 2 · Building real solutions</a></div>
+<header class="article-head reveal">
+  <div class="pills"><span class="pill lvl-intermediate">Intermediate</span><span class="pill">150 min read</span><span class="pill">~6 h with labs</span></div>
+  <h1>Power Pages</h1>
+  <p class="lead">Build secure, data-driven external websites on Dataverse: design studio, lists and forms, authentication, web roles and table permissions, Liquid, the Web API, code components, ALM with PAC CLI, performance and security.</p>
+  <div class="head-actions"><button class="btn done-btn" data-slug="power-pages"><span class="done-label">Mark as complete</span></button></div>
+</header>
+<div class="prose">
+
+
+<section id="overview">
+<h2>Overview</h2>
+<p><strong>Power Pages</strong> is the Power Platform service for building external-facing (and internal) websites whose data lives in Microsoft Dataverse. It grew out of <em>Power Apps portals</em> (and before that Dynamics 365 portals and Adxstudio); some site settings, Liquid tags and the <code>adx_</code> table prefix still show that history. Customers, partners, citizens or employees sign in, see only the rows they are allowed to see, and submit forms that create Dataverse rows, which internal teams then handle in model-driven apps and flows.</p>
+<p>Our running example is the <strong>Contoso Helpdesk</strong> customer portal: customers register, open support tickets, track their status and read knowledge articles, while agents work the tickets in a model-driven app.</p>
+<p><strong>What you will learn</strong></p>
+<ul>
+  <li>How Power Pages sites are created and structured, and what the enhanced data model is.</li>
+  <li>The five design studio workspaces: Pages, Styling, Data, Set up and Security.</li>
+  <li>Showing Dataverse data with lists, basic forms and multistep forms.</li>
+  <li>The security model in depth: authentication providers, contacts, web roles, table permissions, column permissions and page permissions.</li>
+  <li>Liquid, web templates, page templates, content snippets and site settings.</li>
+  <li>The Power Pages Web API, custom JavaScript and code components (PCF).</li>
+  <li>ALM with PAC CLI, performance, security scanning, Copilot features and licensing at a high level.</li>
+</ul>
+<p><strong>Prerequisites:</strong> Dataverse basics (tables, columns, relationships, views, forms), some HTML and JavaScript, and an environment where you can create a site.</p>
+</section>
+
+<section id="what-is">
+<h2>What Power Pages is</h2>
+<div class="cards">
+  <div class="card"><h4>Website</h4><p>A hosted site at a <code>powerappsportals.com</code> address (or your custom domain), managed by Microsoft.</p></div>
+  <div class="card"><h4>Dataverse</h4><p>Both the site's configuration and its business data are stored in the same Dataverse environment.</p></div>
+  <div class="card"><h4>Identity</h4><p>External users are Dataverse contacts, signed in through identity providers such as Microsoft Entra External ID.</p></div>
+  <div class="card"><h4>Security</h4><p>Web roles and table permissions decide what each user can read or change. Access is denied by default.</p></div>
+</div>
+<p>Typical uses: customer self-service (tickets, orders, warranty claims), partner portals (deal registration), citizen services (permits, applications), event registration, and employee portals for staff who should not get full model-driven app access.</p>
+
+<h3 id="enhanced-data-model">Standard and enhanced data model</h3>
+<p>Site configuration (pages, templates, settings, roles) is stored in Dataverse. There are two storage models:</p>
+<ul>
+  <li><strong>Standard data model</strong> - the original model with many <code>adx_</code> tables (<code>adx_website</code>, <code>adx_webpage</code>, <code>adx_sitesetting</code> and so on), installed as solution packages. Managed with the <em>Portal Management</em> app.</li>
+  <li><strong>Enhanced data model</strong> - site metadata lives in a few system tables: <strong>Site</strong> (<code>powerpagesite</code>), <strong>Site Component</strong> (<code>powerpagecomponent</code>) and <strong>Site Language</strong> (<code>powerpagesitelanguage</code>), with virtual tables (such as <code>mspp_website</code>) exposing the metadata. Managed with the <em>Power Pages Management</em> app.</li>
+</ul>
+<p>All new sites are created with the enhanced data model by default. It provisions faster, receives fixes automatically, and makes the site configuration solution-aware, so a site can travel in a solution together with its tables, flows and model-driven apps, with environment variables for per-environment site settings and support for pipelines. New platform features are built on the enhanced model.</p>
+<div class="callout note"><strong>Note</strong><p>As of late 2026, Microsoft Learn still documents how to create standard model sites (by turning off the enhanced data model option in the admin center) and gives no retirement date for the standard model. A few Dynamics 365 templates still use the standard model, and some standard sites from older templates cannot be migrated yet. For existing standard sites, Microsoft provides migration guidance and the <code>pac pages migrate-datamodel</code> command. Plan to migrate.</p></div>
+<p>Check which model a site uses in the Power Platform admin center (site details show the data model), from the management app name, or with <code>pac pages list -v</code>.</p>
+</section>
+
+<section id="create-site">
+<h2>Creating a site</h2>
+<ol class="steps">
+  <li><strong>Open Power Pages.</strong> Go to the Power Pages maker home page and select the environment. The environment needs Dataverse.</li>
+  <li><strong>Choose how to start.</strong> Describe the site to Copilot and let it generate pages, layout and a theme; start from a <strong>template</strong> (for example a blank layout, scheduling, application processing, or Dynamics 365 templates like customer self-service when those apps are installed); or start from a blank site.</li>
+  <li><strong>Name and address.</strong> Enter a site name and a web address (subdomain of <code>powerappsportals.com</code>). A custom domain and TLS certificate can be added later in the admin center.</li>
+  <li><strong>Wait for provisioning.</strong> The site is created in Dataverse and hosted. With the enhanced data model this takes a few minutes.</li>
+  <li><strong>Edit in the design studio.</strong> The site opens in the design studio. Preview it on desktop or mobile at any time.</li>
+</ol>
+<p>New sites start as <strong>trial</strong> sites (or production sites in a production environment depending on how they were created). Trial sites are meant for evaluation and expire unless converted to production, which requires licensing capacity. Sites can also be set to <strong>private</strong> (only selected internal users can view while building) or <strong>public</strong> when ready to go live.</p>
+<div class="callout tip"><strong>Tip</strong><p>Create a dedicated development environment for your site and keep the production site in a production environment. Moving sites between environments is done with ALM (solutions or PAC CLI), not by building in production.</p></div>
+</section>
+
+<section id="design-studio">
+<h2>The design studio workspaces</h2>
+<div class="table-wrap">
+<table>
+<thead><tr><th>Workspace</th><th>What you do there</th></tr></thead>
+<tbody>
+<tr><td><strong>Pages</strong></td><td>Create pages and navigation, edit content in place, add sections and components: text, images, video, buttons, Power BI, iframes, lists and forms. Edit page code with Visual Studio Code for the Web.</td></tr>
+<tr><td><strong>Styling</strong></td><td>Apply a theme (presets are provided) and customize the colour palette, background, fonts, button styles and section margins. Advanced styling uses CSS files.</td></tr>
+<tr><td><strong>Data</strong></td><td>Create and edit Dataverse tables, columns, model-driven forms and views without leaving Power Pages. Forms and views built here are what lists and forms on pages use.</td></tr>
+<tr><td><strong>Set up</strong></td><td>Site-wide settings: identity providers, registration options, go-live tasks (custom domain, site visibility, production conversion), progressive web app settings, integrations.</td></tr>
+<tr><td><strong>Security</strong></td><td>Monitor, protect and manage: web roles, table permissions, page permissions, site visibility, and security tools such as the deep scan and web application firewall.</td></tr>
+</tbody>
+</table>
+</div>
+<p>For anything the studio does not show (advanced site settings, page templates, content snippets, basic form metadata), use the <strong>Power Pages Management</strong> model-driven app, opened from the studio menu.</p>
+</section>
+
+<section id="data-on-pages">
+<h2>Showing Dataverse data on pages</h2>
+<h3 id="lists">Lists</h3>
+<p>A <strong>list</strong> component renders a Dataverse <em>view</em> on a page as a table with paging, sorting, search and optional filters. Configure it from the Pages workspace: choose the table and one or more views, set the page that opens when a row is selected (for details or edit), and enable actions such as create, edit, delete or run a flow.</p>
+<ul>
+  <li>Lists respect table permissions only when <strong>Enable table permissions</strong> is on. Always keep it on for real sites; Power Pages warns when it is off.</li>
+  <li>Use <em>metadata filters</em> (facets) to let users filter by option set or lookup values.</li>
+  <li>A list can be shown as a map or calendar for suitable data.</li>
+</ul>
+
+<h3 id="basic-forms">Basic forms</h3>
+<p>A <strong>basic form</strong> (formerly entity form) renders one Dataverse model-driven form on a page in <em>Insert</em>, <em>Edit</em> or <em>Read only</em> mode. Settings include the table, the form, the mode, the record source for edit mode (usually the query string parameter <code>id</code>), what happens on success (show a message, redirect to a page), CAPTCHA for anonymous users, and associating the new row to the signed-in user (for example setting the ticket's <code>Customer</code> lookup to the current contact).</p>
+<p><strong>Basic form metadata</strong> rows refine single fields: make a field required, set a default value from the current user, change the control style (for example render an option set as radio buttons or a field as a code component).</p>
+
+<h3 id="multistep-forms">Multistep forms</h3>
+<p>A <strong>multistep form</strong> (formerly web form) is a wizard across several steps, each step pointing to a form (or a condition or redirect). Use it for long applications where users save progress and continue later, with steps that branch based on answers. Each step has its own metadata. Multistep forms are more complex to maintain; use them when a single basic form would be too long.</p>
+<div class="callout tip"><strong>Tip</strong><p>Design the Dataverse form specifically for the site: only the fields an external user should see, in a simple layout. Do not reuse the internal agent form, which might show internal fields by accident.</p></div>
+</section>
+
+<section id="security">
+<h2>The security model in depth</h2>
+<p>Power Pages security has three layers: <strong>who you are</strong> (authentication), <strong>what roles you have</strong> (web roles) and <strong>what data and pages those roles can reach</strong> (table, column and page permissions). Everything is denied by default.</p>
+<div class="mermaid">
+flowchart LR
+  A["Visitor"] -->|signs in via identity provider| B["Contact row in Dataverse"]
+  B --> C["Web roles: Authenticated Users, Premium Customer"]
+  C --> D["Table permissions with access type and privileges"]
+  C --> E["Page permissions"]
+  D --> F["Rows the user can read, create, write, delete"]
+</div>
+
+<h3 id="authentication">Authentication providers</h3>
+<p>Power Pages supports external identity providers over OpenID Connect, OAuth 2.0, SAML 2.0 and WS-Federation, plus local authentication.</p>
+<div class="table-wrap">
+<table>
+<thead><tr><th>Provider</th><th>Protocol</th><th>Notes</th></tr></thead>
+<tbody>
+<tr><td>Microsoft Entra ID</td><td>OpenID Connect, SAML 2.0, WS-Federation</td><td>Employees and partners from your (or other) organizations.</td></tr>
+<tr><td>Microsoft Entra External ID</td><td>OpenID Connect</td><td>Microsoft's recommended customer identity (CIAM) service for new consumer and customer sites; supports self-service sign-up, social accounts and branding.</td></tr>
+<tr><td>Azure AD B2C</td><td>OpenID Connect</td><td>Still supported for existing customers, but no longer available to purchase for new customers since May 1, 2025. Microsoft says it will support Azure AD B2C until at least May 2030.</td></tr>
+<tr><td>Microsoft, LinkedIn, Facebook, Google, Twitter</td><td>OAuth 2.0</td><td>Social sign-in for consumer sites.</td></tr>
+<tr><td>AD FS</td><td>SAML 2.0, WS-Federation</td><td>On-premises federation.</td></tr>
+<tr><td>Local authentication</td><td>-</td><td>User name and password stored in the contact. Available but not recommended.</td></tr>
+</tbody>
+</table>
+</div>
+<p>Configure providers in the <strong>Set up</strong> workspace under identity providers. Registration can be <em>open</em> (anyone can sign up), <em>invitation only</em> (users redeem an invitation code created for a contact), or turned off.</p>
+
+<h3 id="contacts">Contacts as users</h3>
+<p>Every signed-in user is a <strong>contact</strong> row in Dataverse. On first sign-in through an external provider, Power Pages creates (or matches) the contact and stores the external identity link. Two rules cause most sign-in problems:</p>
+<ul>
+  <li>Email addresses must be unique. If two or more contacts, including deactivated ones, share the same email, the user cannot authenticate.</li>
+  <li>Because users are contacts, relationships to contact (and to the contact's parent account) are how you give users "their own" data.</li>
+</ul>
+
+<h3 id="web-roles">Web roles</h3>
+<p>A <strong>web role</strong> is a group of contacts that permissions are granted to. Two special roles exist on every site:</p>
+<ul>
+  <li><strong>Anonymous Users</strong> - applies to visitors who are not signed in.</li>
+  <li><strong>Authenticated Users</strong> - automatically applies to every signed-in user.</li>
+</ul>
+<p>Create additional roles (for example <em>Premium Customer</em>, <em>Partner Admin</em>) and assign contacts to them, manually in the management app, from a flow, or via an invitation that assigns roles on redemption.</p>
+
+<h3 id="table-permissions">Table permissions</h3>
+<p>A <strong>table permission</strong> grants privileges on a Dataverse table to one or more web roles, limited by an <strong>access type</strong> (scope). Without a matching table permission, lists, forms, Liquid queries and the Web API return nothing for that table.</p>
+<div class="table-wrap">
+<table>
+<thead><tr><th>Access type</th><th>Rows covered</th><th>Contoso example</th></tr></thead>
+<tbody>
+<tr><td><strong>Global</strong></td><td>All rows in the table</td><td>Anonymous Users can read published knowledge articles.</td></tr>
+<tr><td><strong>Contact</strong></td><td>Rows related to the signed-in contact through a chosen relationship</td><td>Customers read and create tickets where Customer = me.</td></tr>
+<tr><td><strong>Account</strong></td><td>Rows related to the signed-in contact's parent account</td><td>Customer admins see all tickets of their company.</td></tr>
+<tr><td><strong>Self</strong></td><td>Only the user's own contact row</td><td>Users edit their own profile.</td></tr>
+<tr><td><strong>Parent</strong> (child permission)</td><td>Rows related to rows the parent permission grants</td><td>Users read comments on tickets they can see.</td></tr>
+<tr><td><strong>Custom</strong> (preview)</td><td>Rows matching a FetchXML filter</td><td>Read only active, high-priority tickets. Requires enhanced authorization.</td></tr>
+</tbody>
+</table>
+</div>
+<p>Privileges are <strong>Read</strong>, <strong>Write</strong>, <strong>Create</strong>, <strong>Delete</strong>, <strong>Append</strong> and <strong>Append to</strong>. Append and Append to are needed when users set lookups: to create a ticket linked to themselves, the ticket permission needs Append and the contact side needs Append to. In the design studio, Parent permissions are created as <em>child permissions</em> of an existing permission; the child inherits the parent's roles.</p>
+<div class="callout warn"><strong>Watch out</strong><p>The most common Power Pages data leak is a <strong>Global</strong> Read permission granted to Authenticated Users (or worse, Anonymous Users) on a table with customer data, added "just to make the list work". Always use the narrowest access type and test as a real user in a private browser window. The maker's design-time view shows data that a real user would not see.</p></div>
+
+<h3 id="column-permissions">Column permissions</h3>
+<p>Column permissions limit which columns a web role can read or update on a table that it can otherwise access, through column security profiles and column permission rows. Use them for sensitive fields such as internal notes or credit limits, especially when tables are exposed through the Web API.</p>
+
+<h3 id="page-permissions">Page permissions</h3>
+<p>Page permissions (web page access control rules) control who can see or edit pages:</p>
+<ul>
+  <li><strong>Restrict read</strong> - only the selected web roles can view the page (and, by default, its child pages).</li>
+  <li><strong>Grant change</strong> - selected roles can edit page content with front-side editing.</li>
+</ul>
+<p>In the studio, a page's permissions are set to <em>Anyone can see this page</em> or restricted to selected roles. Remember that page permissions hide the page; they do not protect data. Data is protected only by table permissions.</p>
+</section>
+
+<section id="liquid">
+<h2>Liquid templates</h2>
+<p><strong>Liquid</strong> is the open-source template language (originally from Shopify) that Power Pages uses to render dynamic content on the server. You write Liquid in page copy, web templates and content snippets.</p>
+<pre><code class="language-plaintext" data-lang="Liquid">{% comment %} Output with double braces, logic with brace-percent {% endcomment %}
+{% if user %}
+  &lt;p&gt;Welcome back, {{ user.fullname | escape }}.&lt;/p&gt;
+{% else %}
+  &lt;p&gt;&lt;a href="{{ website.sign_in_url_substitution }}"&gt;Sign in&lt;/a&gt; to see your tickets.&lt;/p&gt;
+{% endif %}
+
+{% assign siteName = website.name %}
+&lt;h1&gt;{{ page.title }} - {{ siteName }}&lt;/h1&gt;
+&lt;p&gt;Today is {{ now | date: 'yyyy-MM-dd' }}&lt;/p&gt;</code></pre>
+
+<h3 id="liquid-objects">Common objects</h3>
+<ul>
+  <li><code>user</code> - the signed-in contact (null when anonymous), with columns such as <code>user.fullname</code>, <code>user.id</code> and roles (<code>user.roles</code>).</li>
+  <li><code>page</code> - the current page (title, url, children, breadcrumbs).</li>
+  <li><code>website</code> - the current site.</li>
+  <li><code>request</code> - the HTTP request, including <code>request.params</code> for query string values.</li>
+  <li><code>settings</code> - site settings by name, for example <code>settings['Search/Enabled']</code>.</li>
+  <li><code>snippets</code> - content snippets by name.</li>
+  <li><code>sitemarkers</code> and <code>weblinks</code> - stable references to pages and navigation link sets.</li>
+  <li><code>entities</code> - load a Dataverse row by ID: <code>{{ entities.contact[request.params.contactid].firstname }}</code>.</li>
+  <li><code>now</code> - the current UTC time.</li>
+</ul>
+
+<h3 id="liquid-tags">Tags and filters</h3>
+<p>Standard tags include <code>if</code>/<code>elsif</code>/<code>else</code>, <code>unless</code>, <code>case</code>, <code>for</code> (with <code>limit</code> and <code>offset</code>), <code>assign</code>, <code>capture</code>, <code>include</code>, <code>extends</code>/<code>block</code>, <code>comment</code> and <code>raw</code>. Power Pages adds Dataverse tags: <code>entitylist</code>, <code>entityview</code>, <code>entityform</code>, <code>webform</code>, <code>editable</code>, <code>chart</code>, <code>powerbi</code>, <code>searchindex</code>, <code>codecomponent</code> and <code>fetchxml</code>.</p>
+<p>Filters transform values: <code>escape</code>, <code>default</code>, <code>date</code>, <code>date_add_days</code>, <code>upcase</code>, <code>downcase</code>, <code>truncate</code>, <code>size</code>, <code>where</code>, <code>group_by</code>, <code>has_role</code> and many more.</p>
+<pre><code class="language-plaintext" data-lang="Liquid">{% if user | has_role: 'Premium Customer' %}
+  &lt;span class="badge"&gt;Premium support&lt;/span&gt;
+{% endif %}
+
+{% for child in page.children limit: 5 %}
+  &lt;a href="{{ child.url }}"&gt;{{ child.title | escape }}&lt;/a&gt;
+{% endfor %}</code></pre>
+
+<h3 id="fetchxml-tag">The fetchxml tag</h3>
+<p>The <code>fetchxml</code> tag runs a FetchXML query against Dataverse and exposes the results. Queries are subject to table permissions for the current user, so a contact-scoped permission automatically limits results to their own rows. Always escape output.</p>
+<pre><code class="language-plaintext" data-lang="Liquid">{% fetchxml myTickets %}
+&lt;fetch top="10"&gt;
+  &lt;entity name="cr123_supportticket"&gt;
+    &lt;attribute name="cr123_supportticketid" /&gt;
+    &lt;attribute name="cr123_title" /&gt;
+    &lt;attribute name="cr123_status" /&gt;
+    &lt;attribute name="createdon" /&gt;
+    &lt;order attribute="createdon" descending="true" /&gt;
+    &lt;filter&gt;
+      &lt;condition attribute="cr123_customer" operator="eq" value="{{ user.id }}" /&gt;
+    &lt;/filter&gt;
+  &lt;/entity&gt;
+&lt;/fetch&gt;
+{% endfetchxml %}
+
+&lt;p&gt;You have {{ myTickets.results.entities.size }} recent tickets.&lt;/p&gt;
+&lt;ul&gt;
+{% for t in myTickets.results.entities %}
+  &lt;li&gt;
+    &lt;a href="/ticket-details/?id={{ t.cr123_supportticketid }}"&gt;{{ t.cr123_title | escape }}&lt;/a&gt;
+    - {{ t.cr123_status.label | escape }} ({{ t.createdon | date: 'dd MMM yyyy' }})
+  &lt;/li&gt;
+{% endfor %}
+&lt;/ul&gt;</code></pre>
+<h3 id="entityview-tag">Other Dataverse tags</h3>
+<pre><code class="language-plaintext" data-lang="Liquid">{% entityview logical_name:'contact', name:"Active Contacts" %}
+  Loaded entity view with {{ entityview.total_records }} total records.
+{% endentityview %}
+
+{% entityform name: 'Create Ticket Form' %}
+
+{% webform name: 'Warranty Claim' %}
+
+{% editable snippets 'Footer/Copyright' type: 'html' %}</code></pre>
+<p><code>entityform</code> and <code>webform</code> render only in web-template-based page templates, and only the first one on a page renders.</p>
+</section>
+
+<section id="templates">
+<h2>Web templates, page templates, snippets and site settings</h2>
+<h3 id="web-templates">Web templates</h3>
+<p>A <strong>web template</strong> is a reusable block of HTML plus Liquid stored in Dataverse. The site header, footer and layouts are web templates. You can include one in another with <code>{% include 'Template Name' %}</code> (passing parameters as <code>a:x, b:y</code>) or build layouts with <code>{% extends 'Layout 1 Column' %}</code> and <code>{% block main %}...{% endblock %}</code>. <code>extends</code> must be the first content, followed only by blocks.</p>
+<pre><code class="language-plaintext" data-lang="Liquid">{% comment %} Web template: Ticket Card (expects a variable named ticket) {% endcomment %}
+&lt;div class="card ticket"&gt;
+  &lt;h3&gt;{{ ticket.cr123_title | escape }}&lt;/h3&gt;
+  &lt;p&gt;Status: {{ ticket.cr123_status.label | default: 'New' | escape }}&lt;/p&gt;
+&lt;/div&gt;
+
+{% comment %} Using it from another template {% endcomment %}
+{% for t in myTickets.results.entities %}
+  {% include 'Ticket Card' ticket: t %}
+{% endfor %}</code></pre>
+
+<h3 id="page-templates">Page templates</h3>
+<p>A <strong>page template</strong> decides how a page renders. A page template of type <em>Web Template</em> points to a web template (the modern approach). Older <em>Rewrite</em> page templates point to built-in ASP.NET pages. Each web page uses one page template, so creating a page template for a custom web template lets makers create pages with that layout.</p>
+
+<h3 id="content-snippets">Content snippets</h3>
+<p><strong>Content snippets</strong> are small named pieces of text or HTML (for example the footer copyright, a banner message or translated labels) that editors change without touching templates. Output them with <code>{{ snippets['Banner/Message'] }}</code>. Snippets are per language, which makes them useful for multilingual sites.</p>
+
+<h3 id="site-settings">Site settings</h3>
+<p><strong>Site settings</strong> are name/value pairs that configure features: authentication options, search, Web API, caching, header and footer output caching and more. Examples:</p>
+<div class="table-wrap">
+<table>
+<thead><tr><th>Setting</th><th>Purpose</th></tr></thead>
+<tbody>
+<tr><td><code>Webapi/&lt;table&gt;/enabled</code></td><td>Enable the Web API for a table</td></tr>
+<tr><td><code>Webapi/&lt;table&gt;/fields</code></td><td>Columns exposed by the Web API</td></tr>
+<tr><td><code>Webapi/error/innererror</code></td><td>Show inner error details (development only)</td></tr>
+<tr><td><code>Header/OutputCache/Enabled</code>, <code>Footer/OutputCache/Enabled</code></td><td>Cache rendered header and footer</td></tr>
+<tr><td><code>Search/Enabled</code></td><td>Turn site search on or off</td></tr>
+</tbody>
+</table>
+</div>
+<p>With the enhanced data model, site settings can be backed by <strong>environment variables</strong> so values differ between Dev, Test and Prod.</p>
+</section>
+
+<section id="web-api">
+<h2>The Power Pages Web API</h2>
+<p>The <strong>Power Pages Web API</strong> lets JavaScript on your pages create, read, update and delete Dataverse rows through the <code>/_api/</code> endpoint (for example <code>https://contoso-help.powerappsportals.com/_api/cr123_supporttickets</code>), using the signed-in user's session. It follows table and column permissions, so it is safe only if those are correct. It supports reads, creates, updates, deletes and associate/disassociate; Dataverse actions and functions are not supported, and configuration tables cannot be accessed. It is meant for the site's own pages, not as an integration API for other systems.</p>
+
+<h3 id="web-api-enable">Enabling it</h3>
+<ol class="steps">
+  <li><strong>Table permissions.</strong> Make sure a web role of the user has the needed table permission (for example Contact scope Read and Create on Support Ticket).</li>
+  <li><strong>Site settings.</strong> Create <code>Webapi/cr123_supportticket/enabled</code> = <code>true</code> and <code>Webapi/cr123_supportticket/fields</code> = <code>cr123_title,cr123_description,cr123_status,cr123_customer</code> (logical names; the <code>*</code> wildcard is deprecated). Alternatively set <code>Webapi/&lt;table&gt;/UseFieldsFromView</code> to use the columns of the "Power Pages Web API Columns" view.</li>
+  <li><strong>Use the entity set name in URLs.</strong> Site settings use the logical name (<code>cr123_supportticket</code>); request URLs use the entity set name (<code>cr123_supporttickets</code>).</li>
+  <li><strong>Include the anti-forgery token.</strong> Every call must include the CSRF token in the <code>__RequestVerificationToken</code> header. The <code>safeAjax</code> wrapper below does it for you.</li>
+</ol>
+
+<h3 id="safeajax">The safeAjax wrapper</h3>
+<p>This wrapper is from Microsoft's documentation. Put it in a web template or the page's JavaScript; it gets the token from <code>shell.getTokenDeferred()</code> and adds it to each request.</p>
+<pre><code class="language-javascript" data-lang="JavaScript">(function (webapi, $) {
+  function safeAjax(ajaxOptions) {
+    var deferredAjax = $.Deferred();
+
+    shell.getTokenDeferred().done(function (token) {
+      // add the anti-forgery token header
+      if (!ajaxOptions.headers) {
+        $.extend(ajaxOptions, {
+          headers: { "__RequestVerificationToken": token }
+        });
+      } else {
+        ajaxOptions.headers["__RequestVerificationToken"] = token;
+      }
+      $.ajax(ajaxOptions)
+        .done(function (data, textStatus, jqXHR) {
+          validateLoginSession(data, textStatus, jqXHR, deferredAjax.resolve);
+        })
+        .fail(deferredAjax.reject);
+    }).fail(function () {
+      deferredAjax.rejectWith(this, arguments); // token request failed
+    });
+
+    return deferredAjax.promise();
+  }
+  webapi.safeAjax = safeAjax;
+})(window.webapi = window.webapi || {}, jQuery);</code></pre>
+
+<h3 id="web-api-examples">CRUD examples</h3>
+<pre><code class="language-javascript" data-lang="JavaScript">// Read my open tickets (table permissions limit rows to the current contact)
+webapi.safeAjax({
+  type: "GET",
+  url: "/_api/cr123_supporttickets?$select=cr123_title,cr123_status&amp;$filter=cr123_status eq 1&amp;$orderby=createdon desc",
+  contentType: "application/json",
+  success: function (res) {
+    res.value.forEach(function (t) {
+      console.log(t.cr123_title);
+    });
+  }
+});
+
+// Create a ticket and link it to the signed-in contact
+webapi.safeAjax({
+  type: "POST",
+  url: "/_api/cr123_supporttickets",
+  contentType: "application/json",
+  data: JSON.stringify({
+    "cr123_title": "Printer not working",
+    "cr123_description": "Error code E42 on the 3rd floor printer",
+    "cr123_Customer@odata.bind": "/contacts(" + currentContactId + ")"
+  }),
+  success: function (res, status, xhr) {
+    console.log("Created: " + xhr.getResponseHeader("entityid"));
+  }
+});
+
+// Update
+webapi.safeAjax({
+  type: "PATCH",
+  url: "/_api/cr123_supporttickets(" + ticketId + ")",
+  contentType: "application/json",
+  data: JSON.stringify({ "cr123_description": "Updated details" }),
+  success: function () { console.log("Updated"); }
+});
+
+// Delete
+webapi.safeAjax({
+  type: "DELETE",
+  url: "/_api/cr123_supporttickets(" + ticketId + ")",
+  contentType: "application/json",
+  success: function () { console.log("Deleted"); }
+});</code></pre>
+<p>You can render <code>currentContactId</code> into the page with Liquid (<code>var currentContactId = "{{ user.id }}";</code>). The lookup binding uses the navigation property name (case-sensitive, often the schema name), just like the Dataverse Web API.</p>
+<div class="callout note"><strong>Note</strong><p>Web API calls by anonymous users count toward anonymous capacity. Calls by authenticated users require appropriate licensing. Changes to the Web API columns view can take up to five minutes to apply.</p></div>
+</section>
+
+<section id="javascript">
+<h2>JavaScript and custom code</h2>
+<p>Each page, basic form and multistep form step has a place for custom JavaScript, and web templates can contain <code>&lt;script&gt;</code> blocks. Power Pages includes jQuery and Bootstrap (Bootstrap 5 on new sites; <code>pac pages bootstrap-migrate</code> helps move older sites from Bootstrap 3).</p>
+<pre><code class="language-javascript" data-lang="JavaScript">// Basic form custom JavaScript: show a field only for a specific category
+$(document).ready(function () {
+  function toggleSerial() {
+    var category = $("#cr123_category").val();   // option set value
+    var show = category === "100000001";          // Hardware
+    $("#cr123_serialnumber").closest("tr").toggle(show);
+  }
+  $("#cr123_category").change(toggleSerial);
+  toggleSerial();
+});
+
+// Add custom validation to the form's validators
+if (typeof Page_Validators !== "undefined") {
+  var v = document.createElement("span");
+  v.style.display = "none";
+  v.id = "serialValidator";
+  v.controltovalidate = "cr123_serialnumber";
+  v.errormessage = "Serial number is required for hardware tickets.";
+  v.evaluationfunction = function () {
+    var isHardware = $("#cr123_category").val() === "100000001";
+    return !isHardware || $("#cr123_serialnumber").val().trim() !== "";
+  };
+  Page_Validators.push(v);
+}</code></pre>
+<p>Remember that client-side code is for user experience only. Anything a user must not be able to do has to be blocked by table permissions, column permissions or server-side logic (Dataverse plug-ins, business rules or flows), because users can change client-side code in the browser.</p>
+<div class="callout tip"><strong>Tip</strong><p>For server-side logic triggered from the site, Power Pages can call <strong>cloud flows</strong> directly (added to the site in the Set up workspace and invoked from JavaScript), which keeps secrets and privileged operations out of the browser.</p></div>
+</section>
+
+<section id="pcf">
+<h2>Code components (PCF) on Power Pages</h2>
+<p>Code components built with the Power Apps component framework can render fields on basic and multistep forms and, through the <code>codecomponent</code> Liquid tag, anywhere on a page.</p>
+<ol class="steps">
+  <li><strong>Build and import the component</strong> into the environment in a solution.</li>
+  <li><strong>Add it to the model-driven form field</strong> (or in the Data workspace form designer: select the field, <em>+ Component</em>, save and publish the form).</li>
+  <li><strong>Enable it on the site form.</strong> In the studio select the field on the form, choose <em>Edit field</em> and turn on <em>Enable custom component</em>. In the management app the equivalent is basic form metadata with control style <em>Code Component</em>.</li>
+</ol>
+<p>Limitations: field components support common types (text, number, currency, date, option set, two options and more), but the device APIs and the <code>Utility</code> API are not supported, components bound to multiple fields are not supported, and code components work only in web browsers. A component can call the Power Pages Web API for data operations.</p>
+<pre><code class="language-plaintext" data-lang="Liquid">{% codecomponent name: cr123_Contoso.StarRating controlValue: '4' maxStars: 5 %}</code></pre>
+</section>
+
+<section id="management-app">
+<h2>The Power Pages Management app</h2>
+<p>The <strong>Power Pages Management</strong> app is a model-driven app for the configuration tables behind a site. You use it for advanced work the studio does not expose:</p>
+<ul>
+  <li>Site settings, content snippets, web templates and page templates.</li>
+  <li>Basic form and multistep form configuration, including metadata and steps.</li>
+  <li>Web roles, table permissions (including Parent scope), column permissions and invitations.</li>
+  <li>Web link sets (navigation), site markers, redirects and web files (CSS, JavaScript, images).</li>
+</ul>
+<p>Standard data model sites use the older <em>Portal Management</em> app instead.</p>
+</section>
+
+<section id="alm">
+<h2>ALM for Power Pages</h2>
+<h3 id="alm-solutions">Solutions (enhanced data model)</h3>
+<p>With the enhanced data model, the site and its components are solution-aware. Add the site to a solution along with its tables, flows and apps, export it as managed, and import it into Test and Prod (manually or with Power Platform pipelines). Use environment variables for site settings that differ per environment.</p>
+
+<h3 id="pac-pages">PAC CLI: pac pages</h3>
+<p>The <code>pac pages</code> command group (renamed from <code>pac powerpages</code>, and before that <code>pac paportal</code>) downloads site configuration as files for source control and uploads them to another environment.</p>
+<pre><code class="language-powershell" data-lang="PowerShell"># Authenticate to the source environment
+pac auth create --environment https://contoso-dev.crm.dynamics.com
+
+# List sites and their data model
+pac pages list -v
+
+# Download an enhanced data model site
+pac pages download --path .\sites --webSiteId 00000000-0000-0000-0000-000000000000 --modelVersion 2
+
+# Upload to the target environment (only changed files by default)
+pac auth create --environment https://contoso-test.crm.dynamics.com
+pac pages upload --path ".\sites\contoso-helpdesk---contoso-helpdesk" --modelVersion 2
+
+# Upload with a deployment profile that overrides environment-specific values
+pac pages upload --path ".\sites\contoso-helpdesk---contoso-helpdesk" --deploymentProfile test --modelVersion 2
+
+# Force all files to upload
+pac pages upload --path ".\sites\contoso-helpdesk---contoso-helpdesk" --forceUploadAll --modelVersion 2</code></pre>
+<p><strong>Deployment profiles</strong> are YAML files in a <code>deployment-profiles</code> folder inside the downloaded site (for example <code>test.deployment.yml</code>) that replace values, such as site settings, during upload. Other commands include <code>clone</code>, <code>bootstrap-migrate</code>, <code>migrate-datamodel</code>, and <code>download-code-site</code>/<code>upload-code-site</code> for single-page application ("code") sites.</p>
+<div class="callout warn"><strong>Watch out</strong><p>Site configuration is only half the solution. Tables, columns, forms and views that the site uses must be deployed in a Dataverse solution first, and content such as knowledge articles or reference data is data, not configuration, so move it with data migration tools.</p></div>
+<p>Microsoft also documents Power Pages deployments with Power Platform Build Tools for Azure DevOps and GitHub Actions, using the same download and upload model.</p>
+</section>
+
+<section id="performance">
+<h2>Performance and caching</h2>
+<ul>
+  <li><strong>Server-side cache.</strong> Power Pages caches Dataverse data and configuration on the web server. Changes made directly in Dataverse can take a short time to appear. Administrators can clear the cache from the site's <code>/_services/about</code> page when signed in with sufficient rights; the design studio "Sync" and preview also refresh configuration.</li>
+  <li><strong>Header and footer output caching.</strong> New sites have <code>Header/OutputCache/Enabled</code> and <code>Footer/OutputCache/Enabled</code> set to true. Use the <code>substitution</code> tag for parts that must stay dynamic (sign-in links, current page highlighting).</li>
+  <li><strong>Content Delivery Network.</strong> Enable the CDN in the admin center to serve static files (CSS, JavaScript, images) from edge locations.</li>
+  <li><strong>Efficient queries.</strong> Use views with only needed columns, page lists, filter FetchXML, and avoid loops of <code>entities</code> lookups in Liquid.</li>
+  <li><strong>Table permissions design.</strong> Deep chains of parent permissions add query cost; keep the permission model as flat as practical.</li>
+  <li><strong>Assets.</strong> Compress images, minimize custom scripts, and test with browser developer tools and the site checker.</li>
+</ul>
+</section>
+
+<section id="security-scanning">
+<h2>Security scanning and protection</h2>
+<p>The <strong>Security</strong> workspace brings together protection tools:</p>
+<ul>
+  <li><strong>Deep scan</strong> - runs a security scan of the site (anonymous pages by default, authenticated pages if you provide credentials), emails you when finished, and shows failed checks with remediation guidance. The report can be downloaded as a PDF.</li>
+  <li><strong>Web application firewall</strong> - available for sites with the Azure Front Door based edge integration, with managed and custom rules.</li>
+  <li><strong>Site visibility</strong> - keep sites private during development.</li>
+  <li><strong>Security agent (preview)</strong> - an AI assistant that helps review the security configuration.</li>
+</ul>
+<p>Also follow the Power Pages security best practices: enable table permissions everywhere, use HTTPS-only custom domains, set content security policy and other HTTP headers through site settings, turn off features you do not use (for example the Web API for tables that do not need it), and review web role assignments regularly.</p>
+</section>
+
+<section id="copilot">
+<h2>Copilot features in Power Pages</h2>
+<p>Power Pages includes several AI features. Availability depends on region, language and tenant settings, and some features are in preview; administrators can control generative AI features for users.</p>
+<ul>
+  <li><strong>Copilot for site creation</strong> - describe the site and Copilot proposes pages, layout, theme and content.</li>
+  <li><strong>AI-generated pages and forms</strong> - in the design studio, describe a page or a form ("a form to request a warranty repair") and Copilot builds the page or a form backed by a Dataverse table.</li>
+  <li><strong>Copilot in the design studio</strong> - help writing text, generating Liquid or JavaScript snippets and explaining code in Visual Studio Code for the Web.</li>
+  <li><strong>Site agent</strong> - a conversational agent built on Copilot Studio that answers visitor questions from site content (public content indexed through Bing, authenticated content through Dataverse), with content moderation settings. Advanced configuration is done in Copilot Studio.</li>
+  <li><strong>Agent from a form</strong> - turn a site form into a conversational agent experience.</li>
+</ul>
+<p>As with any generated content, review what Copilot produces, especially security-related configuration such as table permissions.</p>
+</section>
+
+<section id="licensing">
+<h2>Licensing at a high level</h2>
+<p>Power Pages is licensed by <strong>capacity</strong> per website per month, not per page view (that was the legacy portals model):</p>
+<ul>
+  <li><strong>Authenticated user monthly capacity</strong> - each unique signed-in user of a website in a calendar month counts once.</li>
+  <li><strong>Anonymous user monthly capacity</strong> - each unique anonymous visitor of a website in a month counts once.</li>
+  <li>Capacity is bought as subscriptions or used through pay-as-you-go, and administrators allocate it to environments in the Power Platform admin center, where capacity consumption reports show monthly active users.</li>
+  <li>Internal users who already have certain Power Apps or Dynamics 365 licences may have use rights for sites in the same tenant; check the current licensing guide.</li>
+</ul>
+<p>Prices and exact entitlements change; always check the current Power Platform licensing guide before sizing a project.</p>
+</section>
+
+<section id="lab">
+<h2>Lab: Customer support portal</h2>
+<div class="lab">
+  <div class="lab-head"><span class="badge">Lab</span><h4>Contoso Helpdesk: contacts submit and view their own tickets</h4><span class="time">90 min</span></div>
+  <p><strong>Goal:</strong> Build a Power Pages site where customers sign in, create support tickets and see only their own tickets, with secure table permissions, a list, a basic form, a Liquid summary and a Web API call.</p>
+  <ol class="steps">
+    <li><strong>Create the table.</strong> In a solution in your development environment, create a table <em>Support Ticket</em> (<code>cr123_supportticket</code>) with columns: Title (primary), Description (multiline), Category (choice: Software, Hardware, Access), Status (choice: New, In progress, Resolved; default New), and a lookup <em>Customer</em> to Contact. Create a view "My Tickets - Portal" (Title, Category, Status, Created On) and a main form "Portal - Create Ticket" with Title, Category and Description only.</li>
+    <li><strong>Create the site.</strong> In Power Pages create a site from a blank template in the same environment, named Contoso Helpdesk.</li>
+    <li><strong>Configure sign-in.</strong> In <em>Set up &gt; Identity providers</em>, enable Microsoft Entra ID (or Entra External ID if you have an external tenant) and allow open registration for the lab. Disable local sign-in.</li>
+    <li><strong>Create a web role.</strong> In the Security workspace create the role <em>Helpdesk Customer</em>, or use Authenticated Users for this lab.</li>
+    <li><strong>Create the table permission.</strong> New permission "Tickets - my own": table Support Ticket, access type <strong>Contact</strong>, relationship Support Ticket Customer to Contact, privileges Read, Create, Append and Append to, role Authenticated Users (or Helpdesk Customer).</li>
+    <li><strong>Contact permission for lookups.</strong> Add a permission on Contact with access type <strong>Self</strong>, privileges Read and Append to, for the same role, so the new ticket can be linked to the user.</li>
+    <li><strong>Add a My Tickets page.</strong> Create a page "My Tickets", add a list component for Support Ticket using the "My Tickets - Portal" view, and confirm table permissions are enabled on the list. Restrict the page to authenticated users in page permissions.</li>
+    <li><strong>Add a New Ticket page.</strong> Create a page "New Ticket" with a form component: table Support Ticket, form "Portal - Create Ticket", mode Insert, on success redirect to My Tickets. In the form's advanced settings, associate the current portal user with the Customer lookup (in the management app: basic form <em>Associate current portal user</em> with target lookup Customer).</li>
+    <li><strong>Add a Liquid summary.</strong> On My Tickets, edit the page code and add the <code>fetchxml</code> example from this page to show a count of open tickets above the list.</li>
+    <li><strong>Enable the Web API (optional).</strong> Add site settings <code>Webapi/cr123_supportticket/enabled</code> = true and <code>Webapi/cr123_supportticket/fields</code> = <code>cr123_title,cr123_status</code>, add the safeAjax wrapper to a web template, and log your tickets to the browser console with a GET call.</li>
+    <li><strong>Test as two users.</strong> Sync and browse the site in two private windows with two different accounts. Each creates a ticket. Confirm each user sees only their own ticket in the list, the Liquid count and the Web API response.</li>
+    <li><strong>Break it on purpose.</strong> Temporarily change the access type to Global, reload, and see both users' tickets appear. Change it back. This is the mistake you must never ship.</li>
+    <li><strong>Agent side.</strong> Add the Support Ticket table to a model-driven app so agents can change Status, and verify the customer sees the new status after a refresh.</li>
+  </ol>
+  <p><strong>Check your work:</strong> anonymous visitors cannot open My Tickets, each customer sees only rows where Customer is their contact, new tickets are created with the Customer lookup set automatically, and the Web API returns only permitted rows and columns.</p>
+</div>
+</section>
+
+<section id="best-practices">
+<h2>Best practices</h2>
+<div class="cards">
+  <div class="card"><h4>Do</h4><p>Use the narrowest access type (Self, Contact, Account, Parent) and test as real users in private windows.</p></div>
+  <div class="card"><h4>Do</h4><p>Build site-specific forms and views that contain only fields external users may see.</p></div>
+  <div class="card"><h4>Do</h4><p>Use Entra External ID (or Entra ID for workforce) instead of local accounts for new sites.</p></div>
+  <div class="card"><h4>Do</h4><p>Use the enhanced data model, solutions and PAC CLI with deployment profiles for ALM.</p></div>
+  <div class="card"><h4>Don't</h4><p>Don't grant Global permissions on customer data to Authenticated or Anonymous users.</p></div>
+  <div class="card"><h4>Don't</h4><p>Don't rely on page permissions or JavaScript to protect data.</p></div>
+  <div class="card"><h4>Don't</h4><p>Don't expose all columns through the Web API; list fields explicitly and use column permissions.</p></div>
+  <div class="card"><h4>Don't</h4><p>Don't build directly in production or treat content data as configuration.</p></div>
+</div>
+<h3 id="common-mistakes">Common mistakes</h3>
+<ul>
+  <li>Forgetting Append/Append to privileges, so forms with lookups fail to save.</li>
+  <li>Duplicate contact emails blocking sign-in.</li>
+  <li>Testing only as the maker, who sees data a real user cannot.</li>
+  <li>Using output without the <code>escape</code> filter, opening cross-site scripting risks.</li>
+  <li>Forgetting the anti-forgery token on Web API calls.</li>
+</ul>
+</section>
+
+<section id="interview">
+<h2>Interview questions</h2>
+<details class="qa"><summary><span class="lvl b">Basic</span> What is Power Pages and how does it relate to Power Apps portals?</summary><div><p>Power Pages is the Power Platform service for building secure, data-driven websites on Dataverse. It is the evolution of Power Apps portals (and Dynamics 365 portals), with a new design studio, the enhanced data model and capacity-based licensing.</p></div></details>
+<details class="qa"><summary><span class="lvl b">Basic</span> How are site users represented in Dataverse?</summary><div><p>As contact rows. External identities link to the contact on first sign-in, and contact (and parent account) relationships are used to scope data. Contact emails must be unique for sign-in to work.</p></div></details>
+<details class="qa"><summary><span class="lvl b">Basic</span> What are the design studio workspaces?</summary><div><p>Pages (content and components), Styling (themes and branding), Data (tables, forms, views), Set up (identity providers, go-live and site settings) and Security (roles, permissions and protection tools).</p></div></details>
+<details class="qa"><summary><span class="lvl b">Basic</span> What is the difference between a basic form and a multistep form?</summary><div><p>A basic form renders one Dataverse form in insert, edit or read-only mode. A multistep form is a wizard of several steps (forms, conditions, redirects) where users can save and continue, used for long applications.</p></div></details>
+<details class="qa"><summary><span class="lvl i">Intermediate</span> Explain the table permission access types.</summary><div><p>Global (all rows), Contact (rows related to the signed-in contact), Account (rows related to the contact's parent account), Self (the user's own contact row), Parent (rows related to rows granted by a parent permission), and Custom (preview, rows matching a FetchXML filter, with enhanced authorization).</p></div></details>
+<details class="qa"><summary><span class="lvl i">Intermediate</span> Why do Append and Append to matter?</summary><div><p>Setting a lookup requires Append on the row being created or updated and Append to on the row being referenced. Without them, forms and Web API calls that link a ticket to a contact fail.</p></div></details>
+<details class="qa"><summary><span class="lvl i">Intermediate</span> What identity provider should a new customer-facing site use?</summary><div><p>Microsoft Entra External ID is Microsoft's recommended CIAM option. Azure AD B2C has not been available to new customers since May 1, 2025, though existing customers are supported until at least May 2030. Local authentication is not recommended.</p></div></details>
+<details class="qa"><summary><span class="lvl i">Intermediate</span> What is the enhanced data model?</summary><div><p>The default storage model for site configuration since it replaced the adx_ table model for new sites: system tables powerpagesite, powerpagecomponent and powerpagesitelanguage with virtual tables on top. It is faster to provision, updated automatically and solution-aware.</p></div></details>
+<details class="qa"><summary><span class="lvl i">Intermediate</span> What do web templates, page templates and content snippets do?</summary><div><p>Web templates are reusable HTML and Liquid blocks (layouts, header, components). Page templates decide how a page renders, usually by pointing to a web template. Content snippets are small editable text or HTML values, per language, used in templates.</p></div></details>
+<details class="qa"><summary><span class="lvl a">Advanced</span> How do you enable and call the Power Pages Web API securely?</summary><div><p>Create table permissions for the user's web role, add Webapi/&lt;logical name&gt;/enabled and Webapi/&lt;logical name&gt;/fields site settings listing explicit columns, call /_api/&lt;entity set name&gt; with the anti-forgery token (the safeAjax wrapper), and restrict sensitive columns with column permissions. It does not support Dataverse actions or functions.</p></div></details>
+<details class="qa"><summary><span class="lvl a">Advanced</span> Does the Liquid fetchxml tag bypass table permissions?</summary><div><p>No. Results are filtered by the current user's table permissions, which is why a Contact-scoped permission returns only the user's rows. The maker in the design studio may see more because of design-time privileges, so test as a real user.</p></div></details>
+<details class="qa"><summary><span class="lvl a">Advanced</span> How do you move a site from Dev to Prod?</summary><div><p>Deploy the Dataverse solution with tables, forms and views first. Then either include the enhanced-model site in a solution (with environment variables for settings) or use pac pages download and pac pages upload with --modelVersion 2 and deployment profiles for environment-specific values, ideally in a pipeline. Move content data separately.</p></div></details>
+<details class="qa"><summary><span class="lvl a">Advanced</span> How do you use a PCF control on a Power Pages form?</summary><div><p>Import the component, add it to the field on the model-driven form, then enable "Enable custom component" for the field in the studio (or basic form metadata with control style Code Component). Device and Utility APIs are not supported, and multi-field components are not supported.</p></div></details>
+<details class="qa"><summary><span class="lvl s">Scenario</span> Customers report they can see other companies' orders. What do you check?</summary><div><p>Table permissions on the Order table for Authenticated Users or other roles with Global access, lists with table permissions disabled, Liquid or Web API code reading orders without the right scope, parent permissions that are too broad, and contacts linked to the wrong account. Fix with Contact or Account scope and retest as real users.</p></div></details>
+<details class="qa"><summary><span class="lvl s">Scenario</span> A partner admin must see all tickets of their company, normal users only their own. How?</summary><div><p>Two web roles. Helpdesk Customer gets a Contact-scope permission. Partner Admin gets an Account-scope permission on the same table. Assign roles per contact (for example through invitations), and make sure contacts have the correct parent account.</p></div></details>
+<details class="qa"><summary><span class="lvl s">Scenario</span> Updates made by agents in Dataverse take a while to appear on the site. Why?</summary><div><p>Power Pages caches data and configuration on the server. Changes usually appear after a short delay; administrators can clear the cache from /_services/about. Also check output caching on headers and footers and CDN caching for static files.</p></div></details>
+</section>
+
+<section id="takeaways">
+<h2>Key takeaways</h2>
+<ul>
+  <li>Power Pages builds secure websites on Dataverse; site users are contacts, and everything is denied until web roles and table permissions allow it.</li>
+  <li>Use the narrowest table permission access type and test as real users; Global on customer data is the classic leak.</li>
+  <li>Prefer Microsoft Entra External ID for new customer sites; Azure AD B2C is closed to new customers.</li>
+  <li>Lists, basic forms and multistep forms render Dataverse views and forms; design site-specific ones.</li>
+  <li>Liquid, web templates, snippets and site settings customize rendering; the fetchxml tag respects table permissions.</li>
+  <li>The Web API needs site settings, explicit fields, table permissions and the anti-forgery token.</li>
+  <li>Use the enhanced data model with solutions or pac pages and deployment profiles for ALM.</li>
+</ul>
+</section>
+
+<section id="references">
+<h2>References</h2>
+<ul class="refs">
+  <li><a href="https://learn.microsoft.com/en-us/power-pages/admin/enhanced-data-model" target="_blank" rel="noopener">Enhanced data model</a></li>
+  <li><a href="https://learn.microsoft.com/en-us/power-pages/configure/design-build-overview" target="_blank" rel="noopener">Overview of design and building sites</a></li>
+  <li><a href="https://learn.microsoft.com/en-us/power-pages/security/authentication/" target="_blank" rel="noopener">Overview of authentication in Power Pages</a></li>
+  <li><a href="https://learn.microsoft.com/en-us/power-pages/security/authentication/set-authentication-identity" target="_blank" rel="noopener">Local authentication, registration, and other settings</a></li>
+  <li><a href="https://learn.microsoft.com/en-us/entra/external-id/customers/faq-customers" target="_blank" rel="noopener">Microsoft Entra External ID FAQ (Azure AD B2C status)</a></li>
+  <li><a href="https://learn.microsoft.com/en-us/power-pages/security/table-permissions" target="_blank" rel="noopener">Set table permissions in Power Pages</a></li>
+  <li><a href="https://learn.microsoft.com/en-us/power-pages/security/power-pages-security" target="_blank" rel="noopener">Power Pages security</a></li>
+  <li><a href="https://learn.microsoft.com/en-us/power-pages/security/security-best-practices" target="_blank" rel="noopener">Power Pages security best practices</a></li>
+  <li><a href="https://learn.microsoft.com/en-us/power-pages/getting-started/tutorial-display-data-securely" target="_blank" rel="noopener">Tutorial: Display data securely on your site</a></li>
+  <li><a href="https://learn.microsoft.com/en-us/power-pages/configure/liquid/liquid-objects" target="_blank" rel="noopener">Available Liquid objects</a></li>
+  <li><a href="https://learn.microsoft.com/en-us/power-pages/configure/liquid/template-tags" target="_blank" rel="noopener">Liquid template tags</a></li>
+  <li><a href="https://learn.microsoft.com/en-us/power-pages/configure/liquid/dataverse-liquid-tags" target="_blank" rel="noopener">Dataverse Liquid tags</a></li>
+  <li><a href="https://learn.microsoft.com/en-us/training/modules/power-pages-liquid/dataverse-data" target="_blank" rel="noopener">Training: Access Dataverse data with Liquid</a></li>
+  <li><a href="https://learn.microsoft.com/en-us/power-pages/configure/web-api-overview" target="_blank" rel="noopener">Overview of the Power Pages Web API</a></li>
+  <li><a href="https://learn.microsoft.com/en-us/power-pages/configure/write-update-delete-operations" target="_blank" rel="noopener">Web API write, update and delete operations</a></li>
+  <li><a href="https://learn.microsoft.com/en-us/power-pages/configure/webapi-how-to" target="_blank" rel="noopener">How to: Use the portal Web API</a></li>
+  <li><a href="https://learn.microsoft.com/en-us/power-pages/configure/component-framework" target="_blank" rel="noopener">Use code components in Power Pages</a></li>
+  <li><a href="https://learn.microsoft.com/en-us/power-pages/configure/liquid/component-framework-liquid" target="_blank" rel="noopener">Liquid template tag for code components</a></li>
+  <li><a href="https://learn.microsoft.com/en-us/power-platform/developer/cli/reference/pages" target="_blank" rel="noopener">pac pages command group</a></li>
+  <li><a href="https://learn.microsoft.com/en-us/power-pages/configure/power-platform-cli" target="_blank" rel="noopener">Power Platform CLI support for Power Pages</a></li>
+  <li><a href="https://learn.microsoft.com/en-us/power-platform/alm/power-pages/build-tools" target="_blank" rel="noopener">Automate Power Pages deployments with Build Tools</a></li>
+  <li><a href="https://learn.microsoft.com/en-us/power-platform/alm/power-pages/environment-specific-values" target="_blank" rel="noopener">Manage environment-specific values in Power Pages ALM</a></li>
+  <li><a href="https://learn.microsoft.com/en-us/power-pages/configure/enable-header-footer-output-caching" target="_blank" rel="noopener">Enable header and footer output caching</a></li>
+  <li><a href="https://learn.microsoft.com/en-us/power-pages/configure/configure-cdn" target="_blank" rel="noopener">Configure a site with Content Delivery Network</a></li>
+  <li><a href="https://learn.microsoft.com/en-us/power-pages/security/security-scan" target="_blank" rel="noopener">Run security scan</a></li>
+  <li><a href="https://learn.microsoft.com/en-us/power-pages/security/security-agent" target="_blank" rel="noopener">Security agent (preview)</a></li>
+  <li><a href="https://learn.microsoft.com/en-us/power-pages/faqs-generate-site" target="_blank" rel="noopener">FAQ for Copilot for site creation</a></li>
+  <li><a href="https://learn.microsoft.com/en-us/power-pages/getting-started/add-form-copilot" target="_blank" rel="noopener">Add an AI-generated form using Copilot</a></li>
+  <li><a href="https://learn.microsoft.com/en-us/power-pages/faq-site-agent" target="_blank" rel="noopener">FAQ for site agent</a></li>
+  <li><a href="https://learn.microsoft.com/en-us/power-pages/admin/copilot-governance" target="_blank" rel="noopener">Control use of generative AI features (preview)</a></li>
+  <li><a href="https://learn.microsoft.com/en-us/power-pages/admin/website-consumption-reports" target="_blank" rel="noopener">Website capacity consumption reports</a></li>
+</ul>
+</section>
+
+</div>
+<div class="finish reveal"><p>Finished this module?</p><button class="btn primary done-btn" data-slug="power-pages"><span class="done-label">Mark as complete</span></button></div>
+<div class="pager"><a class="pager-prev" href="connectors.html"><small>Previous</small><span>Connectors &amp; Custom Connectors</span></a><a class="pager-next" href="copilot-ai.html"><small>Next</small><span>Copilot Studio &amp; AI Builder</span></a></div>
+</article>
+<aside class="toc" aria-label="On this page"><div class="toc-inner"><div class="toc-title">On this page</div><a class="toc-h2" href="#overview">Overview</a><a class="toc-h2" href="#what-is">What Power Pages is</a><a class="toc-h3" href="#enhanced-data-model">Standard and enhanced data model</a><a class="toc-h2" href="#create-site">Creating a site</a><a class="toc-h2" href="#design-studio">The design studio workspaces</a><a class="toc-h2" href="#data-on-pages">Showing Dataverse data on pages</a><a class="toc-h3" href="#lists">Lists</a><a class="toc-h3" href="#basic-forms">Basic forms</a><a class="toc-h3" href="#multistep-forms">Multistep forms</a><a class="toc-h2" href="#security">The security model in depth</a><a class="toc-h3" href="#authentication">Authentication providers</a><a class="toc-h3" href="#contacts">Contacts as users</a><a class="toc-h3" href="#web-roles">Web roles</a><a class="toc-h3" href="#table-permissions">Table permissions</a><a class="toc-h3" href="#column-permissions">Column permissions</a><a class="toc-h3" href="#page-permissions">Page permissions</a><a class="toc-h2" href="#liquid">Liquid templates</a><a class="toc-h3" href="#liquid-objects">Common objects</a><a class="toc-h3" href="#liquid-tags">Tags and filters</a><a class="toc-h3" href="#fetchxml-tag">The fetchxml tag</a><a class="toc-h3" href="#entityview-tag">Other Dataverse tags</a><a class="toc-h2" href="#templates">Web templates, page templates, snippets and site settings</a><a class="toc-h3" href="#web-templates">Web templates</a><a class="toc-h3" href="#page-templates">Page templates</a><a class="toc-h3" href="#content-snippets">Content snippets</a><a class="toc-h3" href="#site-settings">Site settings</a><a class="toc-h2" href="#web-api">The Power Pages Web API</a><a class="toc-h3" href="#web-api-enable">Enabling it</a><a class="toc-h3" href="#safeajax">The safeAjax wrapper</a><a class="toc-h3" href="#web-api-examples">CRUD examples</a><a class="toc-h2" href="#javascript">JavaScript and custom code</a><a class="toc-h2" href="#pcf">Code components (PCF) on Power Pages</a><a class="toc-h2" href="#management-app">The Power Pages Management app</a><a class="toc-h2" href="#alm">ALM for Power Pages</a><a class="toc-h3" href="#alm-solutions">Solutions (enhanced data model)</a><a class="toc-h3" href="#pac-pages">PAC CLI: pac pages</a><a class="toc-h2" href="#performance">Performance and caching</a><a class="toc-h2" href="#security-scanning">Security scanning and protection</a><a class="toc-h2" href="#copilot">Copilot features in Power Pages</a><a class="toc-h2" href="#licensing">Licensing at a high level</a><a class="toc-h2" href="#lab">Lab: Customer support portal</a><a class="toc-h2" href="#best-practices">Best practices</a><a class="toc-h3" href="#common-mistakes">Common mistakes</a><a class="toc-h2" href="#interview">Interview questions</a><a class="toc-h2" href="#takeaways">Key takeaways</a><a class="toc-h2" href="#references">References</a></div></aside>
+</main>
+</div>
+<script src="../assets/js/search-index.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/powershell.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/csharp.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/typescript.min.js"></script>
+<script src="../assets/js/app.js"></script>
+</body>
+</html>

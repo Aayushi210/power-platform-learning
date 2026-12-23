@@ -1,0 +1,61 @@
+{
+  "stages": [
+    {
+      "id": "foundations",
+      "title": "Stage 1 · Foundations",
+      "level": "Beginner",
+      "blurb": "Learn what Power Platform is, how environments work, and build your first canvas app, model-driven app, flow and report.",
+      "modules": [
+        {"slug": "intro", "title": "What is Power Platform", "hours": 2},
+        {"slug": "environments-admin", "title": "Environments & Admin Center", "hours": 3},
+        {"slug": "dataverse-basics", "title": "Dataverse Fundamentals", "hours": 4},
+        {"slug": "canvas-apps", "title": "Canvas Apps & Power Fx", "hours": 10},
+        {"slug": "model-driven-apps", "title": "Model-Driven Apps", "hours": 6},
+        {"slug": "power-automate", "title": "Power Automate", "hours": 10},
+        {"slug": "power-bi", "title": "Power BI for Makers", "hours": 5}
+      ]
+    },
+    {
+      "id": "building",
+      "title": "Stage 2 · Building real solutions",
+      "level": "Intermediate",
+      "blurb": "Go deep on customization, client scripting, the Dataverse security model and APIs, SharePoint, connectors, Power Pages and Copilot Studio.",
+      "modules": [
+        {"slug": "customization", "title": "Customization Deep Dive", "hours": 10, "deep": true},
+        {"slug": "javascript-client-api", "title": "JavaScript & Client API", "hours": 8, "deep": true},
+        {"slug": "dataverse-deep-dive", "title": "Dataverse End to End", "hours": 12, "deep": true},
+        {"slug": "dataverse-apis", "title": "Dataverse APIs, FetchXML & SDK", "hours": 8, "deep": true},
+        {"slug": "sharepoint-integration", "title": "SharePoint End to End", "hours": 10, "deep": true},
+        {"slug": "connectors", "title": "Connectors & Custom Connectors", "hours": 5},
+        {"slug": "power-pages", "title": "Power Pages", "hours": 6},
+        {"slug": "copilot-ai", "title": "Copilot Studio & AI Builder", "hours": 6}
+      ]
+    },
+    {
+      "id": "pro",
+      "title": "Stage 3 · Pro developer",
+      "level": "Advanced",
+      "blurb": "Write plugins and Custom APIs, build PCF controls, ship with ALM pipelines, integrate with Azure, and govern the platform.",
+      "modules": [
+        {"slug": "plugins", "title": "Plugins (C#) Deep Dive", "hours": 14, "deep": true},
+        {"slug": "custom-apis", "title": "Custom APIs, Webhooks & Events", "hours": 6},
+        {"slug": "pcf", "title": "PCF Controls Deep Dive", "hours": 14, "deep": true},
+        {"slug": "alm", "title": "Solutions & ALM", "hours": 8},
+        {"slug": "integration-azure", "title": "Integration & Azure", "hours": 6},
+        {"slug": "security-governance", "title": "Security & Governance", "hours": 5},
+        {"slug": "performance-best-practices", "title": "Performance, Testing & Troubleshooting", "hours": 5}
+      ]
+    },
+    {
+      "id": "practice",
+      "title": "Practice & reference",
+      "level": "All levels",
+      "blurb": "Interview questions, capstone projects and cheat sheets to lock it all in.",
+      "modules": [
+        {"slug": "interview", "title": "Interview Question Bank", "hours": 6},
+        {"slug": "projects", "title": "Hands-on Projects", "hours": 20},
+        {"slug": "cheatsheets", "title": "Cheat Sheets", "hours": 2}
+      ]
+    }
+  ]
+}

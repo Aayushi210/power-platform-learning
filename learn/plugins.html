@@ -1,0 +1,1792 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Plugins (C#) Deep Dive · Power Platform Path</title>
+<meta name="description" content="Everything you need to write, register, debug, test and tune Dataverse plug-ins in C#: the event pipeline, the execution context, images, transactions, the sandbox, packages and real-world patterns with full code.">
+<script>(function(){try{var t=localStorage.getItem('ppp-theme');if(!t){t=matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'}document.documentElement.dataset.theme=t}catch(e){}})();</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github.min.css" id="hl-light">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css" id="hl-dark" disabled>
+<link rel="stylesheet" href="../assets/css/style.css">
+</head>
+<body class="" data-prefix="../" data-page="plugins">
+<div class="read-progress" id="readProgress"></div>
+<header class="topbar">
+  <button class="icon-btn menu-btn" id="menuBtn" aria-label="Open menu"><span></span><span></span><span></span></button>
+  <a class="brand" href="../index.html"><span class="logo" aria-hidden="true"><i></i><i></i><i></i><i></i></span>Power Platform Path</a>
+  <div class="search">
+    <input id="searchInput" type="search" placeholder="Search topics… ( / )" autocomplete="off" aria-label="Search">
+    <div class="search-results" id="searchResults" role="listbox"></div>
+  </div>
+  <a class="top-link" href="../roadmap.html">Roadmap</a>
+  <a class="top-link" href="../learn/interview.html">Interview</a>
+  <button class="icon-btn" id="themeBtn" aria-label="Toggle dark mode"><span class="sun">☀</span><span class="moon">☾</span></button>
+</header>
+<div class="shell">
+<nav class="sidebar" id="sidebar" aria-label="Course modules">
+<a class="side-link side-top" href="../roadmap.html">Roadmap &amp; progress</a>
+<div class="side-stage"><div class="side-stage-title">Stage 1 · Foundations</div>
+<a class="side-link" data-slug="intro" href="../learn/intro.html"><span class="tick" aria-hidden="true"></span><span class="side-text">What is Power Platform</span></a>
+<a class="side-link" data-slug="environments-admin" href="../learn/environments-admin.html"><span class="tick" aria-hidden="true"></span><span class="side-text">Environments &amp; Admin Center</span></a>
+<a class="side-link" data-slug="dataverse-basics" href="../learn/dataverse-basics.html"><span class="tick" aria-hidden="true"></span><span class="side-text">Dataverse Fundamentals</span></a>
+<a class="side-link" data-slug="canvas-apps" href="../learn/canvas-apps.html"><span class="tick" aria-hidden="true"></span><span class="side-text">Canvas Apps &amp; Power Fx</span></a>
+<a class="side-link" data-slug="model-driven-apps" href="../learn/model-driven-apps.html"><span class="tick" aria-hidden="true"></span><span class="side-text">Model-Driven Apps</span></a>
+<a class="side-link" data-slug="power-automate" href="../learn/power-automate.html"><span class="tick" aria-hidden="true"></span><span class="side-text">Power Automate</span></a>
+<a class="side-link" data-slug="power-bi" href="../learn/power-bi.html"><span class="tick" aria-hidden="true"></span><span class="side-text">Power BI for Makers</span></a>
+</div>
+<div class="side-stage"><div class="side-stage-title">Stage 2 · Building real solutions</div>
+<a class="side-link" data-slug="customization" href="../learn/customization.html"><span class="tick" aria-hidden="true"></span><span class="side-text">Customization Deep Dive</span><span class="deep-dot" title="Deep dive"></span></a>
+<a class="side-link" data-slug="javascript-client-api" href="../learn/javascript-client-api.html"><span class="tick" aria-hidden="true"></span><span class="side-text">JavaScript &amp; Client API</span><span class="deep-dot" title="Deep dive"></span></a>
+<a class="side-link" data-slug="dataverse-deep-dive" href="../learn/dataverse-deep-dive.html"><span class="tick" aria-hidden="true"></span><span class="side-text">Dataverse End to End</span><span class="deep-dot" title="Deep dive"></span></a>
+<a class="side-link" data-slug="dataverse-apis" href="../learn/dataverse-apis.html"><span class="tick" aria-hidden="true"></span><span class="side-text">Dataverse APIs, FetchXML &amp; SDK</span><span class="deep-dot" title="Deep dive"></span></a>
+<a class="side-link" data-slug="sharepoint-integration" href="../learn/sharepoint-integration.html"><span class="tick" aria-hidden="true"></span><span class="side-text">SharePoint End to End</span><span class="deep-dot" title="Deep dive"></span></a>
+<a class="side-link" data-slug="connectors" href="../learn/connectors.html"><span class="tick" aria-hidden="true"></span><span class="side-text">Connectors &amp; Custom Connectors</span></a>
+<a class="side-link" data-slug="power-pages" href="../learn/power-pages.html"><span class="tick" aria-hidden="true"></span><span class="side-text">Power Pages</span></a>
+<a class="side-link" data-slug="copilot-ai" href="../learn/copilot-ai.html"><span class="tick" aria-hidden="true"></span><span class="side-text">Copilot Studio &amp; AI Builder</span></a>
+</div>
+<div class="side-stage"><div class="side-stage-title">Stage 3 · Pro developer</div>
+<a class="side-link active" data-slug="plugins" href="../learn/plugins.html"><span class="tick" aria-hidden="true"></span><span class="side-text">Plugins (C#) Deep Dive</span><span class="deep-dot" title="Deep dive"></span></a>
+<a class="side-link" data-slug="custom-apis" href="../learn/custom-apis.html"><span class="tick" aria-hidden="true"></span><span class="side-text">Custom APIs, Webhooks &amp; Events</span></a>
+<a class="side-link" data-slug="pcf" href="../learn/pcf.html"><span class="tick" aria-hidden="true"></span><span class="side-text">PCF Controls Deep Dive</span><span class="deep-dot" title="Deep dive"></span></a>
+<a class="side-link" data-slug="alm" href="../learn/alm.html"><span class="tick" aria-hidden="true"></span><span class="side-text">Solutions &amp; ALM</span></a>
+<a class="side-link" data-slug="integration-azure" href="../learn/integration-azure.html"><span class="tick" aria-hidden="true"></span><span class="side-text">Integration &amp; Azure</span></a>
+<a class="side-link" data-slug="security-governance" href="../learn/security-governance.html"><span class="tick" aria-hidden="true"></span><span class="side-text">Security &amp; Governance</span></a>
+<a class="side-link" data-slug="performance-best-practices" href="../learn/performance-best-practices.html"><span class="tick" aria-hidden="true"></span><span class="side-text">Performance, Testing &amp; Troubleshooting</span></a>
+</div>
+<div class="side-stage"><div class="side-stage-title">Practice &amp; reference</div>
+<a class="side-link" data-slug="interview" href="../learn/interview.html"><span class="tick" aria-hidden="true"></span><span class="side-text">Interview Question Bank</span></a>
+<a class="side-link" data-slug="projects" href="../learn/projects.html"><span class="tick" aria-hidden="true"></span><span class="side-text">Hands-on Projects</span></a>
+<a class="side-link" data-slug="cheatsheets" href="../learn/cheatsheets.html"><span class="tick" aria-hidden="true"></span><span class="side-text">Cheat Sheets</span></a>
+</div>
+</nav>
+<div class="scrim" id="scrim"></div>
+<main class="content" id="content">
+<article class="article">
+<div class="crumbs"><a href="../roadmap.html">Stage 3 · Pro developer</a></div>
+<header class="article-head reveal">
+  <div class="pills"><span class="pill lvl-advanced">Advanced</span><span class="pill deep">Deep dive</span><span class="pill">180 min read</span><span class="pill">~14 h with labs</span></div>
+  <h1>Plugins (C#) Deep Dive</h1>
+  <p class="lead">Everything you need to write, register, debug, test and tune Dataverse plug-ins in C#: the event pipeline, the execution context, images, transactions, the sandbox, packages and real-world patterns with full code.</p>
+  <div class="head-actions"><button class="btn done-btn" data-slug="plugins"><span class="done-label">Mark as complete</span></button></div>
+</header>
+<div class="prose">
+
+
+<section id="overview">
+<h2>Overview</h2>
+<p>A <strong>plug-in</strong> is a piece of compiled C# code that Microsoft Dataverse runs on the server when something happens to your data: a row is created, a column is updated, two rows are associated, a custom message is called. Plug-ins are the most powerful server-side extension point in Power Platform. They run inside the same pipeline that Dataverse itself uses to process a request, which means they can validate data before it is saved, change values on the way in, react after the save inside the same database transaction, or queue work to run in the background.</p>
+<p>Because they run on the server, plug-ins fire no matter where the change came from (a form, a canvas app, a flow, the Web API, an import or another plug-in), which is why teams choose them for rules that must never be bypassed.</p>
+<p>Throughout this page we will build a <strong>Project Tracker</strong> solution for the fictional company Contoso. It has three custom tables with the publisher prefix <code>pp_</code>:</p>
+<ul>
+  <li><code>pp_project</code> (Project) with columns <code>pp_name</code>, <code>pp_projectcode</code>, <code>pp_startdate</code>, <code>pp_enddate</code>, <code>pp_totalhours</code> (decimal), <code>pp_status</code> (choice), <code>pp_membercount</code> (whole number).</li>
+  <li><code>pp_task</code> (Project Task) with <code>pp_name</code>, <code>pp_projectid</code> (lookup to Project), <code>pp_hours</code> (decimal), <code>pp_duedate</code>.</li>
+  <li>A many-to-many relationship <code>pp_project_systemuser</code> between Project and User for team members.</li>
+</ul>
+<p><strong>What you will learn</strong></p>
+<ul>
+  <li>When a plug-in is the right tool, and when Power Automate, business rules, JavaScript, Power Fx functions or a Custom API is better.</li>
+  <li>How the Dataverse event framework and execution pipeline work, stage by stage, including the database transaction.</li>
+  <li>The anatomy of a plug-in: <code>IPlugin</code>, the service provider, the execution context and its versions, and the <code>PluginBase</code> pattern.</li>
+  <li>Every important context property: <code>InputParameters</code>, <code>OutputParameters</code>, <code>Depth</code>, <code>SharedVariables</code>, <code>UserId</code> and <code>InitiatingUserId</code>, and more.</li>
+  <li>Pre and post entity images, filtering attributes, secure and unsecure configuration, impersonation and error handling.</li>
+  <li>The sandbox: time limits, network rules, statelessness and thread safety.</li>
+  <li>Registration, plug-in packages, solutions, debugging and unit testing.</li>
+  <li>Seven complete, production-style scenarios with full code.</li>
+</ul>
+<p><strong>Prerequisites</strong></p>
+<ul>
+  <li>Comfortable with C# (classes, interfaces, exceptions, LINQ basics).</li>
+  <li>You understand Dataverse tables, columns, relationships and solutions (see the Dataverse and Solutions modules).</li>
+  <li>A developer or trial environment where you have the System Administrator or System Customizer role.</li>
+</ul>
+<div class="callout note"><strong>Note</strong><p>Microsoft now calls entities <em>tables</em>, attributes <em>columns</em> and records <em>rows</em>. The SDK still uses the old names in code, so you will see <code>Entity</code>, <code>EntityReference</code>, <code>Attributes</code> and <code>PrimaryEntityName</code> everywhere. This page uses the new names in prose and the SDK names in code.</p></div>
+</section>
+
+<section id="when-to-use">
+<h2>When to use a plug-in (and when not to)</h2>
+<p>A senior engineer's first question is never "how do I write this plug-in?" but "should this be a plug-in at all?" Code has a cost: it has to be built, tested, deployed, monitored and maintained by someone who knows C#. Power Platform gives you several ways to add logic, and each one is best at something.</p>
+
+<h3 id="options-compared">The options compared</h3>
+<div class="table-wrap">
+<table>
+<thead><tr><th>Option</th><th>Runs where</th><th>Sync (blocks save)?</th><th>In the DB transaction?</th><th>Skill</th><th>Best for</th></tr></thead>
+<tbody>
+<tr><td>Business rules</td><td>Form (client) and, with table scope, server</td><td>Yes</td><td>Server-scope rules run as part of the save</td><td>No code</td><td>Simple show/hide, required, default values, simple validation</td></tr>
+<tr><td>Calculated, rollup and formula (Power Fx) columns</td><td>Server</td><td>Calculated on read or on schedule</td><td>No logic runs on save</td><td>Low code</td><td>Derived values that do not need to be stored by your own code</td></tr>
+<tr><td>JavaScript (form scripts)</td><td>Browser, model-driven forms only</td><td>Yes, but only on the form</td><td>No</td><td>JavaScript or TypeScript</td><td>Rich form behaviour, UX, calling APIs from the form</td></tr>
+<tr><td>Power Automate cloud flows</td><td>Power Automate service</td><td>No (always after the save)</td><td>No</td><td>Low code</td><td>Integrations with connectors, approvals, notifications, long-running processes</td></tr>
+<tr><td>Classic workflows (real-time)</td><td>Dataverse server</td><td>Yes when real-time</td><td>Yes when real-time</td><td>No code</td><td>Legacy logic. Prefer flows or plug-ins for new work</td></tr>
+<tr><td>Dataverse low-code plug-ins and functions (Power Fx, preview)</td><td>Dataverse server</td><td>Automated plug-ins run on table events</td><td>Yes for synchronous automated plug-ins</td><td>Power Fx</td><td>Makers who need server logic without C#</td></tr>
+<tr><td>C# plug-ins</td><td>Dataverse server, sandbox</td><td>Yes or no, your choice</td><td>Yes, for synchronous steps</td><td>C#</td><td>Must-never-be-bypassed rules, complex validation, transactional updates, high performance</td></tr>
+<tr><td>Custom APIs (with a plug-in)</td><td>Dataverse server</td><td>Yes</td><td>Part of the request pipeline</td><td>C#</td><td>Your own reusable message callable from anywhere (see the Custom APIs page)</td></tr>
+</tbody>
+</table>
+</div>
+
+<h3 id="decision-rules">Practical decision rules</h3>
+<ul>
+  <li><strong>Must the rule hold no matter how data arrives?</strong> Use server-side logic: a plug-in, a table-scoped business rule or a low-code plug-in. JavaScript only protects the form.</li>
+  <li><strong>Must the change be atomic with the save?</strong> If "update the parent" must succeed or fail together with "save the child", you need a synchronous plug-in in PreOperation or PostOperation. Power Automate runs afterwards, outside the transaction, and can fail independently.</li>
+  <li><strong>Does the user need an immediate, friendly error?</strong> A synchronous plug-in that throws <code>InvalidPluginExecutionException</code> shows the message in a dialog and cancels the save.</li>
+  <li><strong>Is it an integration with a SaaS system that has a connector?</strong> Power Automate is usually faster to build, easier to change and gives you run history for free.</li>
+  <li><strong>Is it long-running (seconds to minutes)?</strong> Never in a synchronous plug-in. Use an asynchronous plug-in, a flow, Azure Service Bus or an Azure Function.</li>
+  <li><strong>Will thousands of rows change at once (imports, bulk updates)?</strong> Plug-ins scale far better than flows, which are subject to Power Automate request limits and run one flow per row.</li>
+</ul>
+<div class="callout tip"><strong>Tip</strong><p>A common, healthy architecture: business rules and form scripts for UX, plug-ins for invariants and transactional logic, Power Automate for notifications and integrations, and Custom APIs for reusable server operations that apps and flows call.</p></div>
+</section>
+
+<section id="event-framework">
+<h2>The event framework and execution pipeline</h2>
+<p>Everything that happens in Dataverse is a <strong>message</strong> (also called a request or operation). When a form saves a new project, the client sends a <code>Create</code> message for the <code>pp_project</code> table. When you change the status, that is an <code>Update</code>. When you add a team member through the N:N relationship, that is an <code>Associate</code>. The Dataverse <strong>event framework</strong> lets you register code to run when a specific message is processed for a specific table.</p>
+
+<h3 id="messages">Messages and tables</h3>
+<p>A plug-in <strong>step</strong> (formally an <code>SdkMessageProcessingStep</code>) is the registration that says: "run this class, for this message, on this table, in this stage, in this mode". Common messages are:</p>
+<ul>
+  <li><code>Create</code>, <code>Retrieve</code>, <code>RetrieveMultiple</code>, <code>Update</code>, <code>Delete</code></li>
+  <li><code>Associate</code> and <code>Disassociate</code> (many-to-many and other relationship changes)</li>
+  <li><code>Assign</code>, <code>SetState</code>, <code>Merge</code>, <code>GrantAccess</code>, <code>RevokeAccess</code> and many specialised messages</li>
+  <li>Your own messages: Custom APIs and custom process actions</li>
+</ul>
+<p>The <strong>primary table</strong> (<code>PrimaryEntityName</code>) is the table the message is about, for example <code>pp_project</code>. Some old messages also had a <strong>secondary table</strong>. Microsoft documents the Secondary Entity field as kept for backward compatibility with deprecated messages and typically not used any more. For <code>Associate</code> and <code>Disassociate</code> you normally register with no primary table at all and filter on the relationship name in code (scenario F shows this).</p>
+<div class="callout warn"><strong>Watch out</strong><p>The <code>Execute</code> message exists, but Microsoft says not to register extensions on it because every operation calls it. Also note that Dataverse does not raise pipeline events for operations on table definitions (metadata).</p></div>
+
+<h3 id="stages">The four stages</h3>
+<p>Each message passes through a pipeline of stages. You can register steps in three of them; the fourth is the platform's own work.</p>
+<div class="mermaid">
+flowchart LR
+  A["Request arrives"] --> B["10 PreValidation"]
+  B --> C["Begin DB transaction"]
+  C --> D["20 PreOperation"]
+  D --> E["30 MainOperation (platform)"]
+  E --> F["40 PostOperation (sync)"]
+  F --> G["Commit transaction"]
+  G --> H["Async PostOperation steps queued to the async service"]
+</div>
+<div class="table-wrap">
+<table>
+<thead><tr><th>Stage</th><th>Number</th><th>In transaction?</th><th>Typical use</th></tr></thead>
+<tbody>
+<tr><td>PreValidation</td><td>10</td><td>Not for the initial operation (runs before the transaction starts). If the operation was triggered from inside another plug-in, it is already inside the caller's transaction.</td><td>Cheap validation and cancel early; runs <em>before</em> security checks</td></tr>
+<tr><td>PreOperation</td><td>20</td><td>Yes</td><td>Change values in <code>Target</code> before they are written (defaults, auto-numbers, normalisation)</td></tr>
+<tr><td>MainOperation</td><td>30</td><td>Yes</td><td>Internal platform operation. You can only use it for Custom API main logic and custom virtual table data providers</td></tr>
+<tr><td>PostOperation</td><td>40</td><td>Yes for synchronous steps; asynchronous steps run later, outside it</td><td>Create or update <em>other</em> rows, read the new row's ID from <code>OutputParameters</code>, modify the response</td></tr>
+</tbody>
+</table>
+</div>
+<ul>
+  <li><strong>PreValidation runs before security checks</strong>, and before the transaction for the initial operation. Microsoft recommends detecting cancel conditions here; cancelling in PreOperation forces a rollback with a significant performance cost. Never assume the user is allowed to do what they asked.</li>
+  <li><strong>PreOperation is where you change the incoming data.</strong> Columns you set on <code>Target</code> are saved by the main operation, with no extra Update call and no extra pipeline event.</li>
+  <li><strong>PostOperation should not update the same row.</strong> That raises a new Update event, runs every Update plug-in again and can loop. <code>OutputParameters</code> (such as the new row's <code>"id"</code>) exist only here.</li>
+</ul>
+
+<h3 id="transaction">The database transaction</h3>
+<p>For a synchronous step in PreOperation or PostOperation, your plug-in runs inside the same SQL transaction as the platform's write. Any data your code writes through <code>IOrganizationService</code> is part of that transaction too. If any synchronous step throws an exception, the whole transaction rolls back: the platform's save, your writes and the writes of every other synchronous plug-in in the chain.</p>
+<div class="mermaid">
+sequenceDiagram
+  participant U as User or app
+  participant P as Dataverse pipeline
+  participant DB as SQL transaction
+  U->>P: Update pp_task (hours = 8)
+  P->>P: PreValidation plug-ins
+  P->>DB: BEGIN
+  P->>P: PreOperation plug-ins
+  P->>DB: UPDATE pp_task
+  P->>P: PostOperation sync plug-ins (update pp_project total)
+  P->>DB: UPDATE pp_project
+  alt any sync plug-in throws
+    P->>DB: ROLLBACK
+    P-->>U: Error dialog
+  else success
+    P->>DB: COMMIT
+    P-->>U: Saved
+    P->>P: Queue async steps
+  end
+</div>
+<p>This is powerful (all-or-nothing consistency) and dangerous (a slow plug-in holds locks on rows and tables for everyone). Keep transactional work short and focused. You can check at run time whether you are inside the transaction with <code>context.IsInTransaction</code>.</p>
+<div class="callout note"><strong>Note</strong><p>Trace log rows (<code>PluginTraceLog</code>) are not rolled back. Your data changes are undone, but the trace of what happened remains, which is exactly what you want for troubleshooting.</p></div>
+
+<h3 id="sync-async">Synchronous vs asynchronous</h3>
+<p>Every step has a <strong>mode</strong>. Synchronous steps make the caller wait. Asynchronous steps (PostOperation only) are queued as a <strong>System Job</strong> (an <code>AsyncOperation</code> row) after the commit and run shortly afterwards in the asynchronous service, outside the transaction.</p>
+<div class="table-wrap">
+<table>
+<thead><tr><th></th><th>Synchronous</th><th>Asynchronous</th></tr></thead>
+<tbody>
+<tr><td>Stages</td><td>10, 20, 40</td><td>40 only</td></tr>
+<tr><td>User waits</td><td>Yes</td><td>No</td></tr>
+<tr><td>Can cancel the operation</td><td>Yes, by throwing</td><td>No</td></tr>
+<tr><td>Inside DB transaction</td><td>20 and 40 yes</td><td>No</td></tr>
+<tr><td>Error visible to</td><td>User (dialog)</td><td>System Jobs view</td></tr>
+<tr><td>Retries</td><td>No</td><td>Yes, if you throw with <code>OperationStatus.Retry</code></td></tr>
+<tr><td>Good for</td><td>Validation, defaults, transactional updates</td><td>Integrations, emails, heavy calculations</td></tr>
+</tbody>
+</table>
+</div>
+<p>The step option <strong>Delete AsyncOperation if StatusCode = Successful</strong> removes successful System Job rows automatically. Turn it on for high-volume asynchronous steps so the <code>AsyncOperation</code> table does not grow without limit; failed jobs are kept so you can investigate them.</p>
+<div class="callout warn"><strong>Watch out</strong><p>Microsoft documents one case where you must use asynchronous mode: a PostOperation plug-in registered on <code>Create</code> of the User (<code>systemuser</code>) table that performs an update.</p></div>
+
+<h3 id="execution-order">Execution order (rank)</h3>
+<p>When several synchronous steps are registered for the same message, table and stage, the <strong>Execution Order</strong> value (sometimes called rank) decides the order: lowest number first. Steps with the same value run in an order you cannot rely on. Microsoft advises not to simply accept the default. Give related steps explicit values like 10, 20, 30 so you can insert one between them later.</p>
+<p>Asynchronous steps have no guaranteed order relative to each other, whatever their execution order says. If two background jobs must run in sequence, chain them explicitly (for example, the first one creates a row that triggers the second).</p>
+<div class="callout note"><strong>Note</strong><p>Microsoft notes that in certain cases the platform can call plug-ins registered for Update twice. Write Update plug-ins so that running them twice with the same data gives the same result (make them idempotent).</p></div>
+
+</section>
+
+<section id="setup">
+<h2>Prerequisites and project setup</h2>
+<p>Plug-ins are .NET Framework class libraries. They are <strong>not</strong> .NET (Core) projects: Microsoft lists plug-ins built for any version of .NET Core as unsupported. You will need:</p>
+<ul>
+  <li><strong>An editor</strong>: Visual Studio 2022 (the most complete experience, with the Power Platform Tools extension available) or VS Code with the C# extension plus the .NET SDK.</li>
+  <li><strong>.NET Framework targeting pack</strong>: Dataverse supports plug-in and custom workflow activity assemblies that target .NET Framework 4.6.2 through 4.8. Microsoft's supported-customizations page recommends that plug-in projects target 4.8. Older guidance and templates use 4.6.2 (<code>net462</code>). Anything at 4.8.1 or later is not supported.</li>
+  <li><strong>NuGet package</strong> <code>Microsoft.CrmSdk.CoreAssemblies</code>, which gives you <code>Microsoft.Xrm.Sdk.dll</code> and friends. These assemblies already exist in the sandbox, so they are references for design time only and are never uploaded with your plug-in.</li>
+  <li><strong>Power Platform CLI</strong> (<code>pac</code>), installed via the VS Code extension, the Windows MSI or as a .NET tool.</li>
+  <li><strong>Plug-in Registration Tool (PRT)</strong>, launched with <code>pac tool prt</code>.</li>
+</ul>
+<div class="callout note"><strong>Note</strong><p>Microsoft announced in late 2026 (message center post MC1515315) that .NET Framework 4.8 support for plug-ins and packages was expanding from 26 October 2026, on Dataverse builds 9.2.26092 and later. Existing 4.6.2 plug-ins keep running and are not retargeted automatically. For new projects, target 4.8 unless your organisation has a reason not to, and avoid APIs that are newer than the framework you target.</p></div>
+
+<h3 id="pac-init">Create a project with pac plugin init</h3>
+<p>The fastest way to start is the CLI template. It creates an SDK-style class library with the correct references, a <code>PluginBase.cs</code> file and a sample plug-in class.</p>
+<pre><code class="language-powershell" data-lang="PowerShell"># 1. Sign in to your environment once
+pac auth create --environment https://contoso-dev.crm.dynamics.com
+
+# 2. Create a folder; its name becomes the project name
+mkdir Contoso.ProjectTracker.Plugins
+cd Contoso.ProjectTracker.Plugins
+
+# 3a. Classic signed assembly
+pac plugin init --author "Contoso"
+
+# 3b. Or: a plug-in package (dependent assemblies allowed, signing optional)
+pac plugin init --author "Contoso" --skip-signing
+
+# 4. Build
+dotnet build</code></pre>
+<p>The documented parameters of <code>pac plugin init</code> are <code>--author</code> (<code>-a</code>), <code>--outputDirectory</code> (<code>-o</code>), <code>--signing-key-file-path</code> (<code>-sk</code>) and <code>--skip-signing</code> (<code>-ss</code>).</p>
+
+<h3 id="signing">Strong-name signing</h3>
+<p>If you register a plain assembly (not a package), it must be strong-name signed. In Visual Studio, open project Properties, Signing, tick <strong>Sign the assembly</strong> and create a new key file (you can leave the password box cleared). <code>pac plugin init</code> without <code>--skip-signing</code> does this for you. Remember that a signed assembly cannot depend on unsigned ones; if you sign, every dependency must also be signed.</p>
+<p>Signing gives the assembly a stable identity. It is not code-signing with a certificate, and it does not prove who wrote it. (The separate managed identity feature for plug-ins does require certificate signing; see the sandbox section.)</p>
+
+<h3 id="project-file">What the project looks like</h3>
+<pre><code class="language-xml" data-lang="csproj">&lt;Project Sdk="Microsoft.NET.Sdk"&gt;
+  &lt;PropertyGroup&gt;
+    &lt;TargetFramework&gt;net462&lt;/TargetFramework&gt;
+    &lt;SignAssembly&gt;true&lt;/SignAssembly&gt;
+    &lt;AssemblyOriginatorKeyFile&gt;Contoso.ProjectTracker.Plugins.snk&lt;/AssemblyOriginatorKeyFile&gt;
+  &lt;/PropertyGroup&gt;
+  &lt;ItemGroup&gt;
+    &lt;PackageReference Include="Microsoft.CrmSdk.CoreAssemblies" Version="9.0.2.*" /&gt;
+  &lt;/ItemGroup&gt;
+&lt;/Project&gt;</code></pre>
+<p>Use the latest version of the package that NuGet offers; the floating version above is only an example. The <code>pac plugin init</code> template for packages also adds the properties that make <code>dotnet build</code> produce a <code>.nupkg</code> file alongside the DLL.</p>
+</section>
+
+<section id="anatomy">
+<h2>Anatomy of a plug-in</h2>
+<p>A plug-in is any public class that implements <code>Microsoft.Xrm.Sdk.IPlugin</code>. The interface has exactly one method.</p>
+<pre><code class="language-csharp" data-lang="C#">using System;
+using Microsoft.Xrm.Sdk;
+
+namespace Contoso.ProjectTracker.Plugins
+{
+    public class HelloPlugin : IPlugin
+    {
+        public void Execute(IServiceProvider serviceProvider)
+        {
+            // 1. Get the services you need from the service provider
+            var context = (IPluginExecutionContext)serviceProvider.GetService(typeof(IPluginExecutionContext));
+            var tracing = (ITracingService)serviceProvider.GetService(typeof(ITracingService));
+            var factory = (IOrganizationServiceFactory)serviceProvider.GetService(typeof(IOrganizationServiceFactory));
+
+            // 2. Create an organization service to read and write data
+            IOrganizationService service = factory.CreateOrganizationService(context.UserId);
+
+            tracing.Trace("HelloPlugin: {0} of {1}, stage {2}, depth {3}",
+                context.MessageName, context.PrimaryEntityName, context.Stage, context.Depth);
+
+            // 3. Your business logic goes here
+        }
+    }
+}</code></pre>
+<p>The platform calls <code>Execute</code> and hands you an <code>IServiceProvider</code>. You ask it for services by type with <code>GetService</code>. Nothing is injected through constructors except configuration strings.</p>
+
+<h3 id="services">The services you can request</h3>
+<div class="table-wrap">
+<table>
+<thead><tr><th>Service</th><th>What it gives you</th></tr></thead>
+<tbody>
+<tr><td><code>IPluginExecutionContext</code></td><td>Everything about the current operation: message, table, stage, depth, users, parameters, images, shared variables.</td></tr>
+<tr><td><code>IOrganizationServiceFactory</code></td><td>Creates <code>IOrganizationService</code> instances that run as a given user. This is how you read and write Dataverse data.</td></tr>
+<tr><td><code>ITracingService</code></td><td>Writes lines to the plug-in trace log (<code>PluginTraceLog</code> table) and to the error log users can download.</td></tr>
+<tr><td><code>ILogger</code> (namespace <code>Microsoft.Xrm.Sdk.PluginTelemetry</code>)</td><td>Writes telemetry to Application Insights when an administrator has enabled the Application Insights integration for the environment.</td></tr>
+<tr><td><code>IServiceEndpointNotificationService</code></td><td>Posts the execution context to a registered Azure Service Bus or Event Hubs endpoint (see the Custom APIs, Webhooks and Events page).</td></tr>
+<tr><td><code>IManagedIdentityService</code></td><td>Acquires Microsoft Entra ID tokens for Azure resources using a Power Platform managed identity bound to your assembly or package.</td></tr>
+</tbody>
+</table>
+</div>
+<div class="callout warn"><strong>Watch out</strong><p>Microsoft's ILogger documentation warns: do not add <code>using Microsoft.Extensions.Logging;</code>, or the <code>ILogger</code> you get will be null. Use <code>Microsoft.Xrm.Sdk.PluginTelemetry</code>. Also, do not call the Dataverse Web API from a plug-in; Microsoft does not support it. Use <code>IOrganizationService</code>.</p></div>
+
+<h3 id="context-versions">Execution context versions</h3>
+<p>The execution context interface has grown over the years. Newer properties live on numbered interfaces that inherit from the original. The object the platform gives you implements all of them, so you can request the version you need.</p>
+<div class="table-wrap">
+<table>
+<thead><tr><th>Interface</th><th>Adds</th></tr></thead>
+<tbody>
+<tr><td><code>IExecutionContext</code></td><td>The core properties: <code>MessageName</code>, <code>PrimaryEntityName</code>, <code>PrimaryEntityId</code>, <code>InputParameters</code>, <code>OutputParameters</code>, <code>PreEntityImages</code>, <code>PostEntityImages</code>, <code>SharedVariables</code>, <code>UserId</code>, <code>InitiatingUserId</code>, <code>Depth</code>, <code>Mode</code>, <code>IsInTransaction</code>, <code>IsolationMode</code>, <code>OrganizationId</code>, <code>OrganizationName</code>, <code>BusinessUnitId</code>, <code>CorrelationId</code>, <code>OperationId</code>, <code>RequestId</code>, <code>OwningExtension</code> and others</td></tr>
+<tr><td><code>IPluginExecutionContext</code></td><td><code>Stage</code> and <code>ParentContext</code></td></tr>
+<tr><td><code>IPluginExecutionContext2</code></td><td><code>InitiatingUserApplicationId</code>, <code>InitiatingUserAzureActiveDirectoryObjectId</code>, <code>UserAzureActiveDirectoryObjectId</code>, <code>IsPortalsClientCall</code>, <code>PortalsContactId</code></td></tr>
+<tr><td><code>IPluginExecutionContext3</code></td><td><code>AuthenticatedUserId</code></td></tr>
+<tr><td><code>IPluginExecutionContext4</code></td><td><code>PreEntityImagesCollection</code> and <code>PostEntityImagesCollection</code></td></tr>
+<tr><td><code>IPluginExecutionContext5</code></td><td><code>InitiatingUserAgent</code></td></tr>
+<tr><td><code>IPluginExecutionContext6</code></td><td><code>EnvironmentId</code> and <code>TenantId</code></td></tr>
+<tr><td><code>IPluginExecutionContext7</code></td><td><code>IsApplicationUser</code> (marked as prerelease in the API reference)</td></tr>
+</tbody>
+</table>
+</div>
+<p>The newer interfaces need a recent <code>Microsoft.CrmSdk.CoreAssemblies</code> version. If the compiler cannot find <code>IPluginExecutionContext7</code>, update the package.</p>
+
+<h3 id="pluginbase">The PluginBase pattern</h3>
+<p>Writing the same <code>GetService</code> boilerplate in every class gets old fast. Microsoft's templates generate a <code>PluginBase</code> abstract class (it is not in any SDK assembly; it is source code in your project). It implements <code>IPlugin</code>, builds a <code>LocalPluginContext</code> with the common services already resolved, wraps your code in consistent tracing and exception handling, and calls an abstract method you override. Microsoft describes using it as optional but recommended.</p>
+<pre><code class="language-csharp" data-lang="C#">using System;
+using System.ServiceModel;
+using Microsoft.Xrm.Sdk;
+
+namespace Contoso.ProjectTracker.Plugins
+{
+    public class ProjectPreCreate : PluginBase
+    {
+        public ProjectPreCreate(string unsecureConfiguration, string secureConfiguration)
+            : base(typeof(ProjectPreCreate))
+        {
+        }
+
+        protected override void ExecuteDataversePlugin(ILocalPluginContext localPluginContext)
+        {
+            if (localPluginContext == null)
+                throw new ArgumentNullException(nameof(localPluginContext));
+
+            var context = localPluginContext.PluginExecutionContext;
+            var factory = localPluginContext.OrgSvcFactory;
+            var tracing = localPluginContext.TracingService;
+
+            try
+            {
+                // Business logic
+            }
+            catch (FaultException&lt;OrganizationServiceFault&gt; ex)
+            {
+                throw new InvalidPluginExecutionException("An error occurred in ProjectPreCreate.", ex);
+            }
+            catch (Exception ex)
+            {
+                tracing.Trace("ProjectPreCreate: {0}", ex.ToString());
+                throw;
+            }
+        }
+    }
+}</code></pre>
+<p>The exact members of <code>ILocalPluginContext</code> differ slightly between the Visual Studio Power Platform Tools template and the <code>pac plugin init</code> template, so open the generated <code>PluginBase.cs</code> and pick one style for the whole team. Recent templates also expose ready-made organization services (for the step's user and the initiating user) and the notification service, which saves even more boilerplate.</p>
+</section>
+
+<section id="execution-context">
+<h2>The execution context in depth</h2>
+<p>The execution context is your window into the operation. Every property is read-only, but three of them are <code>ParameterCollection</code> objects whose contents you can change: <code>InputParameters</code>, <code>OutputParameters</code> and <code>SharedVariables</code>.</p>
+
+<h3 id="input-parameters">InputParameters and Target</h3>
+<p><code>InputParameters</code> holds the parameters of the incoming request (it mirrors <code>OrganizationRequest.Parameters</code>). The most famous key is <code>"Target"</code>, but its type depends on the message.</p>
+<div class="table-wrap">
+<table>
+<thead><tr><th>Message</th><th>Target type</th><th>Other useful keys</th></tr></thead>
+<tbody>
+<tr><td>Create</td><td><code>Entity</code> with the columns being set</td><td>none usually</td></tr>
+<tr><td>Update</td><td><code>Entity</code> with <em>only the changed columns</em> plus the ID</td><td>none usually</td></tr>
+<tr><td>Delete</td><td><code>EntityReference</code></td><td>none</td></tr>
+<tr><td>Retrieve</td><td><code>EntityReference</code></td><td><code>ColumnSet</code></td></tr>
+<tr><td>RetrieveMultiple</td><td>no Target</td><td><code>Query</code> (QueryExpression, FetchExpression or QueryByAttribute)</td></tr>
+<tr><td>Associate / Disassociate</td><td><code>EntityReference</code></td><td><code>Relationship</code>, <code>RelatedEntities</code> (EntityReferenceCollection)</td></tr>
+<tr><td>SetState</td><td>no Target</td><td><code>EntityMoniker</code>, <code>State</code>, <code>Status</code></td></tr>
+<tr><td>Assign</td><td><code>EntityReference</code></td><td><code>Assignee</code></td></tr>
+<tr><td>Custom API</td><td><code>EntityReference</code> only if bound to a table</td><td>Your request parameters by unique name</td></tr>
+</tbody>
+</table>
+</div>
+<p>Always check before you cast. Defensive code survives being registered on the wrong message and survives requests from unusual clients.</p>
+<pre><code class="language-csharp" data-lang="C#">if (!context.InputParameters.Contains("Target") || !(context.InputParameters["Target"] is Entity target))
+{
+    return; // Not the shape we expect, do nothing
+}
+
+// Update: a column that is not in Target was NOT changed.
+// A column that IS in Target with a null value is being CLEARED.
+if (target.Contains("pp_hours"))
+{
+    decimal? newHours = target.GetAttributeValue&lt;decimal?&gt;("pp_hours");
+}</code></pre>
+<div class="callout warn"><strong>Watch out</strong><p>The single most common plug-in bug: assuming an Update Target contains every column. It contains only what the caller sent. Use a pre-image (or a retrieve) to read columns that did not change.</p></div>
+<p>In PreValidation and PreOperation you can <strong>change</strong> the request by modifying <code>Target</code> or other input parameters. In PostOperation the data has already been written, so changes to <code>Target</code> do nothing.</p>
+<p>Early-bound classes are handy (<code>target.ToEntity&lt;pp_Project&gt;()</code>), but never put an early-bound object back <em>into</em> <code>InputParameters</code>; Microsoft warns that this causes a <code>SerializationException</code>. Modify the late-bound <code>Entity</code> instead.</p>
+
+<h3 id="output-parameters">OutputParameters</h3>
+<p><code>OutputParameters</code> holds the response (it mirrors <code>OrganizationResponse.Results</code>). It is populated only after the main operation, so you can read it only in PostOperation. You can also <strong>modify</strong> it there to change what the caller receives. Some keys do not match the response class property names:</p>
+<ul>
+  <li>Create returns <code>"id"</code> (Guid).</li>
+  <li>Retrieve returns <code>"BusinessEntity"</code> (Entity).</li>
+  <li>RetrieveMultiple returns <code>"BusinessEntityCollection"</code> (EntityCollection).</li>
+</ul>
+<pre><code class="language-csharp" data-lang="C#">// PostOperation Create: get the new row's ID
+Guid newProjectId = (Guid)context.OutputParameters["id"];
+
+// PostOperation Retrieve: mask a column before it leaves the server
+if (context.OutputParameters["BusinessEntity"] is Entity retrieved &amp;&amp; retrieved.Contains("pp_budget"))
+{
+    retrieved["pp_budget"] = null;
+}</code></pre>
+
+<h3 id="message-stage-mode">MessageName, Stage, Mode and PrimaryEntity</h3>
+<ul>
+  <li><code>MessageName</code>: "Create", "Update", "Associate", "pp_CloseProject" and so on.</li>
+  <li><code>Stage</code>: 10, 20, 30 or 40.</li>
+  <li><code>Mode</code>: 0 for synchronous, 1 for asynchronous.</li>
+  <li><code>PrimaryEntityName</code> and <code>PrimaryEntityId</code>: the logical name and ID of the row the message is about. For Create in PreValidation or PreOperation, <code>PrimaryEntityId</code> may be empty unless the caller supplied an ID.</li>
+  <li><code>IsInTransaction</code>: true when your code is inside the database transaction.</li>
+  <li><code>IsolationMode</code>: 2 means sandbox, which is always the case in Dataverse online.</li>
+  <li><code>OrganizationId</code>, <code>OrganizationName</code>, <code>BusinessUnitId</code> (the calling user's business unit), <code>CorrelationId</code> (ties together all operations caused by one request; quote it in support tickets).</li>
+</ul>
+
+<h3 id="depth">Depth and infinite loop prevention</h3>
+<p><code>Depth</code> is the current depth of the call stack. A user saving a form starts at depth 1. If your plug-in updates another row, that update's plug-ins run at depth 2, and so on. The platform uses depth to detect infinite loops: Microsoft's SDK documentation describes a default maximum depth of 8 within a one-hour window, after which further plug-in or workflow execution is aborted with an error. In Dataverse online you cannot change that limit, and you should never design anything that gets close to it.</p>
+<p>The classic loop: a PostOperation Update plug-in on <code>pp_project</code> updates <code>pp_project</code>, which fires itself again.</p>
+<pre><code class="language-csharp" data-lang="C#">// The quick fix many people reach for:
+if (context.Depth &gt; 1) return;</code></pre>
+<p>This works, but it is a blunt instrument. It also stops your plug-in from running when the change legitimately comes from another plug-in, a workflow or a Custom API (all depth 2 or more). Better options, in order of preference:</p>
+<ol>
+  <li><strong>Do not update the triggering row in PostOperation.</strong> Set the value on <code>Target</code> in PreOperation instead.</li>
+  <li><strong>Use filtering attributes</strong> so your Update step only fires when the columns you care about change, and make sure your own update does not touch those columns.</li>
+  <li><strong>Compare before writing.</strong> Only call Update if the new value differs from the current value (read from the pre-image).</li>
+  <li><strong>Use a shared variable flag</strong> when one plug-in needs to tell a later one "this change came from me".</li>
+  <li>Use a depth check only as a last-resort safety net, and use a threshold that allows legitimate nesting (for example <code>context.Depth &gt; 2</code>), documented in a comment.</li>
+</ol>
+
+<h3 id="users">UserId vs InitiatingUserId</h3>
+<p><code>InitiatingUserId</code> is the user who started the operation. <code>UserId</code> is the user the step runs as: the same person by default (Run in User's Context = Calling User), or the user chosen at registration. Create your service with <code>UserId</code> so the registration controls permissions, and use <code>InitiatingUserId</code> when you need to know who really did it. The impersonation section covers the options.</p>
+
+<h3 id="shared-variables">SharedVariables and ParentContext</h3>
+<p><code>SharedVariables</code> is a property bag that travels along the pipeline. A plug-in in an earlier stage can put a value in, and a plug-in in a later stage of the same operation can read it. It is the supported way to pass data between plug-ins, because plug-in instances themselves must hold no state.</p>
+<pre><code class="language-csharp" data-lang="C#">// PreOperation Update of pp_project: remember the old status
+var pre = context.PreEntityImages.Contains("pre") ? context.PreEntityImages["pre"] : null;
+var oldStatus = pre?.GetAttributeValue&lt;OptionSetValue&gt;("pp_status")?.Value;
+context.SharedVariables["pp_oldstatus"] = oldStatus ?? -1;   // must be serializable
+
+// PostOperation Update of pp_project: read it
+if (context.SharedVariables.Contains("pp_oldstatus"))
+{
+    int oldStatusValue = (int)context.SharedVariables["pp_oldstatus"];
+}</code></pre>
+<p>Rules to remember:</p>
+<ul>
+  <li><strong>Values must be serializable</strong> (strings, numbers, Guids, simple SDK types). Otherwise the plug-in fails because the platform cannot serialise the collection.</li>
+  <li><strong>PreValidation is special.</strong> For Create, Update, Delete (and RetrieveExchangeRate), a value set in a PreValidation step is visible to PreOperation and PostOperation steps through <code>context.ParentContext.SharedVariables</code>, not <code>context.SharedVariables</code>. Write a helper that checks both.</li>
+  <li><strong>Callers can pass a value too.</strong> The Web API and SDK support a <code>tag</code> optional parameter; plug-ins read it from <code>SharedVariables["tag"]</code>. This is a neat way for an integration to say "this update came from the nightly sync, skip the notification logic".</li>
+  <li><strong>Asynchronous steps receive the shared variables</strong> that existed when the job was queued, but they cannot send anything back.</li>
+</ul>
+<pre><code class="language-csharp" data-lang="C#">private static bool TryGetSharedVariable&lt;T&gt;(IPluginExecutionContext context, string key, out T value)
+{
+    for (var ctx = context; ctx != null; ctx = ctx.ParentContext)
+    {
+        if (ctx.SharedVariables.Contains(key) &amp;&amp; ctx.SharedVariables[key] is T typed)
+        {
+            value = typed;
+            return true;
+        }
+    }
+    value = default(T);
+    return false;
+}</code></pre>
+<div class="callout warn"><strong>Watch out</strong><p>Microsoft advises not to build business logic on values in <code>ParentContext</code> beyond the documented shared-variable case, because the order in which internal operations happen is not guaranteed and can change.</p></div>
+</section>
+
+<section id="images">
+<h2>Pre and post entity images</h2>
+<p>An <strong>entity image</strong> is a snapshot of the row's column values that the platform takes for you and passes in the context. A <strong>pre-image</strong> is the row as it was before the operation; a <strong>post-image</strong> is the row as it is after. Microsoft states that using images gives much better performance than retrieving the row yourself just to compare values.</p>
+
+<h3 id="image-availability">When images are available</h3>
+<div class="table-wrap">
+<table>
+<thead><tr><th>Message</th><th>Pre-image</th><th>Post-image</th></tr></thead>
+<tbody>
+<tr><td>Create</td><td>No (the row does not exist yet)</td><td>PostOperation only</td></tr>
+<tr><td>Update</td><td>Yes (PreOperation and PostOperation)</td><td>PostOperation only</td></tr>
+<tr><td>Delete</td><td>Yes</td><td>No (the row no longer exists)</td></tr>
+<tr><td>Assign, SetState, Merge, Route, Send, DeliverIncoming, DeliverPromote</td><td>Yes</td><td>PostOperation only</td></tr>
+<tr><td>Associate, Disassociate, Retrieve, RetrieveMultiple, Custom APIs</td><td colspan="2">Images are not supported</td></tr>
+</tbody>
+</table>
+</div>
+<p>The general rules from Microsoft: no pre-image on Create, no post-image on Delete, post-images only in PostOperation, and an Update in PostOperation can have both.</p>
+
+<h3 id="registering-images">Registering an image</h3>
+<p>In the Plug-in Registration Tool, right-click a step, choose <strong>Register New Image</strong>, tick Pre Image and/or Post Image, give it an <strong>alias</strong> (the key you will use in code, for example <code>pre</code>) and choose the columns (<strong>Parameters</strong>).</p>
+<div class="callout warn"><strong>Watch out</strong><p>The default when you create an image is "all columns". Microsoft explicitly says not to use this default. Select only the columns your code reads; every extra column costs time and memory on every execution.</p></div>
+
+<h3 id="using-images">Using images in code</h3>
+<pre><code class="language-csharp" data-lang="C#">Entity preImage = context.PreEntityImages.Contains("pre") ? context.PreEntityImages["pre"] : null;
+Entity postImage = context.PostEntityImages.Contains("post") ? context.PostEntityImages["post"] : null;
+
+// Old and new value of a lookup
+EntityReference oldProject = preImage?.GetAttributeValue&lt;EntityReference&gt;("pp_projectid");
+EntityReference newProject = postImage?.GetAttributeValue&lt;EntityReference&gt;("pp_projectid");
+
+// Pattern: "current effective value" = Target if present, else pre-image
+T GetEffectiveValue&lt;T&gt;(Entity target, Entity pre, string column)
+{
+    if (target.Contains(column)) return target.GetAttributeValue&lt;T&gt;(column);
+    return pre != null ? pre.GetAttributeValue&lt;T&gt;(column) : default(T);
+}</code></pre>
+<ul>
+  <li>An image contains only columns that have a value. A column that is null is simply absent, so use <code>GetAttributeValue</code>, which returns the default when the key is missing, rather than the indexer.</li>
+  <li>The image is a snapshot taken by the platform at a specific point. If another plug-in changed the row earlier in the same transaction, a pre-image reflects the state before <em>this</em> message, not before the whole user action.</li>
+</ul>
+</section>
+
+<section id="filtering-attributes">
+<h2>Filtering attributes</h2>
+<p>An Update step without filtering attributes fires on <em>every</em> update to the table, including updates that change only <code>modifiedon</code>, the owner or a column you do not care about. <strong>Filtering attributes</strong> restrict the step so it runs only when at least one of the listed columns is present in the update request.</p>
+<p>For our rollup plug-in on <code>pp_task</code>, we only care about <code>pp_hours</code>, <code>pp_projectid</code> and <code>statecode</code>. Register those three and the plug-in no longer runs when someone edits the task's name or description.</p>
+<ul>
+  <li>Microsoft calls setting filtering attributes a best practice for performance.</li>
+  <li>Do not include the table's primary key column.</li>
+  <li>"Present in the request" is not the same as "changed". Some clients send every column on save, so a column can be in <code>Target</code> with the same value as before. If it matters, compare with the pre-image.</li>
+  <li>Filtering attributes apply to Update (and a few other messages). They have no meaning on Create or Delete.</li>
+</ul>
+<div class="callout tip"><strong>Tip</strong><p>When your own plug-in updates a row, send only the columns you mean to change: <code>new Entity("pp_project", id) { ["pp_totalhours"] = total }</code>. Never update with a full retrieved entity, because that re-sends every column and fires every Update step on that table.</p></div>
+</section>
+
+<section id="configuration">
+<h2>Secure and unsecure configuration</h2>
+<p>Each step can carry two configuration strings. The platform passes them to your class constructor when it creates the instance.</p>
+<ul>
+  <li><strong>Unsecure configuration</strong> is stored on the step and is included when you export the step in a solution. Use it for non-sensitive settings such as a feature flag or a threshold.</li>
+  <li><strong>Secure configuration</strong> is stored in a separate table that only system administrators can read, and Microsoft states it is <em>not</em> included with the step when you export a solution. You must set it again in each environment.</li>
+</ul>
+<p>Supported constructor signatures are <code>MyPlugin()</code>, <code>MyPlugin(string unsecure)</code> and <code>MyPlugin(string unsecure, string secure)</code>.</p>
+<pre><code class="language-csharp" data-lang="C#">public class ProjectBudgetCheck : IPlugin
+{
+    private readonly decimal _maxBudget;       // read-only, set once: safe
+    private readonly string _apiKey;           // secure value
+
+    // Unsecure config example: "maxBudget=250000;currency=USD"
+    public ProjectBudgetCheck(string unsecureConfig, string secureConfig)
+    {
+        _maxBudget = 100000m;                   // sensible default
+        foreach (var pair in (unsecureConfig ?? string.Empty).Split(new[] { ';' }, StringSplitOptions.RemoveEmptyEntries))
+        {
+            var parts = pair.Split('=');
+            if (parts.Length == 2 &amp;&amp; parts[0].Trim() == "maxBudget" &amp;&amp;
+                decimal.TryParse(parts[1].Trim(), System.Globalization.NumberStyles.Number,
+                                 System.Globalization.CultureInfo.InvariantCulture, out var parsed))
+            {
+                _maxBudget = parsed;
+            }
+        }
+        _apiKey = secureConfig;   // may be null in an environment where nobody set it
+    }
+
+    public void Execute(IServiceProvider serviceProvider)
+    {
+        // use _maxBudget and _apiKey; never modify them here
+    }
+}</code></pre>
+<p>Fields set once in the constructor and never changed are fine; that is configuration, not state. A simple key=value format avoids JSON parsing; if you prefer JSON, <code>DataContractJsonSerializer</code> from <code>System.Runtime.Serialization</code> is available in .NET Framework without extra packages.</p>
+<div class="callout tip"><strong>Tip</strong><p>For secrets in production, consider environment variables of type Secret backed by Azure Key Vault, or a managed identity, instead of secure configuration strings. They are easier to rotate and to deploy through ALM pipelines.</p></div>
+</section>
+
+<section id="impersonation">
+<h2>Impersonation: whose permissions does the plug-in use?</h2>
+<p>Every call your plug-in makes through <code>IOrganizationService</code> is checked against a user's security roles. Which user is decided in two places.</p>
+<ol class="steps">
+  <li><strong>At registration: Run in User's Context.</strong> The default is <em>Calling User</em>: the step runs with the permissions of the user who triggered it. You can pick a specific user instead, for example a service account with rights the calling user does not have. That choice becomes <code>context.UserId</code>.</li>
+  <li><strong>At run time: the argument to CreateOrganizationService.</strong> You choose which user the service acts as.</li>
+</ol>
+<pre><code class="language-csharp" data-lang="C#">// Respect the registration (recommended default)
+IOrganizationService asStepUser = factory.CreateOrganizationService(context.UserId);
+
+// Always act as the person who actually started the operation
+IOrganizationService asInitiator = factory.CreateOrganizationService(context.InitiatingUserId);
+
+// Act as the SYSTEM user (bypasses the caller's security roles)
+IOrganizationService asSystem = factory.CreateOrganizationService(null);
+
+// Act as any specific user, e.g. a configured service account
+IOrganizationService asServiceAccount = factory.CreateOrganizationService(serviceAccountId);</code></pre>
+<p>Passing <code>null</code> runs the calls as the special SYSTEM user. Use it deliberately and sparingly: for example, a rollup plug-in may need to update a project total even when the user editing a task cannot write to the project. Document every place you elevate.</p>
+<div class="callout warn"><strong>Watch out</strong><p>Elevating to SYSTEM inside a PreValidation step is extra risky because PreValidation runs before the platform's own security checks. Validate what the user is allowed to do before you do anything on their behalf.</p></div>
+</section>
+
+<section id="exceptions">
+<h2>Exceptions, error messages and rollback</h2>
+<p><code>InvalidPluginExecutionException</code> is the only exception type that lets you control the message the user sees. Throw it from a synchronous step and the user gets a dialog with your text, and the operation is cancelled. Throw anything else and the user sees a generic "An unexpected error occurred from ISV code" message, while the details go to the trace log.</p>
+<pre><code class="language-csharp" data-lang="C#">// Clear, actionable, plain text (Unified Interface does not render HTML in this dialog)
+throw new InvalidPluginExecutionException(
+    "The due date must be on or before the project end date (31 Mar 2027).");</code></pre>
+<h3 id="exception-rules">What happens when you throw</h3>
+<div class="table-wrap">
+<table>
+<thead><tr><th>Where</th><th>Effect</th></tr></thead>
+<tbody>
+<tr><td>Synchronous PreValidation (initial operation)</td><td>Operation cancelled before the transaction starts. Cheapest place to say no.</td></tr>
+<tr><td>Synchronous PreOperation or PostOperation</td><td>Whole transaction rolled back, including your writes and other plug-ins' writes.</td></tr>
+<tr><td>Asynchronous</td><td>No dialog. The System Job is marked Failed with your message. The original save stays.</td></tr>
+<tr><td>Nested call from your plug-in fails</td><td>You receive a <code>FaultException&lt;OrganizationServiceFault&gt;</code>. If you catch and swallow it, be aware the transaction may already be marked for rollback.</td></tr>
+</tbody>
+</table>
+</div>
+
+<h3 id="operation-status">OperationStatus and retries</h3>
+<p><code>InvalidPluginExecutionException</code> has constructors that take an <code>OperationStatus</code> (Failed = 0, Canceled = 1, Retry = 2, Suspended = 3, Succeeded = 4), an error code and an HTTP status (<code>PluginHttpStatusCode</code>). The one you will use most is <strong>Retry</strong> in asynchronous plug-ins: Microsoft documents that the asynchronous service then attempts the plug-in four times before the call fails.</p>
+<pre><code class="language-csharp" data-lang="C#">catch (HttpRequestException ex)
+{
+    tracing.Trace("Transient error calling ERP: {0}", ex);
+    // Async step only: ask the async service to try again later
+    throw new InvalidPluginExecutionException(OperationStatus.Retry, 0, "ERP temporarily unavailable.");
+}</code></pre>
+
+<div class="callout tip"><strong>Tip</strong><p>Write user messages for users ("The task's due date is after the project end date") and trace messages for developers (IDs, values, stack traces). Never put stack traces or internal IDs in the dialog text.</p></div>
+</section>
+
+<section id="sandbox">
+<h2>The sandbox: isolation and limits</h2>
+<p>In Dataverse online every plug-in runs in <strong>sandbox isolation</strong> (registration always uses isolation mode Sandbox and location Database). The sandbox is a separate worker process with restricted permissions. It protects the service from your code and other customers' code from yours.</p>
+
+<h3 id="time-limit">The 2-minute limit</h3>
+<p>Microsoft documents that a Dataverse message operation must complete within <strong>2 minutes</strong>, and that this includes the operation itself and all registered synchronous and asynchronous plug-ins. If the limit is exceeded, Dataverse throws a <code>TimeoutException</code> and rolls back the entire operation. There are also CPU, memory and handle limits; if your code exceeds them or stops responding, the worker process is killed and every plug-in running in that process fails.</p>
+<p>The guidance that matters day to day: <strong>keep a synchronous plug-in under 2 seconds</strong>. If it needs more, make it asynchronous. Microsoft recommends considering asynchronous execution first whenever you can, because it makes apps more responsive and the system more scalable.</p>
+
+<h3 id="network">Outbound network rules</h3>
+<ul>
+  <li>Only HTTP and HTTPS are allowed. Webhook endpoints are limited to ports 80 and 443.</li>
+  <li>No localhost or loopback, and no raw IP addresses; the target must be a DNS name.</li>
+  <li>The target must support current TLS and cipher suites and must allow traffic from the Power Platform IP ranges (service tag <code>PowerPlatformPlex</code>).</li>
+  <li>Use <code>System.Net.Http.HttpClient</code> (not the obsolete <code>WebClient</code>), set a <code>Timeout</code>, and set <code>DefaultRequestHeaders.ConnectionClose = true</code> to turn KeepAlive off. Call synchronously with <code>.GetAwaiter().GetResult()</code> or <code>.Result</code>.</li>
+  <li>To reach Azure resources without storing secrets, use a <strong>Power Platform managed identity</strong>: you bind your certificate-signed assembly or package to a managed identity record, then call <code>IManagedIdentityService.AcquireToken(scopes)</code> in code.</li>
+</ul>
+
+<h3 id="no-local-resources">No local resources</h3>
+<p>There is no reliable access to the file system, registry, event log or Windows APIs, and Microsoft lists dependencies on assemblies that call low-level Windows APIs as unsupported. Keep everything in memory, in Dataverse, or behind an HTTPS API.</p>
+
+<h3 id="statelessness">Statelessness and thread safety</h3>
+<p>The platform <strong>caches your plug-in instance and reuses it</strong>, possibly for several requests at the same time on different threads. Any instance field or static field that you change inside <code>Execute</code> is shared between concurrent executions. That leads to the worst kind of bug: data from one user's request leaking into another's, under load only.</p>
+<pre><code class="language-csharp" data-lang="C#">// BAD: state stored on the instance
+public class BadPlugin : IPlugin
+{
+    private IOrganizationService _service;      // shared across threads!
+    private Entity _target;                     // shared across threads!
+    private static List&lt;Guid&gt; _processed = new List&lt;Guid&gt;();   // grows forever, not thread safe
+
+    public void Execute(IServiceProvider sp)
+    {
+        var ctx = (IPluginExecutionContext)sp.GetService(typeof(IPluginExecutionContext));
+        _target = (Entity)ctx.InputParameters["Target"];
+        _processed.Add(_target.Id);
+        // another thread may replace _target right here...
+    }
+}
+
+// GOOD: everything is a local variable or a parameter
+public class GoodPlugin : IPlugin
+{
+    private const string ProjectTable = "pp_project";   // constants are fine
+
+    public void Execute(IServiceProvider sp)
+    {
+        var ctx = (IPluginExecutionContext)sp.GetService(typeof(IPluginExecutionContext));
+        var target = (Entity)ctx.InputParameters["Target"];
+        Process(target, ctx);                           // pass state explicitly
+    }
+
+    private static void Process(Entity target, IPluginExecutionContext ctx) { /* ... */ }
+}</code></pre>
+<ul>
+  <li>Do not start threads, tasks or <code>Parallel.ForEach</code>. Microsoft says not to use parallel execution in plug-ins; an unhandled exception in a thread delegate can crash the whole worker process, taking other plug-ins down with it.</li>
+  <li>A static, read-only cache (for example of configuration) is acceptable only if it is thread-safe, bounded and tolerant of being thrown away at any time. Most teams are better off without one.</li>
+  <li>Watch for unbounded recursion; stack overflows also crash the worker.</li>
+</ul>
+</section>
+
+<section id="registration">
+<h2>Registering plug-ins</h2>
+<p>Compiling a plug-in does nothing by itself. You must tell Dataverse about the code (register the assembly or package) and tell it when to run each class (register steps, and optionally images).</p>
+<p>These map to Dataverse tables: <code>PluginPackage</code>, <code>PluginAssembly</code>, <code>PluginType</code>, <code>SdkMessageProcessingStep</code> and <code>SdkMessageProcessingStepImage</code>. Because they are just rows, they can be added to solutions and moved between environments.</p>
+
+<h3 id="prt">The Plug-in Registration Tool</h3>
+<p>The PRT is a Windows desktop tool distributed on NuGet. The easiest way to get the latest version is through the CLI, which downloads it on first run:</p>
+<pre><code class="language-powershell" data-lang="PowerShell">pac tool prt            # launch the Plug-in Registration Tool
+pac tool prt --update   # update it to the latest version from nuget.org
+pac tool list           # see which tools are installed</code></pre>
+<p>The <code>pac tool</code> commands are available only in the .NET Full Framework (Windows) version of the CLI.</p>
+<ol class="steps">
+  <li><strong>Connect.</strong> Select Create new connection, choose Office 365, sign in, and pick your environment.</li>
+  <li><strong>Register the assembly.</strong> Register, Register New Assembly, browse to <code>bin\Debug\Contoso.ProjectTracker.Plugins.dll</code>. Keep the defaults Sandbox and Database (Dataverse online always uses these). Select Register Selected Plugins. Every class that implements <code>IPlugin</code> (or derives from <code>CodeActivity</code>) becomes a plug-in type.</li>
+  <li><strong>Register a step.</strong> Right-click the plug-in type, Register New Step, and fill in the fields below.</li>
+  <li><strong>Register images</strong> if the step needs them: right-click the step, Register New Image.</li>
+  <li><strong>Update after changes.</strong> Rebuild, select the assembly in the PRT, choose Update, and upload the new DLL. Existing steps keep pointing at the same types.</li>
+</ol>
+
+<h3 id="step-fields">Step fields explained</h3>
+<div class="table-wrap">
+<table>
+<thead><tr><th>Field</th><th>Meaning and advice</th></tr></thead>
+<tbody>
+<tr><td>Message</td><td>Create, Update, Delete, Associate, your Custom API name, and so on.</td></tr>
+<tr><td>Primary Entity</td><td>Logical name of the table, e.g. <code>pp_task</code>. If left empty for core messages, the step fires for every table that supports the message (rarely what you want, except for Associate/Disassociate).</td></tr>
+<tr><td>Secondary Entity</td><td>Backward compatibility only; leave as none.</td></tr>
+<tr><td>Filtering Attributes</td><td>Update only. Select the columns that should trigger the step.</td></tr>
+<tr><td>Event Handler</td><td>The plug-in type (class) that runs.</td></tr>
+<tr><td>Step Name and Description</td><td>Prefilled; rename to something meaningful like "pp_task: rollup hours to project (Update, Post, Sync)".</td></tr>
+<tr><td>Run in User's Context</td><td>Calling User (default) or a specific user.</td></tr>
+<tr><td>Execution Order</td><td>Order within the stage, lowest first. Set it explicitly.</td></tr>
+<tr><td>Event Pipeline Stage</td><td>PreValidation, PreOperation or PostOperation.</td></tr>
+<tr><td>Execution Mode</td><td>Synchronous or Asynchronous (PostOperation only).</td></tr>
+<tr><td>Deployment</td><td>Server (normal). Offline relates to the legacy Dynamics 365 for Outlook offline client.</td></tr>
+<tr><td>Delete AsyncOperation if StatusCode = Successful</td><td>Asynchronous only. Tick it for high-volume steps.</td></tr>
+<tr><td>Unsecure / Secure Configuration</td><td>Strings passed to the constructor.</td></tr>
+</tbody>
+</table>
+</div>
+
+<h3 id="push">Updating from the command line: pac plugin push</h3>
+<p>Once an assembly or package is registered, you can push new builds without opening the PRT. You need the ID of the registered assembly or package (visible in the PRT properties, or from the <code>pluginassemblies</code> or <code>pluginpackages</code> table).</p>
+<pre><code class="language-powershell" data-lang="PowerShell"># Push a plug-in package (type Nuget is the default)
+pac plugin push --pluginId 00000000-0000-0000-0000-000000000000 --configuration Release
+
+# Push a classic assembly to a specific environment
+pac plugin push --pluginId 00000000-0000-0000-0000-000000000000 `
+                --pluginFile .\bin\Release\Contoso.ProjectTracker.Plugins.dll `
+                --type Assembly `
+                --environment https://contoso-dev.crm.dynamics.com</code></pre>
+<p>Documented parameters: <code>--pluginId</code> (<code>-id</code>, required), <code>--configuration</code> (<code>-c</code>, default Debug), <code>--environment</code> (<code>-env</code>), <code>--pluginFile</code> (<code>-pf</code>) and <code>--type</code> (<code>-t</code>, Nuget or Assembly). <code>push</code> updates code only; steps and images are still registered with the PRT, the Visual Studio tools or a solution.</p>
+
+<h3 id="solutions">Adding plug-ins to a solution</h3>
+<p>The PRT registers everything into the Default Solution. To ship your work, add the components to your own unmanaged solution:</p>
+<ol class="steps">
+  <li>Open your solution in the maker portal (make.powerapps.com).</li>
+  <li><strong>Add existing, More, Developer, Plug-in assembly</strong> (or Plug-in package) and select yours.</li>
+  <li><strong>Add each step separately</strong> with Add existing, More, Developer, Plug-in step. Microsoft notes that existing and future steps are not added automatically when you add the assembly. This is the most common reason a step "disappears" after deployment.</li>
+  <li>Images travel with their step.</li>
+  <li>Remember that secure configuration is not exported; set it in each target environment.</li>
+</ol>
+<div class="callout warn"><strong>Watch out</strong><p>Removing an assembly from a solution does not remove the steps that depend on it, and an assembly cannot be unregistered while steps still reference its types. Unregister the steps first.</p></div>
+</section>
+
+<section id="packages">
+<h2>Plug-in packages and dependent assemblies</h2>
+<p>Historically a plug-in had to be a single DLL. Teams who needed a third-party library (a JSON parser, a PDF library, their own shared code) used ILMerge to glue assemblies together. <strong>Microsoft does not support ILMerge.</strong> The supported replacement is the <strong>dependent assemblies</strong> capability: you upload a NuGet package (<code>.nupkg</code>) that contains your plug-in assembly plus its dependencies and resources such as localised strings.</p>
+<ul>
+  <li>The package is stored in the <code>PluginPackage</code> table (content in file storage). Assemblies inside that implement <code>IPlugin</code> are registered in <code>PluginAssembly</code> and linked to the package.</li>
+  <li>At run time Dataverse extracts the package into the sandbox.</li>
+  <li>Assemblies in a package do not need to be signed. If you do sign, all dependencies must be signed too.</li>
+  <li>Projects must be SDK-style (<code>&lt;Project Sdk="Microsoft.NET.Sdk"&gt;</code>), or registration fails with a "file can't be found" error.</li>
+  <li>You cannot change a package's name or version after it is created. To rename, create a new package. Package and assembly versions do not drive upgrade behaviour.</li>
+  <li>Limitations: custom workflow activities are not supported in packages, on-premises is not supported, and unmanaged code (native DLLs) is not supported.</li>
+</ul>
+<p>The flow with the CLI:</p>
+<ol class="steps">
+  <li><strong>Create</strong> the project with <code>pac plugin init --skip-signing</code>.</li>
+  <li><strong>Add</strong> NuGet references as usual (for example <code>dotnet add package Newtonsoft.Json</code>).</li>
+  <li><strong>Build.</strong> The <code>.nupkg</code> is generated in <code>bin\Debug</code> or <code>bin\Release</code> (check <code>bin\outputPackages</code> if you do not see it).</li>
+  <li><strong>Register</strong> in the PRT with the register new package command, choosing a solution. View it with Display by Package.</li>
+  <li><strong>Update</strong> later from the PRT (select package, Update) or with <code>pac plugin push --pluginId &lt;package id&gt;</code>.</li>
+</ol>
+<div class="callout tip"><strong>Tip</strong><p>Microsoft recommends adopting dependent assemblies from the start, because converting an existing assembly-based solution later is much harder. Also note that <code>Microsoft.CrmSdk.CoreAssemblies</code> depends on <code>System.Text.Json</code>; if you use that library yourself, include it explicitly in your package so you are not relying on whatever version the sandbox has.</p></div>
+</section>
+
+<section id="debugging">
+<h2>Debugging and tracing</h2>
+<p>You cannot attach a debugger to the Dataverse sandbox, because the code runs in Microsoft's cloud. Instead you have four tools: tracing, telemetry, the Plug-in Profiler, and unit tests.</p>
+
+<h3 id="tracing">Tracing and the plug-in trace log</h3>
+<p>Call <code>tracingService.Trace(...)</code> generously: entry and exit, key decisions, IDs and values. Then turn on the trace log.</p>
+<div class="table-wrap">
+<table>
+<thead><tr><th>Setting value</th><th>Behaviour</th></tr></thead>
+<tbody>
+<tr><td>0 Off</td><td>No trace rows are written (Trace calls still run).</td></tr>
+<tr><td>1 Exception</td><td>A row is written only when your code throws back to the platform.</td></tr>
+<tr><td>2 All</td><td>A row is written for every execution, success or failure.</td></tr>
+</tbody>
+</table>
+</div>
+<p>Change it in the PRT (Settings, Logging to Plug-in Trace Log), in classic System Settings on the Customization tab ("Enable logging to plug-in trace log"), or by updating the <code>plugintracelogsetting</code> column of the Organization row. View traces in a model-driven app under Settings, Plug-in Trace Log, with the Web API, or with the community Plugin Trace Viewer in XrmToolBox.</p>
+<pre><code class="language-plaintext" data-lang="HTTP">GET [org]/api/data/v9.2/plugintracelogs?$select=typename,messagename,messageblock,exceptiondetails,performanceexecutionduration&amp;$filter=startswith(typename,'Contoso.ProjectTracker')&amp;$orderby=createdon desc&amp;$top=20</code></pre>
+<ul>
+  <li>Each trace row's <code>MessageBlock</code> holds up to 10 KB; when full, the oldest lines are dropped.</li>
+  <li>A daily bulk-delete job removes trace rows older than 24 hours.</li>
+  <li>Trace rows use organisation storage; use All only while debugging. Microsoft may disable logging if the trace table grows beyond 100 GB.</li>
+  <li>For synchronous errors, the user's error dialog has a Download Log File button containing your trace. For asynchronous steps, the trace appears in the System Job's Details.</li>
+</ul>
+
+<h3 id="ilogger">Application Insights with ILogger</h3>
+<p>For production telemetry, an administrator can enable the Application Insights export for the environment. Your plug-in then writes structured logs with <code>ILogger</code>:</p>
+<pre><code class="language-csharp" data-lang="C#">using Microsoft.Xrm.Sdk;
+using Microsoft.Xrm.Sdk.PluginTelemetry;   // NOT Microsoft.Extensions.Logging
+
+public void Execute(IServiceProvider serviceProvider)
+{
+    var logger = (ILogger)serviceProvider.GetService(typeof(ILogger));
+    var tracing = (ITracingService)serviceProvider.GetService(typeof(ITracingService));
+
+    logger.LogInformation("Rollup started");
+    using (logger.BeginScope("Recalculate project total"))
+    {
+        // ...
+    }
+}</code></pre>
+<p>Keep using <code>ITracingService</code> as well: ILogger output does not appear in runtime error messages, ILogger is not supported during a profiler or debug session, and if the environment has no Application Insights integration, ILogger writes nothing. For a dashboard view without code changes, the Power Platform admin center has a plug-in analytics report (Analytics, Dataverse, Plug-ins) with execution counts, average duration and failures.</p>
+
+<h3 id="profiler">Plug-in Profiler and replay</h3>
+<p>The Plug-in Profiler captures the real execution context from the server so you can replay it on your machine under the Visual Studio debugger.</p>
+<ol class="steps">
+  <li>Build in <strong>Debug</strong> configuration and update the assembly in the environment.</li>
+  <li>In the PRT, select <strong>Install Profiler</strong>. This adds a managed solution named Plug-in Profiler to the environment (development environments only).</li>
+  <li>Select your step and choose <strong>Start Profiling</strong>; accept the defaults in Profiler Settings.</li>
+  <li>Reproduce the action in the app (for example, update a task's hours). A Plug-in Profile row is saved.</li>
+  <li>In Visual Studio, set breakpoints, then <strong>Debug, Attach to Process</strong> and attach to <code>PluginRegistration.exe</code>.</li>
+  <li>In the PRT, select <strong>Debug</strong>. In Replay Plug-in Execution, pick the profile and your local DLL, then <strong>Start Execution</strong>. Your breakpoint is hit with the real context.</li>
+  <li>When done, select <strong>Stop Profiling</strong>, and remove the profiler solution from the environment when you no longer need it.</li>
+</ol>
+<p>The profiler cannot attach to a Custom API's main operation stage; register the logic temporarily on PostOperation if you need to profile it.</p>
+</section>
+
+<section id="unit-testing">
+<h2>Unit testing plug-ins</h2>
+<p>Automated tests are where professional plug-in teams catch most bugs. Two common approaches:</p>
+<ul>
+  <li><strong>A fake Dataverse context</strong> such as FakeXrmEasy: an in-memory organization service that supports create, retrieve, update, delete, queries and many messages. You execute the plug-in against it and assert on the resulting data.</li>
+  <li><strong>Mocks</strong> with Moq or NSubstitute: you mock <code>IServiceProvider</code>, the context and the service. Good for small, focused tests of logic.</li>
+</ul>
+<div class="callout note"><strong>Note</strong><p>Licensing: FakeXrmEasy 1.x is MIT licensed. Version 2 and later (the current v3 line) use a triple model: the Reciprocal Public License 1.5, a modified Polyform Non-commercial licence, or a paid commercial licence. Commercial use inside a company needs the commercial licence. In code you declare your choice with <code>SetLicense(FakeXrmEasyLicense.RPL_1_5)</code>, <code>NonCommercial</code> or <code>Commercial</code>. Check the licensing FAQ before adopting it at work.</p></div>
+<p>A FakeXrmEasy v3 test base class looks like this (package <code>FakeXrmEasy.v9</code> for Dataverse online; test framework xUnit):</p>
+<pre><code class="language-csharp" data-lang="C#">using FakeXrmEasy.Abstractions;
+using FakeXrmEasy.Abstractions.Enums;
+using FakeXrmEasy.Middleware;
+using FakeXrmEasy.Middleware.Crud;
+using Microsoft.Xrm.Sdk;
+
+public abstract class FakeXrmEasyTestsBase
+{
+    protected readonly IXrmFakedContext _context;
+    protected readonly IOrganizationService _service;
+
+    protected FakeXrmEasyTestsBase()
+    {
+        _context = MiddlewareBuilder
+            .New()
+            .AddCrud()
+            .UseCrud()
+            .SetLicense(FakeXrmEasyLicense.RPL_1_5)
+            .Build();
+
+        _service = _context.GetOrganizationService();
+    }
+}</code></pre>
+<p>Namespaces and package names change between FakeXrmEasy releases, so check the quickstart for the version you install. Lab 3 uses this base class to test the rollup plug-in end to end. A Moq-based test for a validation plug-in, with no fake database at all, looks like this:</p>
+<pre><code class="language-csharp" data-lang="C#">using System;
+using Microsoft.Xrm.Sdk;
+using Moq;
+using Xunit;
+
+public class TaskValidationTests
+{
+    [Fact]
+    public void Throws_when_due_date_is_in_the_past()
+    {
+        var target = new Entity("pp_task") { ["pp_duedate"] = DateTime.UtcNow.AddDays(-3) };
+
+        var context = new Mock&lt;IPluginExecutionContext&gt;();
+        context.Setup(c =&gt; c.MessageName).Returns("Create");
+        context.Setup(c =&gt; c.PrimaryEntityName).Returns("pp_task");
+        context.Setup(c =&gt; c.Stage).Returns(10);
+        context.Setup(c =&gt; c.InputParameters).Returns(new ParameterCollection { { "Target", target } });
+
+        var provider = new Mock&lt;IServiceProvider&gt;();
+        provider.Setup(p =&gt; p.GetService(typeof(IPluginExecutionContext))).Returns(context.Object);
+        provider.Setup(p =&gt; p.GetService(typeof(ITracingService))).Returns(new Mock&lt;ITracingService&gt;().Object);
+        provider.Setup(p =&gt; p.GetService(typeof(IOrganizationServiceFactory)))
+                .Returns(new Mock&lt;IOrganizationServiceFactory&gt;().Object);
+
+        var plugin = new TaskValidation();
+
+        var ex = Assert.Throws&lt;InvalidPluginExecutionException&gt;(() =&gt; plugin.Execute(provider.Object));
+        Assert.Contains("due date", ex.Message, StringComparison.OrdinalIgnoreCase);
+    }
+}</code></pre>
+<p>Keep business logic in plain, static, well-named methods that take values and return values. Those are trivial to unit test without any Dataverse fakes at all, and the plug-in class becomes a thin adapter.</p>
+</section>
+
+<section id="performance">
+<h2>Performance and design guidance</h2>
+<p>Plug-in performance is everyone's problem: a slow synchronous plug-in makes every save on that table slow, holds database locks, and can push the whole operation past the 2-minute limit. These habits keep you out of trouble.</p>
+<h3 id="perf-data">Data access</h3>
+<ul>
+  <li><strong>Retrieve only the columns you need.</strong> Never use <code>new ColumnSet(true)</code> in production code.</li>
+  <li><strong>Use images instead of retrieving the triggering row.</strong> The platform has the data already.</li>
+  <li><strong>Never query inside a loop.</strong> Collect IDs first and use a single query with an <code>In</code> condition, or a FetchXML aggregate.</li>
+  <li><strong>Let the database aggregate.</strong> A FetchXML <code>aggregate="true"</code> query returns one row instead of thousands.</li>
+  <li><strong>Send minimal updates.</strong> Create a new <code>Entity</code> with only the ID and the changed columns.</li>
+  <li><strong>Skip no-op updates.</strong> Compare with the current value first; an update that changes nothing still fires plug-ins, flows and auditing.</li>
+</ul>
+<h3 id="perf-batch">Batch requests inside plug-ins</h3>
+<p>Microsoft's guidance is clear: do not use <code>ExecuteMultipleRequest</code>, <code>ExecuteTransactionRequest</code>, <code>CreateMultipleRequest</code>, <code>UpdateMultipleRequest</code> or <code>UpsertMultipleRequest</code> inside plug-ins or workflow activities. Batching exists to reduce network round trips for remote clients, but plug-ins already run next to the database; the batched operations still run one after another, and a synchronous plug-in is already in a transaction, so <code>ExecuteTransaction</code> adds nothing. Submit each request individually, and if the volume is large, move the work out of the synchronous pipeline.</p>
+<h3 id="perf-design">Design</h3>
+<ul>
+  <li><strong>Synchronous for invariants, asynchronous for everything else.</strong> Validation and atomic updates must be synchronous; emails, integrations and heavy calculations should not be.</li>
+  <li><strong>Avoid registering on RetrieveMultiple or Retrieve</strong> unless you have a strong reason; they run extremely often.</li>
+  <li><strong>Use early-bound classes for readability</strong>, generated with <code>pac modelbuilder build</code>, but limit generation with <code>--entitynamesfilter</code> so the assembly stays small.</li>
+</ul>
+<pre><code class="language-powershell" data-lang="PowerShell">pac modelbuilder build `
+  --outdirectory .\Model `
+  --entitynamesfilter 'pp_project;pp_task;systemuser' `
+  --namespace 'Contoso.ProjectTracker.Model' `
+  --serviceContextName 'ProjectTrackerContext' `
+  --emitfieldsclasses `
+  --writesettingsTemplateFile
+
+# Later, regenerate with the same settings
+pac modelbuilder build --outdirectory .\Model --settingsTemplateFile .\Model\builderSettings.json</code></pre>
+<p><code>--emitfieldsclasses</code> generates constant classes with column names, which removes magic strings even if you keep using late-bound <code>Entity</code>.</p>
+</section>
+
+<section id="scenarios">
+<h2>Common scenarios with full code</h2>
+<p>Each scenario below is complete enough to compile in a project created with <code>pac plugin init</code> (they implement <code>IPlugin</code> directly so you can see every line). Each starts with the registration it expects, because a plug-in is only correct together with its registration.</p>
+<p>All examples use these usings:</p>
+<pre><code class="language-csharp" data-lang="C#">using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.ServiceModel;
+using Microsoft.Xrm.Sdk;
+using Microsoft.Xrm.Sdk.Query;</code></pre>
+
+<h3 id="scenario-autonumber">A. Auto-number a project code on create (PreOperation)</h3>
+<p><strong>Registration:</strong> Create of <code>pp_project</code>, PreOperation, Synchronous.</p>
+<p><strong>Goal:</strong> every new project gets a code like <code>PRJ-2026-00042</code>. The counter lives in a small configuration table <code>pp_counter</code> (columns <code>pp_name</code>, <code>pp_prefix</code>, <code>pp_nextnumber</code>, <code>pp_lockedon</code>) that users cannot edit.</p>
+<div class="callout tip"><strong>Tip</strong><p>Before writing this plug-in, consider the built-in <strong>Autonumber</strong> column type in Dataverse. It handles concurrency for you and needs no code. Write your own only when the format needs data the built-in feature cannot use (for example, a prefix that depends on the project's region).</p></div>
+<pre><code class="language-csharp" data-lang="C#">public class ProjectAutoNumber : IPlugin
+{
+    public void Execute(IServiceProvider serviceProvider)
+    {
+        var context = (IPluginExecutionContext)serviceProvider.GetService(typeof(IPluginExecutionContext));
+        var tracing = (ITracingService)serviceProvider.GetService(typeof(ITracingService));
+        var factory = (IOrganizationServiceFactory)serviceProvider.GetService(typeof(IOrganizationServiceFactory));
+
+        if (context.MessageName != "Create" || context.PrimaryEntityName != "pp_project" || context.Stage != 20)
+            return;
+
+        if (!(context.InputParameters["Target"] is Entity target))
+            return;
+
+        // Respect a code supplied by a data migration
+        if (!string.IsNullOrWhiteSpace(target.GetAttributeValue&lt;string&gt;("pp_projectcode")))
+        {
+            tracing.Trace("Project code supplied by caller; skipping auto-number.");
+            return;
+        }
+
+        // The counter table is locked down, so use the SYSTEM user deliberately
+        IOrganizationService system = factory.CreateOrganizationService(null);
+
+        var query = new QueryExpression("pp_counter")
+        {
+            ColumnSet = new ColumnSet(false),
+            TopCount = 1
+        };
+        query.Criteria.AddCondition("pp_name", ConditionOperator.Equal, "Project");
+        Entity counter = system.RetrieveMultiple(query).Entities.FirstOrDefault();
+        if (counter == null)
+            throw new InvalidPluginExecutionException("Project numbering is not configured. Ask an administrator to create the 'Project' counter.");
+
+        // 1. Write first: the update takes an exclusive row lock that is held until this
+        //    transaction commits, so two concurrent creates cannot read the same number.
+        system.Update(new Entity("pp_counter", counter.Id) { ["pp_lockedon"] = DateTime.UtcNow });
+
+        // 2. Now read the value safely
+        Entity current = system.Retrieve("pp_counter", counter.Id, new ColumnSet("pp_prefix", "pp_nextnumber"));
+        int next = current.GetAttributeValue&lt;int?&gt;("pp_nextnumber") ?? 1;
+        string prefix = current.GetAttributeValue&lt;string&gt;("pp_prefix") ?? "PRJ";
+
+        // 3. Set the code on Target: no extra Update of the project is needed in PreOperation
+        target["pp_projectcode"] = $"{prefix}-{DateTime.UtcNow:yyyy}-{next:D5}";
+
+        // 4. Increment the counter (same transaction: rolled back if the create fails)
+        system.Update(new Entity("pp_counter", counter.Id) { ["pp_nextnumber"] = next + 1 });
+
+        tracing.Trace("Assigned project code {0}", target["pp_projectcode"]);
+    }
+}</code></pre>
+<p><strong>Why PreOperation?</strong> We are inside the transaction (so the lock and the increment roll back if the save fails) and we can set the column on <code>Target</code> before it is written. In PostOperation we would have to update the project again, firing another pipeline.</p>
+<p><strong>Trade-off:</strong> the counter row becomes a serialisation point. Under heavy parallel creation, requests queue on that lock. That is acceptable for projects (a few per hour) and not for high-volume tables, which should use the built-in autonumber feature.</p>
+
+<h3 id="scenario-validation">B. Validation that blocks the save (PreValidation)</h3>
+<p><strong>Registration:</strong> Create and Update of <code>pp_task</code>, PreValidation, Synchronous. For Update, filtering attributes <code>pp_hours</code>, <code>pp_duedate</code>, <code>pp_projectid</code>.</p>
+<p><strong>Rules:</strong> hours cannot be negative or above 200; a new task cannot be due in the past; the due date must fall within the project's start and end dates.</p>
+<pre><code class="language-csharp" data-lang="C#">public class TaskValidation : IPlugin
+{
+    private const decimal MaxHours = 200m;
+
+    public void Execute(IServiceProvider serviceProvider)
+    {
+        var context = (IPluginExecutionContext)serviceProvider.GetService(typeof(IPluginExecutionContext));
+        var tracing = (ITracingService)serviceProvider.GetService(typeof(ITracingService));
+        var factory = (IOrganizationServiceFactory)serviceProvider.GetService(typeof(IOrganizationServiceFactory));
+
+        if (context.PrimaryEntityName != "pp_task") return;
+        if (context.MessageName != "Create" &amp;&amp; context.MessageName != "Update") return;
+        if (!(context.InputParameters["Target"] is Entity target)) return;
+
+        bool isCreate = context.MessageName == "Create";
+
+        // Rule 1: hours range (only needs Target)
+        if (target.Contains("pp_hours"))
+        {
+            decimal hours = target.GetAttributeValue&lt;decimal?&gt;("pp_hours") ?? 0m;
+            if (hours &lt; 0m || hours &gt; MaxHours)
+                throw new InvalidPluginExecutionException($"Estimated hours must be between 0 and {MaxHours}.");
+        }
+
+        // Rule 2: a new task cannot be due in the past (only needs Target)
+        DateTime? dueInTarget = target.GetAttributeValue&lt;DateTime?&gt;("pp_duedate");
+        if (isCreate &amp;&amp; dueInTarget.HasValue &amp;&amp; dueInTarget.Value.Date &lt; DateTime.UtcNow.Date)
+            throw new InvalidPluginExecutionException("A new task cannot have a due date in the past.");
+
+        // Rule 3 needs the effective due date and project; on Update they may not be in Target
+        DateTime? dueDate = dueInTarget;
+        EntityReference projectRef = target.GetAttributeValue&lt;EntityReference&gt;("pp_projectid");
+
+        IOrganizationService service = null;
+        if (!isCreate &amp;&amp; (!target.Contains("pp_duedate") || !target.Contains("pp_projectid")))
+        {
+            service = factory.CreateOrganizationService(context.UserId);
+            Entity existing = service.Retrieve("pp_task", target.Id, new ColumnSet("pp_duedate", "pp_projectid"));
+            if (!target.Contains("pp_duedate")) dueDate = existing.GetAttributeValue&lt;DateTime?&gt;("pp_duedate");
+            if (!target.Contains("pp_projectid")) projectRef = existing.GetAttributeValue&lt;EntityReference&gt;("pp_projectid");
+        }
+
+        if (!dueDate.HasValue || projectRef == null) return;
+
+        service = service ?? factory.CreateOrganizationService(context.UserId);
+        Entity project = service.Retrieve("pp_project", projectRef.Id, new ColumnSet("pp_startdate", "pp_enddate", "pp_name"));
+        DateTime? start = project.GetAttributeValue&lt;DateTime?&gt;("pp_startdate");
+        DateTime? end = project.GetAttributeValue&lt;DateTime?&gt;("pp_enddate");
+
+        if ((start.HasValue &amp;&amp; dueDate.Value.Date &lt; start.Value.Date) ||
+            (end.HasValue &amp;&amp; dueDate.Value.Date &gt; end.Value.Date))
+        {
+            tracing.Trace("Due {0:u} outside project {1} window {2:u} - {3:u}", dueDate, projectRef.Id, start, end);
+            throw new InvalidPluginExecutionException(
+                $"The due date must be between the project start ({start:d}) and end ({end:d}) for '{project.GetAttributeValue&lt;string&gt;("pp_name")}'.");
+        }
+    }
+}</code></pre>
+<p><strong>Why PreValidation?</strong> If the rule fails, we cancel before the transaction opens, which is the cheapest possible failure. The cost: PreValidation runs before security checks, so we create the service with <code>context.UserId</code> (never SYSTEM) to avoid leaking project data the user cannot read. An alternative is PreOperation with a pre-image instead of the retrieve; that saves a query on Update but rolls back a transaction on failure.</p>
+
+<h3 id="scenario-rollup">C. Roll up child totals to the parent (PostOperation with a pre-image)</h3>
+<p><strong>Registration</strong> (one class, three steps, all PostOperation, Synchronous, execution order 10):</p>
+<ul>
+  <li>Create of <code>pp_task</code>.</li>
+  <li>Update of <code>pp_task</code>, filtering attributes <code>pp_hours</code>, <code>pp_projectid</code>, <code>statecode</code>; pre-image alias <code>pre</code> with columns <code>pp_hours</code>, <code>pp_projectid</code>, <code>statecode</code>.</li>
+  <li>Delete of <code>pp_task</code>, pre-image alias <code>pre</code> with column <code>pp_projectid</code>.</li>
+</ul>
+<p><strong>Goal:</strong> <code>pp_project.pp_totalhours</code> always equals the sum of <code>pp_hours</code> of the project's active tasks, updated in the same transaction as the task change.</p>
+<p>Two subtle cases make this a classic interview question: a task <em>moved</em> to another project must update both projects, and a <em>deleted</em> task has no Target entity, only an EntityReference, so the project must come from the pre-image.</p>
+<pre><code class="language-csharp" data-lang="C#">public class RollupTaskHours : IPlugin
+{
+    private const string PreImageAlias = "pre";
+
+    public void Execute(IServiceProvider serviceProvider)
+    {
+        var context = (IPluginExecutionContext)serviceProvider.GetService(typeof(IPluginExecutionContext));
+        var tracing = (ITracingService)serviceProvider.GetService(typeof(ITracingService));
+        var factory = (IOrganizationServiceFactory)serviceProvider.GetService(typeof(IOrganizationServiceFactory));
+
+        if (context.PrimaryEntityName != "pp_task" || context.Stage != 40) return;
+
+        Entity pre = context.PreEntityImages.Contains(PreImageAlias) ? context.PreEntityImages[PreImageAlias] : null;
+        var affectedProjects = new HashSet&lt;Guid&gt;();
+
+        switch (context.MessageName)
+        {
+            case "Create":
+            {
+                var target = (Entity)context.InputParameters["Target"];
+                AddIfPresent(affectedProjects, target.GetAttributeValue&lt;EntityReference&gt;("pp_projectid"));
+                break;
+            }
+            case "Update":
+            {
+                var target = (Entity)context.InputParameters["Target"];
+                if (pre == null)
+                    throw new InvalidPluginExecutionException("RollupTaskHours: the 'pre' image is not registered on the Update step.");
+
+                EntityReference oldProject = pre.GetAttributeValue&lt;EntityReference&gt;("pp_projectid");
+                EntityReference newProject = target.Contains("pp_projectid")
+                    ? target.GetAttributeValue&lt;EntityReference&gt;("pp_projectid")
+                    : oldProject;
+
+                bool hoursChanged = target.Contains("pp_hours") &amp;&amp;
+                    target.GetAttributeValue&lt;decimal?&gt;("pp_hours") != pre.GetAttributeValue&lt;decimal?&gt;("pp_hours");
+                bool stateChanged = target.Contains("statecode") &amp;&amp;
+                    target.GetAttributeValue&lt;OptionSetValue&gt;("statecode")?.Value != pre.GetAttributeValue&lt;OptionSetValue&gt;("statecode")?.Value;
+                bool projectChanged = oldProject?.Id != newProject?.Id;
+
+                if (!hoursChanged &amp;&amp; !stateChanged &amp;&amp; !projectChanged)
+                {
+                    tracing.Trace("No relevant change; nothing to roll up.");
+                    return;
+                }
+
+                AddIfPresent(affectedProjects, newProject);
+                if (projectChanged) AddIfPresent(affectedProjects, oldProject);
+                break;
+            }
+            case "Delete":
+            {
+                if (pre == null)
+                    throw new InvalidPluginExecutionException("RollupTaskHours: the 'pre' image is not registered on the Delete step.");
+                AddIfPresent(affectedProjects, pre.GetAttributeValue&lt;EntityReference&gt;("pp_projectid"));
+                break;
+            }
+            default:
+                return;
+        }
+
+        // Users who can edit tasks may not be able to write projects: elevate on purpose
+        IOrganizationService service = factory.CreateOrganizationService(null);
+
+        foreach (Guid projectId in affectedProjects)
+        {
+            decimal total = SumActiveTaskHours(service, projectId);
+            Entity project = service.Retrieve("pp_project", projectId, new ColumnSet("pp_totalhours"));
+            decimal current = project.GetAttributeValue&lt;decimal?&gt;("pp_totalhours") ?? 0m;
+
+            if (current == total)
+            {
+                tracing.Trace("Project {0} already at {1}; skipping update.", projectId, total);
+                continue;
+            }
+
+            service.Update(new Entity("pp_project", projectId) { ["pp_totalhours"] = total });
+            tracing.Trace("Project {0}: total hours {1} -&gt; {2}", projectId, current, total);
+        }
+    }
+
+    private static void AddIfPresent(HashSet&lt;Guid&gt; set, EntityReference reference)
+    {
+        if (reference != null &amp;&amp; reference.Id != Guid.Empty) set.Add(reference.Id);
+    }
+
+    // Public and static so it can be unit tested on its own
+    public static decimal SumActiveTaskHours(IOrganizationService service, Guid projectId)
+    {
+        var query = new QueryExpression("pp_task")
+        {
+            ColumnSet = new ColumnSet("pp_hours"),
+            PageInfo = new PagingInfo { Count = 5000, PageNumber = 1 }
+        };
+        query.Criteria.AddCondition("pp_projectid", ConditionOperator.Equal, projectId);
+        query.Criteria.AddCondition("statecode", ConditionOperator.Equal, 0); // Active
+
+        decimal total = 0m;
+        while (true)
+        {
+            EntityCollection page = service.RetrieveMultiple(query);
+            total += page.Entities.Sum(e =&gt; e.GetAttributeValue&lt;decimal?&gt;("pp_hours") ?? 0m);
+            if (!page.MoreRecords) break;
+            query.PageInfo.PageNumber++;
+            query.PageInfo.PagingCookie = page.PagingCookie;
+        }
+        return total;
+    }
+}</code></pre>
+<p>Why this design is robust:</p>
+<ul>
+  <li><strong>It recalculates instead of adding deltas.</strong> Adding "new minus old" is faster but drifts over time if any change is missed (a bulk import with plug-ins disabled, a bug fixed later). Recalculating from the source of truth self-heals.</li>
+  <li><strong>The pre-image tells us what changed</strong> without a retrieve, and gives us the old project for moves and deletes.</li>
+  <li><strong>PostOperation sees the new state.</strong> In PostOperation of Delete, the deleted task is already gone from the query; in PostOperation of Update, the query sees the new hours. All of this is inside the transaction.</li>
+  <li><strong>It skips no-op updates</strong> so it does not trigger project plug-ins and flows needlessly.</li>
+</ul>
+<p>For projects with very many tasks, let SQL do the sum with a FetchXML aggregate instead of paging rows:</p>
+<pre><code class="language-csharp" data-lang="C#">string fetch = $@"
+&lt;fetch aggregate='true'&gt;
+  &lt;entity name='pp_task'&gt;
+    &lt;attribute name='pp_hours' alias='total' aggregate='sum' /&gt;
+    &lt;filter&gt;
+      &lt;condition attribute='pp_projectid' operator='eq' value='{projectId}' /&gt;
+      &lt;condition attribute='statecode' operator='eq' value='0' /&gt;
+    &lt;/filter&gt;
+  &lt;/entity&gt;
+&lt;/fetch&gt;";
+
+Entity row = service.RetrieveMultiple(new FetchExpression(fetch)).Entities.FirstOrDefault();
+var aliased = row?.GetAttributeValue&lt;AliasedValue&gt;("total");
+decimal total = aliased?.Value is decimal d ? d : 0m;   // null when there are no tasks</code></pre>
+<div class="callout note"><strong>Note</strong><p>Dataverse also has declarative <strong>rollup columns</strong>. They are recalculated asynchronously by scheduled system jobs, not at save time. Use them when "eventually correct" is fine; use this plug-in when the total must be right the moment the task is saved.</p></div>
+
+<h3 id="scenario-related">D. Create related records after create (PostOperation)</h3>
+<p><strong>Registration:</strong> Create of <code>pp_project</code>, PostOperation, Synchronous. Unsecure configuration: a semicolon-separated list of default task names, for example <code>Kick-off;Requirements;Build;Sign-off</code>.</p>
+<pre><code class="language-csharp" data-lang="C#">public class ProjectCreateDefaultTasks : IPlugin
+{
+    private readonly string[] _taskNames;
+
+    public ProjectCreateDefaultTasks(string unsecureConfig, string secureConfig)
+    {
+        _taskNames = string.IsNullOrWhiteSpace(unsecureConfig)
+            ? new[] { "Kick-off", "Requirements", "Sign-off" }
+            : unsecureConfig.Split(new[] { ';' }, StringSplitOptions.RemoveEmptyEntries)
+                            .Select(n =&gt; n.Trim())
+                            .Where(n =&gt; n.Length &gt; 0)
+                            .ToArray();
+    }
+
+    public void Execute(IServiceProvider serviceProvider)
+    {
+        var context = (IPluginExecutionContext)serviceProvider.GetService(typeof(IPluginExecutionContext));
+        var tracing = (ITracingService)serviceProvider.GetService(typeof(ITracingService));
+        var factory = (IOrganizationServiceFactory)serviceProvider.GetService(typeof(IOrganizationServiceFactory));
+
+        if (context.MessageName != "Create" || context.PrimaryEntityName != "pp_project" || context.Stage != 40)
+            return;
+
+        // The new row's ID is only available in PostOperation
+        if (!context.OutputParameters.Contains("id")) return;
+        Guid projectId = (Guid)context.OutputParameters["id"];
+
+        var target = (Entity)context.InputParameters["Target"];
+        DateTime start = target.GetAttributeValue&lt;DateTime?&gt;("pp_startdate") ?? DateTime.UtcNow.Date;
+        EntityReference owner = target.GetAttributeValue&lt;EntityReference&gt;("ownerid")
+                                ?? new EntityReference("systemuser", context.InitiatingUserId);
+
+        IOrganizationService service = factory.CreateOrganizationService(context.UserId);
+
+        for (int i = 0; i &lt; _taskNames.Length; i++)
+        {
+            var task = new Entity("pp_task")
+            {
+                ["pp_name"] = _taskNames[i],
+                ["pp_projectid"] = new EntityReference("pp_project", projectId),
+                ["pp_duedate"] = start.AddDays(7 * (i + 1)),
+                ["pp_hours"] = 0m,
+                ["ownerid"] = owner
+            };
+            service.Create(task);     // one request each: no ExecuteMultiple inside plug-ins
+        }
+
+        tracing.Trace("Created {0} default tasks for project {1}", _taskNames.Length, projectId);
+    }
+}</code></pre>
+<p>Each <code>service.Create</code> starts a nested pipeline at depth 2, so the validation plug-in (B) and rollup plug-in (C) run for every default task. That is by design, but be aware of the cascade: if the project's end date were before the generated due dates, validation would throw and the whole project create would roll back with a clear message.</p>
+
+<h3 id="scenario-http">E. Call an external API from an asynchronous plug-in</h3>
+<p><strong>Registration:</strong> Create of <code>pp_project</code>, PostOperation, <strong>Asynchronous</strong>, Delete AsyncOperation if successful. Secure configuration: the ERP API key. Unsecure configuration: the base URL.</p>
+<p>The project must be pushed to Contoso's ERP, which returns an ERP ID that we store in <code>pp_erpid</code>. Because the call can be slow or fail, it belongs in the background, outside the transaction.</p>
+<pre><code class="language-csharp" data-lang="C#">using System.IO;
+using System.Net;
+using System.Net.Http;
+using System.Runtime.Serialization;
+using System.Runtime.Serialization.Json;
+using System.Text;
+
+[DataContract]
+internal class ErpProjectRequest
+{
+    [DataMember(Name = "code")] public string Code { get; set; }
+    [DataMember(Name = "name")] public string Name { get; set; }
+    [DataMember(Name = "dataverseId")] public string DataverseId { get; set; }
+}
+
+[DataContract]
+internal class ErpProjectResponse
+{
+    [DataMember(Name = "erpId")] public string ErpId { get; set; }
+}
+
+public class ProjectSyncToErp : IPlugin
+{
+    private readonly string _baseUrl;
+    private readonly string _apiKey;
+
+    public ProjectSyncToErp(string unsecureConfig, string secureConfig)
+    {
+        _baseUrl = (unsecureConfig ?? string.Empty).Trim().TrimEnd('/');
+        _apiKey = secureConfig;
+    }
+
+    public void Execute(IServiceProvider serviceProvider)
+    {
+        var context = (IPluginExecutionContext)serviceProvider.GetService(typeof(IPluginExecutionContext));
+        var tracing = (ITracingService)serviceProvider.GetService(typeof(ITracingService));
+        var factory = (IOrganizationServiceFactory)serviceProvider.GetService(typeof(IOrganizationServiceFactory));
+
+        if (context.Mode != 1)
+            throw new InvalidPluginExecutionException("ProjectSyncToErp must be registered as asynchronous.");
+        if (string.IsNullOrEmpty(_baseUrl) || string.IsNullOrEmpty(_apiKey))
+            throw new InvalidPluginExecutionException("ERP URL or API key is not configured on the step.");
+
+        Guid projectId = (Guid)context.OutputParameters["id"];
+        IOrganizationService service = factory.CreateOrganizationService(context.UserId);
+
+        // Async jobs can be retried: read the latest state and stay idempotent
+        Entity project = service.Retrieve("pp_project", projectId, new ColumnSet("pp_name", "pp_projectcode", "pp_erpid"));
+        if (!string.IsNullOrEmpty(project.GetAttributeValue&lt;string&gt;("pp_erpid")))
+        {
+            tracing.Trace("Project already synced; nothing to do.");
+            return;
+        }
+
+        var payload = new ErpProjectRequest
+        {
+            Code = project.GetAttributeValue&lt;string&gt;("pp_projectcode"),
+            Name = project.GetAttributeValue&lt;string&gt;("pp_name"),
+            DataverseId = projectId.ToString()
+        };
+
+        try
+        {
+            using (var client = new HttpClient())
+            {
+                client.Timeout = TimeSpan.FromSeconds(15);           // always set a timeout
+                client.DefaultRequestHeaders.ConnectionClose = true;  // KeepAlive off
+                client.DefaultRequestHeaders.Add("x-api-key", _apiKey);
+
+                var content = new StringContent(Serialize(payload), Encoding.UTF8, "application/json");
+                HttpResponseMessage response = client.PostAsync(_baseUrl + "/api/projects", content).GetAwaiter().GetResult();
+                string body = response.Content.ReadAsStringAsync().GetAwaiter().GetResult();
+
+                if ((int)response.StatusCode &gt;= 500 || response.StatusCode == (HttpStatusCode)429)
+                {
+                    tracing.Trace("ERP returned {0}: {1}", (int)response.StatusCode, body);
+                    throw new InvalidPluginExecutionException(OperationStatus.Retry, 0, "ERP is temporarily unavailable.");
+                }
+                if (!response.IsSuccessStatusCode)
+                {
+                    tracing.Trace("ERP rejected the project {0}: {1}", (int)response.StatusCode, body);
+                    throw new InvalidPluginExecutionException($"ERP rejected the project ({(int)response.StatusCode}).");
+                }
+
+                ErpProjectResponse result = Deserialize&lt;ErpProjectResponse&gt;(body);
+                service.Update(new Entity("pp_project", projectId) { ["pp_erpid"] = result.ErpId });
+                tracing.Trace("Synced project {0} as ERP {1}", projectId, result.ErpId);
+            }
+        }
+        catch (InvalidPluginExecutionException)
+        {
+            throw;
+        }
+        catch (Exception ex) when (ex is HttpRequestException || ex is TaskCanceledException)
+        {
+            tracing.Trace("Network error or timeout: {0}", ex);
+            throw new InvalidPluginExecutionException(OperationStatus.Retry, 0, "Could not reach the ERP.");
+        }
+    }
+
+    private static string Serialize&lt;T&gt;(T value)
+    {
+        var serializer = new DataContractJsonSerializer(typeof(T));
+        using (var stream = new MemoryStream())
+        {
+            serializer.WriteObject(stream, value);
+            return Encoding.UTF8.GetString(stream.ToArray());
+        }
+    }
+
+    private static T Deserialize&lt;T&gt;(string json)
+    {
+        var serializer = new DataContractJsonSerializer(typeof(T));
+        using (var stream = new MemoryStream(Encoding.UTF8.GetBytes(json)))
+        {
+            return (T)serializer.ReadObject(stream);
+        }
+    }
+}</code></pre>
+<p>Points worth copying into every integration plug-in:</p>
+<ul>
+  <li>A <strong>timeout well under the 2-minute limit</strong>, and <code>ConnectionClose = true</code>, as Microsoft's sample shows.</li>
+  <li><strong>Idempotency.</strong> Retries run the whole plug-in again, so check whether the work was already done.</li>
+  <li><strong>Retry only transient errors</strong> (5xx, 429, timeouts). A 400 means the data is wrong and retrying will not help.</li>
+  <li><strong>Add <code>System.Net.Http</code> and <code>System.Runtime.Serialization</code> framework references</strong> to the project if they are not already present, and add <code>using System.Threading.Tasks;</code> for <code>TaskCanceledException</code>.</li>
+  <li>Consider whether a <strong>webhook, Service Bus or Power Automate</strong> would be simpler: they move the HTTP call out of your code entirely.</li>
+</ul>
+
+<h3 id="scenario-associate">F. React to Associate and Disassociate (N:N)</h3>
+<p><strong>Registration:</strong> two steps, Associate and Disassociate, <strong>no primary entity</strong> (leave it as none), PostOperation, Synchronous. These messages fire for every relationship in the system, so the plug-in must exit immediately for relationships it does not own.</p>
+<p><strong>Goal:</strong> keep <code>pp_project.pp_membercount</code> equal to the number of users linked through the N:N relationship <code>pp_project_systemuser</code>.</p>
+<pre><code class="language-csharp" data-lang="C#">public class ProjectMemberCount : IPlugin
+{
+    private const string RelationshipName = "pp_project_systemuser";
+    private const string IntersectTable = "pp_project_systemuser";   // intersect table usually shares the relationship name
+
+    public void Execute(IServiceProvider serviceProvider)
+    {
+        var context = (IPluginExecutionContext)serviceProvider.GetService(typeof(IPluginExecutionContext));
+        var tracing = (ITracingService)serviceProvider.GetService(typeof(ITracingService));
+        var factory = (IOrganizationServiceFactory)serviceProvider.GetService(typeof(IOrganizationServiceFactory));
+
+        if (context.MessageName != "Associate" &amp;&amp; context.MessageName != "Disassociate") return;
+        if (!context.InputParameters.Contains("Relationship")) return;
+
+        var relationship = (Relationship)context.InputParameters["Relationship"];
+        if (!string.Equals(relationship.SchemaName, RelationshipName, StringComparison.OrdinalIgnoreCase))
+            return;   // not our relationship: exit as fast as possible
+
+        var target = (EntityReference)context.InputParameters["Target"];
+        var related = (EntityReferenceCollection)context.InputParameters["RelatedEntities"];
+
+        // The association can be made from either side (project form or user form)
+        var projectIds = new HashSet&lt;Guid&gt;();
+        if (target.LogicalName == "pp_project") projectIds.Add(target.Id);
+        foreach (EntityReference r in related.Where(r =&gt; r.LogicalName == "pp_project")) projectIds.Add(r.Id);
+
+        IOrganizationService service = factory.CreateOrganizationService(null);
+
+        foreach (Guid projectId in projectIds)
+        {
+            int count = CountMembers(service, projectId);
+            service.Update(new Entity("pp_project", projectId) { ["pp_membercount"] = count });
+            tracing.Trace("{0}: project {1} now has {2} members", context.MessageName, projectId, count);
+        }
+    }
+
+    private static int CountMembers(IOrganizationService service, Guid projectId)
+    {
+        var query = new QueryExpression(IntersectTable)
+        {
+            ColumnSet = new ColumnSet(false),
+            PageInfo = new PagingInfo { Count = 5000, PageNumber = 1 }
+        };
+        query.Criteria.AddCondition("pp_projectid", ConditionOperator.Equal, projectId);
+
+        int count = 0;
+        while (true)
+        {
+            EntityCollection page = service.RetrieveMultiple(query);
+            count += page.Entities.Count;
+            if (!page.MoreRecords) break;
+            query.PageInfo.PageNumber++;
+            query.PageInfo.PagingCookie = page.PagingCookie;
+        }
+        return count;
+    }
+}</code></pre>
+<ul>
+  <li><code>InputParameters</code> for these messages are <code>Target</code> (EntityReference), <code>Relationship</code> and <code>RelatedEntities</code> (EntityReferenceCollection).</li>
+  <li>Images are not available for Associate and Disassociate, and filtering attributes do not apply.</li>
+  <li>Check the intersect table's name and column names in the relationship definition (maker portal, table, Relationships). For a custom N:N they are generated from the relationship name and the two tables' primary key names.</li>
+  <li>Because the step has no primary table, keep the "not my relationship" exit at the very top: this code runs for every association in the environment.</li>
+</ul>
+
+<h3 id="scenario-customapi">G. A plug-in that implements a Custom API</h3>
+<p>A <strong>Custom API</strong> defines your own Dataverse message, for example <code>pp_CloseProject</code>, with typed request parameters and response properties. Its main logic is a plug-in, but you do <em>not</em> register a step for it: you set the Custom API's Plugin Type, and the platform runs it in the MainOperation stage (30). The full design and calling options are on the <a href="custom-apis.html">Custom APIs, Webhooks and Events</a> page; here is the plug-in side.</p>
+<p><strong>Definition:</strong> unique name <code>pp_CloseProject</code>, bound to the <code>pp_project</code> table (so Dataverse adds a <code>Target</code> EntityReference parameter), Is Function = No. Request parameter <code>Reason</code> (String, required). Response property <code>ClosedTaskCount</code> (Integer).</p>
+<pre><code class="language-csharp" data-lang="C#">public class CloseProjectApi : IPlugin
+{
+    private const int ProjectStatusClosed = 100000002;   // pp_status choice value for "Closed"
+
+    public void Execute(IServiceProvider serviceProvider)
+    {
+        var context = (IPluginExecutionContext)serviceProvider.GetService(typeof(IPluginExecutionContext));
+        var tracing = (ITracingService)serviceProvider.GetService(typeof(ITracingService));
+        var factory = (IOrganizationServiceFactory)serviceProvider.GetService(typeof(IOrganizationServiceFactory));
+
+        if (context.MessageName != "pp_CloseProject" || context.Stage != 30) return;
+
+        var target = (EntityReference)context.InputParameters["Target"];
+        string reason = context.InputParameters.Contains("Reason") ? (string)context.InputParameters["Reason"] : null;
+        if (string.IsNullOrWhiteSpace(reason))
+            throw new InvalidPluginExecutionException("A reason is required to close a project.");
+
+        IOrganizationService service = factory.CreateOrganizationService(context.UserId);
+
+        // Deactivate every active task of the project
+        var query = new QueryExpression("pp_task") { ColumnSet = new ColumnSet(false) };
+        query.Criteria.AddCondition("pp_projectid", ConditionOperator.Equal, target.Id);
+        query.Criteria.AddCondition("statecode", ConditionOperator.Equal, 0);
+
+        int closed = 0;
+        foreach (Entity task in service.RetrieveMultiple(query).Entities)
+        {
+            service.Update(new Entity("pp_task", task.Id)
+            {
+                ["statecode"] = new OptionSetValue(1),   // Inactive
+                ["statuscode"] = new OptionSetValue(2)   // Inactive status reason
+            });
+            closed++;
+        }
+
+        service.Update(new Entity("pp_project", target.Id)
+        {
+            ["pp_status"] = new OptionSetValue(ProjectStatusClosed),
+            ["pp_closurereason"] = reason
+        });
+
+        context.OutputParameters["ClosedTaskCount"] = closed;
+        tracing.Trace("Closed project {0} and {1} tasks", target.Id, closed);
+    }
+}</code></pre>
+<p>Notice how the rollup plug-in (C) automatically recalculates the project's total when each task is deactivated, because <code>statecode</code> is one of its filtering attributes. Page the task query in production.</p>
+</section>
+
+<section id="other-extensions">
+<h2>Related extension types</h2>
+<h3 id="workflow-activities">Custom workflow activities</h3>
+<p>A <strong>custom workflow activity</strong> is a class that derives from <code>System.Activities.CodeActivity</code> and appears as a step in the classic workflow designer. It reads inputs with <code>InArgument&lt;T&gt;</code>, returns outputs with <code>OutArgument&lt;T&gt;</code>, and gets its context with <code>context.GetExtension&lt;IWorkflowContext&gt;()</code>. You register the assembly with the PRT (no steps) and set the activity's name and group so it shows up in the designer.</p>
+<p>Custom workflow activities are still supported, but they only serve classic workflows, and dependent-assembly packages do not support them. For new work prefer a Custom API (callable from flows, apps, code and, if Enabled for Workflow, from classic workflows too) or a plug-in.</p>
+
+<h3 id="low-code">Dataverse low-code plug-ins and functions (Power Fx)</h3>
+<p>Dataverse also lets makers write server-side logic in Power Fx, without C#:</p>
+<ul>
+  <li><strong>Low-code plug-ins (preview)</strong>, created with the Dataverse Accelerator app. <em>Automated</em> low-code plug-ins run on table events (create, update, delete) much like a C# plug-in step.</li>
+  <li><strong>Functions in Dataverse (preview)</strong>, which Microsoft describes as formerly known as <em>instant</em> low-code plug-ins. The low-code plug-ins documentation states that instant low-code plug-ins are deprioritised and replaced with functions. A function is a solution component with input and output parameters (Boolean, String, Float, Decimal, DateTime, Integer), runs in the context of the calling user, can reference up to five tables, and is called from canvas apps (through the Environment data source) or from Power Automate (Perform an unbound action).</li>
+</ul>
+<p>Both are preview features and Microsoft says preview features are not meant for production. They are an excellent option for simple rules owned by makers; C# plug-ins remain the choice for complex, high-volume or transactional logic, and for anything that needs unit tests and code review. See the Custom APIs page for a full comparison.</p>
+</section>
+
+<section id="lab">
+<h2>Lab 1: Build, register and debug your first plug-in</h2>
+<div class="lab">
+  <div class="lab-head"><span class="badge">Lab</span><h4>Auto-number projects and see the pipeline in the trace log</h4><span class="time">60 min</span></div>
+  <p><strong>Goal:</strong> create a plug-in project with the CLI, register scenario A (auto-number) on Create of <code>pp_project</code>, watch it run in the trace log, then replay it in the debugger.</p>
+  <ol class="steps">
+    <li><strong>Prepare the tables.</strong> In a solution with publisher prefix <code>pp</code>, create <code>pp_project</code> (add <code>pp_projectcode</code>, single line of text) and <code>pp_counter</code> (<code>pp_prefix</code> text, <code>pp_nextnumber</code> whole number, <code>pp_lockedon</code> date and time). Add one counter row: name <code>Project</code>, prefix <code>PRJ</code>, next number 1.</li>
+    <li><strong>Create the project.</strong> In an empty folder <code>Contoso.ProjectTracker.Plugins</code>, run <code>pac auth create --environment &lt;your url&gt;</code> and then <code>pac plugin init --author "Contoso"</code>.</li>
+    <li><strong>Add the code.</strong> Add a class <code>ProjectAutoNumber.cs</code> with the code from scenario A. Add <code>tracing.Trace</code> lines that print <code>context.Depth</code>, <code>context.Stage</code> and <code>context.IsInTransaction</code>.</li>
+    <li><strong>Build and register.</strong> Run <code>dotnet build</code> (Debug). Run <code>pac tool prt</code>, connect, Register New Assembly, select the DLL from <code>bin\Debug</code>, keep Sandbox and Database, Register Selected Plugins.</li>
+    <li><strong>Add the step.</strong> Right-click <code>ProjectAutoNumber</code>, Register New Step: Message Create, Primary Entity <code>pp_project</code>, Stage PreOperation, Mode Synchronous, Execution Order 10.</li>
+    <li><strong>Enable tracing.</strong> In the PRT, Settings, set Logging to Plug-in Trace Log to All.</li>
+    <li><strong>Test.</strong> Create two projects in your model-driven app. Each should show a code like <code>PRJ-2026-00001</code>.</li>
+    <li><strong>Read the trace.</strong> Open Settings, Plug-in Trace Log (or query <code>plugintracelogs</code>). Confirm Depth 1, Stage 20 and IsInTransaction true.</li>
+    <li><strong>Break it on purpose.</strong> Delete the counter row, create a project and read the error dialog. Then download the log file from the dialog. Recreate the counter.</li>
+    <li><strong>Profile and replay.</strong> In the PRT select Install Profiler, select the step and Start Profiling. Create a project. In Visual Studio set a breakpoint in <code>Execute</code>, attach to <code>PluginRegistration.exe</code>, then in the PRT choose Debug, select the profile and your DLL, and Start Execution. Step through the code. Stop Profiling when finished.</li>
+    <li><strong>Ship it.</strong> Add the assembly and the step to your solution (Add existing, More, Developer). Set the trace setting back to Exception.</li>
+  </ol>
+  <p><strong>Check your work:</strong> two projects with consecutive codes, a trace row showing stage 20 inside the transaction, a successful replay, and a solution that contains both the assembly and the step.</p>
+</div>
+</section>
+
+<section id="lab-2">
+<h2>Lab 2: Parent rollup plug-in with images</h2>
+<div class="lab">
+  <div class="lab-head"><span class="badge">Lab</span><h4>Keep project total hours correct on create, update, move and delete</h4><span class="time">60 min</span></div>
+  <p><strong>Goal:</strong> implement scenario C and prove it handles every case, including moving a task between projects.</p>
+  <ol class="steps">
+    <li><strong>Prepare.</strong> Add <code>pp_totalhours</code> (decimal) to <code>pp_project</code>. Create <code>pp_task</code> with <code>pp_hours</code> (decimal) and a lookup <code>pp_projectid</code> to Project. Add both to forms.</li>
+    <li><strong>Code.</strong> Add <code>RollupTaskHours.cs</code> from scenario C. Build and update the assembly in the PRT (select assembly, Update).</li>
+    <li><strong>Create step.</strong> Create of <code>pp_task</code>, PostOperation, Synchronous, order 10.</li>
+    <li><strong>Update step.</strong> Update of <code>pp_task</code>, PostOperation, Synchronous, order 10, Filtering Attributes <code>pp_hours</code>, <code>pp_projectid</code>, <code>statecode</code>. Register a Pre Image with alias <code>pre</code> and only those three columns.</li>
+    <li><strong>Delete step.</strong> Delete of <code>pp_task</code>, PostOperation, Synchronous. Register a Pre Image with alias <code>pre</code> and the column <code>pp_projectid</code>.</li>
+    <li><strong>Test create.</strong> Project A, add tasks of 5 and 3 hours. Total should be 8.</li>
+    <li><strong>Test update.</strong> Change 3 to 4. Total 9.</li>
+    <li><strong>Test move.</strong> Create Project B. Move the 4-hour task to B. A should show 5, B should show 4.</li>
+    <li><strong>Test deactivate and delete.</strong> Deactivate the 5-hour task (A goes to 0), reactivate it (5), delete it (0).</li>
+    <li><strong>Test a no-op.</strong> Edit only the task name. Confirm in the trace log that the plug-in did not run (filtering attributes) and, if you save hours unchanged from code, that it logs "No relevant change".</li>
+    <li><strong>Break the registration.</strong> Temporarily delete the image on the Update step and update hours. Read the clear error your guard produces, then re-register the image.</li>
+  </ol>
+  <p><strong>Check your work:</strong> totals are correct after every operation, the move updates both projects, and the trace shows the plug-in skipping irrelevant updates.</p>
+</div>
+</section>
+
+<section id="lab-3">
+<h2>Lab 3: Unit test the rollup plug-in</h2>
+<div class="lab">
+  <div class="lab-head"><span class="badge">Lab</span><h4>Test the move scenario with FakeXrmEasy</h4><span class="time">45 min</span></div>
+  <p><strong>Goal:</strong> write an automated test that proves moving a task updates both projects, without touching a real environment.</p>
+  <ol class="steps">
+    <li><strong>Create a test project</strong> next to the plug-in project: <code>dotnet new xunit -n Contoso.ProjectTracker.Plugins.Tests</code>, set its target framework to match the plug-in (for example <code>net462</code>), and add a project reference to the plug-in project.</li>
+    <li><strong>Add packages:</strong> <code>FakeXrmEasy.v9</code> (check the licence that applies to you) and <code>Microsoft.CrmSdk.CoreAssemblies</code>.</li>
+    <li><strong>Add the base class</strong> <code>FakeXrmEasyTestsBase</code> from the unit testing section.</li>
+    <li><strong>Write the test</strong> below. Because the fake service does not run the real pipeline, we set the database to its post-operation state (the task already moved), then execute the plug-in with a context that looks like PostOperation Update.</li>
+  </ol>
+<pre><code class="language-csharp" data-lang="C#">using System;
+using System.Linq;
+using FakeXrmEasy.Plugins;
+using Microsoft.Xrm.Sdk;
+using Xunit;
+
+public class RollupTaskHoursTests : FakeXrmEasyTestsBase
+{
+    [Fact]
+    public void Moving_a_task_updates_old_and_new_project()
+    {
+        var projectA = new Entity("pp_project") { Id = Guid.NewGuid(), ["pp_totalhours"] = 9m };
+        var projectB = new Entity("pp_project") { Id = Guid.NewGuid(), ["pp_totalhours"] = 0m };
+
+        var stays = new Entity("pp_task") { Id = Guid.NewGuid(), ["pp_hours"] = 5m,
+            ["pp_projectid"] = projectA.ToEntityReference(), ["statecode"] = new OptionSetValue(0) };
+
+        // State AFTER the update: the 4-hour task now belongs to project B
+        var moved = new Entity("pp_task") { Id = Guid.NewGuid(), ["pp_hours"] = 4m,
+            ["pp_projectid"] = projectB.ToEntityReference(), ["statecode"] = new OptionSetValue(0) };
+
+        _context.Initialize(new[] { projectA, projectB, stays, moved });
+
+        // What the platform would pass in PostOperation Update
+        var target = new Entity("pp_task", moved.Id) { ["pp_projectid"] = projectB.ToEntityReference() };
+        var pre = new Entity("pp_task", moved.Id) { ["pp_hours"] = 4m,
+            ["pp_projectid"] = projectA.ToEntityReference(), ["statecode"] = new OptionSetValue(0) };
+
+        var pluginContext = _context.GetDefaultPluginContext();
+        pluginContext.MessageName = "Update";
+        pluginContext.Stage = 40;
+        pluginContext.PrimaryEntityName = "pp_task";
+        pluginContext.InputParameters = new ParameterCollection { { "Target", target } };
+        pluginContext.PreEntityImages = new EntityImageCollection { { "pre", pre } };
+
+        _context.ExecutePluginWith&lt;RollupTaskHours&gt;(pluginContext);
+
+        var a = _service.Retrieve("pp_project", projectA.Id, new Microsoft.Xrm.Sdk.Query.ColumnSet("pp_totalhours"));
+        var b = _service.Retrieve("pp_project", projectB.Id, new Microsoft.Xrm.Sdk.Query.ColumnSet("pp_totalhours"));
+        Assert.Equal(5m, a.GetAttributeValue&lt;decimal&gt;("pp_totalhours"));
+        Assert.Equal(4m, b.GetAttributeValue&lt;decimal&gt;("pp_totalhours"));
+    }
+
+    [Fact]
+    public void Missing_pre_image_gives_a_clear_error()
+    {
+        var pluginContext = _context.GetDefaultPluginContext();
+        pluginContext.MessageName = "Update";
+        pluginContext.Stage = 40;
+        pluginContext.PrimaryEntityName = "pp_task";
+        pluginContext.InputParameters = new ParameterCollection { { "Target", new Entity("pp_task", Guid.NewGuid()) } };
+
+        var ex = Assert.Throws&lt;InvalidPluginExecutionException&gt;(() =&gt; _context.ExecutePluginWith&lt;RollupTaskHours&gt;(pluginContext));
+        Assert.Contains("pre", ex.Message);
+    }
+}</code></pre>
+  <ol class="steps">
+    <li><strong>Run</strong> <code>dotnet test</code>. Both tests should pass.</li>
+    <li><strong>Add three more tests yourself:</strong> Create adds hours; Delete with only a pre-image recalculates; an Update that changes only the name returns without updating the project (assert that <code>modifiedon</code> or a sentinel value is unchanged).</li>
+  </ol>
+  <p><strong>Check your work:</strong> a green test run that fails if you delete the line that adds <code>oldProject</code> for moves. Try it: a test that cannot fail is not testing anything.</p>
+</div>
+</section>
+
+<section id="best-practices">
+<h2>Best practices and common mistakes</h2>
+<h3 id="do">Do</h3>
+<ul>
+  <li>Choose the stage deliberately: PreValidation to reject, PreOperation to change the incoming row, PostOperation to touch other rows, asynchronous for anything slow.</li>
+  <li>Set filtering attributes on every Update step, and select only the columns you need in images.</li>
+  <li>Keep plug-ins stateless; use local variables and <code>SharedVariables</code>, never mutable fields or statics.</li>
+  <li>Guard message, table and stage at the top of <code>Execute</code>, and fail loudly when a required image is missing.</li>
+  <li>Throw <code>InvalidPluginExecutionException</code> with a plain-text, actionable message; trace the technical detail.</li>
+  <li>Use dependent-assembly packages for new projects that need libraries; never ILMerge.</li>
+  <li>Unit test the logic; trace generously; monitor with the admin center plug-in analytics or Application Insights.</li>
+</ul>
+<h3 id="dont">Don't</h3>
+<ul>
+  <li>Don't update the triggering row in PostOperation; set it on <code>Target</code> in PreOperation.</li>
+  <li>Don't assume an Update Target contains all columns.</li>
+  <li>Don't use <code>ColumnSet(true)</code>, retrieve inside loops, or batch with ExecuteMultiple inside plug-ins.</li>
+  <li>Don't call external services from synchronous steps, and never without a timeout.</li>
+  <li>Don't start threads or tasks, and don't write to the file system.</li>
+  <li>Don't rely on <code>Depth &gt; 1</code> as your only loop protection.</li>
+  <li>Don't call the Web API from a plug-in; use <code>IOrganizationService</code>.</li>
+  <li>Don't leave trace logging on All in production.</li>
+  <li>Don't elevate to SYSTEM without a comment explaining why.</li>
+</ul>
+</section>
+
+<section id="interview">
+<h2>Interview questions</h2>
+<details class="qa"><summary><span class="lvl b">Basic</span> What is a Dataverse plug-in and when would you choose one over Power Automate?</summary><div><p>A plug-in is a .NET Framework class implementing <code>IPlugin</code> that Dataverse runs on the server when a registered message is processed. Choose it when logic must run for every channel, must be atomic with the save (synchronous, in the transaction), must block the save with an immediate error, or must handle high volumes. Choose Power Automate for connector-based integrations, approvals and notifications where running after the save is fine.</p></div></details>
+<details class="qa"><summary><span class="lvl b">Basic</span> Name the pipeline stages and their numbers.</summary><div><p>PreValidation (10), PreOperation (20), MainOperation (30, platform only except Custom APIs and virtual table providers) and PostOperation (40). PreOperation, MainOperation and synchronous PostOperation run inside the database transaction; PreValidation runs before it for the initial operation.</p></div></details>
+<details class="qa"><summary><span class="lvl b">Basic</span> What is the difference between synchronous and asynchronous steps?</summary><div><p>Synchronous steps run while the caller waits, can cancel the operation and (in stages 20 and 40) share the transaction. Asynchronous steps are PostOperation only, are queued as System Jobs and run afterwards outside the transaction; they cannot cancel the save but can be retried and do not slow the user down.</p></div></details>
+<details class="qa"><summary><span class="lvl b">Basic</span> How do you show a custom error message to the user?</summary><div><p>Throw <code>InvalidPluginExecutionException</code> with a plain-text message from a synchronous step. Other exception types produce a generic "unexpected error from ISV code" message. Unified Interface does not render HTML in the dialog.</p></div></details>
+<details class="qa"><summary><span class="lvl i">Intermediate</span> When are pre-images and post-images available?</summary><div><p>No pre-image on Create (the row does not exist), no post-image on Delete (it no longer exists), post-images only in PostOperation, and Update in PostOperation can have both. Images are supported on a specific list of messages (Create, Update, Delete, Assign, SetState, Merge and a few others), not on Associate, Retrieve or Custom APIs.</p></div></details>
+<details class="qa"><summary><span class="lvl i">Intermediate</span> Target vs pre-image: which do you read, and why?</summary><div><p>Target holds what is changing; the pre-image holds what the row looked like before. For the effective new value, read Target if it contains the column, else the pre-image. Use the pre-image to detect real changes and to get values that were not sent (for example the old parent lookup). It is faster than retrieving the row.</p></div></details>
+<details class="qa"><summary><span class="lvl i">Intermediate</span> What is Depth and how do you prevent infinite loops?</summary><div><p>Depth is the call-stack depth: 1 for the original request, incremented by each nested operation a plug-in or workflow triggers. Dataverse aborts execution when depth reaches its maximum (documented as 8 within an hour). Prevent loops by not updating the triggering row in PostOperation, using filtering attributes, comparing before writing, and using shared-variable flags. A <code>Depth</code> check is a blunt last resort because it also blocks legitimate nested calls.</p></div></details>
+<details class="qa"><summary><span class="lvl i">Intermediate</span> How do you pass data from one plug-in to another in the same operation?</summary><div><p>Use <code>SharedVariables</code> with serializable values. Values set in PreValidation for Create, Update or Delete are read in later stages from <code>ParentContext.SharedVariables</code>. Never use static or instance fields. Callers can also send a <code>tag</code> parameter, which appears as <code>SharedVariables["tag"]</code>.</p></div></details>
+<details class="qa"><summary><span class="lvl i">Intermediate</span> What are filtering attributes and what is their main pitfall?</summary><div><p>They limit an Update step to run only when listed columns are in the request, which is a major performance win. The pitfall is that "in the request" is not "changed": clients may send unchanged values, so compare with the pre-image when it matters. Never include the primary key.</p></div></details>
+<details class="qa"><summary><span class="lvl i">Intermediate</span> Secure vs unsecure configuration?</summary><div><p>Both are strings passed to the constructor. Unsecure is exported with the step in solutions. Secure is stored separately, readable only by system administrators, and is not exported, so it must be set per environment. For real secrets, environment variables backed by Key Vault or a managed identity are usually better.</p></div></details>
+<details class="qa"><summary><span class="lvl i">Intermediate</span> UserId vs InitiatingUserId?</summary><div><p><code>InitiatingUserId</code> is who started the operation. <code>UserId</code> is who the step runs as, controlled by Run in User's Context (default Calling User, so they are usually equal). Create the service with <code>UserId</code> to honour registration; pass <code>InitiatingUserId</code> to force the real user; pass <code>null</code> for SYSTEM.</p></div></details>
+<details class="qa"><summary><span class="lvl i">Intermediate</span> How do you debug a plug-in when you cannot attach to the server?</summary><div><p>Tracing with <code>ITracingService</code> plus the plug-in trace log; Application Insights via <code>ILogger</code>; the Plug-in Profiler to capture a real context and replay it in Visual Studio attached to the PRT process; and unit tests with FakeXrmEasy or mocks.</p></div></details>
+<details class="qa"><summary><span class="lvl a">Advanced</span> Explain the transaction scope of a synchronous PostOperation plug-in.</summary><div><p>It runs inside the same database transaction as the main operation and any other synchronous steps in stages 20 and 40, including nested pipelines triggered by its own SDK calls. Any exception rolls everything back. Locks taken (for example by updating a parent row) are held until commit, so slow code blocks other users. Trace log rows survive the rollback.</p></div></details>
+<details class="qa"><summary><span class="lvl a">Advanced</span> Why do synchronous plug-ins time out, and what is the limit?</summary><div><p>A message operation must complete within 2 minutes, including the operation and all synchronous and asynchronous plug-ins; beyond that Dataverse throws a <code>TimeoutException</code> and rolls back. Causes include external HTTP calls, retrieving large data sets, queries in loops, long chains of nested plug-ins and lock contention. Fixes: aim for under 2 seconds, move work to asynchronous steps, set HTTP timeouts, aggregate in SQL.</p></div></details>
+<details class="qa"><summary><span class="lvl a">Advanced</span> Why must plug-ins be stateless, and what goes wrong if they are not?</summary><div><p>Dataverse caches and reuses plug-in instances, possibly across concurrent requests on different threads. Mutable instance or static fields leak data between users, cause race conditions and can grow memory until the sandbox worker crashes, taking other plug-ins with it. Configuration fields set once in the constructor are fine.</p></div></details>
+<details class="qa"><summary><span class="lvl a">Advanced</span> Should you use ExecuteMultiple inside a plug-in?</summary><div><p>No. Microsoft says not to use ExecuteMultiple, ExecuteTransaction or the CreateMultiple/UpdateMultiple/UpsertMultiple bulk messages in plug-ins and workflow activities. The requests still run sequentially, there is no network latency to save, and the plug-in is already in a transaction. Send individual requests, or move bulk work out of the synchronous pipeline.</p></div></details>
+<details class="qa"><summary><span class="lvl a">Advanced</span> What are plug-in packages and why replace ILMerge?</summary><div><p>A plug-in package is a NuGet package containing the plug-in assembly and its dependencies, stored in <code>PluginPackage</code> and extracted into the sandbox at run time. ILMerge is unsupported. Packages need SDK-style projects, cannot change name or version after creation, and do not support custom workflow activities or native code.</p></div></details>
+<details class="qa"><summary><span class="lvl a">Advanced</span> How does retry work for asynchronous plug-ins?</summary><div><p>Throw <code>InvalidPluginExecutionException(OperationStatus.Retry, code, message)</code>. The asynchronous service attempts the plug-in up to four times before failing the job. Because the whole plug-in reruns, it must be idempotent, and you should only retry transient errors.</p></div></details>
+<details class="qa"><summary><span class="lvl a">Advanced</span> PreValidation vs PreOperation for validation: which and why?</summary><div><p>PreValidation cancels before the transaction opens for the initial operation, so it is the cheapest place to reject, and Microsoft recommends it for cancellation. It runs before security checks, so never elevate there. PreOperation is inside the transaction: cancelling forces a rollback, but you can also change values and use a pre-image. Put cheap request-level checks in PreValidation; use PreOperation when the rule depends on final values you set.</p></div></details>
+<details class="qa"><summary><span class="lvl s">Scenario</span> A rollup total is sometimes wrong after users move tasks between projects. What is likely wrong?</summary><div><p>The plug-in probably only recalculates the new parent. On Update, the pre-image must include the lookup so the old parent can be recalculated too. Also check that the Update step's filtering attributes include the lookup and that Delete uses a pre-image, since Delete has only an EntityReference Target.</p></div></details>
+<details class="qa"><summary><span class="lvl s">Scenario</span> After deploying to test, a plug-in does nothing although the assembly is there. What do you check?</summary><div><p>Whether the steps were added to the solution (they are not added with the assembly), whether the step is enabled, the message/table/stage and filtering attributes, whether secure configuration was re-entered, the plug-in trace log, and whether the code exits early because of a guard such as a depth check.</p></div></details>
+<details class="qa"><summary><span class="lvl s">Scenario</span> Imports of 50,000 rows became very slow after your release. How do you investigate and fix it?</summary><div><p>Use the admin center plug-in analytics or Application Insights to find the slow step. Typical culprits: no filtering attributes, all-column images, retrieves in loops, synchronous external calls, or a counter row lock. Fix by narrowing triggers, aggregating in SQL, moving work to async, and skipping no-op updates; migration tools can send a <code>tag</code> value that your plug-ins recognise and skip.</p></div></details>
+<details class="qa"><summary><span class="lvl s">Scenario</span> You need the new row's ID to create child rows. Which stage and how?</summary><div><p>PostOperation of Create, reading <code>OutputParameters["id"]</code>. Synchronous if the children must exist atomically with the parent; asynchronous if it is acceptable for them to appear shortly after and you want a faster save.</p></div></details>
+<details class="qa"><summary><span class="lvl s">Scenario</span> Plug-in vs real-time workflow vs Power Automate for "when an opportunity is won, create a project and email the PM"?</summary><div><p>Create the project in a plug-in (or a Custom API called on win) if it must be guaranteed and atomic with the status change. Send the email from Power Automate, triggered by the project creation, because email is not transactional and benefits from connectors and run history. A real-time classic workflow could do the create without code, but Microsoft steers new work towards flows and plug-ins.</p></div></details>
+<details class="qa"><summary><span class="lvl s">Scenario</span> Users who can edit tasks get "access denied" from your rollup plug-in. Options?</summary><div><p>The plug-in updates projects as the calling user. Options: grant the needed privilege, register the step to run as a service user, or create the service with <code>null</code> (SYSTEM) for that update only. Choose the narrowest option and document it, because elevation bypasses the user's security model.</p></div></details>
+</section>
+
+<section id="takeaways">
+<h2>Key takeaways</h2>
+<ul>
+  <li>Plug-ins are for server-side logic that must always run, must be atomic with the save, or must scale; use flows for integrations and notifications.</li>
+  <li>Know the stages: 10 rejects cheaply before the transaction, 20 changes incoming data, 40 touches other rows; asynchronous steps run later, outside the transaction.</li>
+  <li>An Update Target contains only changed columns; use pre and post images (with minimal columns) instead of extra retrieves.</li>
+  <li>Plug-ins must be stateless, thread-safe, fast (under 2 seconds synchronous) and within the 2-minute operation limit.</li>
+  <li>Control loops with design (PreOperation, filtering attributes, compare-before-write), not just Depth checks.</li>
+  <li><code>InvalidPluginExecutionException</code> controls the user message; any synchronous exception rolls back the whole transaction; <code>OperationStatus.Retry</code> retries async work.</li>
+  <li>Register with the PRT or <code>pac plugin push</code>, add every step to your solution, prefer plug-in packages over ILMerge, and test with fakes before you deploy.</li>
+</ul>
+</section>
+
+<section id="references">
+<h2>References</h2>
+<ul class="refs">
+  <li><a href="https://learn.microsoft.com/power-apps/developer/data-platform/write-plug-in" target="_blank" rel="noopener">Write a plug-in</a></li>
+  <li><a href="https://learn.microsoft.com/power-apps/developer/data-platform/event-framework" target="_blank" rel="noopener">Event framework</a></li>
+  <li><a href="https://learn.microsoft.com/en-us/power-apps/developer/data-platform/understand-the-data-context" target="_blank" rel="noopener">Understand the execution context</a></li>
+  <li><a href="https://learn.microsoft.com/en-us/dotnet/api/microsoft.xrm.sdk.ipluginexecutioncontext7" target="_blank" rel="noopener">IPluginExecutionContext7 interface</a></li>
+  <li><a href="https://learn.microsoft.com/dotnet/api/microsoft.xrm.sdk.iexecutioncontext" target="_blank" rel="noopener">IExecutionContext interface</a></li>
+  <li><a href="https://learn.microsoft.com/ja-jp/previous-versions/dynamicscrm-2015/developers-guide/gg326836(v=crm.7)" target="_blank" rel="noopener">IExecutionContext.Depth (legacy SDK reference, maximum depth)</a></li>
+  <li><a href="https://learn.microsoft.com/en-my/power-apps/developer/data-platform/register-plug-in" target="_blank" rel="noopener">Register a plug-in</a></li>
+  <li><a href="https://learn.microsoft.com/en-us/power-apps/developer/data-platform/tutorial-write-plug-in" target="_blank" rel="noopener">Tutorial: Write and register a plug-in</a></li>
+  <li><a href="https://learn.microsoft.com/en-ie/power-apps/developer/data-platform/tutorial-debug-plug-in" target="_blank" rel="noopener">Tutorial: Debug a plug-in</a></li>
+  <li><a href="https://learn.microsoft.com/power-apps/developer/data-platform/logging-tracing" target="_blank" rel="noopener">Tracing and logging</a></li>
+  <li><a href="https://learn.microsoft.com/en-us/power-apps/developer/data-platform/application-insights-ilogger" target="_blank" rel="noopener">Write telemetry to Application Insights using ILogger</a></li>
+  <li><a href="https://learn.microsoft.com/en-us/power-apps/developer/data-platform/build-and-package" target="_blank" rel="noopener">Build and package plug-in code</a></li>
+  <li><a href="https://learn.microsoft.com/en-my/power-platform/developer/howto/cli-create-package" target="_blank" rel="noopener">Create and register a plug-in package using PAC CLI</a></li>
+  <li><a href="https://learn.microsoft.com/en-us/power-platform/developer/cli/reference/plugin" target="_blank" rel="noopener">pac plugin command reference</a></li>
+  <li><a href="https://learn.microsoft.com/en-gb/power-platform/developer/cli/reference/tool" target="_blank" rel="noopener">pac tool command reference</a></li>
+  <li><a href="https://learn.microsoft.com/en-us/power-platform/developer/cli/reference/modelbuilder" target="_blank" rel="noopener">pac modelbuilder command reference</a></li>
+  <li><a href="https://learn.microsoft.com/power-apps/developer/data-platform/supported-customizations" target="_blank" rel="noopener">Supported customizations for Dataverse</a></li>
+  <li><a href="https://mc.merill.net/message/MC1515315" target="_blank" rel="noopener">MC1515315: .NET Framework 4.8 support for plug-ins (message center mirror)</a></li>
+  <li><a href="https://learn.microsoft.com/power-apps/developer/data-platform/analyze-performance" target="_blank" rel="noopener">Analyze plug-in performance</a></li>
+  <li><a href="https://learn.microsoft.com/en-my/power-apps/developer/data-platform/access-web-services" target="_blank" rel="noopener">Access external web services</a></li>
+  <li><a href="https://learn.microsoft.com/power-apps/developer/data-platform/handle-exceptions" target="_blank" rel="noopener">Handle exceptions in plug-ins</a></li>
+  <li><a href="https://learn.microsoft.com/dotnet/api/microsoft.xrm.sdk.invalidpluginexecutionexception" target="_blank" rel="noopener">InvalidPluginExecutionException class</a></li>
+  <li><a href="https://learn.microsoft.com/power-apps/developer/data-platform/impersonate-a-user" target="_blank" rel="noopener">Impersonate a user</a></li>
+  <li><a href="https://learn.microsoft.com/power-apps/developer/data-platform/best-practices/business-logic/avoid-batch-requests-plugin" target="_blank" rel="noopener">Don't use batch request types in plug-ins and workflow activities</a></li>
+  <li><a href="https://learn.microsoft.com/en-za/%20power-apps/developer/data-platform/troubleshoot-plug-in" target="_blank" rel="noopener">Troubleshoot Dataverse plug-ins</a></li>
+  <li><a href="https://learn.microsoft.com/power-platform/admin/set-up-managed-identity" target="_blank" rel="noopener">Set up managed identity for Power Platform</a></li>
+  <li><a href="https://learn.microsoft.com/power-apps/developer/data-platform/workflow/workflow-extensions" target="_blank" rel="noopener">Workflow extensions (custom workflow activities)</a></li>
+  <li><a href="https://learn.microsoft.com/en-us/power-apps/maker/data-platform/low-code-plug-ins" target="_blank" rel="noopener">Use low-code plug-ins in Dataverse (preview)</a></li>
+  <li><a href="https://learn.microsoft.com/en-us/power-apps/maker/data-platform/functions-overview" target="_blank" rel="noopener">Functions in Dataverse (preview)</a></li>
+  <li><a href="https://dynamicsvalue.github.io/fake-xrm-easy-docs/licensing/faq" target="_blank" rel="noopener">FakeXrmEasy licensing FAQ</a></li>
+  <li><a href="https://dynamicsvalue.github.io/fake-xrm-easy-docs/quickstart/plugins/overview" target="_blank" rel="noopener">FakeXrmEasy: testing plug-ins</a></li>
+</ul>
+</section>
+
+</div>
+<div class="finish reveal"><p>Finished this module?</p><button class="btn primary done-btn" data-slug="plugins"><span class="done-label">Mark as complete</span></button></div>
+<div class="pager"><a class="pager-prev" href="copilot-ai.html"><small>Previous</small><span>Copilot Studio &amp; AI Builder</span></a><a class="pager-next" href="custom-apis.html"><small>Next</small><span>Custom APIs, Webhooks &amp; Events</span></a></div>
+</article>
+<aside class="toc" aria-label="On this page"><div class="toc-inner"><div class="toc-title">On this page</div><a class="toc-h2" href="#overview">Overview</a><a class="toc-h2" href="#when-to-use">When to use a plug-in (and when not to)</a><a class="toc-h3" href="#options-compared">The options compared</a><a class="toc-h3" href="#decision-rules">Practical decision rules</a><a class="toc-h2" href="#event-framework">The event framework and execution pipeline</a><a class="toc-h3" href="#messages">Messages and tables</a><a class="toc-h3" href="#stages">The four stages</a><a class="toc-h3" href="#transaction">The database transaction</a><a class="toc-h3" href="#sync-async">Synchronous vs asynchronous</a><a class="toc-h3" href="#execution-order">Execution order (rank)</a><a class="toc-h2" href="#setup">Prerequisites and project setup</a><a class="toc-h3" href="#pac-init">Create a project with pac plugin init</a><a class="toc-h3" href="#signing">Strong-name signing</a><a class="toc-h3" href="#project-file">What the project looks like</a><a class="toc-h2" href="#anatomy">Anatomy of a plug-in</a><a class="toc-h3" href="#services">The services you can request</a><a class="toc-h3" href="#context-versions">Execution context versions</a><a class="toc-h3" href="#pluginbase">The PluginBase pattern</a><a class="toc-h2" href="#execution-context">The execution context in depth</a><a class="toc-h3" href="#input-parameters">InputParameters and Target</a><a class="toc-h3" href="#output-parameters">OutputParameters</a><a class="toc-h3" href="#message-stage-mode">MessageName, Stage, Mode and PrimaryEntity</a><a class="toc-h3" href="#depth">Depth and infinite loop prevention</a><a class="toc-h3" href="#users">UserId vs InitiatingUserId</a><a class="toc-h3" href="#shared-variables">SharedVariables and ParentContext</a><a class="toc-h2" href="#images">Pre and post entity images</a><a class="toc-h3" href="#image-availability">When images are available</a><a class="toc-h3" href="#registering-images">Registering an image</a><a class="toc-h3" href="#using-images">Using images in code</a><a class="toc-h2" href="#filtering-attributes">Filtering attributes</a><a class="toc-h2" href="#configuration">Secure and unsecure configuration</a><a class="toc-h2" href="#impersonation">Impersonation: whose permissions does the plug-in use?</a><a class="toc-h2" href="#exceptions">Exceptions, error messages and rollback</a><a class="toc-h3" href="#exception-rules">What happens when you throw</a><a class="toc-h3" href="#operation-status">OperationStatus and retries</a><a class="toc-h2" href="#sandbox">The sandbox: isolation and limits</a><a class="toc-h3" href="#time-limit">The 2-minute limit</a><a class="toc-h3" href="#network">Outbound network rules</a><a class="toc-h3" href="#no-local-resources">No local resources</a><a class="toc-h3" href="#statelessness">Statelessness and thread safety</a><a class="toc-h2" href="#registration">Registering plug-ins</a><a class="toc-h3" href="#prt">The Plug-in Registration Tool</a><a class="toc-h3" href="#step-fields">Step fields explained</a><a class="toc-h3" href="#push">Updating from the command line: pac plugin push</a><a class="toc-h3" href="#solutions">Adding plug-ins to a solution</a><a class="toc-h2" href="#packages">Plug-in packages and dependent assemblies</a><a class="toc-h2" href="#debugging">Debugging and tracing</a><a class="toc-h3" href="#tracing">Tracing and the plug-in trace log</a><a class="toc-h3" href="#ilogger">Application Insights with ILogger</a><a class="toc-h3" href="#profiler">Plug-in Profiler and replay</a><a class="toc-h2" href="#unit-testing">Unit testing plug-ins</a><a class="toc-h2" href="#performance">Performance and design guidance</a><a class="toc-h3" href="#perf-data">Data access</a><a class="toc-h3" href="#perf-batch">Batch requests inside plug-ins</a><a class="toc-h3" href="#perf-design">Design</a><a class="toc-h2" href="#scenarios">Common scenarios with full code</a><a class="toc-h3" href="#scenario-autonumber">A. Auto-number a project code on create (PreOperation)</a><a class="toc-h3" href="#scenario-validation">B. Validation that blocks the save (PreValidation)</a><a class="toc-h3" href="#scenario-rollup">C. Roll up child totals to the parent (PostOperation with a pre-image)</a><a class="toc-h3" href="#scenario-related">D. Create related records after create (PostOperation)</a><a class="toc-h3" href="#scenario-http">E. Call an external API from an asynchronous plug-in</a><a class="toc-h3" href="#scenario-associate">F. React to Associate and Disassociate (N:N)</a><a class="toc-h3" href="#scenario-customapi">G. A plug-in that implements a Custom API</a><a class="toc-h2" href="#other-extensions">Related extension types</a><a class="toc-h3" href="#workflow-activities">Custom workflow activities</a><a class="toc-h3" href="#low-code">Dataverse low-code plug-ins and functions (Power Fx)</a><a class="toc-h2" href="#lab">Lab 1: Build, register and debug your first plug-in</a><a class="toc-h2" href="#lab-2">Lab 2: Parent rollup plug-in with images</a><a class="toc-h2" href="#lab-3">Lab 3: Unit test the rollup plug-in</a><a class="toc-h2" href="#best-practices">Best practices and common mistakes</a><a class="toc-h3" href="#do">Do</a><a class="toc-h3" href="#dont">Don&#x27;t</a><a class="toc-h2" href="#interview">Interview questions</a><a class="toc-h2" href="#takeaways">Key takeaways</a><a class="toc-h2" href="#references">References</a></div></aside>
+</main>
+</div>
+<script src="../assets/js/search-index.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/powershell.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/csharp.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/typescript.min.js"></script>
+<script src="../assets/js/app.js"></script>
+</body>
+</html>

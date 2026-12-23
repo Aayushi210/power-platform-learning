@@ -1,0 +1,559 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Model-Driven Apps · Power Platform Path</title>
+<meta name="description" content="Build data-first, metadata-driven business apps on Dataverse: the modern app designer, site map navigation, forms, views, charts, dashboards, business process flows, security roles, the refreshed look, Copilot, custom pages and mobile offline, ending with a Contoso Helpdesk app.">
+<script>(function(){try{var t=localStorage.getItem('ppp-theme');if(!t){t=matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'}document.documentElement.dataset.theme=t}catch(e){}})();</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github.min.css" id="hl-light">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css" id="hl-dark" disabled>
+<link rel="stylesheet" href="../assets/css/style.css">
+</head>
+<body class="" data-prefix="../" data-page="model-driven-apps">
+<div class="read-progress" id="readProgress"></div>
+<header class="topbar">
+  <button class="icon-btn menu-btn" id="menuBtn" aria-label="Open menu"><span></span><span></span><span></span></button>
+  <a class="brand" href="../index.html"><span class="logo" aria-hidden="true"><i></i><i></i><i></i><i></i></span>Power Platform Path</a>
+  <div class="search">
+    <input id="searchInput" type="search" placeholder="Search topics… ( / )" autocomplete="off" aria-label="Search">
+    <div class="search-results" id="searchResults" role="listbox"></div>
+  </div>
+  <a class="top-link" href="../roadmap.html">Roadmap</a>
+  <a class="top-link" href="../learn/interview.html">Interview</a>
+  <button class="icon-btn" id="themeBtn" aria-label="Toggle dark mode"><span class="sun">☀</span><span class="moon">☾</span></button>
+</header>
+<div class="shell">
+<nav class="sidebar" id="sidebar" aria-label="Course modules">
+<a class="side-link side-top" href="../roadmap.html">Roadmap &amp; progress</a>
+<div class="side-stage"><div class="side-stage-title">Stage 1 · Foundations</div>
+<a class="side-link" data-slug="intro" href="../learn/intro.html"><span class="tick" aria-hidden="true"></span><span class="side-text">What is Power Platform</span></a>
+<a class="side-link" data-slug="environments-admin" href="../learn/environments-admin.html"><span class="tick" aria-hidden="true"></span><span class="side-text">Environments &amp; Admin Center</span></a>
+<a class="side-link" data-slug="dataverse-basics" href="../learn/dataverse-basics.html"><span class="tick" aria-hidden="true"></span><span class="side-text">Dataverse Fundamentals</span></a>
+<a class="side-link" data-slug="canvas-apps" href="../learn/canvas-apps.html"><span class="tick" aria-hidden="true"></span><span class="side-text">Canvas Apps &amp; Power Fx</span></a>
+<a class="side-link active" data-slug="model-driven-apps" href="../learn/model-driven-apps.html"><span class="tick" aria-hidden="true"></span><span class="side-text">Model-Driven Apps</span></a>
+<a class="side-link" data-slug="power-automate" href="../learn/power-automate.html"><span class="tick" aria-hidden="true"></span><span class="side-text">Power Automate</span></a>
+<a class="side-link" data-slug="power-bi" href="../learn/power-bi.html"><span class="tick" aria-hidden="true"></span><span class="side-text">Power BI for Makers</span></a>
+</div>
+<div class="side-stage"><div class="side-stage-title">Stage 2 · Building real solutions</div>
+<a class="side-link" data-slug="customization" href="../learn/customization.html"><span class="tick" aria-hidden="true"></span><span class="side-text">Customization Deep Dive</span><span class="deep-dot" title="Deep dive"></span></a>
+<a class="side-link" data-slug="javascript-client-api" href="../learn/javascript-client-api.html"><span class="tick" aria-hidden="true"></span><span class="side-text">JavaScript &amp; Client API</span><span class="deep-dot" title="Deep dive"></span></a>
+<a class="side-link" data-slug="dataverse-deep-dive" href="../learn/dataverse-deep-dive.html"><span class="tick" aria-hidden="true"></span><span class="side-text">Dataverse End to End</span><span class="deep-dot" title="Deep dive"></span></a>
+<a class="side-link" data-slug="dataverse-apis" href="../learn/dataverse-apis.html"><span class="tick" aria-hidden="true"></span><span class="side-text">Dataverse APIs, FetchXML &amp; SDK</span><span class="deep-dot" title="Deep dive"></span></a>
+<a class="side-link" data-slug="sharepoint-integration" href="../learn/sharepoint-integration.html"><span class="tick" aria-hidden="true"></span><span class="side-text">SharePoint End to End</span><span class="deep-dot" title="Deep dive"></span></a>
+<a class="side-link" data-slug="connectors" href="../learn/connectors.html"><span class="tick" aria-hidden="true"></span><span class="side-text">Connectors &amp; Custom Connectors</span></a>
+<a class="side-link" data-slug="power-pages" href="../learn/power-pages.html"><span class="tick" aria-hidden="true"></span><span class="side-text">Power Pages</span></a>
+<a class="side-link" data-slug="copilot-ai" href="../learn/copilot-ai.html"><span class="tick" aria-hidden="true"></span><span class="side-text">Copilot Studio &amp; AI Builder</span></a>
+</div>
+<div class="side-stage"><div class="side-stage-title">Stage 3 · Pro developer</div>
+<a class="side-link" data-slug="plugins" href="../learn/plugins.html"><span class="tick" aria-hidden="true"></span><span class="side-text">Plugins (C#) Deep Dive</span><span class="deep-dot" title="Deep dive"></span></a>
+<a class="side-link" data-slug="custom-apis" href="../learn/custom-apis.html"><span class="tick" aria-hidden="true"></span><span class="side-text">Custom APIs, Webhooks &amp; Events</span></a>
+<a class="side-link" data-slug="pcf" href="../learn/pcf.html"><span class="tick" aria-hidden="true"></span><span class="side-text">PCF Controls Deep Dive</span><span class="deep-dot" title="Deep dive"></span></a>
+<a class="side-link" data-slug="alm" href="../learn/alm.html"><span class="tick" aria-hidden="true"></span><span class="side-text">Solutions &amp; ALM</span></a>
+<a class="side-link" data-slug="integration-azure" href="../learn/integration-azure.html"><span class="tick" aria-hidden="true"></span><span class="side-text">Integration &amp; Azure</span></a>
+<a class="side-link" data-slug="security-governance" href="../learn/security-governance.html"><span class="tick" aria-hidden="true"></span><span class="side-text">Security &amp; Governance</span></a>
+<a class="side-link" data-slug="performance-best-practices" href="../learn/performance-best-practices.html"><span class="tick" aria-hidden="true"></span><span class="side-text">Performance, Testing &amp; Troubleshooting</span></a>
+</div>
+<div class="side-stage"><div class="side-stage-title">Practice &amp; reference</div>
+<a class="side-link" data-slug="interview" href="../learn/interview.html"><span class="tick" aria-hidden="true"></span><span class="side-text">Interview Question Bank</span></a>
+<a class="side-link" data-slug="projects" href="../learn/projects.html"><span class="tick" aria-hidden="true"></span><span class="side-text">Hands-on Projects</span></a>
+<a class="side-link" data-slug="cheatsheets" href="../learn/cheatsheets.html"><span class="tick" aria-hidden="true"></span><span class="side-text">Cheat Sheets</span></a>
+</div>
+</nav>
+<div class="scrim" id="scrim"></div>
+<main class="content" id="content">
+<article class="article">
+<div class="crumbs"><a href="../roadmap.html">Stage 1 · Foundations</a></div>
+<header class="article-head reveal">
+  <div class="pills"><span class="pill lvl-beginner">Beginner</span><span class="pill">120 min read</span><span class="pill">~6 h with labs</span></div>
+  <h1>Model-Driven Apps</h1>
+  <p class="lead">Build data-first, metadata-driven business apps on Dataverse: the modern app designer, site map navigation, forms, views, charts, dashboards, business process flows, security roles, the refreshed look, Copilot, custom pages and mobile offline, ending with a Contoso Helpdesk app.</p>
+  <div class="head-actions"><button class="btn done-btn" data-slug="model-driven-apps"><span class="done-label">Mark as complete</span></button></div>
+</header>
+<div class="prose">
+
+
+<section id="overview">
+<h2>Overview</h2>
+<p>A <strong>model-driven app</strong> is a Power Apps app whose user interface is generated from your <strong>Microsoft Dataverse</strong> data model. Instead of placing controls on a blank canvas, you choose which tables, forms, views, charts and dashboards belong in the app, and the platform renders a consistent, responsive, accessible experience on desktop, tablet and phone. Every Dynamics 365 customer engagement app (Sales, Customer Service, Field Service) is a model-driven app, which tells you how far the approach scales.</p>
+<p>Model-driven apps matter because complex business processes are mostly about data: many related tables, rules about who can see which rows, auditing, process stages and reporting. Model-driven apps give you all of that with configuration instead of code, and they stay maintainable as the solution grows to hundreds of tables.</p>
+<p>We continue the <strong>Contoso Helpdesk</strong> scenario from the Canvas Apps page. The agents' mobile canvas app is great for working a queue on the move, but team leads need a back-office app: every ticket, every category, views, charts, a dashboard, a guided resolution process and role-based security. That is a model-driven app.</p>
+<p><strong>What you will learn</strong></p>
+<ul>
+  <li>The data-first, metadata-driven idea and the parts of a model-driven app.</li>
+  <li>Building apps with the modern app designer, and configuring navigation (the site map).</li>
+  <li>An introduction to forms (main, quick create, quick view, card), views, charts and dashboards.</li>
+  <li>Business process flows, security roles and app access.</li>
+  <li>The modern refreshed look, Copilot features, custom pages, app settings, mobile and offline.</li>
+  <li>When to choose model-driven over canvas, and how to combine them.</li>
+</ul>
+<p><strong>Prerequisites:</strong> the Dataverse page (tables, columns, relationships, choices, solutions). Deep customization of forms, views, business rules, commands and client scripting is covered on the <strong>Customization</strong> page; this page introduces each concept at the level you need to build an app.</p>
+</section>
+
+<section id="concept">
+<h2>The data-first, metadata-driven concept</h2>
+<p>In a canvas app you write formulas to decide what each control shows. In a model-driven app you <em>describe</em> things, and the platform interprets the description at runtime:</p>
+<ul>
+  <li>A <strong>table</strong> definition says which columns exist, their types, which are required and how tables relate.</li>
+  <li>A <strong>form</strong> definition says which columns appear in which tabs and sections.</li>
+  <li>A <strong>view</strong> definition is a saved query (stored as FetchXML) plus a column layout.</li>
+  <li>A <strong>site map</strong> says what appears in the left navigation.</li>
+  <li>The <strong>app module</strong> lists which of these components the app includes.</li>
+</ul>
+<p>All of this is metadata stored in Dataverse and moved between environments in solutions. The renderer (the Unified Interface client) reads the metadata and draws the app. Because the layout is generated, it is automatically responsive and accessible, and it gets new platform features (for example the modern refreshed look or Copilot) without you rebuilding screens.</p>
+<div class="mermaid">
+flowchart TB
+  subgraph Dataverse["Dataverse metadata"]
+    T["Tables, columns, relationships"]
+    F["Forms"]
+    V["Views"]
+    C["Charts and dashboards"]
+    B["Business process flows"]
+    S["Site map"]
+  end
+  A["App module (the app definition)"] --> S
+  A --> F
+  A --> V
+  A --> C
+  A --> B
+  F --> T
+  V --> T
+  R["Unified Interface runtime"] --> A
+  U["Users on web, tablet, phone"] --> R
+  SR["Security roles"] --> R
+</div>
+<div class="cards">
+  <div class="card"><h4>Consistency</h4><p>Every table looks and behaves the same: grid, form, command bar, search. Users learn once.</p></div>
+  <div class="card"><h4>Security built in</h4><p>Rows the user cannot read never appear. The UI respects create, read, write, delete, append and assign privileges.</p></div>
+  <div class="card"><h4>Logic on the server</h4><p>Business rules, plug-ins, flows and calculated or formula columns run regardless of which app saved the row.</p></div>
+  <div class="card"><h4>Low maintenance</h4><p>New columns show up by adding them to a form; no screen redesign. Platform upgrades are free.</p></div>
+</div>
+<p>The trade-off is less layout freedom. You do not position controls pixel by pixel; you arrange columns into tabs, sections and columns of a form. When you need a bespoke experience inside a model-driven app, you use a <strong>custom page</strong> (a canvas page) or a <strong>PCF code component</strong>.</p>
+</section>
+
+<section id="anatomy">
+<h2>Anatomy of a model-driven app</h2>
+<div class="table-wrap"><table>
+<thead><tr><th>Component</th><th>What it does</th><th>Helpdesk example</th></tr></thead>
+<tbody>
+<tr><td>Site map (navigation)</td><td>Areas, groups and subareas in the left pane</td><td>Area "Helpdesk": groups "Work" (Tickets, Dashboards) and "Setup" (Categories)</td></tr>
+<tr><td>Table pages (grid)</td><td>A view of rows with search, filter, sort, bulk edit, export</td><td>"My Open Tickets" view</td></tr>
+<tr><td>Forms</td><td>Display and edit a single row</td><td>Ticket main form with Details, Resolution and Timeline</td></tr>
+<tr><td>Views</td><td>Saved queries with columns and sort order</td><td>"Unassigned Tickets", "Critical and High"</td></tr>
+<tr><td>Charts</td><td>Visualise a view's data</td><td>Open tickets by priority</td></tr>
+<tr><td>Dashboards</td><td>Several charts, views, web resources or Power BI on one page</td><td>Helpdesk overview</td></tr>
+<tr><td>Business process flows</td><td>Guided stages across the record's life</td><td>Triage, Work, Resolve</td></tr>
+<tr><td>Command bar</td><td>Buttons on grids and forms</td><td>"Escalate" button, configured with Power Fx in the command designer</td></tr>
+<tr><td>Custom pages</td><td>Canvas pages hosted in the app</td><td>"Agent workload" page with a drag-and-drop style layout</td></tr>
+</tbody></table></div>
+</section>
+
+<section id="app-designer">
+<h2>The modern app designer</h2>
+<p>Build model-driven apps in the <strong>modern app designer</strong>, a WYSIWYG editor where the centre of the screen is a live preview of the app. Always start from a solution: Solutions, open your solution, <strong>New</strong>, <strong>App</strong>, <strong>Model-driven app</strong>.</p>
+<h3 id="designer-layout">Designer layout</h3>
+<ul>
+  <li><strong>Command bar:</strong> Back, <strong>Add page</strong>, <strong>Settings</strong>, <strong>Edit form</strong> (opens the form designer for the form shown in the preview), Comments, <strong>Save</strong>, <strong>Publish</strong> (makes changes visible to users) and <strong>Play</strong> (opens the app in a new tab).</li>
+  <li><strong>Left pane:</strong> <strong>Pages</strong> (with a <strong>Navigation</strong> section showing areas, groups and subareas, and an <strong>All other pages</strong> section listing forms, views and dashboards per table), <strong>Data</strong> (tables used in the app and all tables in the environment) and <strong>Automation</strong> (business process flows in the app).</li>
+  <li><strong>Centre:</strong> the app preview, with a preview size switcher (desktop, tablet, phone), zoom and fit to screen.</li>
+  <li><strong>Right:</strong> the property pane for whatever you selected, including which forms and views of a table are included.</li>
+</ul>
+<h3 id="adding-pages">Adding pages</h3>
+<p><strong>Add page</strong> offers the page types you will use most:</p>
+<ul>
+  <li><strong>Dataverse table</strong>: adds the table's views (grid) and forms, and a navigation entry. You can let the app include all forms and views or pick specific ones.</li>
+  <li><strong>Dashboard</strong>: adds a system dashboard.</li>
+  <li><strong>Custom page</strong>: a canvas-based page, new or existing.</li>
+</ul>
+<p>Depending on your version, navigation can also hold link-style entries such as a URL or a web resource. When you add a table, the related forms and views are not all included unless you choose so; explicitly choosing them keeps the app focused and stops users seeing a dozen irrelevant views.</p>
+<div class="callout tip"><strong>Tip</strong><p>Remember the two-step cycle: <strong>Save</strong> stores your changes; <strong>Publish</strong> makes them visible to users. Forgetting to publish is the most common "my change isn't showing" support ticket. Use Play after publishing to test as a user would.</p></div>
+<h3 id="designer-ai">AI-assisted creation</h3>
+<p>Microsoft keeps adding AI ways to start an app, such as describing a business problem and letting the plan designer propose tables and apps, or using a model app-builder skill with an AI coding tool. Apps created that way are normal model-driven apps that you then refine in the app designer, so the skills on this page still apply.</p>
+</section>
+
+<section id="navigation">
+<h2>Navigation (site map)</h2>
+<p>The left navigation is defined by the app's <strong>site map</strong>, which has three levels:</p>
+<ul>
+  <li><strong>Area:</strong> the top level, shown as an area switcher at the bottom of the navigation pane when the app has more than one (for example "Helpdesk" and "Administration"). Areas are disabled by default; turn on <strong>Enable Areas</strong> in navigation settings.</li>
+  <li><strong>Group:</strong> a heading within an area ("Work", "Setup"). Groups can be made collapsible with <strong>Enable collapsible groups</strong>.</li>
+  <li><strong>Subarea:</strong> the clickable entry, pointing at a table, dashboard, custom page, URL or web resource.</li>
+</ul>
+<p>Navigation settings also control whether <strong>Home</strong>, <strong>Recent</strong> and <strong>Pinned</strong> appear (all on by default). Subareas can be shown only to users with privileges on the table, so users without read access to Categories never see the Categories entry.</p>
+<div class="callout note"><strong>Note</strong><p>Keep navigation short. Aim for one or two areas and a handful of entries per group. If the app needs 40 entries, it is probably two apps for two personas.</p></div>
+</section>
+
+<section id="forms">
+<h2>Forms (introduction)</h2>
+<p>Forms display one row. Each table can have several forms of each type, and security roles can decide which main forms a user sees. The Customization page covers the form designer, form events and scripting in depth.</p>
+<div class="table-wrap"><table>
+<thead><tr><th>Form type</th><th>Purpose</th><th>Helpdesk use</th></tr></thead>
+<tbody>
+<tr><td><strong>Main</strong></td><td>The full form for viewing and editing a row: header, tabs, sections, columns, subgrids, timeline, quick views, business process flow bar.</td><td>Ticket form with Details tab, Resolution tab, related Tasks subgrid and Timeline.</td></tr>
+<tr><td><strong>Quick create</strong></td><td>A short form in a side panel to create a row without leaving the current page. The table must have <strong>Allow quick create</strong> turned on.</td><td>"+ New" ticket from anywhere with Title, Category, Priority, Description.</td></tr>
+<tr><td><strong>Quick view</strong></td><td>Read-only display of a related row's data inside another form, through a lookup.</td><td>On the Ticket form, show the selected Category's SLA hours and owner team.</td></tr>
+<tr><td><strong>Card</strong></td><td>A compact form used to show rows in narrow spaces, for example when a view renders as cards on a phone and in some dashboard streams.</td><td>A ticket card showing title, priority and due date.</td></tr>
+</tbody></table></div>
+<h3 id="form-structure">Form structure</h3>
+<ul>
+  <li><strong>Header:</strong> up to a few key columns always visible (Priority, Stage, Owner).</li>
+  <li><strong>Tabs:</strong> group sections; keep the most used tab first.</li>
+  <li><strong>Sections:</strong> one to four columns of fields.</li>
+  <li><strong>Components:</strong> subgrids (related rows), timeline (activities and notes), quick view forms, embedded custom pages or canvas apps, and PCF controls replacing a column's default control.</li>
+</ul>
+<p>Form logic comes from <strong>business rules</strong> (no code: show, hide, require, set values, validate), <strong>client scripts</strong> (JavaScript on form events like OnLoad, OnChange, OnSave) and server logic. Prefer business rules and server logic; use scripts when you need something they cannot do.</p>
+</section>
+
+<section id="views">
+<h2>Views</h2>
+<p>A view is a saved query plus a column layout. Views drive table grids, subgrids, lookups and charts.</p>
+<div class="table-wrap"><table>
+<thead><tr><th>View type</th><th>Who creates</th><th>Use</th></tr></thead>
+<tbody>
+<tr><td><strong>Public</strong></td><td>Makers, in solutions</td><td>Shown in the view selector for everyone with access. "My Open Tickets", "Unassigned Tickets".</td></tr>
+<tr><td><strong>System: Quick Find</strong></td><td>Makers</td><td>Defines which columns the grid search box searches (find columns) and what the results show.</td></tr>
+<tr><td><strong>System: Advanced Find</strong></td><td>Makers</td><td>Default layout for advanced filtering results.</td></tr>
+<tr><td><strong>System: Associated</strong></td><td>Makers</td><td>Shown for related rows from a parent row's related tab.</td></tr>
+<tr><td><strong>System: Lookup</strong></td><td>Makers</td><td>Columns shown in the lookup dropdown and dialog.</td></tr>
+<tr><td><strong>Personal</strong></td><td>Users</td><td>Saved from the grid's filter and column editor; can be shared like rows.</td></tr>
+</tbody></table></div>
+<p>The view designer lets you add columns (including columns from related tables through a lookup), set width, sort order and filters. Filters support relative operators that make views dynamic: <em>Equals current user</em>, <em>Equals current user's teams</em>, <em>Last X days</em>, <em>Next X days</em>, <em>This month</em>, <em>Contains data</em> and <em>Does not contain data</em>.</p>
+<p>Users can also personalise grids at runtime: filter by column, change columns, and switch to <strong>editable</strong> mode where the grid control allows it (the Power Apps grid control supports inline editing when configured).</p>
+<div class="callout tip"><strong>Tip</strong><p>Configure the <strong>Quick Find</strong> view's find columns carefully. The grid search only searches those columns, and searching many unindexed columns on large tables is slow. If Dataverse search is enabled for the environment, users also get relevance search across tables from the header search box.</p></div>
+</section>
+
+<section id="charts">
+<h2>Charts</h2>
+<p>Charts visualise the rows of the current view. A <strong>system chart</strong> belongs to a table and is created by makers in a solution; users can create <strong>personal charts</strong>. Types include column, bar, line, pie, funnel and tag charts, with a category axis (for example Priority) and an aggregate (count, sum, average, minimum, maximum).</p>
+<ul>
+  <li>Open the chart pane from a grid with <strong>Show chart</strong>; selecting a segment filters the grid (drill down).</li>
+  <li>Charts follow the view, so "Open tickets by priority" over the "My Open Tickets" view shows only the current user's tickets.</li>
+  <li>For advanced visuals or cross-table reporting, embed Power BI rather than stretching system charts.</li>
+</ul>
+<div class="callout note"><strong>Note</strong><p>With the modern look, charts use a modern colour palette. To keep custom colours defined in the chart XML, Microsoft documents adding <code>CustomColorOverride="true"</code> to the chart definition.</p></div>
+</section>
+
+<section id="dashboards">
+<h2>Dashboards</h2>
+<p>A dashboard combines several components on one page. Model-driven apps support:</p>
+<ul>
+  <li><strong>Classic system dashboards:</strong> a grid layout of charts, views (lists), web resources, iframes and Power BI tiles. Created by makers; users can create personal dashboards.</li>
+  <li><strong>Interactive experience dashboards:</strong> multi-stream and single-stream dashboards with visual filters and tiles, designed for agents who triage work queues (popular in Customer Service).</li>
+  <li><strong>Power BI dashboards and reports:</strong> embedded when the environment allows Power BI visualization embedding.</li>
+</ul>
+<p>Keep dashboards focused on decisions: "what needs my attention now". Four to six components is usually enough. Each component runs its own query, so a dashboard with twelve charts on large tables loads slowly.</p>
+</section>
+
+<section id="business-process-flows">
+<h2>Business process flows (introduction)</h2>
+<p>A <strong>business process flow</strong> (BPF) is a bar across the top of a form that guides users through <strong>stages</strong> (Triage, Work, Resolve), each with <strong>steps</strong> (columns to fill in, some required). Users move to the next stage only when the required steps are complete. BPFs encode "how we do things here" without code.</p>
+<div class="mermaid">
+flowchart LR
+  A["Triage: Category, Priority"] --> B["Work: Assigned To, Root cause"] --> C["Resolve: Resolution notes, Customer confirmed"]
+</div>
+<ul>
+  <li>A BPF can span several tables: Microsoft documents up to five tables in a multi-table process and up to 30 stages per process.</li>
+  <li>You can activate up to 10 BPFs per table; security roles decide which ones users can use.</li>
+  <li>Branching (conditions between stages) lets one process take different paths, for example a "Hardware" path that includes a "Order part" stage.</li>
+  <li>Each BPF is backed by its own Dataverse table, so process instances can appear in views, charts and dashboards (for example "tickets stuck in Triage").</li>
+  <li>BPFs are built in the BPF designer (from the solution, or from the app designer's Automation pane) and can be extended with workflows, flows and business rules on stage changes.</li>
+</ul>
+<p>The Power Automate page and the Customization page go deeper into designing and automating BPFs.</p>
+</section>
+
+<section id="security">
+<h2>Security roles and app access</h2>
+<p>Model-driven apps use Dataverse <strong>role-based security</strong>. A <strong>security role</strong> is a set of privileges per table (Create, Read, Write, Delete, Append, Append To, Assign, Share) with a scope (User, Business Unit, Parent: Child Business Units, Organization). Two users of the same app can see completely different data because their roles differ.</p>
+<h3 id="app-access">How app access works</h3>
+<ol class="steps">
+  <li><strong>Design the roles.</strong> Create custom roles for your personas, for example <em>Helpdesk Agent</em> (read and write tickets in the business unit, read categories) and <em>Helpdesk Lead</em> (organization-wide tickets, write categories). Custom tables get no privileges in any role until you add them.</li>
+  <li><strong>Associate roles with the app.</strong> In the Share pane you select security roles; users with those roles can see and open the app. This is how the app appears in a user's app list.</li>
+  <li><strong>Assign roles to users or teams.</strong> Preferably to <strong>Microsoft Entra group teams</strong>, so membership is managed in Entra ID and the role follows the group.</li>
+  <li><strong>Share the link.</strong> Sharing does not send email. Copy the app's web link or mobile QR code from the app details and distribute it.</li>
+</ol>
+<p>The predefined <strong>Basic User</strong> role lets people run apps that use out-of-the-box tables and work with rows they own; it is a useful baseline to combine with your custom roles. The person sharing needs a role with equal or greater privileges than the roles they assign (typically System Administrator or System Customizer). Users must exist in the environment and hold an appropriate license.</p>
+<div class="callout warn"><strong>Watch out</strong><p>Hiding a table from navigation is not security. A user with Read privilege can still reach rows through Advanced Find, another app, Excel export or the Web API. Use privileges, business units, teams, column security and record sharing to protect data. The Dataverse security page goes deeper.</p></div>
+<h3 id="form-view-security">Forms, views and dashboards by role</h3>
+<p>Main forms can be enabled for specific security roles, so leads can see a "Lead" form with extra sections while agents get a simpler form. Charts, views and dashboards respect the user's read privileges automatically: a user never sees counts for rows they cannot read.</p>
+</section>
+
+<section id="modern-look">
+<h2>The modern, refreshed look</h2>
+<p>Model-driven apps have a modern look based on Fluent 2: rounded cards, updated command bar, grids, forms and colours. Microsoft rolled it out in two waves:</p>
+<div class="table-wrap"><table>
+<thead><tr><th>Wave</th><th>What changes</th><th>Status (late 2026)</th></tr></thead>
+<tbody>
+<tr><td>Wave 1: the new look</td><td>Modern styling for forms, grids, command bar, dialogs</td><td>Generally available; Microsoft's documentation says it became required for all users with the April 2026 semiannual release. Classic theme customizations are no longer honored.</td></tr>
+<tr><td>Wave 2: header and navigation refresh</td><td>Refreshed app header and navigation</td><td>Generally available from build 2609.1 and opt-in: app designer, <strong>Settings &gt; Features</strong>, turn on <strong>Header and navigation refresh</strong>. Requires wave 1.</td></tr>
+</tbody></table></div>
+<ul>
+  <li>You can override the app header colour with a <strong>modern theme</strong> override; other classic theme options are not available.</li>
+  <li>Dark mode and theme switching were not supported at the time of writing.</li>
+  <li>Custom pages do not yet use the modern theme, so style them to match.</li>
+  <li>The modern experience on the Power Apps mobile app was in preview and enabled through the <strong>Mobile modern experience</strong> setting.</li>
+</ul>
+<div class="callout note"><strong>Note</strong><p>Microsoft's article is not fully consistent about whether admins can still revert to the classic look at the environment level. Plan as if the modern look is permanent, and test custom scripts, web resources and PCF controls under it.</p></div>
+</section>
+
+<section id="copilot">
+<h2>Copilot in model-driven apps</h2>
+<p>Model-driven apps get several AI features from the platform. Their status differs between Dynamics 365 apps and plain Power Apps, so check each one for your environment.</p>
+<div class="table-wrap"><table>
+<thead><tr><th>Feature</th><th>What it does</th><th>Status and notes</th></tr></thead>
+<tbody>
+<tr><td><strong>Form fill assistance</strong></td><td>Suggests values for blank columns on main and quick create forms, from usage patterns, form context, <strong>Smart paste</strong> (clipboard text or images) and uploaded <strong>Files</strong>. Users accept or clear suggestions; nothing is saved until they do.</td><td>GA in Dynamics 365 apps; production-ready preview in Power Apps; Smart paste labelled preview. Requires the modern look, the feature enabled by an admin, and <strong>Allow form fill assistance</strong> on the column. Supports text, number, choice and date columns; not columns with column security. Needs a Power Apps premium license for custom model-driven apps.</td></tr>
+<tr><td><strong>Copilot chat for app users</strong></td><td>A side pane that answers questions about Dataverse data in the app (read-only).</td><td>A preview feature in Power Apps that Microsoft announced would be deprecated for model-driven apps in environments not enabled for Dynamics 365 apps, starting January 2026. Microsoft recommends moving to Microsoft 365 Copilot.</td></tr>
+<tr><td><strong>Microsoft 365 Copilot and agents</strong></td><td>Agents in Microsoft 365 Copilot can surface app forms in chat and use form fill assistance with context from email, chats and documents.</td><td>Preview, rolling out gradually; requires setting up an apps agent.</td></tr>
+</tbody></table></div>
+<p>Copilot chat settings live in the Power Platform admin center (environment <strong>Settings &gt; Product &gt; Features</strong>) and per app in the app designer <strong>Settings</strong>. Generative AI features may require allowing data movement across regions, and environments with a customer-managed key or Customer Lockbox do not ground answers on Dataverse data.</p>
+<div class="callout tip"><strong>Tip</strong><p>For custom AI behaviour inside your app (for example "summarise this ticket's timeline and suggest a resolution"), build an agent in Copilot Studio or a prompt in AI Builder and call it from a command or a custom page, rather than waiting for a built-in feature.</p></div>
+</section>
+
+<section id="custom-pages">
+<h2>Custom pages: canvas inside model-driven</h2>
+<p>A <strong>custom page</strong> is a page in a model-driven app built with canvas technology: Power Fx, canvas and modern controls, connectors and PCF code components. It can be a full page in navigation, a centred dialog or a side pane. Custom pages are the recommended way to bring canvas experiences into model-driven apps, replacing most uses of embedded canvas apps because they integrate more tightly and perform better.</p>
+<h3 id="custom-page-facts">Key facts</h3>
+<ul>
+  <li>Created from a solution or the app designer (<strong>Add page &gt; Custom page</strong>); each is a separate solution component, so one maker edits one page at a time.</li>
+  <li>Runtime, ALM, connectors, modern controls, code components and authoring are GA. Custom pages in Teams model-driven apps and in mobile online were in public preview.</li>
+  <li>They follow the model-driven app's license and do not count toward app limits. Microsoft recommends keeping fewer than 25 custom pages per app to avoid slow first launch after publishing.</li>
+  <li>Use responsive containers so the page works as a full page, dialog or pane.</li>
+</ul>
+<h3 id="open-custom-page">Opening a custom page from script</h3>
+<p>From a command or form script, use the Client API <code>Xrm.Navigation.navigateTo</code> with <code>pageType: "custom"</code>. Target 2 opens a dialog; position 1 centres it and position 2 docks it to the side.</p>
+<pre><code class="language-javascript" data-lang="JavaScript">// Open the "Escalate ticket" custom page as a centred dialog, passing the ticket
+function openEscalateDialog(primaryControl) {
+    var formContext = primaryControl;
+    var ticketId = formContext.data.entity.getId().replace(/[{}]/g, "");
+
+    var pageInput = {
+        pageType: "custom",
+        name: "cr1_escalateticket_8a2f1",   // logical name of the custom page
+        entityName: "cr1_ticket",
+        recordId: ticketId
+    };
+    var navigationOptions = {
+        target: 2,                          // dialog
+        position: 1,                        // 1 = centred, 2 = side
+        width: { value: 50, unit: "%" },
+        title: "Escalate ticket"
+    };
+    Xrm.Navigation.navigateTo(pageInput, navigationOptions)
+        .then(function () {
+            formContext.data.refresh(false); // reload after the dialog closes
+        })
+        .catch(function (error) {
+            console.error(error.message);
+        });
+}</code></pre>
+<h3 id="custom-page-powerfx">Inside the custom page</h3>
+<p>The page reads the record id with <code>Param("recordId")</code> (it must be a GUID) and can navigate back to model-driven pages with Power Fx.</p>
+<pre><code class="language-plaintext" data-lang="Power Fx">// App.OnStart of the custom page
+Set( gblTicket,
+    If( IsBlank( Param( "recordId" ) ),
+        First( Tickets ),
+        LookUp( Tickets, Ticket = GUID( Param( "recordId" ) ) ) ) )
+
+// Save button
+Patch( Tickets, gblTicket, { Priority: 'Ticket Priority'.Critical, 'Escalation Reason': txtReason.Value } );
+Back()                         // closes the dialog and returns to the form
+
+// Navigate to model-driven pages from a custom page
+Navigate( Tickets )            // the table's default view
+Navigate( gblTicket )          // the ticket's main form</code></pre>
+<p>Standalone canvas apps cannot be dropped in as custom pages; migration means mapping each screen to its own custom page and updating navigation calls.</p>
+</section>
+
+<section id="app-settings">
+<h2>App settings</h2>
+<p>Open <strong>Settings</strong> in the app designer to configure the app itself:</p>
+<ul>
+  <li><strong>General:</strong> name, description, icon, the welcome page, and whether the app can be used offline (with the offline profile).</li>
+  <li><strong>Features:</strong> app-level feature switches, such as the header and navigation refresh and form fill assistance options like Smart paste (<code>FormPredictSmartPasteEnabled</code>) and the file upload toolbar (<code>FormFileUploadEnabled</code>).</li>
+  <li><strong>Upcoming:</strong> preview features that will become defaults, such as Copilot control.</li>
+</ul>
+<p>Behind the scenes many of these are <strong>setting definitions</strong> with an environment value and an app value. You can add setting definitions to your solution so the same configuration is deployed with the app to test and production.</p>
+<div class="callout tip"><strong>Tip</strong><p>Commands (command bar buttons) are edited in the modern <strong>command designer</strong> from the app designer. You can write a button's visibility and action in Power Fx (for example <code>Self.Selected.Item.Stage &lt;&gt; 'Ticket Stage'.Resolved</code>) or call JavaScript. The Customization page has the details.</p></div>
+</section>
+
+<section id="mobile-offline">
+<h2>Mobile and offline</h2>
+<p>Model-driven apps run in the browser and in the <strong>Power Apps mobile app</strong> for iOS and Android (and in apps like Field Service Mobile). The same metadata renders on phones automatically: forms become single column, grids become card lists, and the navigation collapses.</p>
+<h3 id="offline-first">Mobile offline</h3>
+<p>Makers enable mobile offline in the <strong>modern app designer</strong> and choose which tables and rows are available offline through an <strong>offline profile</strong> (for example "tickets assigned to me, plus all categories"). The mobile app then works <strong>offline-first</strong>:</p>
+<ul>
+  <li>All data the user needs is downloaded to the device on first run (requires a connection).</li>
+  <li>The app always reads and writes the local copy, whether online or not, so poor coverage does not slow it down.</li>
+  <li>Power Apps syncs local changes and downloads server changes automatically every few minutes when connected, with conflict detection.</li>
+</ul>
+<p>Microsoft recommends offline-first over the older <em>classic offline</em> mode, where users toggled "work in offline mode" and could lose changes if the connection dropped.</p>
+<div class="callout warn"><strong>Watch out</strong><p>Keep offline profiles small: filter rows by owner and date, and include only the tables and relationships the mobile user really needs. A profile that tries to download a million rows makes the first sync painful and drains devices.</p></div>
+</section>
+
+<section id="model-vs-canvas">
+<h2>When to choose model-driven vs canvas</h2>
+<div class="table-wrap"><table>
+<thead><tr><th>Question</th><th>Model-driven app</th><th>Canvas app</th></tr></thead>
+<tbody>
+<tr><td>Primary data source</td><td>Dataverse only</td><td>Any connector (Dataverse, SharePoint, SQL, Excel, APIs), several at once</td></tr>
+<tr><td>Layout control</td><td>Standard, generated from metadata</td><td>Full pixel-level control</td></tr>
+<tr><td>Responsive and accessible by default</td><td>Yes</td><td>Only if you build it that way (containers, labels)</td></tr>
+<tr><td>Best for</td><td>Back-office, many related tables, complex processes, case management, CRM-style apps</td><td>Task-focused, mobile-first, kiosk, branded or highly visual apps</td></tr>
+<tr><td>Development effort for 20 tables</td><td>Low: configure forms and views</td><td>High: build screens for every table</td></tr>
+<tr><td>Business process guidance</td><td>Business process flows built in</td><td>Build your own (wizard screens)</td></tr>
+<tr><td>Logic</td><td>Business rules, JavaScript, server logic, Power Fx commands and formula columns</td><td>Power Fx on every control, plus server logic</td></tr>
+<tr><td>Offline</td><td>Mobile offline with offline profiles</td><td>Dataverse offline or LoadData/SaveData</td></tr>
+<tr><td>Delegation concerns</td><td>None for the maker; grids page server side</td><td>Must design for delegation</td></tr>
+<tr><td>Extensibility</td><td>Custom pages, PCF, web resources, client scripts, plug-ins</td><td>Components, PCF, connectors, flows</td></tr>
+<tr><td>Licensing</td><td>Premium (Dataverse)</td><td>Standard connectors possible; premium for Dataverse and premium connectors</td></tr>
+</tbody></table></div>
+<p>In practice, mature solutions use <strong>both</strong>: a model-driven app for leads and administrators, canvas apps (or custom pages inside the model-driven app) for focused tasks, all on the same Dataverse tables and security model. That is exactly the Contoso Helpdesk design.</p>
+<div class="mermaid">
+flowchart LR
+  DV["Dataverse: Tickets, Categories, security roles"] --- MDA["Model-driven app: Helpdesk Hub (leads, admins)"]
+  DV --- CA["Canvas app: Helpdesk Agent (mobile)"]
+  MDA --- CP["Custom page: Escalate dialog"]
+  DV --- PA["Power Automate: approvals and notifications"]
+</div>
+</section>
+
+<section id="lab">
+<h2>Lab: Build the Contoso Helpdesk model-driven app</h2>
+<div class="lab">
+  <div class="lab-head"><span class="badge">Lab</span><h4>Contoso Helpdesk Hub</h4><span class="time">75 min</span></div>
+  <p><strong>Goal:</strong> build a model-driven app for helpdesk leads with navigation, forms, views, a chart, a dashboard, a business process flow and role-based access, on the Ticket and Category tables.</p>
+  <ol class="steps">
+    <li><strong>Prepare the data.</strong> Use the <code>Contoso Helpdesk</code> solution from the Canvas Apps lab (Ticket and Category tables, Ticket Priority and Ticket Stage choices). If you skipped it, create those tables now as described there. Add a few Category rows and ten sample tickets with different priorities.</li>
+    <li><strong>Enable quick create.</strong> Open the Ticket table properties and turn on <strong>Allow quick create</strong>. Add the columns <code>Resolution Notes</code> (multiline text) and <code>Root Cause</code> (choice: User error, Hardware fault, Software bug, Configuration) for later stages.</li>
+    <li><strong>Create the app.</strong> In the solution: New, App, Model-driven app, name <code>Contoso Helpdesk Hub</code>. The modern app designer opens.</li>
+    <li><strong>Add pages.</strong> Add page, Dataverse table, select <strong>Ticket</strong> and <strong>Category</strong>, and keep "Show in navigation" on.</li>
+    <li><strong>Shape navigation.</strong> In Pages, Navigation: rename the default group to <strong>Work</strong> (Tickets), add a group <strong>Setup</strong> and move Categories into it. Open navigation Settings and keep Home, Recent and Pinned on.</li>
+    <li><strong>Design the main form.</strong> Select the Ticket page and choose <strong>Edit form</strong>. Build a <strong>Details</strong> tab (Title, Ticket Number, Category, Priority, Stage, Assigned To, Due Date, Description) and a <strong>Resolution</strong> tab (Root Cause, Resolution Notes). Put Priority, Stage and Assigned To in the header. Add the <strong>Timeline</strong> component to the Details tab. Save and publish the form.</li>
+    <li><strong>Create a quick view form</strong> on Category (Name, SLA Hours, Owner) and add it to the Ticket main form, bound to the Category lookup, so agents see the SLA without opening the category.</li>
+    <li><strong>Create a quick create form</strong> for Ticket with Title, Category, Priority and Description.</li>
+    <li><strong>Create views</strong> on Ticket:
+      <ul>
+        <li><strong>My Open Tickets:</strong> Assigned To <em>Equals current user</em> and Stage <em>Does not equal</em> Resolved, sorted by Due Date ascending.</li>
+        <li><strong>Unassigned Tickets:</strong> Assigned To <em>Does not contain data</em>.</li>
+        <li><strong>Critical and High:</strong> Priority <em>Equals</em> Critical or High, Stage not Resolved.</li>
+      </ul>
+      Add the related column Category's SLA Hours to My Open Tickets. Update the Quick Find view so Title and Ticket Number are find columns. In the app designer, include these views for the Ticket page.</li>
+    <li><strong>Create a chart.</strong> On Ticket, new chart "Open tickets by priority": column chart, legend entries = count of Ticket, horizontal axis = Priority. Add it to the app.</li>
+    <li><strong>Create a dashboard.</strong> New dashboard (classic, 3-column layout) "Helpdesk Overview": the chart over the Critical and High view, a list of Unassigned Tickets, and the chart over My Open Tickets. Add it to the Work group with Add page, Dashboard.</li>
+    <li><strong>Create a business process flow</strong> "Ticket Resolution" on Ticket with stages <strong>Triage</strong> (Category, Priority required), <strong>Work</strong> (Assigned To required, Root Cause) and <strong>Resolve</strong> (Resolution Notes required). Activate it and add it to the app from the Automation pane.</li>
+    <li><strong>Create security roles.</strong> In the Power Platform admin center (or the solution), create <strong>Helpdesk Agent</strong> (Ticket: Create, Read, Write, Append, Append To at Business Unit; Category: Read at Organization; Ticket Resolution BPF table: Create, Read, Write) and <strong>Helpdesk Lead</strong> (Ticket at Organization including Delete and Assign; Category full). Combine with Basic User for core tables.</li>
+    <li><strong>Optional custom page.</strong> Add a custom page "Escalate ticket" with a text input for the reason and a Save button that patches Priority to Critical and calls <code>Back()</code>. Add a command button on the Ticket main form that runs the <code>openEscalateDialog</code> script from this page (or a Power Fx command that navigates to the page).</li>
+    <li><strong>Save, publish and share.</strong> Publish the app. Share it by selecting the two security roles. Assign Helpdesk Agent to a test user (ideally through an Entra group team) and copy the web link from the app details.</li>
+  </ol>
+  <p><strong>Check your work:</strong> as the test agent, the app appears in the app list; the Setup group is visible but Categories are read-only; My Open Tickets shows only that user's tickets; "+ New" opens the quick create form; the Ticket form shows the BPF bar and you cannot move from Triage to Work until Category and Priority are filled; the dashboard chart segments filter the list when clicked. As a user without either role, the app does not appear.</p>
+</div>
+</section>
+
+<section id="best-practices">
+<h2>Best practices</h2>
+<h3 id="bp-do">Do</h3>
+<ul>
+  <li>Design the data model first: tables, relationships, choices, required columns and security. The app follows.</li>
+  <li>Build in a solution with your own publisher prefix, and include only the forms and views each app needs.</li>
+  <li>Keep navigation small and persona-focused; create separate apps for very different roles.</li>
+  <li>Put the most important columns in the form header and first tab; use tabs to separate rarely used details.</li>
+  <li>Use business rules and server logic before JavaScript; use custom pages before embedded canvas apps.</li>
+  <li>Assign security roles to Entra group teams, and test with real persona accounts, not as an administrator.</li>
+  <li>Configure Quick Find columns and index-friendly filters for large tables.</li>
+  <li>Test under the modern look and on the mobile app; keep offline profiles lean.</li>
+</ul>
+<h3 id="bp-dont">Don't</h3>
+<ul>
+  <li>Don't treat hidden navigation or hidden form sections as security.</li>
+  <li>Don't put 30 fields in one section or 15 components on one dashboard.</li>
+  <li>Don't edit unmanaged customizations directly in production; deploy managed solutions.</li>
+  <li>Don't forget to publish after saving.</li>
+  <li>Don't rely on classic theme settings or dark mode; they are not honored under the modern look.</li>
+  <li>Don't build a model-driven app for a single-screen kiosk task; that is canvas territory.</li>
+</ul>
+<h3 id="common-mistakes">Common mistakes</h3>
+<div class="table-wrap"><table>
+<thead><tr><th>Symptom</th><th>Cause</th><th>Fix</th></tr></thead>
+<tbody>
+<tr><td>Users can't see the app</td><td>No security role associated with the app, or the user lacks the role or license</td><td>Share with roles, assign the role, check licensing</td></tr>
+<tr><td>"You do not have permission" when opening a custom table</td><td>Custom table not added to any role</td><td>Add privileges on the table to the persona role</td></tr>
+<tr><td>Changes not visible</td><td>Saved but not published, or browser cache</td><td>Publish; hard refresh</td></tr>
+<tr><td>Grid search finds nothing</td><td>Column not in Quick Find find columns</td><td>Edit the Quick Find view</td></tr>
+<tr><td>BPF missing for some users</td><td>No privileges on the BPF table or the BPF is not enabled for their role</td><td>Grant privileges and enable the process for the role</td></tr>
+</tbody></table></div>
+</section>
+
+<section id="interview">
+<h2>Interview questions</h2>
+<details class="qa"><summary><span class="lvl b">Basic</span> What does "metadata-driven" mean for model-driven apps?</summary><div><p>The UI is not hand-built; it is rendered at runtime from definitions stored in Dataverse: tables and columns, forms, views (FetchXML queries plus layouts), charts, dashboards, the site map and the app module. Changing metadata (adding a column to a form) changes the app without redesigning screens, and the platform handles responsiveness, accessibility and new features.</p></div></details>
+<details class="qa"><summary><span class="lvl b">Basic</span> Name the form types and when you would use each.</summary><div><p>Main form for full viewing and editing of a row; quick create form for fast creation in a side panel (requires Allow quick create on the table); quick view form to show read-only data of a related row inside another form via a lookup; card form for compact display in narrow layouts such as phone grids and some dashboard streams.</p></div></details>
+<details class="qa"><summary><span class="lvl b">Basic</span> What is the site map?</summary><div><p>The navigation definition of the app, with areas (top-level, shown in the area switcher), groups (headings) and subareas (entries pointing at tables, dashboards, custom pages, URLs or web resources). It is edited in the Navigation section of the app designer's Pages pane.</p></div></details>
+<details class="qa"><summary><span class="lvl b">Basic</span> What is the difference between Save and Publish in the app designer?</summary><div><p>Save stores the app definition; Publish makes the latest saved version available to users. Forms and views edited in their own designers must also be saved and published. Until you publish, users keep seeing the previous version.</p></div></details>
+<details class="qa"><summary><span class="lvl i">Intermediate</span> What view types exist and what is the Quick Find view for?</summary><div><p>Public views (shared, in the view selector), system views (Quick Find, Advanced Find, Associated, Lookup) and personal views created by users. The Quick Find view defines which columns the grid search box searches (find columns) and which columns the results display; poor configuration makes search miss rows or run slowly.</p></div></details>
+<details class="qa"><summary><span class="lvl i">Intermediate</span> How does a user get access to a model-driven app?</summary><div><p>The app is associated with security roles through the Share pane; users who hold one of those roles (directly or through a team, ideally an Entra group team) see the app. They also need a license and must exist in the environment. What they can do inside depends on the privileges and scopes in their roles. Sharing does not send an email, so you distribute the web link.</p></div></details>
+<details class="qa"><summary><span class="lvl i">Intermediate</span> What is a business process flow and what are its limits?</summary><div><p>A guided stage bar on forms with stages and steps (columns), optionally required, with branching. It can span up to five tables and up to 30 stages; up to 10 BPFs can be active per table. Each BPF has its own Dataverse table for process instances, so you can report on stages and secure the BPF through privileges on that table.</p></div></details>
+<details class="qa"><summary><span class="lvl i">Intermediate</span> What are custom pages and why use them instead of embedded canvas apps?</summary><div><p>Custom pages are canvas-based pages that live inside a model-driven app as full pages, dialogs or side panes, using Power Fx, connectors and PCF controls. They are separate solution components, follow the model-driven app's license, integrate with navigation (<code>navigateTo</code> with <code>pageType: "custom"</code> and Power Fx <code>Navigate</code>/<code>Back</code>) and perform better than embedded canvas apps, which Microsoft now recommends only in limited cases.</p></div></details>
+<details class="qa"><summary><span class="lvl i">Intermediate</span> What changed with the modern refreshed look?</summary><div><p>Model-driven apps adopted Fluent 2 styling for forms, grids and command bars. Wave 1 is GA and, per Microsoft documentation, became required with the April 2026 release; classic theme customizations are no longer honored, but the header colour can be overridden with a modern theme. Wave 2 (header and navigation refresh) is GA from build 2609.1 as an opt-in feature in app settings.</p></div></details>
+<details class="qa"><summary><span class="lvl a">Advanced</span> How would you pass the current record to a custom page and refresh the form afterwards?</summary><div><p>From a command script call <code>Xrm.Navigation.navigateTo</code> with <code>pageType: "custom"</code>, the page's logical name, <code>entityName</code> and <code>recordId</code>, and options such as <code>target: 2</code> and <code>position: 1</code> for a centred dialog. In the page, read <code>Param("recordId")</code>, convert with <code>GUID()</code> and <code>LookUp</code> the row. When the user saves, <code>Patch</code> then <code>Back()</code>. In the promise's then handler, call <code>formContext.data.refresh(false)</code> to reload the form.</p></div></details>
+<details class="qa"><summary><span class="lvl a">Advanced</span> What Copilot features exist for model-driven apps and what are their prerequisites?</summary><div><p>Form fill assistance (suggestions, Smart paste, file-based suggestions) which needs the modern look, admin enablement, the column-level Allow form fill assistance property and premium licensing; Copilot chat for app users, a preview being deprecated for non-Dynamics 365 environments from January 2026 in favour of Microsoft 365 Copilot; and agents in Microsoft 365 Copilot that surface forms. Generative AI features can require cross-region data movement, and CMK or Lockbox environments do not ground on Dataverse data.</p></div></details>
+<details class="qa"><summary><span class="lvl a">Advanced</span> How do you deploy app configuration (for example feature settings) consistently across environments?</summary><div><p>Keep the app, its tables, forms, views, BPFs, custom pages, security roles and setting definitions (with app values) in a solution, export it managed, and deploy through pipelines in Power Platform or PAC CLI with Azure DevOps or GitHub. Use environment variables for environment-specific values and avoid making unmanaged changes in test or production.</p></div></details>
+<details class="qa"><summary><span class="lvl s">Scenario</span> Agents complain the Tickets grid search is slow and misses tickets by number. What do you check?</summary><div><p>Open the Quick Find view: make sure Ticket Number and Title are find columns and remove unnecessary find columns (especially on large text or related columns). Check whether Dataverse search is enabled so users can use relevance search. Review the default view's filters and columns, and avoid sorting on unindexed computed columns for very large tables.</p></div></details>
+<details class="qa"><summary><span class="lvl s">Scenario</span> A business unit should only see its own tickets, but leads must see all. How do you configure it?</summary><div><p>Put agents in their business units and give the Helpdesk Agent role Ticket privileges at Business Unit scope; give leads a Helpdesk Lead role with Organization scope (or Parent: Child Business Units for regional leads). Assign roles through Entra group teams. Use views with relative filters for convenience, but rely on role scope for security. Optionally use a different main form for leads, enabled only for the lead role.</p></div></details>
+<details class="qa"><summary><span class="lvl s">Scenario</span> The business wants a slick drag-and-drop workload board inside the helpdesk app. Model-driven or canvas?</summary><div><p>Both: keep the model-driven app for the data and process, and add a custom page for the board. If standard canvas controls are not enough for drag and drop, build a PCF code component and use it on the custom page (or as a dataset control on a view). This keeps one app, one security model and one ALM story.</p></div></details>
+<details class="qa"><summary><span class="lvl s">Scenario</span> When would you advise against a model-driven app?</summary><div><p>When the data is not in Dataverse and cannot move there, when users need a single task-focused mobile screen or kiosk, when licensing must stay on standard connectors, or when the brand and layout requirements need pixel-level control. A canvas app (possibly on SharePoint or SQL) is the better fit then.</p></div></details>
+</section>
+
+<section id="takeaways">
+<h2>Key takeaways</h2>
+<ul>
+  <li>Model-driven apps are generated from Dataverse metadata: you configure tables, forms, views, charts, dashboards, BPFs and the site map, and the platform renders a responsive, accessible UI.</li>
+  <li>Build in the modern app designer inside a solution; remember Save and Publish.</li>
+  <li>Forms (main, quick create, quick view, card), views (public, system, personal), charts and dashboards are the core building blocks; deep customization is on the Customization page.</li>
+  <li>Security roles decide both who can open the app and what data they can see or change; navigation hiding is not security.</li>
+  <li>The modern look is now standard, Copilot features vary in status, and custom pages bring canvas experiences inside model-driven apps.</li>
+  <li>Choose model-driven for relational, process-heavy back-office work and canvas for focused or highly designed experiences; most real solutions combine both on one Dataverse model.</li>
+</ul>
+</section>
+
+<section id="references">
+<h2>References</h2>
+<ul class="refs">
+  <li><a href="https://learn.microsoft.com/power-apps/maker/model-driven-apps/model-driven-app-overview" target="_blank" rel="noopener">Overview of building a model-driven app</a></li>
+  <li><a href="https://learn.microsoft.com/power-apps/maker/model-driven-apps/app-designer-overview" target="_blank" rel="noopener">Model-driven app designer overview</a></li>
+  <li><a href="https://learn.microsoft.com/power-apps/maker/model-driven-apps/create-model-driven-app" target="_blank" rel="noopener">Create a model-driven app</a></li>
+  <li><a href="https://learn.microsoft.com/power-apps/maker/model-driven-apps/app-navigation" target="_blank" rel="noopener">App navigation in model-driven apps</a></li>
+  <li><a href="https://learn.microsoft.com/en-us/power-apps/maker/model-driven-apps/create-remove-pages" target="_blank" rel="noopener">Work with model-driven app pages</a></li>
+  <li><a href="https://learn.microsoft.com/power-apps/maker/model-driven-apps/share-model-driven-app" target="_blank" rel="noopener">Share a model-driven app</a></li>
+  <li><a href="https://learn.microsoft.com/en-us/power-apps/user/modern-fluent-design" target="_blank" rel="noopener">Modern, refreshed look for model-driven apps</a></li>
+  <li><a href="https://learn.microsoft.com/power-apps/user/form-filling-assistance" target="_blank" rel="noopener">Use Copilot's form fill assistance in model-driven apps</a></li>
+  <li><a href="https://learn.microsoft.com/power-apps/maker/model-driven-apps/add-ai-copilot" target="_blank" rel="noopener">Add Copilot for app users in model-driven apps</a></li>
+  <li><a href="https://learn.microsoft.com/power-apps/maker/model-driven-apps/add-microsoft-365-copilot" target="_blank" rel="noopener">Add Microsoft 365 Copilot to model-driven apps</a></li>
+  <li><a href="https://learn.microsoft.com/en-au/power-apps/maker/model-driven-apps/model-app-page-overview" target="_blank" rel="noopener">Overview of custom pages for model-driven apps</a></li>
+  <li><a href="https://learn.microsoft.com/en-us/power-apps/maker/model-driven-apps/add-page-to-model-app" target="_blank" rel="noopener">Add a custom page to your model-driven app</a></li>
+  <li><a href="https://learn.microsoft.com/en-us/powerapps/maker/model-driven-apps/design-page-for-model-app" target="_blank" rel="noopener">Design a custom page for your model-driven app</a></li>
+  <li><a href="https://learn.microsoft.com/en-my/%20power-apps/developer/model-driven-apps/clientapi/navigate-to-custom-page-examples" target="_blank" rel="noopener">Navigating to and from a custom page using client API</a></li>
+  <li><a href="https://learn.microsoft.com/en-us/power-automate/business-process-flows-overview" target="_blank" rel="noopener">Business process flows overview</a></li>
+  <li><a href="https://learn.microsoft.com/en-us/power-apps/mobile/mobile-offline-overview" target="_blank" rel="noopener">Mobile offline for model-driven apps overview</a></li>
+  <li><a href="https://learn.microsoft.com/power-apps/mobile/offline-capabilities" target="_blank" rel="noopener">Mobile offline capabilities and limitations</a></li>
+  <li><a href="https://learn.microsoft.com/en-us/training/modules/configure-model-driven-apps-customer-engagement-apps/custom-pages" target="_blank" rel="noopener">Training: Extend model-driven apps with custom pages</a></li>
+</ul>
+</section>
+
+</div>
+<div class="finish reveal"><p>Finished this module?</p><button class="btn primary done-btn" data-slug="model-driven-apps"><span class="done-label">Mark as complete</span></button></div>
+<div class="pager"><a class="pager-prev" href="canvas-apps.html"><small>Previous</small><span>Canvas Apps &amp; Power Fx</span></a><a class="pager-next" href="power-automate.html"><small>Next</small><span>Power Automate</span></a></div>
+</article>
+<aside class="toc" aria-label="On this page"><div class="toc-inner"><div class="toc-title">On this page</div><a class="toc-h2" href="#overview">Overview</a><a class="toc-h2" href="#concept">The data-first, metadata-driven concept</a><a class="toc-h2" href="#anatomy">Anatomy of a model-driven app</a><a class="toc-h2" href="#app-designer">The modern app designer</a><a class="toc-h3" href="#designer-layout">Designer layout</a><a class="toc-h3" href="#adding-pages">Adding pages</a><a class="toc-h3" href="#designer-ai">AI-assisted creation</a><a class="toc-h2" href="#navigation">Navigation (site map)</a><a class="toc-h2" href="#forms">Forms (introduction)</a><a class="toc-h3" href="#form-structure">Form structure</a><a class="toc-h2" href="#views">Views</a><a class="toc-h2" href="#charts">Charts</a><a class="toc-h2" href="#dashboards">Dashboards</a><a class="toc-h2" href="#business-process-flows">Business process flows (introduction)</a><a class="toc-h2" href="#security">Security roles and app access</a><a class="toc-h3" href="#app-access">How app access works</a><a class="toc-h3" href="#form-view-security">Forms, views and dashboards by role</a><a class="toc-h2" href="#modern-look">The modern, refreshed look</a><a class="toc-h2" href="#copilot">Copilot in model-driven apps</a><a class="toc-h2" href="#custom-pages">Custom pages: canvas inside model-driven</a><a class="toc-h3" href="#custom-page-facts">Key facts</a><a class="toc-h3" href="#open-custom-page">Opening a custom page from script</a><a class="toc-h3" href="#custom-page-powerfx">Inside the custom page</a><a class="toc-h2" href="#app-settings">App settings</a><a class="toc-h2" href="#mobile-offline">Mobile and offline</a><a class="toc-h3" href="#offline-first">Mobile offline</a><a class="toc-h2" href="#model-vs-canvas">When to choose model-driven vs canvas</a><a class="toc-h2" href="#lab">Lab: Build the Contoso Helpdesk model-driven app</a><a class="toc-h2" href="#best-practices">Best practices</a><a class="toc-h3" href="#bp-do">Do</a><a class="toc-h3" href="#bp-dont">Don&#x27;t</a><a class="toc-h3" href="#common-mistakes">Common mistakes</a><a class="toc-h2" href="#interview">Interview questions</a><a class="toc-h2" href="#takeaways">Key takeaways</a><a class="toc-h2" href="#references">References</a></div></aside>
+</main>
+</div>
+<script src="../assets/js/search-index.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/powershell.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/csharp.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/typescript.min.js"></script>
+<script src="../assets/js/app.js"></script>
+</body>
+</html>

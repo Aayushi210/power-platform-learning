@@ -1,0 +1,1234 @@
+<!--meta {"title": "SharePoint End to End with Power Platform", "summary": "Use SharePoint and Microsoft Lists as a data source, customize list forms, automate documents and permissions with Power Automate and REST, integrate document management with Dataverse, and know when to move to Dataverse.", "level": "Intermediate", "minutes": 240} -->
+
+<section id="overview">
+<h2>Overview</h2>
+<p>SharePoint is the most common data source in Power Platform projects. Almost every Microsoft 365 tenant already has it, every licensed user can use it without a premium licence, and business users understand lists and document libraries. That makes SharePoint the default first choice for departmental apps: leave requests, asset registers, onboarding checklists, incident logs and document approvals.</p>
+<p>It is also the source of many production problems. Apps that worked in testing stop showing records after the list grows past a few hundred rows, flows loop forever because they update the item that triggered them, and people discover that "sharing the app" did not give anyone access to the data. This page teaches SharePoint the way a senior Power Platform developer uses it: what it is good at, where its limits are, and the patterns that keep apps and flows fast and correct.</p>
+<p>Throughout the page we follow one scenario: <strong>Contoso HR</strong> wants a leave request solution. Employees submit requests from a canvas app, managers approve them through Power Automate, HR stores supporting documents in a library, and later the solution moves to Dataverse with a model-driven app that keeps its documents in SharePoint.</p>
+
+<div class="cards">
+  <div class="card"><h4>Data source</h4><p>Lists and libraries feed canvas apps and flows through the standard SharePoint connector.</p></div>
+  <div class="card"><h4>Forms and pages</h4><p>Replace the default list form with a Power Apps form, or embed apps on SharePoint pages.</p></div>
+  <div class="card"><h4>Automation</h4><p>Triggers on items and files, OData queries, REST calls for permissions and metadata.</p></div>
+  <div class="card"><h4>Documents for Dataverse</h4><p>Server-based integration stores model-driven app documents in SharePoint libraries.</p></div>
+</div>
+
+<p><strong>What you will learn</strong></p>
+<ul>
+  <li>SharePoint building blocks: sites, lists, libraries, content types, columns, permissions and the 5,000 item list view threshold.</li>
+  <li>How canvas apps read and write SharePoint data, including choice, lookup, person and multi-select columns.</li>
+  <li>Exactly which formulas delegate to SharePoint, and how to design around the ones that do not.</li>
+  <li>Customizing list forms with the <code>SharePointIntegration</code> control, and embedding apps with the Power Apps web part.</li>
+  <li>Power Automate patterns: trigger conditions, OData filters, pagination, the "Send an HTTP request to SharePoint" action, file handling and approvals.</li>
+  <li>SharePoint REST and Microsoft Graph basics for developers.</li>
+  <li>Dataverse document management integration: setup, tables, folder structure, permissions and troubleshooting.</li>
+  <li>When to choose Dataverse instead of SharePoint, and how to migrate.</li>
+  <li>ALM with environment variables for SharePoint sites and lists, plus security and governance.</li>
+</ul>
+<p><strong>Prerequisites:</strong> you should be able to build a simple canvas app (screens, galleries, forms) and a simple cloud flow. Knowing Dataverse basics helps for the later sections.</p>
+</section>
+
+<section id="sharepoint-basics">
+<h2>SharePoint basics for Power Platform developers</h2>
+<p>You do not need to be a SharePoint administrator, but you do need to know how SharePoint stores data, because it decides what your app can do quickly and what it cannot do at all.</p>
+
+<h3 id="sites">Sites and site types</h3>
+<p>A <strong>site</strong> is a container for lists, libraries and pages, with its own permissions. SharePoint Online has two modern site types:</p>
+<ul>
+  <li><strong>Team site</strong> - connected to a Microsoft 365 group (and usually a Teams team). Members of the group become site members. Use for collaboration data owned by one team, such as Contoso HR.</li>
+  <li><strong>Communication site</strong> - not group-connected, designed to publish information to a wide audience. Use for intranet pages where you embed apps.</li>
+</ul>
+<p>Sites can be associated with a <strong>hub site</strong> for shared navigation and branding, but each site still has its own permissions. For Power Platform, the important rule is: <em>one solution, one site</em> where possible. Keeping the lists of one app in one site makes permissions, environment variables and migration much simpler.</p>
+
+<h3 id="lists-libraries">Lists and libraries</h3>
+<p>A <strong>list</strong> is a table of items with typed columns. A <strong>document library</strong> is a special list where each item is a file (or folder) plus metadata columns. Power Apps treats both as tables, but libraries are best used for files and their metadata, not as general data tables.</p>
+<p>Microsoft Lists is the Microsoft 365 app experience for SharePoint lists. A list created in Microsoft Lists is still a SharePoint list stored in a site (or in the user's OneDrive for personal lists). Personal lists in OneDrive are not a good place for shared app data, because they belong to one person.</p>
+<div class="callout note"><strong>Note</strong><p>The Power Automate SharePoint triggers and actions are supported only on generic lists and generic document libraries. Lists based on special templates (for example Announcements, Contacts, Events and Tasks) are not supported, and Power Apps also does not support template-based lists. Always create a plain custom list for app data.</p></div>
+
+<h3 id="content-types">Content types</h3>
+<p>A <strong>content type</strong> is a reusable set of columns and settings, for example "Leave Request" or "Contract". Content types can be defined once in the content type gallery (or at site level) and added to many lists. In libraries they also control the document template and can drive retention labels and workflows.</p>
+<p>For Power Apps developers, content types matter in two ways. First, a list can have several content types, and each item has a <code>ContentType</code> system field, which does not delegate in Power Apps. Second, when you customize a list form with Power Apps, the form applies to the whole list, not per content type. If you need very different forms per type, handle it in the app with visibility rules.</p>
+
+<h3 id="column-types">Column types</h3>
+<p>Choosing the right column type is the most important design decision for a SharePoint-backed app. It controls delegation, sorting, indexing and how hard it is to write data back.</p>
+<div class="table-wrap">
+<table>
+<thead><tr><th>SharePoint column</th><th>Power Apps type</th><th>Indexable</th><th>Developer notes</th></tr></thead>
+<tbody>
+<tr><td>Single line of text</td><td>Text</td><td>Yes</td><td>Best column for search and <code>StartsWith</code>. Max 255 characters.</td></tr>
+<tr><td>Multiple lines of text</td><td>Text</td><td>No</td><td>Use for comments. Cannot be indexed, so do not filter large lists on it.</td></tr>
+<tr><td>Number, Currency</td><td>Number</td><td>Yes</td><td>Delegates for <code>=</code> and range comparisons. Good partitioning key.</td></tr>
+<tr><td>Date and Time</td><td>DateTime</td><td>Yes</td><td>Delegates comparisons. Watch time zones (stored in UTC).</td></tr>
+<tr><td>Yes/No</td><td>Boolean</td><td>Yes</td><td>Delegates <code>=</code> only.</td></tr>
+<tr><td>Choice (single)</td><td>Complex (record with <code>Value</code>)</td><td>Yes</td><td>Filter with <code>Status.Value = "Approved"</code>. Cannot sort by it with delegation.</td></tr>
+<tr><td>Choice (multi)</td><td>Table of records</td><td>No</td><td>Harder to filter. Avoid on large lists if you need to filter by it.</td></tr>
+<tr><td>Lookup</td><td>Complex (<code>Id</code>, <code>Value</code>)</td><td>Yes</td><td>Points to another list. Counts against the lookup threshold.</td></tr>
+<tr><td>Person or Group (single)</td><td>Complex (Claims, DisplayName, Email, ...)</td><td>Yes</td><td>Only <code>Email</code> and <code>DisplayName</code> delegate.</td></tr>
+<tr><td>Person or Group (multi)</td><td>Table of records</td><td>No</td><td>Not indexable. Prefer a single approver column plus a child list.</td></tr>
+<tr><td>Managed Metadata</td><td>Complex</td><td>Yes</td><td>Term labels can lag after a term set change. Writing from apps is limited; test before you design around it.</td></tr>
+<tr><td>Hyperlink or Picture, Image</td><td>Image / Text</td><td>No</td><td>Image column stores a picture file per item.</td></tr>
+<tr><td>Calculated</td><td>Text (read-only)</td><td>No</td><td>Read-only in apps. Do not filter large lists on it.</td></tr>
+</tbody>
+</table>
+</div>
+<p>The indexable column list above comes from the SharePoint "Add an index" article: single line of text, single-value choice, number, currency, date and time, single-value person or group, managed metadata, yes/no and lookup can be indexed; multiple lines of text, multi-value choice, calculated, hyperlink or picture, multi-value person and external data cannot.</p>
+<div class="callout tip"><strong>Tip</strong><p>Always create columns with a simple internal name first (for example <code>LeaveType</code>), then rename the display name ("Leave type"). The internal name never changes and is what OData filters, REST calls and flows use. A column created as "Leave Type" gets the internal name <code>Leave_x0020_Type</code>, which you will type many times.</p></div>
+
+<h3 id="permissions">Permissions and inheritance</h3>
+<p>SharePoint security is layered: site, list or library, folder, and item. By default every object <strong>inherits</strong> permissions from its parent. You can <strong>break inheritance</strong> at any level and give that object unique permissions.</p>
+<p>The default site groups are <em>Owners</em> (Full Control), <em>Members</em> (Edit) and <em>Visitors</em> (Read). Permission levels such as Read, Contribute, Edit and Full Control are bundles of individual permissions.</p>
+<div class="mermaid">
+flowchart TD
+  S["Site: Contoso HR (Owners, Members, Visitors)"] --&gt; L["List: Leave Requests (inherits)"]
+  S --&gt; D["Library: HR Documents (unique permissions)"]
+  L --&gt; I1["Item 1 (inherits)"]
+  L --&gt; I2["Item 2 (unique: employee + manager)"]
+</div>
+<p>Key rules for app builders:</p>
+<ul>
+  <li><strong>Power Apps and Power Automate run as the user</strong> (flows run as the connection owner). An app can never show a user an item that SharePoint does not let that user read.</li>
+  <li><strong>Item-level permissions are expensive.</strong> The supported limit of unique permission scopes in a list is 50,000, but Microsoft recommends a general limit of 5,000. Each item with broken inheritance counts as one scope.</li>
+  <li>Lists also have simple item-level settings in <em>List settings &gt; Advanced settings</em>: "Read items that were created by the user" and "Create and edit items that were created by the user". These are useful for leave requests, but they do not apply to users with the Manage Lists permission (owners still see everything).</li>
+  <li>Hiding data in the app is not security. If a user can open the list in the browser, they can see every item they have permission to read.</li>
+</ul>
+
+<h3 id="lvt">The list view threshold and indexing</h3>
+<p>A SharePoint Online list can store up to 30 million items, but any single database operation that has to scan more than <strong>5,000 items</strong> is blocked. This is the <strong>list view threshold (LVT)</strong>. In SharePoint Online the threshold cannot be changed (administrators can only change it in SharePoint Server).</p>
+<p>The threshold applies to the number of rows the query must touch, not the number returned. A filter on a non-indexed column over a 10,000 item list fails even if it would return three rows, because SharePoint has to look at all 10,000. The fix is an <strong>index</strong>:</p>
+<ol class="steps">
+  <li><strong>Open list settings.</strong> Go to the list, then Settings &gt; List settings.</li>
+  <li><strong>Open Indexed columns.</strong> In the Columns section select Indexed columns, then Create a new index.</li>
+  <li><strong>Pick the primary column.</strong> Choose the column you filter on most, such as <code>Status</code> or <code>EmployeeEmail</code>. You can add indexes on up to 20 columns per list.</li>
+  <li><strong>Make the first filter selective.</strong> Put the indexed condition first in views and OData filters, and make sure it narrows the result below 5,000.</li>
+</ol>
+<div class="callout warn"><strong>Watch out</strong><p>Create indexes when you create the list, not when it is already large. Creating an index requires touching all items, and on a list over the threshold the operation can be blocked. Also note that an index on a lookup column does not prevent threshold errors; use a different column type as the primary index.</p></div>
+<p>The list view threshold is different from the Power Apps <em>data row limit</em> (covered below). Both exist, both cause "missing data", and they are often confused. LVT is a SharePoint server rule; the data row limit is a Power Apps client rule for non-delegable queries.</p>
+</section>
+
+<section id="canvas-data-source">
+<h2>SharePoint as a data source for canvas apps</h2>
+
+<h3 id="connecting">Connecting to a list</h3>
+<p>There are three ways to start:</p>
+<ul>
+  <li><strong>From the list:</strong> in Microsoft Lists or SharePoint select <em>Integrate &gt; Power Apps &gt; Create an app</em>. Power Apps generates a three-screen app (browse, details, edit) bound to the list. Good for prototypes, but the generated app is not inside a solution.</li>
+  <li><strong>From Power Apps Studio:</strong> in an app, open <em>Data &gt; Add data</em>, search for SharePoint, pick the connection, enter the site URL and select one or more lists. If a list does not appear, type its name in the custom table box.</li>
+  <li><strong>On-premises SharePoint:</strong> choose <em>Connect using on-premises data gateway</em> and use Windows authentication with <code>domain\alias</code> credentials. An on-premises data gateway must be installed.</li>
+</ul>
+<div class="callout tip"><strong>Tip</strong><p>Create the app inside a solution and turn on <em>Settings &gt; General &gt; Automatically create environment variables when adding data sources</em> before you add the list. The site URL and list then become environment variables, which you need for proper ALM (see the ALM section).</p></div>
+
+<h3 id="type-mapping">Data type mapping</h3>
+<p>Microsoft documents this mapping between SharePoint and Power Apps types:</p>
+<div class="table-wrap">
+<table>
+<thead><tr><th>Power Apps</th><th>SharePoint</th></tr></thead>
+<tbody>
+<tr><td>Boolean</td><td>Yes/No</td></tr>
+<tr><td>DateTime</td><td>Date and Time</td></tr>
+<tr><td>Image</td><td>Hyperlink or Picture, Image</td></tr>
+<tr><td>Complex</td><td>Choice, Lookup, Person, Group, Task Outcome, External Data, Managed Metadata</td></tr>
+<tr><td>Number</td><td>Number, Currency, ID</td></tr>
+<tr><td>Text</td><td>Single line of text, Multiple lines of text, Calculated</td></tr>
+</tbody>
+</table>
+</div>
+<p>"Complex" means the column is a record with sub-fields. Delegation of a complex column depends on the sub-field you use. For example, a Person column has <code>DisplayName</code>, <code>Email</code>, <code>Claims</code>, <code>Department</code>, <code>JobTitle</code> and <code>Picture</code>, but only <code>Email</code> and <code>DisplayName</code> can be used in a delegable filter.</p>
+
+<h3 id="complex-columns">Reading choice, lookup and person columns in Power Fx</h3>
+<p>Our Contoso HR list <strong>Leave Requests</strong> has these columns: <code>Title</code> (text), <code>LeaveType</code> (choice: Annual, Sick, Unpaid), <code>StartDate</code>, <code>EndDate</code> (date), <code>Days</code> (number), <code>Status</code> (choice: Draft, Submitted, Approved, Rejected), <code>Approver</code> (person), <code>Department</code> (lookup to a Departments list), <code>Tags</code> (multi-select choice) and <code>Comments</code> (multiple lines).</p>
+<pre><code class="language-plaintext" data-lang="Power Fx">// Gallery label: show the text of a choice column
+ThisItem.LeaveType.Value
+
+// Person column
+ThisItem.Approver.DisplayName
+ThisItem.Approver.Email
+
+// Lookup column: the display text and the ID of the related item
+ThisItem.Department.Value
+ThisItem.Department.Id
+
+// Multi-select choice: join values into one string
+Concat(ThisItem.Tags, Value, ", ")
+
+// Items for a drop-down or combo box bound to the choice column
+Choices('Leave Requests'.LeaveType)
+
+// Items for a lookup combo box
+Choices('Leave Requests'.Department)</code></pre>
+<p>To show the photo of the approver, use the Office 365 Users connector:</p>
+<pre><code class="language-plaintext" data-lang="Power Fx">// Image control
+If(
+    !IsBlank(ThisItem.Approver.Email),
+    Office365Users.UserPhotoV2(ThisItem.Approver.Email)
+)</code></pre>
+
+<h3 id="attachments">The attachments control</h3>
+<p>List items can have file attachments (up to 90 MB per attachment through the connector). In an edit form bound to a SharePoint list, the <strong>Attachments</strong> data card contains an attachments control that lets users add and remove files; the files are saved when the form is submitted with <code>SubmitForm</code>.</p>
+<ul>
+  <li><code>Patch</code> cannot easily write attachments, so if you build a custom screen without a form, either keep a small edit form only for attachments or upload files to a library with Power Automate.</li>
+  <li>For many documents, or documents that need versioning, metadata, retention or co-authoring, use a <strong>document library</strong> and link the file to the item (for example with a <code>RequestId</code> column in the library) instead of attachments.</li>
+  <li>To display attachments in a gallery, use <code>ThisItem.Attachments</code>, which returns a table with <code>DisplayName</code>, <code>AbsoluteUri</code> and <code>Value</code>.</li>
+</ul>
+<pre><code class="language-plaintext" data-lang="Power Fx">// Gallery of attachments for the selected request
+// Items:
+galRequests.Selected.Attachments
+
+// Label inside the gallery
+ThisItem.DisplayName
+
+// Open the file on select
+Launch(ThisItem.AbsoluteUri)</code></pre>
+</section>
+
+<section id="delegation">
+<h2>Delegation with SharePoint</h2>
+<p><strong>Delegation</strong> means Power Apps sends the filter or sort to SharePoint, and SharePoint returns only matching rows. When a formula cannot be delegated, Power Apps downloads only the first <em>N</em> rows (the <strong>data row limit</strong>) and filters them on the device. Rows beyond that limit are silently ignored. That is why an app can work perfectly with 300 test items and quietly lose data in production.</p>
+
+<h3 id="row-limit">The data row limit: 500, 2,000 and now 10,000</h3>
+<p>The data row limit is set in <em>Settings &gt; General &gt; Data row limit</em>. The default is <strong>500</strong>. For years the maximum was 2,000, and you will still see "the 2,000 limit" in many blog posts and interview questions. The current Microsoft Learn delegation article states that the limit can be increased to a maximum of <strong>10,000</strong> records. Check the value your Studio version offers.</p>
+<p>Raising the limit is not a fix. It makes the app download more data on every query, which slows it down, and it only moves the cliff further away. Treat a raised limit as a short-term safety net and design delegable queries instead.</p>
+<div class="callout tip"><strong>Tip</strong><p>During development set the data row limit to <strong>1</strong>. Any non-delegable formula then returns at most one row, so the problem is visible immediately instead of after go-live.</p></div>
+
+<h3 id="delegation-table">What delegates to SharePoint</h3>
+<p>This is the SharePoint delegation table from Microsoft Learn. "Complex" means choice, lookup, person and similar columns, judged by the sub-field you use.</p>
+<div class="table-wrap">
+<table>
+<thead><tr><th>Operation</th><th>Number</th><th>Text</th><th>Boolean</th><th>DateTime</th><th>Complex</th></tr></thead>
+<tbody>
+<tr><td><code>&lt;, &lt;=, &lt;&gt;, &gt;, &gt;=</code></td><td>Yes (not on ID)</td><td>No</td><td>No</td><td>Yes</td><td>Yes</td></tr>
+<tr><td><code>=</code></td><td>Yes</td><td>Yes</td><td>Yes</td><td>Yes</td><td>Yes</td></tr>
+<tr><td><code>Filter</code></td><td>Yes</td><td>Yes</td><td>Yes</td><td>Yes</td><td>Yes</td></tr>
+<tr><td><code>IsBlank</code></td><td>-</td><td>No</td><td>-</td><td>-</td><td>No</td></tr>
+<tr><td><code>LookUp</code></td><td>Yes</td><td>Yes</td><td>Yes</td><td>Yes</td><td>Yes</td></tr>
+<tr><td><code>Sort</code>, <code>SortByColumns</code></td><td>Yes</td><td>Yes</td><td>Yes</td><td>Yes</td><td>No</td></tr>
+<tr><td><code>StartsWith</code></td><td>-</td><td>Yes</td><td>-</td><td>-</td><td>Yes (not on choice/lookup sub-fields)</td></tr>
+<tr><td><code>UpdateIf</code>, <code>RemoveIf</code></td><td>Yes (simulated)</td><td>No</td><td>-</td><td>-</td><td>No</td></tr>
+</tbody>
+</table>
+</div>
+<p>Important notes from the same article:</p>
+<ul>
+  <li><strong>And / Or delegate, Not does not.</strong> <code>Filter(List, !(Status.Value = "Draft"))</code> is not delegable; write <code>Status.Value &lt;&gt; "Draft"</code> instead.</li>
+  <li><strong>ID is special.</strong> It looks like a number in Power Apps, but SharePoint only delegates <code>=</code> on ID. <code>ID &gt; 5000</code> is not delegable.</li>
+  <li><strong>IsBlank does not delegate.</strong> Use <code>Column = Blank()</code>, which delegates for <code>=</code> (but not <code>&lt;&gt;</code>) and does not treat an empty string as blank.</li>
+  <li><strong>Person columns:</strong> only <code>Email</code> and <code>DisplayName</code> delegate.</li>
+  <li><strong>System fields do not delegate:</strong> Identifier, IsFolder, Thumbnail, Link, Name, FilenameWithExtension, Path, FullPath, ModerationStatus, ModerationComment, ContentType, IsCheckedOut, VersionNumber and the trigger window tokens.</li>
+  <li><strong>Not in the table means not delegable for SharePoint.</strong> <code>Search</code>, the <code>in</code> operator, <code>CountRows</code>, <code>Sum</code> and other aggregates, <code>Distinct</code>, <code>GroupBy</code>, <code>Lower</code>/<code>Upper</code>, <code>Len</code> and string concatenation inside a filter are evaluated locally.</li>
+  <li><strong>Put the column on the left.</strong> Write <code>Status.Value = varStatus</code>, not <code>varStatus = Status.Value</code>.</li>
+</ul>
+
+<h3 id="delegation-examples">Delegable and non-delegable examples</h3>
+<pre><code class="language-plaintext" data-lang="Power Fx">// DELEGABLE: equality on a choice sub-field and a person email
+Filter(
+    'Leave Requests',
+    Status.Value = "Submitted" &amp;&amp; Approver.Email = User().Email
+)
+
+// DELEGABLE: date range plus text prefix
+Filter(
+    'Leave Requests',
+    StartDate &gt;= DateAdd(Today(), -30, TimeUnit.Days) &amp;&amp;
+    StartsWith(Title, txtSearch.Text)
+)
+
+// NOT DELEGABLE: Search() is not supported by SharePoint
+Search('Leave Requests', txtSearch.Text, Title, Comments)
+
+// NOT DELEGABLE: "in" operator (substring match)
+Filter('Leave Requests', txtSearch.Text in Title)
+
+// NOT DELEGABLE: Not and IsBlank
+Filter('Leave Requests', !IsBlank(Approver.Email))
+
+// NOT DELEGABLE: sorting by a choice column
+SortByColumns('Leave Requests', "Status", SortOrder.Ascending)
+
+// NOT DELEGABLE: CountRows on a large list returns at most the row limit
+CountRows(Filter('Leave Requests', Status.Value = "Approved"))</code></pre>
+
+<h3 id="delegation-workarounds">Workarounds that actually work</h3>
+<ol class="steps">
+  <li><strong>Design columns for delegation.</strong> If users need to sort by status, add a hidden number column <code>StatusOrder</code> (set by the app or a flow) and sort by that. If users search by employee, store <code>EmployeeEmail</code> as single line of text in addition to the person column.</li>
+  <li><strong>Use StartsWith instead of Search.</strong> Users accept prefix search when the hint text says "Search by title starts with". <code>StartsWith</code> on a text column delegates.</li>
+  <li><strong>Pre-filter with a delegable condition, then refine locally.</strong> Filter delegably to a small set (for example the current user's requests) and then apply a non-delegable function to that small result. The warning disappears once the inner query is guaranteed small, and the result is correct as long as the inner set stays under the row limit.
+<pre><code class="language-plaintext" data-lang="Power Fx">// Inner filter is delegable and returns only my requests
+With(
+    { myRequests: Filter('Leave Requests', Approver.Email = User().Email) },
+    Search(myRequests, txtSearch.Text, Title, Comments)
+)</code></pre></li>
+  <li><strong>Index the columns you filter on.</strong> Delegation sends the query to SharePoint, and SharePoint must still obey the list view threshold. A delegable filter on a non-indexed column in a list over 5,000 items can still fail on the server.</li>
+  <li><strong>Partition large loads.</strong> When you really must load many rows into a collection (for offline use or reporting), load in delegable chunks. Because relational operators do not delegate on ID, use your own indexed number column (for example <code>RequestNo</code>, set by a flow on create) or a date column as the partition key.
+<pre><code class="language-plaintext" data-lang="Power Fx">// Load requests by month using a delegable date range
+Clear(colRequests);
+ForAll(
+    Sequence(12, 0) As m,
+    Collect(
+        colRequests,
+        Filter(
+            'Leave Requests',
+            StartDate &gt;= DateAdd(Date(2026, 1, 1), m.Value, TimeUnit.Months) &amp;&amp;
+            StartDate &lt; DateAdd(Date(2026, 1, 1), m.Value + 1, TimeUnit.Months)
+        )
+    )
+)</code></pre>
+  Each chunk must be smaller than the data row limit, otherwise the chunk itself is truncated.</li>
+  <li><strong>Use Power Automate for counts, totals and bulk work.</strong> A flow can page through all items (or read <code>ItemCount</code> from REST) and return a number or summary to the app with the "Respond to a Power App or flow" action. Bulk updates of thousands of items also belong in a flow, not in <code>ForAll</code> on the device.</li>
+  <li><strong>Know when to stop.</strong> If you keep fighting delegation, the data probably belongs in Dataverse, which delegates far more functions (including <code>in</code>, aggregates and <code>Search</code>).</li>
+</ol>
+</section>
+
+<section id="patch-patterns">
+<h2>Patch patterns for SharePoint complex columns</h2>
+<p>Forms with <code>SubmitForm</code> handle complex columns for you. As soon as you build a custom screen, or update an item from a button, you need <code>Patch</code> and the exact record shape SharePoint expects. Getting the shape wrong produces errors like "The type of this argument does not match the expected type".</p>
+
+<h3 id="patch-simple">Create and update</h3>
+<pre><code class="language-plaintext" data-lang="Power Fx">// Create a new item
+Patch(
+    'Leave Requests',
+    Defaults('Leave Requests'),
+    {
+        Title: "Annual leave - " &amp; User().FullName,
+        StartDate: dpStart.SelectedDate,
+        EndDate: dpEnd.SelectedDate,
+        Days: Value(txtDays.Text),
+        Comments: txtComments.Text
+    }
+);
+
+// Update an existing item (pass the record or a LookUp)
+Patch(
+    'Leave Requests',
+    LookUp('Leave Requests', ID = varRequestId),
+    { Comments: txtComments.Text }
+);
+
+// Capture the created record to get its new ID
+Set(
+    varNew,
+    Patch('Leave Requests', Defaults('Leave Requests'), { Title: "Draft" })
+);
+Notify("Created request " &amp; varNew.ID, NotificationType.Success)</code></pre>
+
+<h3 id="patch-choice">Choice (single)</h3>
+<pre><code class="language-plaintext" data-lang="Power Fx">// Set from a fixed value
+Patch('Leave Requests', ThisItem, { Status: { Value: "Submitted" } });
+
+// Set from a drop-down whose Items is Choices('Leave Requests'.LeaveType)
+Patch('Leave Requests', ThisItem, { LeaveType: ddLeaveType.Selected });</code></pre>
+
+<h3 id="patch-multichoice">Choice (multi-select)</h3>
+<pre><code class="language-plaintext" data-lang="Power Fx">// From a combo box with SelectMultiple = true
+Patch('Leave Requests', ThisItem, { Tags: cmbTags.SelectedItems });
+
+// From fixed values
+Patch(
+    'Leave Requests',
+    ThisItem,
+    { Tags: Table({ Value: "Urgent" }, { Value: "Half day" }) }
+);
+
+// Clear all values
+Patch('Leave Requests', ThisItem, { Tags: Table() });</code></pre>
+
+<h3 id="patch-lookup">Lookup</h3>
+<p>A lookup needs the <code>Id</code> of the related item and its <code>Value</code> (the text of the looked-up column).</p>
+<pre><code class="language-plaintext" data-lang="Power Fx">// From a combo box whose Items is Choices('Leave Requests'.Department)
+Patch('Leave Requests', ThisItem, { Department: cmbDepartment.Selected });
+
+// Build the record yourself from the Departments list
+With(
+    { dept: LookUp(Departments, Title = "Engineering") },
+    Patch(
+        'Leave Requests',
+        ThisItem,
+        { Department: { Id: dept.ID, Value: dept.Title } }
+    )
+);
+
+// Multi-value lookup: a table of { Id, Value } records
+Patch(
+    'Leave Requests',
+    ThisItem,
+    { RelatedProjects: ForAll(cmbProjects.SelectedItems As p, { Id: p.Id, Value: p.Value }) }
+);</code></pre>
+
+<h3 id="patch-person">Person or Group</h3>
+<p>SharePoint identifies a person by the <code>Claims</code> value, which for Microsoft Entra ID users has the form <code>i:0#.f|membership|</code> followed by the user principal name (usually the email). The other fields are required in the record shape but SharePoint fills the real values in.</p>
+<pre><code class="language-plaintext" data-lang="Power Fx">// Set the approver from an email address
+Patch(
+    'Leave Requests',
+    ThisItem,
+    {
+        Approver: {
+            Claims: "i:0#.f|membership|" &amp; Lower(varManagerEmail),
+            DisplayName: varManagerName,
+            Email: varManagerEmail,
+            Department: "",
+            JobTitle: "",
+            Picture: ""
+        }
+    }
+);
+
+// Set from a combo box whose Items is Choices('Leave Requests'.Approver)
+Patch('Leave Requests', ThisItem, { Approver: cmbApprover.Selected });
+
+// Set from an Office 365 Users search (combo box Items = Office365Users.SearchUserV2(...).value)
+Patch(
+    'Leave Requests',
+    ThisItem,
+    {
+        Approver: {
+            Claims: "i:0#.f|membership|" &amp; cmbPeople.Selected.Mail,
+            DisplayName: cmbPeople.Selected.DisplayName,
+            Email: cmbPeople.Selected.Mail,
+            Department: "",
+            JobTitle: "",
+            Picture: ""
+        }
+    }
+);
+
+// Multi-select person column: a table of such records
+Patch(
+    'Leave Requests',
+    ThisItem,
+    {
+        Watchers: ForAll(
+            cmbWatchers.SelectedItems As w,
+            {
+                Claims: "i:0#.f|membership|" &amp; w.Mail,
+                DisplayName: w.DisplayName,
+                Email: w.Mail,
+                Department: "",
+                JobTitle: "",
+                Picture: ""
+            }
+        )
+    }
+);
+
+// Clear a single person column
+Patch('Leave Requests', ThisItem, { Approver: Blank() });</code></pre>
+<div class="callout note"><strong>Note</strong><p>Older samples on the web also include an <code>'@odata.type'</code> field in the person record. If your Studio version rejects the record without it, compare with the record returned by <code>First('Leave Requests').Approver</code>, which always shows the exact shape the connector expects.</p></div>
+
+<h3 id="patch-other">Other column types</h3>
+<pre><code class="language-plaintext" data-lang="Power Fx">// Yes/No
+Patch('Leave Requests', ThisItem, { IsHalfDay: tglHalfDay.Value });
+
+// Date only (send a Date, not text)
+Patch('Leave Requests', ThisItem, { StartDate: DateValue("2026-12-28") });
+
+// Number from text input
+Patch('Leave Requests', ThisItem, { Days: Value(txtDays.Text) });</code></pre>
+
+<h3 id="patch-bulk">Bulk create and update</h3>
+<p>Calling <code>Patch</code> inside <code>ForAll</code> sends one request per row, one after another. <code>Patch</code> also accepts a table, which lets Power Apps send the changes as a batch. This is usually much faster.</p>
+<pre><code class="language-plaintext" data-lang="Power Fx">// Slow: one call per row
+ForAll(colNewRows As r, Patch('Leave Requests', Defaults('Leave Requests'), r));
+
+// Faster: create many rows in one Patch call (records without ID are created)
+Patch('Leave Requests', colNewRows);
+
+// Faster bulk update: records that include ID update existing items
+Patch(
+    'Leave Requests',
+    ForAll(
+        galPending.AllItems As g,
+        { ID: g.ID, Status: { Value: "Approved" } }
+    )
+);</code></pre>
+<p>For hundreds or thousands of rows, move the work to a flow. The app stays responsive and the flow can retry on throttling.</p>
+
+<h3 id="patch-errors">Handling errors</h3>
+<pre><code class="language-plaintext" data-lang="Power Fx">IfError(
+    Patch('Leave Requests', Defaults('Leave Requests'), { Title: txtTitle.Text }),
+    Notify("Could not save: " &amp; FirstError.Message, NotificationType.Error)
+);
+
+// Or check errors on the data source afterwards
+If(
+    !IsEmpty(Errors('Leave Requests')),
+    Notify(First(Errors('Leave Requests')).Message, NotificationType.Error)
+)</code></pre>
+</section>
+
+<section id="performance">
+<h2>Performance tips for SharePoint apps</h2>
+<ul>
+  <li><strong>Load less.</strong> Filter galleries to what the user needs (my requests, this month). Avoid <code>ClearCollect</code> of entire lists in <code>App.OnStart</code>.</li>
+  <li><strong>Use App.Formulas (named formulas) and lazy loading.</strong> Named formulas are evaluated only when used, which shortens start-up compared with long <code>OnStart</code> scripts.</li>
+  <li><strong>Use Concurrent for independent loads.</strong> <code>Concurrent(ClearCollect(colDepts, Departments), Set(varMe, Office365Users.MyProfileV2()))</code> runs both calls in parallel.</li>
+  <li><strong>Cache small reference lists.</strong> Departments or leave types rarely change; load them once into a collection and use the collection in drop-downs.</li>
+  <li><strong>Avoid lookups per gallery row.</strong> A <code>LookUp</code> inside a gallery template runs once per visible row. Store the needed text on the item, or load the reference list once.</li>
+  <li><strong>Limit columns.</strong> Power Apps automatically selects only the columns used in the app for many queries, so wide lists matter less than they used to, but very wide lists with many lookup and person columns still slow down item loading.</li>
+  <li><strong>Watch the lookup column threshold.</strong> SharePoint limits how many lookup-type columns (lookup, person, managed metadata) a single query can join. Lists with a very large number of such columns can fail with a threshold error; keep them lean and use views in flows.</li>
+  <li><strong>Respect throttling.</strong> The SharePoint connector allows 600 API calls per connection per 60 seconds. An app that patches in a tight loop or a flow with high concurrency can hit it.</li>
+  <li><strong>Use the Monitor tool.</strong> In Studio, <em>Advanced tools &gt; Monitor</em> shows each request, its duration and how many rows came back, which is the fastest way to find a slow or non-delegated query.</li>
+</ul>
+</section>
+
+<section id="list-forms">
+<h2>Customizing SharePoint list forms with Power Apps</h2>
+<p>Instead of building a separate app, you can replace the default new/edit/view form of a list with a Power Apps form. Users keep working in the list (or in Microsoft Lists) and see your form in the side panel when they create or open an item.</p>
+
+<h3 id="list-forms-start">Creating a custom form</h3>
+<ol class="steps">
+  <li><strong>Open the list.</strong> In SharePoint or Microsoft Lists, open the list in the browser.</li>
+  <li><strong>Start customizing.</strong> Select <em>Integrate &gt; Power Apps &gt; Customize forms</em>. Power Apps Studio opens with a special app that contains a <code>SharePointIntegration</code> control and a form named <code>SharePointForm1</code>.</li>
+  <li><strong>Design the form.</strong> Add, remove and reorder data cards, unlock cards to change their properties, add rules (visibility, default values, validation) and add other controls such as images or labels.</li>
+  <li><strong>Save and publish.</strong> Save, then select <em>Publish to SharePoint</em>. The form shown in SharePoint is always the most recently published version.</li>
+</ol>
+
+<h3 id="sharepointintegration">The SharePointIntegration control</h3>
+<p>The <code>SharePointIntegration</code> control is the bridge between the list and your app. SharePoint raises events on it, and you decide what each event does.</p>
+<div class="table-wrap">
+<table>
+<thead><tr><th>Property</th><th>When it runs</th><th>Default formula</th></tr></thead>
+<tbody>
+<tr><td><code>OnNew</code></td><td>User selects New</td><td><code>NewForm(SharePointForm1)</code></td></tr>
+<tr><td><code>OnView</code></td><td>User opens an item</td><td><code>ViewForm(SharePointForm1)</code></td></tr>
+<tr><td><code>OnEdit</code></td><td>User selects Edit all</td><td><code>EditForm(SharePointForm1)</code></td></tr>
+<tr><td><code>OnSave</code></td><td>User selects Save</td><td><code>SubmitForm(SharePointForm1)</code></td></tr>
+<tr><td><code>OnCancel</code></td><td>User selects Cancel</td><td><code>ResetForm(SharePointForm1)</code></td></tr>
+<tr><td><code>Selected</code></td><td>Output</td><td>The selected list item record</td></tr>
+<tr><td><code>SelectedListItemID</code></td><td>Output</td><td>The ID of the selected item</td></tr>
+<tr><td><code>Data Source</code></td><td>Setting</td><td>The list. Changing it can break <code>Selected</code>.</td></tr>
+</tbody>
+</table>
+</div>
+<p>The form's <code>Item</code> property usually contains a fallback so the form shows data in Studio, where SharePointIntegration is not active:</p>
+<pre><code class="language-plaintext" data-lang="Power Fx">// SharePointForm1.Item
+If(
+    IsBlank(SharePointIntegration.Selected),
+    First('Leave Requests'),
+    SharePointIntegration.Selected
+)
+
+// SharePointForm1.OnSuccess - close the panel only after a successful save
+ResetForm(Self); RequestHide()
+
+// SharePointForm1.OnFailure - tell the user what went wrong
+Notify("Save failed: " &amp; SharePointForm1.Error, NotificationType.Error)</code></pre>
+
+<h3 id="list-form-patterns">Useful patterns</h3>
+<pre><code class="language-plaintext" data-lang="Power Fx">// OnNew: open the form in new mode and remember the mode
+NewForm(SharePointForm1);
+Set(varMode, "New");
+
+// OnView: refresh the record so the form never shows stale data
+ViewForm(SharePointForm1);
+Set(varMode, "View");
+Set(
+    varCurrent,
+    LookUp('Leave Requests', ID = SharePointIntegration.SelectedListItemID)
+);
+
+// OnEdit
+EditForm(SharePointForm1);
+Set(varMode, "Edit");
+
+// OnSave: validate first, then submit
+If(
+    dpEnd.SelectedDate &lt; dpStart.SelectedDate,
+    Notify("End date must be after start date", NotificationType.Error),
+    SubmitForm(SharePointForm1)
+)
+
+// Status card DisplayMode: only HR can change status in edit mode
+If(
+    varMode = "Edit" &amp;&amp; varIsHR,
+    DisplayMode.Edit,
+    DisplayMode.View
+)</code></pre>
+<p>If the form needs several screens (for example a wizard), use <code>Navigate</code> in <code>OnNew</code>/<code>OnEdit</code> and keep one form per screen; in <code>OnSave</code> submit the right form based on a variable, or <code>Patch</code> the item with values from all screens.</p>
+
+<h3 id="list-form-limits">Limitations and behaviour to know</h3>
+<ul>
+  <li><strong>Runtime only.</strong> SharePointIntegration properties have values only when the form runs inside SharePoint, and might not be available in <code>App.OnStart</code> or <code>Screen.OnVisible</code>.</li>
+  <li><strong>The app stays alive.</strong> The form app keeps running while the user moves between items, so global variables and collections persist for the session. Reset them in <code>OnView</code>/<code>OnNew</code>.</li>
+  <li><strong>No side effects in OnNew/OnView.</strong> Do not call <code>Launch()</code> or other imperative actions there; these events can fire in the background when the form is not visible.</li>
+  <li><strong>Sharing is automatic.</strong> You cannot share a custom form separately. Users with at least Read (or Restricted View) access to the list get the form. Users who have only item-level permissions do not get access to the customized form.</li>
+  <li><strong>Unsupported columns.</strong> If <em>Customize forms</em> is missing or fails, the list probably contains a column type Power Apps does not support.</li>
+  <li><strong>Document libraries.</strong> Custom forms for libraries support editing custom metadata only, not managing the file itself.</li>
+  <li><strong>Not in a solution.</strong> A custom list form lives with the list, not in a Dataverse solution. There is no automated way to copy it between environments; Microsoft publishes guidance on moving custom forms manually. If you need proper ALM, build a standalone canvas app in a solution and link to it from the list instead.</li>
+  <li><strong>Default environment.</strong> Custom list forms are created in the tenant's default environment.</li>
+</ul>
+
+<h3 id="revert-form">Reverting to the default form</h3>
+<p>To go back to the standard SharePoint form, open <em>List settings &gt; Form settings</em>, choose <em>Use the default SharePoint form</em> and select OK. The custom form is kept, so you can switch back later. The same page has an option to delete the custom form permanently.</p>
+</section>
+
+<section id="web-part">
+<h2>Embedding Power Apps in SharePoint pages</h2>
+<p>The <strong>Power Apps web part</strong> shows a canvas app inside a modern SharePoint page, so Contoso HR can put the leave app on the HR intranet home page.</p>
+<ol class="steps">
+  <li><strong>Get the app link.</strong> In Power Apps, open <em>Apps</em>, select the app, open <em>Details</em> and copy the web link or App ID.</li>
+  <li><strong>Edit the page.</strong> On the SharePoint page select Edit, open the toolbox, choose <em>See all web parts</em> and add <strong>Power Apps</strong>.</li>
+  <li><strong>Configure.</strong> Select <em>Add an app</em> and paste the link or ID into <em>App web link or ID</em>. You can append query string parameters (<code>?name=value</code>, or <code>&amp;name=value</code> if a query already exists) and read them in the app with <code>Param("name")</code>.</li>
+  <li><strong>Size it.</strong> Drag the resize handle. Portrait apps fit a one-third column; landscape apps fit a full-width section.</li>
+  <li><strong>Share the app.</strong> Embedding does not grant access. Every viewer needs the app shared with them (directly, through a group or with the whole organization) and permission on the underlying lists.</li>
+</ol>
+<div class="callout warn"><strong>Watch out</strong><p>The web part supports canvas apps only (not model-driven apps) and is not available in SharePoint Server 2019. Microsoft also notes that it does not yet support screen readers or keyboard navigation in the web part frame, so test accessibility if the page is for everyone.</p></div>
+<p>You can also make the app aware of its host: pass the page or site URL as a parameter and use it to filter data, for example <code>Filter('Leave Requests', Department.Value = Param("dept"))</code> on department sub-sites.</p>
+</section>
+
+<section id="power-automate">
+<h2>Power Automate with SharePoint</h2>
+<p>Power Automate does the work that apps should not do: approvals, notifications, permission changes, file handling and bulk updates. The SharePoint connector is a standard connector, so these flows run with Microsoft 365 licences.</p>
+
+<h3 id="triggers">Triggers</h3>
+<div class="table-wrap">
+<table>
+<thead><tr><th>Trigger</th><th>Use it for</th></tr></thead>
+<tbody>
+<tr><td>When an item is created</td><td>Start processing new requests only.</td></tr>
+<tr><td>When an item is created or modified</td><td>React to changes such as a status moving to Submitted.</td></tr>
+<tr><td>When a file is created (properties only)</td><td>New documents in a library.</td></tr>
+<tr><td>When a file is created or modified (properties only)</td><td>Metadata or content changes in a library.</td></tr>
+<tr><td>When an item or a file is modified</td><td>Changes only, for lists and libraries.</td></tr>
+<tr><td>When an item is deleted / When a file is deleted</td><td>Clean-up and audit.</td></tr>
+<tr><td>For a selected item / For a selected file</td><td>Manual, user-started flows from the list's Automate menu.</td></tr>
+</tbody>
+</table>
+</div>
+<p>Automated SharePoint triggers are <strong>polling</strong> triggers: the service checks the list on a schedule (the interval depends on licence), so a flow might start a short while after the change, not instantly. When several changes happen between polls, the flow runs once per changed item.</p>
+<div class="callout note"><strong>Note</strong><p>"For a selected item" and "For a selected file" flows appear in the SharePoint Automate menu only when they are in the default environment. Flows in other environments can be started from a button in a Power Apps form or from a link instead.</p></div>
+
+<h3 id="trigger-conditions">Trigger conditions</h3>
+<p>A <strong>trigger condition</strong> is an expression in the trigger's settings. If it returns false, the flow does not start at all, so no run is recorded and no actions are consumed. This is the cleanest way to filter which changes matter, and the main defence against infinite loops.</p>
+<pre><code class="language-plaintext" data-lang="Expression">// Start only when Status is Submitted
+@equals(triggerOutputs()?['body/Status/Value'], 'Submitted')
+
+// Start only when the item was NOT last changed by the flow's service account
+@not(equals(triggerOutputs()?['body/Editor/Email'], 'svc-flows@contoso.com'))
+
+// Combine conditions (all must be true) - or add several conditions, which are ANDed
+@and(
+  equals(triggerOutputs()?['body/Status/Value'], 'Submitted'),
+  greater(triggerOutputs()?['body/Days'], 0)
+)
+
+// Start only for one content type
+@equals(triggerOutputs()?['body/{ContentType}/Name'], 'Leave Request')</code></pre>
+<p>To add one, open the trigger, go to <em>Settings</em>, and add the expression under <em>Trigger conditions</em>. Write the expression with the <code>@</code> prefix exactly as above. Look at a previous run's trigger outputs to get the exact property paths (internal column names).</p>
+
+<h3 id="avoid-loops">Avoiding re-trigger loops when updating metadata</h3>
+<p>A flow triggered by "created or modified" that updates the same item will trigger itself again. Power Automate warns about this when you save. Use one or more of these patterns:</p>
+<ol class="steps">
+  <li><strong>Trigger condition on the editor.</strong> Run the flow's connection under a dedicated service account and add the "not edited by the service account" condition shown above. Updates made by the flow then never start a new run.</li>
+  <li><strong>Trigger condition on state.</strong> Only start when the status is a value the flow will change. If the flow moves Submitted to Pending approval, the update cannot re-trigger the flow because the condition looks for Submitted.</li>
+  <li><strong>Detect which column changed.</strong> The action "Get changes for an item or a file (properties only)" with <em>Since</em> set to the trigger window start token tells you which columns changed. Exit early with <em>Terminate</em> when only flow-managed columns changed.
+<pre><code class="language-plaintext" data-lang="Expression">// Since parameter of "Get changes for an item or a file (properties only)"
+triggerOutputs()?['body/{TriggerWindowStartToken}']
+
+// Condition: did the Status column change?
+body('Get_changes_for_an_item_or_a_file_(properties_only)')?['ColumnHasChanged/Status']</code></pre></li>
+  <li><strong>Update without a new version.</strong> For documents, the REST method <code>ValidateUpdateListItem</code> with <code>bNewDocumentUpdate</code> set to true updates metadata without creating a new file version, which keeps version history clean. It still counts as a modification, so combine it with a trigger condition.</li>
+</ol>
+
+<h3 id="get-items">Get items: filters, Top Count and pagination</h3>
+<p>The <strong>Get items</strong> action (and <strong>Get files (properties only)</strong> for libraries) reads many rows. Its advanced options matter:</p>
+<ul>
+  <li><strong>Filter Query</strong> - an OData <code>$filter</code> evaluated by SharePoint. Always filter on the server instead of fetching everything and using a Filter array action.</li>
+  <li><strong>Order By</strong> - OData <code>$orderby</code>, for example <code>Created desc</code>.</li>
+  <li><strong>Top Count</strong> - the number of items to return. By default the action returns <strong>100 items</strong>. You can raise Top Count up to 5,000.</li>
+  <li><strong>Limit Columns by View</strong> - return only the columns in a view. This avoids column (lookup) threshold errors on wide lists and reduces payload.</li>
+  <li><strong>Pagination</strong> - in the action's <em>Settings</em>, turn on Pagination and set a threshold to read beyond 5,000 items. The maximum threshold depends on your licence (see the Power Automate limits article).</li>
+</ul>
+<pre><code class="language-plaintext" data-lang="OData">// Choice column (filter on the column internal name, not /Value)
+Status eq 'Submitted'
+
+// Number and date
+Days gt 3 and StartDate ge '2026-12-01'
+
+// Text prefix
+startswith(Title, 'Annual')
+
+// Lookup column: filter on a field of the looked-up item
+Department/Title eq 'Engineering'
+
+// Person column: filter by email (use the column name + /EMail)
+Approver/EMail eq 'manager@contoso.com'
+
+// Dynamic value from an earlier action (inside the expression editor)
+EmployeeEmail eq '@{triggerOutputs()?['body/Author/Email']}'
+
+// Column names with spaces are encoded
+Start_x0020_Date ge '2026-01-01'</code></pre>
+<div class="callout warn"><strong>Watch out</strong><p>On lists with more than 5,000 items, a filter query might return no rows if no match exists in the first 5,000 items scanned. Microsoft's guidance is to enable Pagination on Get items when working with lists over 5,000 items, and of course to index the filtered column.</p></div>
+<p>When you only need one item, filter by a unique value and set Top Count to 1, or use <strong>Get item</strong> with the ID.</p>
+
+<h3 id="http-request">Send an HTTP request to SharePoint</h3>
+<p>The <strong>Send an HTTP request to SharePoint</strong> action calls any SharePoint REST endpoint with the flow connection's identity. It handles authentication and the request digest for you, so you only supply the site address, method, relative URI, headers and body. Microsoft warns that this action can run any REST API the connection has access to, so treat it with care and review such flows.</p>
+<p>Use <code>Accept: application/json;odata=nometadata</code> to get clean JSON, and <code>Content-Type: application/json;odata=nometadata</code> for bodies without the <code>__metadata</code> object.</p>
+
+<h4>Get list fields (internal names and types)</h4>
+<pre><code class="language-plaintext" data-lang="HTTP">Method: GET
+Uri: _api/web/lists/getbytitle('Leave Requests')/fields?$filter=Hidden eq false and ReadOnlyField eq false&amp;$select=Title,InternalName,TypeAsString
+Headers:
+  Accept: application/json;odata=nometadata</code></pre>
+
+<h4>Get the item count of a list</h4>
+<pre><code class="language-plaintext" data-lang="HTTP">Method: GET
+Uri: _api/web/lists/getbytitle('Leave Requests')?$select=ItemCount
+Headers:
+  Accept: application/json;odata=nometadata</code></pre>
+
+<h4>Break permission inheritance on an item</h4>
+<p><code>breakroleinheritance</code> takes two parameters: <code>copyRoleAssignments</code> (copy the parent's permissions onto the item first) and <code>clearSubscopes</code> (clear unique permissions on child objects).</p>
+<pre><code class="language-plaintext" data-lang="HTTP">Method: POST
+Uri: _api/web/lists/getbytitle('Leave Requests')/items(@{triggerOutputs()?['body/ID']})/breakroleinheritance(copyRoleAssignments=false,clearSubscopes=true)
+Headers:
+  Accept: application/json;odata=nometadata</code></pre>
+
+<h4>Grant a user Contribute on the item</h4>
+<p>You need the user's site user ID (principal ID) and the role definition ID. Get both with REST rather than hard-coding them.</p>
+<pre><code class="language-plaintext" data-lang="HTTP">// 1. Make sure the user exists in the site and get their Id
+Method: POST
+Uri: _api/web/ensureuser
+Headers:
+  Accept: application/json;odata=nometadata
+  Content-Type: application/json;odata=nometadata
+Body:
+  { "logonName": "i:0#.f|membership|employee@contoso.com" }
+// Response: { "Id": 15, "Title": "...", ... }  -&gt; use body('Ensure_user')?['Id']
+
+// 2. Get the role definition id for Contribute
+Method: GET
+Uri: _api/web/roledefinitions/getbyname('Contribute')/id
+Headers:
+  Accept: application/json;odata=nometadata
+// Response: { "value": 1073741827 } (read it, do not assume it)
+
+// 3. Add the role assignment to the item
+Method: POST
+Uri: _api/web/lists/getbytitle('Leave Requests')/items(42)/roleassignments/addroleassignment(principalid=15,roledefid=1073741827)
+Headers:
+  Accept: application/json;odata=nometadata</code></pre>
+
+<h4>Remove a user's permissions from the item</h4>
+<pre><code class="language-plaintext" data-lang="HTTP">Method: POST
+Uri: _api/web/lists/getbytitle('Leave Requests')/items(42)/roleassignments/getbyprincipalid(15)
+Headers:
+  Accept: application/json;odata=nometadata
+  X-HTTP-Method: DELETE</code></pre>
+
+<h4>Update metadata without creating a new version</h4>
+<pre><code class="language-plaintext" data-lang="HTTP">Method: POST
+Uri: _api/web/lists/getbytitle('HR Documents')/items(7)/ValidateUpdateListItem
+Headers:
+  Accept: application/json;odata=nometadata
+  Content-Type: application/json;odata=nometadata
+Body:
+{
+  "formValues": [
+    { "FieldName": "DocStatus", "FieldValue": "Approved" },
+    { "FieldName": "ApprovedBy", "FieldValue": "[{'Key':'i:0#.f|membership|manager@contoso.com'}]" }
+  ],
+  "bNewDocumentUpdate": true
+}</code></pre>
+<div class="callout tip"><strong>Tip</strong><p>Item-level permissions from flows are popular for leave and HR requests, but remember the scope limit (recommended 5,000 unique scopes per list). For high-volume lists, prefer list settings such as "Read items that were created by the user", separate lists per audience, or moving to Dataverse, whose security model is designed for record-level access.</p></div>
+
+<h3 id="files-folders">Working with files and folders</h3>
+<p>Common file actions in the SharePoint connector:</p>
+<ul>
+  <li><strong>Create file</strong> - upload content to a folder path. Combine with <em>Get file content</em> from another source (an email attachment, a Power Apps upload, OneDrive).</li>
+  <li><strong>Get file content</strong> / <strong>Get file content using path</strong> - read the bytes of a file.</li>
+  <li><strong>Get file properties</strong> and <strong>Update file properties</strong> - read and write library metadata columns.</li>
+  <li><strong>Create new folder</strong> - creates a folder path (including missing parent folders).</li>
+  <li><strong>List folder</strong> and <strong>Get files (properties only)</strong> - list contents; the latter supports filters and can be limited to a folder with or without nested items.</li>
+  <li><strong>Copy file</strong>, <strong>Move file</strong>, <strong>Copy folder</strong>, <strong>Move folder</strong> - work across sites in the same tenant, with options for what to do if a file already exists.</li>
+  <li><strong>Check out file</strong>, <strong>Check in file</strong>, <strong>Discard check out</strong> - for libraries that require check-out.</li>
+</ul>
+<p>A typical pattern for the Contoso HR app: the canvas app sends the file to a flow (the Power Apps V2 trigger supports a file input), the flow creates it in <code>HR Documents/2026/&lt;RequestId&gt;</code> and then updates the file properties with the request ID and employee email.</p>
+<pre><code class="language-plaintext" data-lang="Expression">// Folder path for Create file
+concat('/HR Documents/', formatDateTime(utcNow(), 'yyyy'), '/', triggerBody()?['number'])
+
+// File name that avoids collisions
+concat(triggerBody()?['number'], '-', guid(), '-', triggerBody()?['file']?['name'])</code></pre>
+
+<h3 id="approval-flow">Document approval flow</h3>
+<p>A document approval flow for the HR Documents library:</p>
+<div class="mermaid">
+flowchart LR
+  A["File created in HR Documents"] --&gt; B["Get file properties"]
+  B --&gt; C["Start and wait for an approval"]
+  C --&gt;|Approve| D["Update file properties: Approved"]
+  C --&gt;|Reject| E["Update file properties: Rejected"]
+  D --&gt; F["Move file to Approved folder"]
+  E --&gt; G["Email the uploader with comments"]
+</div>
+<ol class="steps">
+  <li><strong>Trigger:</strong> When a file is created (properties only), with a trigger condition that the <code>DocStatus</code> is Pending.</li>
+  <li><strong>Approval:</strong> Start and wait for an approval (Approvals connector), type "Approve/Reject - First to respond", assigned to the manager. Include a link to the file (<code>Link to item</code> from the trigger).</li>
+  <li><strong>Condition:</strong> on the approval <code>Outcome</code>.</li>
+  <li><strong>Update file properties:</strong> set <code>DocStatus</code> and store the approver comments (from the approval responses).</li>
+  <li><strong>Optional:</strong> move the file to an Approved folder or another site, and notify the uploader.</li>
+</ol>
+<p>If the library has <em>content approval</em> turned on in versioning settings, use the action <strong>Set content approval status</strong> to approve or reject the file in SharePoint's own approval status, which also controls who can see draft versions.</p>
+<div class="callout note"><strong>Note</strong><p>Approvals that wait longer than the flow run duration limit (30 days) time out. For long approvals, store state in the list and use a scheduled flow to remind approvers, rather than one run that waits for weeks.</p></div>
+
+<h3 id="bulk-flows">Bulk operations and batching</h3>
+<p>For thousands of updates, avoid an <em>Apply to each</em> with one <em>Update item</em> per row and default concurrency. Options:</p>
+<ul>
+  <li>Turn on concurrency control in Apply to each (for example 10 to 20) to process items in parallel, staying under the 600 calls per minute connection limit.</li>
+  <li>Use the SharePoint REST <code>$batch</code> endpoint through "Send an HTTP request to SharePoint" to send many changes in one request (advanced; the body is a multipart MIME document).</li>
+  <li>Spread the load across time with a scheduled flow that processes a page of items per run.</li>
+</ul>
+</section>
+
+<section id="rest-graph">
+<h2>SharePoint REST API and Microsoft Graph basics</h2>
+<p>Developers reach SharePoint data in two main ways. Both are useful in Power Automate, custom connectors, Azure Functions and PCF components.</p>
+
+<h3 id="sp-rest">SharePoint REST</h3>
+<p>The SharePoint REST service lives under <code>https://{tenant}.sharepoint.com/sites/{site}/_api/</code>. It exposes almost everything: webs, lists, items, fields, views, files, folders, users, groups and permissions. It supports OData query options (<code>$select</code>, <code>$filter</code>, <code>$expand</code>, <code>$orderby</code>, <code>$top</code>).</p>
+<pre><code class="language-plaintext" data-lang="HTTP">// Items with selected fields and an expanded person column
+GET _api/web/lists/getbytitle('Leave Requests')/items?$select=Id,Title,Status,Approver/Title,Approver/EMail&amp;$expand=Approver&amp;$filter=Status eq 'Submitted'&amp;$top=100
+
+// Entity type name you need for create/update with odata=verbose
+GET _api/web/lists/getbytitle('Leave Requests')?$select=ListItemEntityTypeFullName
+
+// Create an item (odata=verbose style)
+POST _api/web/lists/getbytitle('Leave Requests')/items
+Accept: application/json;odata=verbose
+Content-Type: application/json;odata=verbose
+X-RequestDigest: {form digest}
+{ "__metadata": { "type": "SP.Data.Leave_x0020_RequestsListItem" }, "Title": "Test" }
+
+// Update an item: POST with MERGE and If-Match (use * to overwrite)
+POST _api/web/lists/getbytitle('Leave Requests')/items(42)
+X-HTTP-Method: MERGE
+If-Match: *
+Content-Type: application/json;odata=verbose
+{ "__metadata": { "type": "SP.Data.Leave_x0020_RequestsListItem" }, "Title": "Updated" }</code></pre>
+<p>If you send <code>If-Match</code> with an older ETag, SharePoint returns 412 (Precondition Failed), which gives you optimistic concurrency. Outside Power Automate, calls need an OAuth access token for the SharePoint resource and, for writes from classic pages, a request digest.</p>
+<div class="callout note"><strong>Note</strong><p>SharePoint Add-ins reached end of life in SharePoint Online on April 2, 2026. The REST APIs themselves are not retired, but new integrations should use Microsoft Entra ID app registrations (and ideally Microsoft Graph) instead of add-in style authentication.</p></div>
+
+<h3 id="graph">Microsoft Graph for SharePoint</h3>
+<p>Microsoft Graph gives a single endpoint (<code>https://graph.microsoft.com</code>) across Microsoft 365. For SharePoint it exposes sites, lists, list items, drives (libraries) and drive items (files).</p>
+<pre><code class="language-plaintext" data-lang="HTTP">// Resolve a site by host name and path
+GET https://graph.microsoft.com/v1.0/sites/contoso.sharepoint.com:/sites/hr
+
+// List items with selected fields
+GET https://graph.microsoft.com/v1.0/sites/{site-id}/lists/{list-id}/items?expand=fields(select=Title,Status,Days)
+
+// Filter on a field (works best on indexed columns)
+GET https://graph.microsoft.com/v1.0/sites/{site-id}/lists/{list-id}/items?expand=fields(select=Title,Days)&amp;$filter=fields/Days lt 5
+
+// Files in a library (drive)
+GET https://graph.microsoft.com/v1.0/sites/{site-id}/drives
+GET https://graph.microsoft.com/v1.0/drives/{drive-id}/root/children</code></pre>
+<p>Listing items requires <code>Sites.Read.All</code> (delegated or application) at least; writing requires <code>Sites.ReadWrite.All</code>. For applications that should touch only specific sites, look at the <code>Sites.Selected</code> permission model in the Graph permissions reference. Graph results are paged; follow <code>@odata.nextLink</code>.</p>
+<div class="table-wrap">
+<table>
+<thead><tr><th>Need</th><th>Prefer</th></tr></thead>
+<tbody>
+<tr><td>Inside a flow, same tenant, connection user's identity</td><td>Send an HTTP request to SharePoint</td></tr>
+<tr><td>Permissions, role assignments, field schema, views</td><td>SharePoint REST (Graph coverage is narrower)</td></tr>
+<tr><td>Cross-workload app (mail + files + Teams)</td><td>Microsoft Graph</td></tr>
+<tr><td>Daemon app or Azure Function with app-only access to selected sites</td><td>Microsoft Graph with Sites.Selected</td></tr>
+<tr><td>Large files (upload sessions)</td><td>Microsoft Graph drive item upload sessions</td></tr>
+</tbody>
+</table>
+</div>
+</section>
+
+<section id="dataverse-documents">
+<h2>SharePoint document management for Dataverse and model-driven apps</h2>
+<p>Dataverse can store files (file and image columns, notes with attachments), but Dataverse storage is more expensive than SharePoint storage, and business users want versioning, co-authoring, retention and search. <strong>SharePoint document management integration</strong> lets a model-driven app show a <em>Documents</em> tab on each row, while the files live in a SharePoint library.</p>
+
+<h3 id="docs-how">How it works</h3>
+<div class="mermaid">
+flowchart LR
+  R["Dataverse row: Account Contoso Ltd"] --&gt; L["Document Location row"]
+  L --&gt; S["SharePoint Site row: https://contoso.sharepoint.com/sites/crm"]
+  L --&gt; F["Folder: account/Contoso Ltd_GUID"]
+  F --&gt; D["Files shown via SharePoint Document virtual table"]
+</div>
+<p>Three tables are involved:</p>
+<ul>
+  <li><strong>SharePoint Site</strong> (<code>sharepointsite</code>) - the site collection or sub-site used for documents, with its absolute URL. One is the default site.</li>
+  <li><strong>Document Location</strong> (<code>sharepointdocumentlocation</code>) - points to a library or folder, has a parent site or location, and is linked to a regarding row (for example an account). A row can have several locations.</li>
+  <li><strong>SharePoint Document</strong> (<code>sharepointdocument</code>) - a virtual table that reads the files from SharePoint at runtime, which is what the Documents grid displays. Files are not copied into Dataverse.</li>
+</ul>
+<p>When a user opens the Documents tab of a row for the first time, Dataverse creates (or asks to create) a library for the table, if needed, and a folder for the row. Folder names are built from the primary name and the row GUID, so renaming a record does not break the link.</p>
+
+<h3 id="docs-setup">Setting up server-based integration</h3>
+<p>Server-based integration means Dataverse calls SharePoint Online server-to-server, without the old list component. It requires the SharePoint site to be in the same Microsoft 365 tenant as the environment, and the System Administrator role.</p>
+<ol class="steps">
+  <li><strong>Prepare the site.</strong> Create a dedicated SharePoint site for the environment (for example <code>/sites/crm-prod</code>). Decide who should be members (see permissions below).</li>
+  <li><strong>Enable integration.</strong> In the Power Platform admin center select <em>Manage &gt; Environments</em>, pick the environment, select <em>Settings</em>, expand <em>Integration</em> and select <em>Document management settings</em>. Choose <em>Enable server-based SharePoint integration</em>, select <em>Online</em>, enter the site URL and finish. The URL is validated to be a SharePoint Online site in the same tenant.</li>
+  <li><strong>Choose tables.</strong> On the Document Management page open <em>Document management settings</em> and select the tables that should have documents (for example Account, Contact, Case and your custom Leave Request table). Enter the default site URL if asked.</li>
+  <li><strong>Choose folder structure.</strong> The wizard offers a folder structure based on a parent table (Account or Contact), so that, for example, Opportunity folders are created under their Account's folder. Leave it off for a flat structure per table.</li>
+  <li><strong>Enable it on the table.</strong> For custom tables, make sure <em>Document management</em> is enabled in the table's properties (advanced options); otherwise the table does not appear in the list.</li>
+  <li><strong>Test.</strong> Open a row, go to <em>Related &gt; Documents</em> (or a Documents tab), upload a file and select <em>Open location</em> to see it in SharePoint.</li>
+</ol>
+<div class="callout warn"><strong>Watch out</strong><p>After you enable server-based SharePoint integration you cannot revert to the previous client-based method. Also, if SharePoint Online is set to block access from unmanaged devices, server-to-server calls receive 401 Unauthorized and document management fails until the setting allows access (a SharePoint administrator change).</p></div>
+<p>Hierarchical folders are created automatically only along one-to-many relationships. Except for the opportunity and contract tables, a hierarchical structure is not created for tables that have more than one many-to-one relationship with the parent table.</p>
+
+<h3 id="docs-onedrive">OneDrive integration</h3>
+<p>In the same Document Management area, administrators can enable <strong>OneDrive for Business</strong>. Users then see an extra location on the Documents grid for files stored in their own OneDrive, which they can share with colleagues. Server-based SharePoint integration must be enabled first. Use it for personal working drafts; keep the official record documents in the SharePoint library.</p>
+
+<h3 id="docs-permissions">Permissions caveats</h3>
+<p>This is the most important design point and the most common audit finding: <strong>Dataverse security does not flow to SharePoint.</strong> Dataverse decides who can open a record and see its document links. SharePoint decides who can open the files. A user who cannot see a case in Dataverse might still browse to its folder in SharePoint if they are a site member.</p>
+<p>Microsoft's reference architecture for this problem recommends:</p>
+<ul>
+  <li>A single Microsoft Entra security group that grants access to both the environment and the SharePoint site.</li>
+  <li>A custom SharePoint permission level with view/open permissions but without <em>Browse directories</em>, so users can open documents from the app but not navigate the folder tree.</li>
+  <li>Turning off search for the site (and optionally restricting content discovery so Copilot does not surface it).</li>
+  <li>Opening documents only through forms, subgrids and buttons in the app.</li>
+  <li>Putting roles that need full visibility in the site Members or Owners groups.</li>
+</ul>
+<p>Microsoft is explicit that this pattern is not suitable when strict file-level security is required for compliance. In that case you need per-folder or per-file permissions (for example a flow or plug-in that breaks inheritance on each folder and grants access to the record's owner team), with the operational overhead and scope limits that implies, or a different storage design.</p>
+
+<h3 id="docs-dev">Working with document locations in code</h3>
+<p>Developers can create locations programmatically, for example to point a record at an existing folder that was migrated from another system:</p>
+<pre><code class="language-csharp" data-lang="C#">// Create a document location for an account that points to an existing folder
+var location = new Entity("sharepointdocumentlocation")
+{
+    ["name"] = "Contoso Ltd documents",
+    ["relativeurl"] = "Contoso Ltd_8A1F2C3D4E5F",          // folder name under the parent location
+    ["parentsiteorlocation"] = new EntityReference(
+        "sharepointdocumentlocation", accountLibraryLocationId), // the 'account' library location
+    ["regardingobjectid"] = new EntityReference("account", accountId)
+};
+Guid locationId = service.Create(location);</code></pre>
+
+<h3 id="docs-troubleshooting">Troubleshooting</h3>
+<div class="table-wrap">
+<table>
+<thead><tr><th>Symptom</th><th>Likely cause and fix</th></tr></thead>
+<tbody>
+<tr><td>No Documents option on a table</td><td>Document management not enabled for that table. Run Document management settings again and select it.</td></tr>
+<tr><td>"You don't have permissions to view files in this location"</td><td>Often the site was renamed or moved. Update the <em>Absolute URL</em> on the SharePoint Site row. Also check the user's SharePoint permissions.</td></tr>
+<tr><td>Documents grid missing, upload errors, "Required parameter is null or undefined: url"</td><td>The SharePoint Document views were customized and their FetchXML or LayoutXML is broken. Restore the default views (Microsoft's troubleshooting article describes the steps).</td></tr>
+<tr><td>Broken links after a site move</td><td>Open <em>Settings &gt; Document Management &gt; SharePoint Sites</em>, select the sites and use <em>Validate</em>, then fix failing URLs.</td></tr>
+<tr><td>401 Unauthorized for all operations</td><td>SharePoint blocks unmanaged devices; server-to-server calls are affected. Adjust the access control setting.</td></tr>
+<tr><td>Library names do not match</td><td>Server-based integration uses the table display name to build library names. When migrating, check existing library names.</td></tr>
+</tbody>
+</table>
+</div>
+</section>
+
+<section id="spfx">
+<h2>SPFx: when to choose it instead of Power Apps</h2>
+<p>The <strong>SharePoint Framework (SPFx)</strong> is the developer model for building SharePoint web parts, extensions (application customizers, field customizers, command sets, form customizers) and Teams or Viva Connections components with TypeScript and frameworks such as React. It is the replacement for older SharePoint Add-ins, which are now retired in SharePoint Online.</p>
+<div class="table-wrap">
+<table>
+<thead><tr><th>Choose Power Apps when</th><th>Choose SPFx when</th></tr></thead>
+<tbody>
+<tr><td>Makers or low-code developers will own the solution</td><td>A professional front-end team owns it with source control and CI/CD</td></tr>
+<tr><td>You need forms, galleries and data entry quickly</td><td>You need pixel-perfect UI that matches the intranet design</td></tr>
+<tr><td>You want connectors to many systems with no code</td><td>You need deep SharePoint page integration (page extensions, list command bar buttons, field rendering)</td></tr>
+<tr><td>The app is also used in Teams, mobile or standalone</td><td>Performance on high-traffic intranet pages is critical</td></tr>
+<tr><td>Licensing for Power Apps is already in place</td><td>No per-user app licensing concerns; runs in the page context</td></tr>
+</tbody>
+</table>
+</div>
+<p>The two can work together: an SPFx web part can host a Power Apps app, and a PCF code component can bring custom UI into Power Apps. For list UI tweaks that need neither, start with <strong>JSON column and view formatting</strong>, which requires no deployment at all.</p>
+</section>
+
+<section id="sharepoint-vs-dataverse">
+<h2>SharePoint vs Dataverse</h2>
+<p>The question every project asks: "Should we just use a SharePoint list?" SharePoint is the right answer for simple, team-sized data. Dataverse is the right answer when data is relational, secured per record, high-volume or business critical.</p>
+<div class="table-wrap">
+<table>
+<thead><tr><th>Area</th><th>SharePoint lists</th><th>Dataverse</th></tr></thead>
+<tbody>
+<tr><td>Licensing</td><td>Standard connector; included with Microsoft 365 licences that include Power Apps for Microsoft 365</td><td>Premium; users need Power Apps premium (or pay-as-you-go) licences</td></tr>
+<tr><td>Security</td><td>Site, list, folder, item permissions; item scopes are costly at scale</td><td>Business units, security roles, teams, row ownership, sharing, column security, hierarchy security</td></tr>
+<tr><td>Relationships</td><td>Lookup columns, limited referential behaviour, lookup thresholds</td><td>One-to-many, many-to-many, cascade rules, polymorphic lookups</td></tr>
+<tr><td>Scale</td><td>Up to 30 million items, but 5,000 item view threshold and indexing rules</td><td>Designed for millions of rows with server-side query and indexing; storage capacity based</td></tr>
+<tr><td>Delegation in canvas apps</td><td>Limited (no Search, no in, no aggregates, limited sort)</td><td>Broad (Search, StartsWith, in, many aggregates, sort on most columns)</td></tr>
+<tr><td>Business logic</td><td>Power Automate flows, column validation</td><td>Business rules, calculated and formula columns, plug-ins, real-time workflows, low-code plug-ins, Power Automate</td></tr>
+<tr><td>Transactions</td><td>None across items</td><td>Transactions within plug-in pipeline and ExecuteTransaction</td></tr>
+<tr><td>ALM</td><td>Lists are not solution components; only environment variables point to them</td><td>Tables, columns, forms, views and data model ship in solutions</td></tr>
+<tr><td>Auditing</td><td>Version history and Microsoft 365 audit log</td><td>Column-level auditing in the platform</td></tr>
+<tr><td>Offline and mobile</td><td>Possible with collections and SaveData/LoadData</td><td>Built-in mobile offline profiles for model-driven and canvas apps</td></tr>
+<tr><td>Documents</td><td>Excellent (libraries, versioning, co-authoring)</td><td>File columns, or SharePoint integration for documents</td></tr>
+</tbody>
+</table>
+</div>
+<p>A practical rule: start on SharePoint when the data is owned by one team, has fewer than a few tables, no complex security and modest volume. Plan for Dataverse from day one when any of these is true: more than a handful of related lists, per-record security, many thousands of rows with frequent filtering, integration with Dynamics 365, or an expectation that the app becomes business critical.</p>
+
+<h3 id="migration">Migration path from SharePoint lists to Dataverse</h3>
+<ol class="steps">
+  <li><strong>Model the tables.</strong> Map each list to a Dataverse table. Map choice columns to choice columns, lookup columns to many-to-one relationships, person columns to lookups to the User table (or text email columns if users are external), and multi-select choice to multi-select choice columns.</li>
+  <li><strong>Create the tables in a solution.</strong> Use the solution you will deploy. Keep the SharePoint item ID in a column such as <code>legacy_spid</code> so you can resolve lookups during migration and trace records later.</li>
+  <li><strong>Move the data.</strong> Options include Dataflows (Power Query from the SharePoint list into Dataverse, good for repeatable loads), the "Import from Excel/CSV" experience for small lists, Power Automate for medium lists with logic, and Azure Data Factory or custom code for large volumes. Load parent tables first, then children, using <code>legacy_spid</code> to set lookups.</li>
+  <li><strong>Move the documents.</strong> Either keep attachments as Dataverse file columns or, better, enable SharePoint document management and create document locations that point to existing folders.</li>
+  <li><strong>Re-point the app.</strong> In the canvas app add the Dataverse tables, then fix formulas: <code>Status.Value</code> becomes the choice value, <code>Approver.Email</code> becomes <code>Approver.'Primary Email'</code>, <code>ID</code> becomes the table's GUID primary key. Remove delegation workarounds that are no longer needed.</li>
+  <li><strong>Rebuild flows.</strong> Use the Dataverse "When a row is added, modified or deleted" trigger with column filters and row filters, which replace many SharePoint trigger conditions.</li>
+  <li><strong>Apply security.</strong> Create security roles, teams and business units, then test with real users before cut-over.</li>
+  <li><strong>Cut over.</strong> Freeze the list (read-only permissions), run a final delta load, switch users to the new app, and keep the old list read-only for a retention period.</li>
+</ol>
+</section>
+
+<section id="alm">
+<h2>ALM with SharePoint data sources</h2>
+<p>A SharePoint list cannot be added to a solution, so moving an app from Dev to Test to Prod means the app must point to a <em>different site and list</em> in each environment. Hard-coded data sources make that a manual, error-prone edit in every environment. The solution is <strong>data source environment variables</strong>.</p>
+
+<h3 id="env-vars">Environment variables of type data source</h3>
+<p>An environment variable of type <em>Data source</em> stores a connector parameter value. For SharePoint you create two: one for the <strong>site</strong> (its value is the site URL) and one for the <strong>list</strong> (its value is the list's GUID, not its display name). The list variable depends on the site variable.</p>
+<ol class="steps">
+  <li><strong>Turn on automatic creation.</strong> Open (or create) the canvas app from inside a solution, go to <em>Settings &gt; General</em> and turn on <em>Automatically create environment variables when adding data sources</em>.</li>
+  <li><strong>Add the SharePoint data source.</strong> Select the site and list. Power Apps creates the site and list environment variables in the solution and binds the app to them. If matching variables already exist, you are prompted to reuse them.</li>
+  <li><strong>Reuse in flows.</strong> In a solution cloud flow, the SharePoint trigger and actions let you pick environment variables for <em>Site Address</em> and <em>List Name</em> (look for the environment variable options under the site and list fields), so the app and its flows move together.</li>
+  <li><strong>Export without values.</strong> Before exporting the managed solution, remove the current value of the variables (keep only the definition, or a default for Dev) so the target environment prompts for its own values.</li>
+  <li><strong>Set values on import.</strong> When you import into Test or Prod, the import wizard asks for the site and list for each variable. In pipelines or Azure DevOps, supply them with a deployment settings file generated by <code>pac solution create-settings</code>.</li>
+</ol>
+<pre><code class="language-bash" data-lang="Bash"># Generate a deployment settings file from an exported solution
+pac solution create-settings --solution-zip ./LeaveRequests_managed.zip --settings-file ./settings.test.json
+
+# Import with environment variable and connection reference values
+pac solution import --path ./LeaveRequests_managed.zip --settings-file ./settings.test.json</code></pre>
+<pre><code class="language-json" data-lang="JSON">{
+  "EnvironmentVariables": [
+    { "SchemaName": "cr123_HRSite", "Value": "https://contoso.sharepoint.com/sites/hr-test" },
+    { "SchemaName": "cr123_LeaveRequestsList", "Value": "6f1e2a3b-0000-0000-0000-1234567890ab" }
+  ],
+  "ConnectionReferences": [
+    { "LogicalName": "cr123_sharedsharepointonline_abc12", "ConnectionId": "", "ConnectorId": "/providers/Microsoft.PowerApps/apis/shared_sharepointonline" }
+  ]
+}</code></pre>
+<div class="callout warn"><strong>Watch out</strong><p>Apps created before you turned on the setting do not switch to environment variables automatically. Remove the SharePoint data source and add it back with the setting on. Also, the list value must be the list GUID; a display name does not work.</p></div>
+<p>Other ALM practices for SharePoint solutions:</p>
+<ul>
+  <li><strong>Script the lists.</strong> Because lists are not solution components, create them from a script or template (for example PnP PowerShell site templates or the SharePoint REST API) so Dev, Test and Prod have identical columns and internal names.</li>
+  <li><strong>Use connection references</strong> for the flows, and a service account connection in Test and Prod.</li>
+  <li><strong>Avoid list forms for serious apps</strong>, since custom list forms are not solution-aware.</li>
+</ul>
+</section>
+
+<section id="security-governance">
+<h2>Security and governance</h2>
+<h3 id="who-sees-data">Who can see the data?</h3>
+<p>The answer is always: <em>whoever SharePoint allows</em>. A canvas app uses the signed-in user's SharePoint connection, so the user reads and writes with their own permissions.</p>
+<ul>
+  <li><strong>Sharing an app does not share its list.</strong> When you share the app, Power Apps reminds you that users also need access to the data. You must add them to the site or list permissions (usually through a group).</li>
+  <li><strong>Sharing a list does not share the app.</strong> Users with list access can open the list directly in the browser, export it to Excel, or build their own app or flow against it. If the app enforces rules (for example "employees cannot change Status"), users can still bypass them in the list UI.</li>
+  <li><strong>Protect sensitive columns by design.</strong> SharePoint has no column-level security. Keep sensitive data (salary, medical notes) in a separate list with tighter permissions, or use Dataverse with column security.</li>
+  <li><strong>Lock down edits to workflow fields.</strong> A common pattern: employees get Contribute on Leave Requests, but status changes happen only in a flow whose connection uses a service account; a trigger condition rejects or reverts status changes not made by the service account.</li>
+  <li><strong>Flows run as their connection owner.</strong> A flow using the owner's connection can read everything the owner can read, and a "For a selected item" flow shared as run-only can run with either the user's or the owner's connection, depending on how you configure it. Be deliberate.</li>
+</ul>
+
+<h3 id="governance">Governance controls</h3>
+<ul>
+  <li><strong>Data policies (DLP).</strong> SharePoint is a Microsoft standard connector that cannot be blocked, only classified as Business or Non-business. Put it in the Business group with the other connectors your solutions use.</li>
+  <li><strong>Sensitivity labels and sharing settings</strong> on the site control external sharing and guest access. Guest users can use apps on SharePoint if they are guests of the tenant with site access and an appropriate licence, but note that guest accounts cannot retrieve drop-down (choice) lists in connector operations.</li>
+  <li><strong>Restricted content discovery and search settings</strong> matter now that Copilot can surface content a user has access to. Sites that hold app data should not be overshared.</li>
+  <li><strong>Environment strategy.</strong> Custom list forms and many quick "Integrate &gt; Create an app" apps land in the default environment. Move important apps into managed environments with solutions.</li>
+</ul>
+</section>
+
+<section id="lists-copilot">
+<h2>Microsoft Lists and Copilot notes</h2>
+<p>Microsoft Lists is the front end most business users now see for SharePoint lists. A few points matter for Power Platform developers:</p>
+<ul>
+  <li>Lists created in the Lists app under a site are ordinary SharePoint lists and work with the connector. Lists saved to "My lists" live in the creator's OneDrive and are not suitable as shared app data.</li>
+  <li>Lists offers ready-made templates and rules (simple "when this changes, notify someone" automation). Use built-in rules for simple notifications and Power Automate for anything with logic, approvals or integration.</li>
+  <li>Lists has its own forms feature for collecting responses into a list; it is separate from Power Apps custom list forms.</li>
+  <li>Copilot experiences in Microsoft 365 (and in Power Apps Studio) can help create lists, columns and apps from natural language. Treat the generated design as a draft: check column types, internal names and indexes against the rules on this page before production use.</li>
+</ul>
+<p>Copilot features change frequently and some are in preview or depend on licensing. Check the current Microsoft 365 and Power Apps release notes before promising a specific capability to users.</p>
+</section>
+
+<section id="lab">
+<h2>Lab 1: Leave request app with approval flow</h2>
+<div class="lab">
+  <div class="lab-head"><span class="badge">Lab</span><h4>Build a SharePoint leave request app with a manager approval</h4><span class="time">90 min</span></div>
+  <p><strong>Goal:</strong> Build a canvas app on a SharePoint list where employees submit leave requests, and a cloud flow that routes each submitted request to the employee's manager for approval and writes the result back without looping.</p>
+  <ol class="steps">
+    <li><strong>Create the site and list.</strong> Create a team site <em>Contoso HR</em>. Add a list <code>LeaveRequests</code> (display name "Leave Requests") with columns created using simple internal names: <code>LeaveType</code> (choice: Annual, Sick, Unpaid), <code>StartDate</code> and <code>EndDate</code> (date only), <code>Days</code> (number), <code>Status</code> (choice: Draft, Submitted, Approved, Rejected; default Draft), <code>Approver</code> (person), <code>EmployeeEmail</code> (single line of text), <code>ManagerComments</code> (multiple lines).</li>
+    <li><strong>Index the list.</strong> In List settings &gt; Indexed columns, add indexes on <code>Status</code>, <code>EmployeeEmail</code> and <code>StartDate</code>.</li>
+    <li><strong>Create a solution.</strong> In Power Apps create a solution <em>Leave Requests</em> with a publisher prefix. Inside it, create a blank canvas app (tablet or phone layout). In Settings turn on automatic environment variables for data sources, and set the data row limit to 1 while you build.</li>
+    <li><strong>Add data.</strong> Add the SharePoint data source (site and list) and the Office 365 Users connector. Confirm the environment variables appear in the solution.</li>
+    <li><strong>Build the home screen.</strong> Add a gallery with Items:
+<pre><code class="language-plaintext" data-lang="Power Fx">SortByColumns(
+    Filter(
+        'Leave Requests',
+        EmployeeEmail = Lower(User().Email) &amp;&amp;
+        (ddStatus.Selected.Value = "All" || Status.Value = ddStatus.Selected.Value)
+    ),
+    "StartDate",
+    SortOrder.Descending
+)</code></pre>
+    Set <code>ddStatus.Items</code> to <code>["All", "Draft", "Submitted", "Approved", "Rejected"]</code>. Check there is no delegation warning.</li>
+    <li><strong>Build the request screen.</strong> Add date pickers, a leave type drop-down (<code>Choices('Leave Requests'.LeaveType)</code>) and a comments box. Calculate days with <code>DateDiff(dpStart.SelectedDate, dpEnd.SelectedDate, TimeUnit.Days) + 1</code>.</li>
+    <li><strong>Submit with Patch.</strong> The Submit button looks up the manager and creates the item:
+<pre><code class="language-plaintext" data-lang="Power Fx">With(
+    { mgr: Office365Users.ManagerV2(User().Email) },
+    IfError(
+        Patch(
+            'Leave Requests',
+            Defaults('Leave Requests'),
+            {
+                Title: ddType.Selected.Value &amp; " leave - " &amp; User().FullName,
+                LeaveType: ddType.Selected,
+                StartDate: dpStart.SelectedDate,
+                EndDate: dpEnd.SelectedDate,
+                Days: DateDiff(dpStart.SelectedDate, dpEnd.SelectedDate, TimeUnit.Days) + 1,
+                EmployeeEmail: Lower(User().Email),
+                Status: { Value: "Submitted" },
+                Approver: {
+                    Claims: "i:0#.f|membership|" &amp; Lower(mgr.mail),
+                    DisplayName: mgr.displayName,
+                    Email: mgr.mail,
+                    Department: "",
+                    JobTitle: "",
+                    Picture: ""
+                }
+            }
+        ),
+        Notify("Could not submit: " &amp; FirstError.Message, NotificationType.Error),
+        Notify("Request submitted", NotificationType.Success); Back()
+    )
+)</code></pre></li>
+    <li><strong>Create the flow.</strong> In the same solution create an automated cloud flow with <em>When an item is created or modified</em>. Use the site and list environment variables. Add the trigger condition <code>@equals(triggerOutputs()?['body/Status/Value'], 'Submitted')</code>.</li>
+    <li><strong>Mark as pending.</strong> First action: <em>Update item</em> to set Status to a new choice value <code>Pending</code> (add it to the column). Because the trigger condition only fires for Submitted, this update does not re-trigger the flow.</li>
+    <li><strong>Request approval.</strong> Add <em>Start and wait for an approval</em> (Approve/Reject - First to respond). Assigned to: the trigger's <code>Approver Email</code>. Include dates, days and the item link in the details.</li>
+    <li><strong>Write back the outcome.</strong> Add a condition on <code>Outcome</code> equal to <code>Approve</code>. In each branch use <em>Update item</em> to set Status to Approved or Rejected and <code>ManagerComments</code> to the responder's comments, then send an email to <code>EmployeeEmail</code>.</li>
+    <li><strong>Test.</strong> Set the data row limit back to 500, play the app, submit a request, approve it in the Approvals center or Teams, and refresh the gallery.</li>
+  </ol>
+  <p><strong>Check your work:</strong> the flow runs exactly once per submission (check run history), the status ends as Approved or Rejected, the app gallery shows only your own requests with no delegation warnings, and the solution contains the app, the flow, two environment variables and a connection reference.</p>
+</div>
+</section>
+
+<section id="lab-2">
+<h2>Lab 2: Custom SharePoint list form</h2>
+<div class="lab">
+  <div class="lab-head"><span class="badge">Lab</span><h4>Replace the default Leave Requests form with a Power Apps form</h4><span class="time">45 min</span></div>
+  <p><strong>Goal:</strong> Give HR a smarter form directly in the list: role-based fields, validation, a manager photo and correct save behaviour.</p>
+  <ol class="steps">
+    <li><strong>Open the form designer.</strong> In the Leave Requests list select <em>Integrate &gt; Power Apps &gt; Customize forms</em>.</li>
+    <li><strong>Arrange cards.</strong> In <code>SharePointForm1</code> select <em>Edit fields</em>, remove <code>EmployeeEmail</code> (it is set automatically) and order the cards: Title, LeaveType, StartDate, EndDate, Days, Status, Approver, ManagerComments.</li>
+    <li><strong>Set defaults for new items.</strong> Unlock the <code>EmployeeEmail</code> card if you keep it hidden, or set its <code>Update</code> property to <code>Lower(User().Email)</code>. Set the Status card <code>Default</code> to <code>If(SharePointForm1.Mode = FormMode.New, { Value: "Draft" }, ThisItem.Status)</code>.</li>
+    <li><strong>Role-based editing.</strong> In <code>App.OnStart</code> (or a named formula) define whether the user is HR, for example by checking membership of an HR list or group. Set the Status card's <code>DisplayMode</code> to <code>If(varIsHR, Parent.DisplayMode, DisplayMode.View)</code>.</li>
+    <li><strong>Add the manager photo.</strong> Insert an image next to the Approver card with <code>Image</code> set to <code>If(!IsBlank(DataCardValueApprover.Selected.Email), Office365Users.UserPhotoV2(DataCardValueApprover.Selected.Email))</code> (use your control's actual name).</li>
+    <li><strong>Validate on save.</strong> Set <code>SharePointIntegration.OnSave</code> to the validation pattern from this page (end date after start date, then <code>SubmitForm</code>).</li>
+    <li><strong>Close after success.</strong> Set <code>SharePointForm1.OnSuccess</code> to <code>ResetForm(Self); RequestHide()</code> and <code>OnFailure</code> to a <code>Notify</code> with <code>SharePointForm1.Error</code>.</li>
+    <li><strong>Refresh on view.</strong> Set <code>OnView</code> to <code>ViewForm(SharePointForm1); Reset(...)</code> for any controls that hold state, so values from the previous item do not leak.</li>
+    <li><strong>Publish.</strong> Save, then <em>Publish to SharePoint</em>. Go back to the list and create, view and edit items.</li>
+    <li><strong>Revert test.</strong> In <em>List settings &gt; Form settings</em>, switch to the default SharePoint form, check the list, then switch back to the custom form.</li>
+  </ol>
+  <p><strong>Check your work:</strong> new items default to Draft, non-HR users cannot change Status, saving with an end date before the start date shows an error and keeps the panel open, and a successful save closes the panel.</p>
+</div>
+</section>
+
+<section id="lab-3">
+<h2>Lab 3: Dataverse document management integration</h2>
+<div class="lab">
+  <div class="lab-head"><span class="badge">Lab</span><h4>Store Leave Request documents in SharePoint from a model-driven app</h4><span class="time">60 min</span></div>
+  <p><strong>Goal:</strong> After migrating Leave Requests to Dataverse, let HR upload medical certificates and forms on each request through a Documents tab, stored in a dedicated SharePoint site with restricted browsing.</p>
+  <ol class="steps">
+    <li><strong>Prepare a developer environment.</strong> Use an environment with Dataverse where you are System Administrator. Create a table <em>Leave Request</em> (<code>cr123_leaverequest</code>) in a solution with a few columns, and a model-driven app that includes it.</li>
+    <li><strong>Create the site.</strong> Create a SharePoint team site <code>/sites/hr-documents-dev</code> in the same tenant.</li>
+    <li><strong>Enable server-based integration.</strong> In the Power Platform admin center open the environment, then <em>Settings &gt; Integration &gt; Document management settings</em>, choose <em>Enable server-based SharePoint integration</em>, select <em>Online</em> and enter the site URL.</li>
+    <li><strong>Enable the table.</strong> Make sure document management is enabled for the Leave Request table, then open <em>Document management settings</em> and select Leave Request (and Contact if you want employee folders). Finish the wizard.</li>
+    <li><strong>Upload a document.</strong> Open the model-driven app, open a leave request row, go to <em>Related &gt; Documents</em> and upload a PDF. Confirm the library and folder were created.</li>
+    <li><strong>Inspect the tables.</strong> In Advanced find or the table data views, open <em>SharePoint Sites</em> and <em>Document Locations</em>. Find the location row for your leave request and note its parent location and relative URL.</li>
+    <li><strong>Restrict browsing.</strong> In the SharePoint site, create a permission level based on Read without <em>Browse Directories</em>, assign it to the employee group, and turn off search visibility for the site. Test that a user can open a file from the app but cannot browse folders in SharePoint.</li>
+    <li><strong>Break something and fix it.</strong> Edit the SharePoint Site row's Absolute URL to a wrong value, observe the error on the Documents tab, then use <em>Validate</em> and correct the URL.</li>
+    <li><strong>Optional automation.</strong> Build a flow that, when a leave request is created, creates the folder and a Document Location row in advance so the first user never sees a "create folder" prompt.</li>
+  </ol>
+  <p><strong>Check your work:</strong> each leave request row has its own folder in a library for the table, the Document Location row links to the correct regarding row, and users see documents only through the app.</p>
+</div>
+</section>
+
+<section id="best-practices">
+<h2>Best practices</h2>
+<div class="cards">
+  <div class="card"><h4>Do</h4><p>Create columns with clean internal names, index filtered columns on day one, and keep one solution's lists in one site.</p></div>
+  <div class="card"><h4>Do</h4><p>Set the data row limit to 1 while building to expose delegation problems early.</p></div>
+  <div class="card"><h4>Do</h4><p>Use trigger conditions on every SharePoint-triggered flow and a service account for flow connections.</p></div>
+  <div class="card"><h4>Do</h4><p>Use data source environment variables and connection references for every app and flow in a solution.</p></div>
+  <div class="card"><h4>Don't</h4><p>Don't rely on hiding fields in the app for security; SharePoint permissions are the only real control.</p></div>
+  <div class="card"><h4>Don't</h4><p>Don't use Search, in, IsBlank or Not on large lists, and don't sort by choice, lookup or person columns.</p></div>
+  <div class="card"><h4>Don't</h4><p>Don't break inheritance on thousands of items; design around groups and list settings instead.</p></div>
+  <div class="card"><h4>Don't</h4><p>Don't keep pushing SharePoint when you need relational data, row-level security or heavy volume; move to Dataverse.</p></div>
+</div>
+<h3 id="common-mistakes">Common mistakes</h3>
+<ul>
+  <li>Filtering on display names in OData (<code>Leave Type eq 'Annual'</code>) instead of internal names (<code>LeaveType eq 'Annual'</code>).</li>
+  <li>Using <code>ID &gt; x</code> for paging in Power Apps, which does not delegate.</li>
+  <li>Assuming a raised data row limit fixes delegation; it only hides the problem until the list grows again.</li>
+  <li>Building the app outside a solution, then discovering there is no clean way to move it.</li>
+  <li>Storing many large files as list attachments instead of in a library.</li>
+  <li>Forgetting that a Get items action returns only 100 items by default.</li>
+  <li>Customizing the SharePoint Document views in Dataverse and breaking the Documents grid.</li>
+</ul>
+</section>
+
+<section id="interview">
+<h2>Interview questions</h2>
+<details class="qa"><summary><span class="lvl b">Basic</span> What is the difference between a SharePoint list and a document library?</summary><div><p>A list stores items made of columns. A library is a list where each item is a file (or folder) plus metadata columns, with versioning, check-in/out and co-authoring. Use lists for app data and libraries for documents and their metadata.</p></div></details>
+<details class="qa"><summary><span class="lvl b">Basic</span> What is the list view threshold?</summary><div><p>A SharePoint Online rule that blocks any single operation that must scan more than 5,000 items. It cannot be changed in SharePoint Online. You avoid it by indexing columns and making the first filter selective so the query touches fewer than 5,000 rows.</p></div></details>
+<details class="qa"><summary><span class="lvl b">Basic</span> What is delegation and why does it matter for SharePoint?</summary><div><p>Delegation means the data source does the filtering and sorting. If a formula cannot be delegated, Power Apps fetches only the first rows up to the data row limit (500 by default) and processes them locally, so results can be silently incomplete. SharePoint supports a limited set of delegable functions, so apps must be designed around it.</p></div></details>
+<details class="qa"><summary><span class="lvl b">Basic</span> What is the default data row limit and what is the maximum?</summary><div><p>The default is 500. The maximum was 2,000 for a long time; current Microsoft Learn documentation states it can be increased to 10,000. Raising it is a safety net, not a fix, because it slows queries and only moves the cut-off point.</p></div></details>
+<details class="qa"><summary><span class="lvl b">Basic</span> How do you read the value of a choice column and a person column in a gallery?</summary><div><p><code>ThisItem.Status.Value</code> for a single choice, <code>Concat(ThisItem.Tags, Value, ", ")</code> for multi-choice, and <code>ThisItem.Approver.DisplayName</code> or <code>.Email</code> for a person column.</p></div></details>
+<details class="qa"><summary><span class="lvl i">Intermediate</span> Which functions and operators delegate to SharePoint?</summary><div><p><code>Filter</code> and <code>LookUp</code>; <code>=</code> on all basic types; range operators on numbers (not ID), dates and complex sub-fields; <code>StartsWith</code> on text; <code>Sort</code>/<code>SortByColumns</code> on non-complex columns; <code>And</code>/<code>Or</code>. Not delegable: <code>Not</code>, <code>IsBlank</code> (use <code>= Blank()</code>), <code>Search</code>, <code>in</code>, aggregates such as <code>CountRows</code>, sorting by choice/lookup/person, and system fields.</p></div></details>
+<details class="qa"><summary><span class="lvl i">Intermediate</span> How do you Patch a person column?</summary><div><p>Pass a record with <code>Claims</code> set to <code>"i:0#.f|membership|" &amp; email</code>, plus <code>DisplayName</code>, <code>Email</code>, <code>Department</code>, <code>JobTitle</code> and <code>Picture</code> (empty strings are fine). For multi-person columns pass a table of such records, typically built with <code>ForAll</code> over a combo box's <code>SelectedItems</code>.</p></div></details>
+<details class="qa"><summary><span class="lvl i">Intermediate</span> How do you Patch a lookup column?</summary><div><p>Pass a record with <code>Id</code> (the related item's ID) and <code>Value</code> (the looked-up column's text), for example <code>{ Department: { Id: dept.ID, Value: dept.Title } }</code>, or pass the selected item from a combo box whose Items is <code>Choices(List.Lookup)</code>.</p></div></details>
+<details class="qa"><summary><span class="lvl i">Intermediate</span> What does the SharePointIntegration control do?</summary><div><p>It connects a customized list form to the list. SharePoint raises <code>OnNew</code>, <code>OnView</code>, <code>OnEdit</code>, <code>OnSave</code> and <code>OnCancel</code> on it, and it exposes <code>Selected</code> and <code>SelectedListItemID</code>. By default those events call <code>NewForm</code>, <code>ViewForm</code>, <code>EditForm</code>, <code>SubmitForm</code> and <code>ResetForm</code> on <code>SharePointForm1</code>.</p></div></details>
+<details class="qa"><summary><span class="lvl i">Intermediate</span> How do you revert a customized list form to the default form?</summary><div><p>In List settings &gt; Form settings choose "Use the default SharePoint form". The custom form is kept so you can switch back, and the same page lets you delete it.</p></div></details>
+<details class="qa"><summary><span class="lvl i">Intermediate</span> Why does Get items return only 100 items and how do you get more?</summary><div><p>The default limit is 100. Set Top Count (up to 5,000) and, for more, turn on Pagination in the action settings with a threshold allowed by your licence. Always add a Filter Query on indexed columns and consider Limit Columns by View.</p></div></details>
+<details class="qa"><summary><span class="lvl i">Intermediate</span> What is a trigger condition and why use it?</summary><div><p>An expression on the trigger that must be true for the flow to start, such as <code>@equals(triggerOutputs()?['body/Status/Value'], 'Submitted')</code>. It avoids wasted runs and is the main way to stop flows from re-triggering themselves when they update the same item.</p></div></details>
+<details class="qa"><summary><span class="lvl i">Intermediate</span> How do you embed a canvas app on a SharePoint page, and does that share it?</summary><div><p>Add the Power Apps web part and paste the app's web link or ID. It does not share the app or the data: users need the app shared with them and permissions on the lists. Parameters can be appended to the link and read with <code>Param()</code>.</p></div></details>
+<details class="qa"><summary><span class="lvl a">Advanced</span> How do you set item-level permissions from Power Automate?</summary><div><p>With "Send an HTTP request to SharePoint": POST <code>items(id)/breakroleinheritance(copyRoleAssignments=false,clearSubscopes=true)</code>, resolve the user with <code>_api/web/ensureuser</code>, read the role definition ID with <code>roledefinitions/getbyname('Contribute')/id</code>, then POST <code>roleassignments/addroleassignment(principalid=..,roledefid=..)</code>. Mention the unique-scope limits (recommended 5,000 per list).</p></div></details>
+<details class="qa"><summary><span class="lvl a">Advanced</span> How does Dataverse SharePoint document management work under the hood?</summary><div><p>Server-based integration links an environment to SharePoint Online. SharePoint Site rows store site URLs, Document Location rows point to libraries and folders and link to a regarding row, and the SharePoint Document virtual table reads files at runtime. Libraries are created per table and folders per row (name plus GUID).</p></div></details>
+<details class="qa"><summary><span class="lvl a">Advanced</span> Does Dataverse security apply to documents stored through SharePoint integration?</summary><div><p>No. Dataverse controls access to rows and their document links; SharePoint controls access to files. Microsoft's guidance is a single security group, a permission level without Browse Directories, disabling site search and app-first access, and per-item permissions only when compliance requires strict file-level security.</p></div></details>
+<details class="qa"><summary><span class="lvl a">Advanced</span> How do you move a SharePoint-based app from Dev to Prod?</summary><div><p>Build the app and flows in a solution, use data source environment variables for site and list (list value is the GUID), connection references for the flows, and provide values at import time or through a deployment settings file with <code>pac solution import --settings-file</code>. Create the lists in each environment from a script so internal names match.</p></div></details>
+<details class="qa"><summary><span class="lvl a">Advanced</span> When would you choose SPFx instead of Power Apps?</summary><div><p>When a pro-dev team needs deep SharePoint page integration (extensions, command sets, field customizers), pixel-perfect intranet UI, high-traffic performance, or no per-user Power Apps licensing. Power Apps is better for fast business apps, many connectors and maker ownership.</p></div></details>
+<details class="qa"><summary><span class="lvl s">Scenario</span> An app worked in UAT but in production users say old requests are missing. What do you check?</summary><div><p>Delegation warnings (set the row limit to 1 to reproduce), non-delegable functions such as Search, in, IsBlank, Not or sorting by a choice column, collections loaded in OnStart beyond the row limit, and whether SharePoint itself is hitting the list view threshold on a non-indexed column. Fix with delegable filters, indexes and redesigned columns.</p></div></details>
+<details class="qa"><summary><span class="lvl s">Scenario</span> A flow that updates a status column runs hundreds of times for one item. How do you fix it?</summary><div><p>It re-triggers itself. Add a trigger condition so it only fires for the input state (for example Submitted) or when the editor is not the flow's service account, use "Get changes for an item or a file" to exit when only flow-managed columns changed, and cancel the running loops.</p></div></details>
+<details class="qa"><summary><span class="lvl s">Scenario</span> HR wants employees to see only their own leave requests in SharePoint. Options?</summary><div><p>Small scale: list advanced settings "Read items that were created by the user" (owners and Manage Lists users still see all). Item permissions from a flow work but hit scope limits at scale. A filtered app view alone is not security. For a large organisation with managers and HR roles, move to Dataverse with security roles and hierarchy security.</p></div></details>
+<details class="qa"><summary><span class="lvl s">Scenario</span> The business wants a count of approved requests on the home screen of a 40,000 item list. How?</summary><div><p><code>CountRows</code> does not delegate to SharePoint, so it would cap at the row limit. Use a flow that reads <code>ItemCount</code> or pages a filtered Get items and returns the number with "Respond to a Power App or flow", maintain a summary list updated by a flow, or use Dataverse where aggregates are delegable.</p></div></details>
+<details class="qa"><summary><span class="lvl s">Scenario</span> A model-driven app's Documents tab shows "You don't have permissions to view files in this location" for everyone. What happened?</summary><div><p>Often the SharePoint site was renamed or moved and the SharePoint Site row still has the old Absolute URL. Validate the sites, correct the URL, and check SharePoint permissions and any unmanaged-device access policy that blocks server-to-server calls.</p></div></details>
+</section>
+
+<section id="takeaways">
+<h2>Key takeaways</h2>
+<ul>
+  <li>Design SharePoint lists for apps: clean internal names, the right column types, and indexes on filtered columns before data grows.</li>
+  <li>The 5,000 item list view threshold (SharePoint) and the data row limit (Power Apps, default 500, max now 10,000) are different limits; delegable, indexed queries solve both.</li>
+  <li>Only a small set of functions delegates to SharePoint: equality, ranges on numbers and dates, StartsWith, And/Or, and sorting on simple columns.</li>
+  <li>Patch complex columns with the right record shape: <code>{Value}</code> for choice, <code>{Id, Value}</code> for lookup, <code>Claims</code> for person, tables for multi-value columns.</li>
+  <li>Use trigger conditions and service accounts to keep SharePoint flows from looping, and Send an HTTP request to SharePoint for permissions and schema work.</li>
+  <li>Dataverse document management keeps files in SharePoint, but SharePoint permissions do not follow Dataverse security.</li>
+  <li>Use data source environment variables for ALM, and move to Dataverse when you need relational data, record security or scale.</li>
+</ul>
+</section>
+
+<section id="references">
+<h2>References</h2>
+<ul class="refs">
+  <li><a href="https://learn.microsoft.com/en-us/power-apps/maker/canvas-apps/connections/connection-sharepoint-online" target="_blank" rel="noopener">Connect to SharePoint from a canvas app</a></li>
+  <li><a href="https://learn.microsoft.com/en-us/power-apps/maker/canvas-apps/delegation-overview" target="_blank" rel="noopener">Understand delegation in a canvas app</a></li>
+  <li><a href="https://learn.microsoft.com/en-in/connectors/sharepoint/" target="_blank" rel="noopener">SharePoint connector reference</a></li>
+  <li><a href="https://learn.microsoft.com/en-us/power-apps/maker/canvas-apps/sharepoint-form-integration" target="_blank" rel="noopener">Understand SharePoint forms integration</a></li>
+  <li><a href="https://learn.microsoft.com/en-us/sharepoint/dev/business-apps/power-apps/get-started/create-your-first-custom-form" target="_blank" rel="noopener">Customize a form for a SharePoint list</a></li>
+  <li><a href="https://learn.microsoft.com/en-us/power-apps/maker/canvas-apps/customize-list-form" target="_blank" rel="noopener">Customize a Microsoft Lists or SharePoint form by using Power Apps</a></li>
+  <li><a href="https://support.microsoft.com/en-us/sharepoint/sites-pages/use-the-power-apps-web-part" target="_blank" rel="noopener">Use the Power Apps web part</a></li>
+  <li><a href="https://support.microsoft.com/en-us/sharepoint/lists/data-and-lists/list-view-threshold-for-large-lists-and-libraries" target="_blank" rel="noopener">List View Threshold for large lists and libraries</a></li>
+  <li><a href="https://support.microsoft.com/en-us/sharepoint/data-and-lists/add-an-index-to-a-list-or-library-column" target="_blank" rel="noopener">Add an index to a list or library column</a></li>
+  <li><a href="https://learn.microsoft.com/en-us/troubleshoot/sharepoint/lists-and-libraries/items-exceeds-list-view-threshold" target="_blank" rel="noopener">The number of items in this list exceeds the list view threshold</a></li>
+  <li><a href="https://learn.microsoft.com/en-us/sharepoint/dev/business-apps/power-automate/guidance/working-with-get-items-and-get-files" target="_blank" rel="noopener">In-depth analysis of Get items and Get files in Power Automate</a></li>
+  <li><a href="https://learn.microsoft.com/en-us/power-automate/guidance/coding-guidelines/avoid-anti-patterns" target="_blank" rel="noopener">Avoid anti-patterns in Power Automate</a></li>
+  <li><a href="https://learn.microsoft.com/en-us/power-automate/limits-and-config" target="_blank" rel="noopener">Limits of automated, scheduled, and instant flows</a></li>
+  <li><a href="https://learn.microsoft.com/en-us/sharepoint/dev/sp-add-ins/set-custom-permissions-on-a-list-by-using-the-rest-interface" target="_blank" rel="noopener">Set custom permissions on a list by using the REST interface</a></li>
+  <li><a href="https://learn.microsoft.com/en-us/sharepoint/dev/sp-add-ins/working-with-lists-and-list-items-with-rest" target="_blank" rel="noopener">Working with lists and list items with REST</a></li>
+  <li><a href="https://learn.microsoft.com/en-us/sharepoint/dev/sp-add-ins/use-odata-query-operations-in-sharepoint-rest-requests" target="_blank" rel="noopener">Use OData query operations in SharePoint REST requests</a></li>
+  <li><a href="https://learn.microsoft.com/en-us/graph/api/listitem-list?view=graph-rest-1.0" target="_blank" rel="noopener">Microsoft Graph: List items</a></li>
+  <li><a href="https://learn.microsoft.com/en-us/power-platform/admin/set-up-dynamics-365-online-to-use-sharepoint-online" target="_blank" rel="noopener">Set up customer engagement apps to use SharePoint Online</a></li>
+  <li><a href="https://learn.microsoft.com/en-us/power-platform/admin/enable-sharepoint-document-management-specific-entities" target="_blank" rel="noopener">Enable SharePoint document management for specific tables</a></li>
+  <li><a href="https://learn.microsoft.com/en-us/power-platform/architecture/reference-architectures/sharepoint-dataverse-security" target="_blank" rel="noopener">Manage SharePoint document visibility in Dataverse solutions</a></li>
+  <li><a href="https://learn.microsoft.com/en-us/troubleshoot/power-platform/power-apps/integrate-products/troubleshoot-set-up-sharepoint-online" target="_blank" rel="noopener">Troubleshoot SharePoint integration</a></li>
+  <li><a href="https://learn.microsoft.com/en-us/power-apps/developer/data-platform/webapi/reference/sharepointdocumentlocation?view=dataverse-latest" target="_blank" rel="noopener">sharepointdocumentlocation EntityType reference</a></li>
+  <li><a href="https://learn.microsoft.com/en-us/power-apps/maker/data-platform/environmentvariables-data-source-canvas-apps" target="_blank" rel="noopener">Use data source environment variables in canvas apps</a></li>
+  <li><a href="https://learn.microsoft.com/en-us/power-apps/maker/data-platform/environmentvariables" target="_blank" rel="noopener">Use environment variables in Power Platform solutions</a></li>
+  <li><a href="https://learn.microsoft.com/en-us/sharepoint/dev/spfx/sharepoint-framework-overview" target="_blank" rel="noopener">Overview of the SharePoint Framework (SPFx)</a></li>
+  <li><a href="https://learn.microsoft.com/en-us/power-platform/admin/dlp-connector-classification" target="_blank" rel="noopener">Connector classification (data policies)</a></li>
+</ul>
+</section>

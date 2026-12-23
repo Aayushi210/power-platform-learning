@@ -1,0 +1,597 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Power BI for Makers · Power Platform Path</title>
+<meta name="description" content="Power BI from a Power Platform maker&#x27;s point of view: Desktop, service and Fabric, Power Query (M), star-schema modelling, DAX basics, connecting to Dataverse (Import, DirectQuery, TDS, Link to Fabric), reports and dashboards, row-level security, sharing, embedding in Power Apps and Teams, Power Automate integration, refresh and gateways.">
+<script>(function(){try{var t=localStorage.getItem('ppp-theme');if(!t){t=matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'}document.documentElement.dataset.theme=t}catch(e){}})();</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github.min.css" id="hl-light">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css" id="hl-dark" disabled>
+<link rel="stylesheet" href="../assets/css/style.css">
+</head>
+<body class="" data-prefix="../" data-page="power-bi">
+<div class="read-progress" id="readProgress"></div>
+<header class="topbar">
+  <button class="icon-btn menu-btn" id="menuBtn" aria-label="Open menu"><span></span><span></span><span></span></button>
+  <a class="brand" href="../index.html"><span class="logo" aria-hidden="true"><i></i><i></i><i></i><i></i></span>Power Platform Path</a>
+  <div class="search">
+    <input id="searchInput" type="search" placeholder="Search topics… ( / )" autocomplete="off" aria-label="Search">
+    <div class="search-results" id="searchResults" role="listbox"></div>
+  </div>
+  <a class="top-link" href="../roadmap.html">Roadmap</a>
+  <a class="top-link" href="../learn/interview.html">Interview</a>
+  <button class="icon-btn" id="themeBtn" aria-label="Toggle dark mode"><span class="sun">☀</span><span class="moon">☾</span></button>
+</header>
+<div class="shell">
+<nav class="sidebar" id="sidebar" aria-label="Course modules">
+<a class="side-link side-top" href="../roadmap.html">Roadmap &amp; progress</a>
+<div class="side-stage"><div class="side-stage-title">Stage 1 · Foundations</div>
+<a class="side-link" data-slug="intro" href="../learn/intro.html"><span class="tick" aria-hidden="true"></span><span class="side-text">What is Power Platform</span></a>
+<a class="side-link" data-slug="environments-admin" href="../learn/environments-admin.html"><span class="tick" aria-hidden="true"></span><span class="side-text">Environments &amp; Admin Center</span></a>
+<a class="side-link" data-slug="dataverse-basics" href="../learn/dataverse-basics.html"><span class="tick" aria-hidden="true"></span><span class="side-text">Dataverse Fundamentals</span></a>
+<a class="side-link" data-slug="canvas-apps" href="../learn/canvas-apps.html"><span class="tick" aria-hidden="true"></span><span class="side-text">Canvas Apps &amp; Power Fx</span></a>
+<a class="side-link" data-slug="model-driven-apps" href="../learn/model-driven-apps.html"><span class="tick" aria-hidden="true"></span><span class="side-text">Model-Driven Apps</span></a>
+<a class="side-link" data-slug="power-automate" href="../learn/power-automate.html"><span class="tick" aria-hidden="true"></span><span class="side-text">Power Automate</span></a>
+<a class="side-link active" data-slug="power-bi" href="../learn/power-bi.html"><span class="tick" aria-hidden="true"></span><span class="side-text">Power BI for Makers</span></a>
+</div>
+<div class="side-stage"><div class="side-stage-title">Stage 2 · Building real solutions</div>
+<a class="side-link" data-slug="customization" href="../learn/customization.html"><span class="tick" aria-hidden="true"></span><span class="side-text">Customization Deep Dive</span><span class="deep-dot" title="Deep dive"></span></a>
+<a class="side-link" data-slug="javascript-client-api" href="../learn/javascript-client-api.html"><span class="tick" aria-hidden="true"></span><span class="side-text">JavaScript &amp; Client API</span><span class="deep-dot" title="Deep dive"></span></a>
+<a class="side-link" data-slug="dataverse-deep-dive" href="../learn/dataverse-deep-dive.html"><span class="tick" aria-hidden="true"></span><span class="side-text">Dataverse End to End</span><span class="deep-dot" title="Deep dive"></span></a>
+<a class="side-link" data-slug="dataverse-apis" href="../learn/dataverse-apis.html"><span class="tick" aria-hidden="true"></span><span class="side-text">Dataverse APIs, FetchXML &amp; SDK</span><span class="deep-dot" title="Deep dive"></span></a>
+<a class="side-link" data-slug="sharepoint-integration" href="../learn/sharepoint-integration.html"><span class="tick" aria-hidden="true"></span><span class="side-text">SharePoint End to End</span><span class="deep-dot" title="Deep dive"></span></a>
+<a class="side-link" data-slug="connectors" href="../learn/connectors.html"><span class="tick" aria-hidden="true"></span><span class="side-text">Connectors &amp; Custom Connectors</span></a>
+<a class="side-link" data-slug="power-pages" href="../learn/power-pages.html"><span class="tick" aria-hidden="true"></span><span class="side-text">Power Pages</span></a>
+<a class="side-link" data-slug="copilot-ai" href="../learn/copilot-ai.html"><span class="tick" aria-hidden="true"></span><span class="side-text">Copilot Studio &amp; AI Builder</span></a>
+</div>
+<div class="side-stage"><div class="side-stage-title">Stage 3 · Pro developer</div>
+<a class="side-link" data-slug="plugins" href="../learn/plugins.html"><span class="tick" aria-hidden="true"></span><span class="side-text">Plugins (C#) Deep Dive</span><span class="deep-dot" title="Deep dive"></span></a>
+<a class="side-link" data-slug="custom-apis" href="../learn/custom-apis.html"><span class="tick" aria-hidden="true"></span><span class="side-text">Custom APIs, Webhooks &amp; Events</span></a>
+<a class="side-link" data-slug="pcf" href="../learn/pcf.html"><span class="tick" aria-hidden="true"></span><span class="side-text">PCF Controls Deep Dive</span><span class="deep-dot" title="Deep dive"></span></a>
+<a class="side-link" data-slug="alm" href="../learn/alm.html"><span class="tick" aria-hidden="true"></span><span class="side-text">Solutions &amp; ALM</span></a>
+<a class="side-link" data-slug="integration-azure" href="../learn/integration-azure.html"><span class="tick" aria-hidden="true"></span><span class="side-text">Integration &amp; Azure</span></a>
+<a class="side-link" data-slug="security-governance" href="../learn/security-governance.html"><span class="tick" aria-hidden="true"></span><span class="side-text">Security &amp; Governance</span></a>
+<a class="side-link" data-slug="performance-best-practices" href="../learn/performance-best-practices.html"><span class="tick" aria-hidden="true"></span><span class="side-text">Performance, Testing &amp; Troubleshooting</span></a>
+</div>
+<div class="side-stage"><div class="side-stage-title">Practice &amp; reference</div>
+<a class="side-link" data-slug="interview" href="../learn/interview.html"><span class="tick" aria-hidden="true"></span><span class="side-text">Interview Question Bank</span></a>
+<a class="side-link" data-slug="projects" href="../learn/projects.html"><span class="tick" aria-hidden="true"></span><span class="side-text">Hands-on Projects</span></a>
+<a class="side-link" data-slug="cheatsheets" href="../learn/cheatsheets.html"><span class="tick" aria-hidden="true"></span><span class="side-text">Cheat Sheets</span></a>
+</div>
+</nav>
+<div class="scrim" id="scrim"></div>
+<main class="content" id="content">
+<article class="article">
+<div class="crumbs"><a href="../roadmap.html">Stage 1 · Foundations</a></div>
+<header class="article-head reveal">
+  <div class="pills"><span class="pill lvl-beginner">Beginner</span><span class="pill">120 min read</span><span class="pill">~5 h with labs</span></div>
+  <h1>Power BI for Makers</h1>
+  <p class="lead">Power BI from a Power Platform maker&#x27;s point of view: Desktop, service and Fabric, Power Query (M), star-schema modelling, DAX basics, connecting to Dataverse (Import, DirectQuery, TDS, Link to Fabric), reports and dashboards, row-level security, sharing, embedding in Power Apps and Teams, Power Automate integration, refresh and gateways.</p>
+  <div class="head-actions"><button class="btn done-btn" data-slug="power-bi"><span class="done-label">Mark as complete</span></button></div>
+</header>
+<div class="prose">
+
+
+<section id="overview">
+  <h2>Overview</h2>
+  <p>Apps and flows capture and move data; Power BI turns it into insight. For a Power Platform maker, Power BI is how managers see SLA performance from the helpdesk app, how a PMO tracks project budgets, and how an app can show a chart that would be painful to build with canvas controls.</p>
+  <p>This module is not a full data analyst course. It focuses on what a maker or Power Platform developer needs: build a sound model over Dataverse, write the core DAX, secure and share it, and wire it into apps and flows.</p>
+  <h3 id="what-you-will-learn">What you will learn</h3>
+  <ul>
+    <li>How Power BI Desktop, the Power BI service and Microsoft Fabric relate, and the licences involved.</li>
+    <li>Power Query and the M language basics, including query folding.</li>
+    <li>Star-schema modelling and relationships.</li>
+    <li>DAX basics: calculated columns vs measures, filter context, CALCULATE and time intelligence.</li>
+    <li>Connecting to Dataverse: the Dataverse connector, Import vs DirectQuery, the TDS endpoint, Link to Microsoft Fabric.</li>
+    <li>Reports vs dashboards, row-level security, publishing and sharing.</li>
+    <li>Embedding Power BI in canvas apps, model-driven apps and Teams, and Power Apps inside Power BI.</li>
+    <li>Power BI and Power Automate together, scheduled refresh and gateways.</li>
+  </ul>
+  <h3 id="prerequisites">Prerequisites</h3>
+  <ul>
+    <li><a href="dataverse-basics.html">Dataverse Fundamentals</a> (the lab uses the Project Tracker or Helpdesk tables).</li>
+    <li>Power BI Desktop installed (free, Windows). To publish and share you need a Power BI Pro or Premium Per User licence, or access to a workspace on capacity.</li>
+  </ul>
+</section>
+
+<section id="power-bi-landscape">
+  <h2>Desktop, service and Fabric</h2>
+  <div class="cards">
+    <div class="card"><h4>Power BI Desktop</h4><p>Free Windows application where you connect to data, shape it with Power Query, build the semantic model (tables, relationships, DAX) and design reports. Saves a .pbix file (or a PBIP project for source control).</p></div>
+    <div class="card"><h4>Power BI service</h4><p>The cloud at app.powerbi.com. Publish reports into workspaces, build dashboards, schedule refresh, configure security, share, create apps, subscribe and set alerts.</p></div>
+    <div class="card"><h4>Microsoft Fabric</h4><p>Microsoft's analytics platform. Power BI is one of its core workloads, alongside data engineering, data warehouse, real-time intelligence and Data Factory, all sharing OneLake storage and workspaces.</p></div>
+    <div class="card"><h4>Mobile apps</h4><p>Power BI mobile apps for iOS and Android to view reports and dashboards on the go.</p></div>
+  </div>
+  <p>Some vocabulary has changed: what used to be called a <strong>dataset</strong> is now a <strong>semantic model</strong> (you will still see "dataset" in connectors and APIs, for example the Power Automate action "Refresh a dataset"). Power BI content and workspaces did not need migration when Fabric arrived; Fabric added capabilities such as OneLake, Direct Lake mode, notebooks and Dataflows Gen2 around it.</p>
+  <h3 id="power-bi-licensing">Licensing in one table</h3>
+  <div class="callout warn"><strong>Watch out</strong><p>Check the current Power BI and Fabric licensing pages before you plan a rollout; names and capacity SKUs change. No prices are given here.</p></div>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>Licence</th><th>Can do</th><th>Sharing</th></tr></thead>
+      <tbody>
+        <tr><td>Free</td><td>Create content for personal use in My workspace</td><td>Cannot share; can view shared content only if it is on qualifying capacity</td></tr>
+        <tr><td>Pro</td><td>Publish, collaborate in workspaces, create apps. Shared capacity limits include 1 GB model size and 8 scheduled refreshes per day.</td><td>With other Pro users</td></tr>
+        <tr><td>Premium Per User (PPU)</td><td>Pro plus most Premium features (for example up to 48 refreshes per day)</td><td>With other PPU users, unless content is on capacity</td></tr>
+        <tr><td>Capacity (Fabric F SKUs, Power BI Premium P SKUs)</td><td>Organisation-level compute</td><td>On Fabric F64 or larger (or Premium capacity), free users can view shared content</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p>For Contoso Helpdesk: the two analysts building the model need Pro (or PPU). If 500 staff must view the SLA report, either they all need Pro, or the workspace must sit on F64 or larger capacity so free users can view it.</p>
+</section>
+
+<section id="power-query">
+  <h2>Power Query and M basics</h2>
+  <p>Power Query is the data preparation engine in Power BI (and in dataflows, Excel and Fabric). Every step you click in the editor is recorded as a line of the <strong>M</strong> language, which you can see in the Advanced Editor.</p>
+  <h3 id="m-structure">The shape of an M query</h3>
+<pre><code class="language-plaintext" data-lang="Power Query M">let
+    Source   = Excel.Workbook(File.Contents("C:\Data\Targets.xlsx"), null, true),
+    Targets  = Source{[Item = "Targets", Kind = "Table"]}[Data],
+    Promoted = Table.PromoteHeaders(Targets, [PromoteAllScalars = true]),
+    Typed    = Table.TransformColumnTypes(Promoted, {
+                   {"Category", type text},
+                   {"Month", type date},
+                   {"TargetHours", type number}
+               }),
+    NoBlanks = Table.SelectRows(Typed, each [Category] &lt;&gt; null and [Category] &lt;&gt; "")
+in
+    NoBlanks</code></pre>
+  <p>Each step is a variable whose value is a table; <code>each</code> is shorthand for a function of the current row; <code>[Column]</code> references a column. You rarely write M from scratch, but reading and lightly editing it is an essential skill.</p>
+  <h3 id="common-transformations">Transformations you will use constantly</h3>
+  <ul>
+    <li><strong>Choose / remove columns</strong> early (Dataverse tables can have hundreds of columns; some system tables have over a thousand).</li>
+    <li><strong>Change type</strong> deliberately: dates as Date, money as Fixed decimal, IDs as Text.</li>
+    <li><strong>Filter rows</strong> (for example only active rows, <code>statecode = 0</code>).</li>
+    <li><strong>Merge queries</strong> (join) and <strong>append queries</strong> (union).</li>
+    <li><strong>Unpivot</strong> wide spreadsheets into long tables.</li>
+    <li><strong>Group by</strong> for pre-aggregation when detail is not needed.</li>
+    <li><strong>Parameters</strong> for the environment URL, so the same file points to Dev or Prod.</li>
+  </ul>
+  <h3 id="query-folding">Query folding</h3>
+  <p><strong>Query folding</strong> means Power Query translates your steps into a query the source runs (SQL for the Dataverse TDS endpoint) instead of downloading everything and filtering locally. Folding makes refresh faster and lighter. Right-click a step and check <em>View Native Query</em>, or use <em>Query diagnostics</em>. Steps such as filtering, removing columns and simple joins usually fold; custom M functions, some text operations and adding index columns often break folding, so put them last.</p>
+<pre><code class="language-plaintext" data-lang="Power Query M">let
+    // Parameter: EnvironmentUrl = "contoso.crm4.dynamics.com"
+    Source  = CommonDataService.Database(EnvironmentUrl, [CreateNavigationProperties = false]),
+    Tickets = Source{[Schema = "dbo", Item = "cts_ticket"]}[Data],
+    Active  = Table.SelectRows(Tickets, each [statecode] = 0),
+    Columns = Table.SelectColumns(Active, {"cts_ticketid", "cts_name", "cts_priority", "createdon", "cts_category", "ownerid"})
+in
+    Columns</code></pre>
+  <p><code>CreateNavigationProperties = false</code> skips building relationship navigation columns, which speeds up evaluation; do not use it if your query expands relationship columns.</p>
+</section>
+
+<section id="data-modeling">
+  <h2>Data modelling: think in stars</h2>
+  <p>The biggest mistake makers make is importing the Dataverse schema as-is and wiring every table to every other. Power BI works best with a <strong>star schema</strong>:</p>
+  <ul>
+    <li><strong>Fact tables</strong> hold events or transactions with numeric measures: Tickets, Time entries, Invoice lines. Many rows, narrow.</li>
+    <li><strong>Dimension tables</strong> describe the facts: Date, Category, Agent (User), Customer, Priority. Fewer rows, descriptive columns used to filter and group.</li>
+    <li>Relationships go from each dimension (one side) to the fact (many side), with filters flowing from dimension to fact.</li>
+  </ul>
+  <div class="mermaid">
+flowchart LR
+  D["Date"] --> F["Tickets (fact)"]
+  C["Category"] --> F
+  A["Agent"] --> F
+  P["Priority"] --> F
+  CU["Customer"] --> F
+  </div>
+  <h3 id="relationships-bi">Relationships</h3>
+  <ul>
+    <li><strong>Cardinality:</strong> one-to-many is the norm. Many-to-many relationships exist but need care.</li>
+    <li><strong>Cross-filter direction:</strong> single (dimension filters fact) by default. Avoid bidirectional unless you understand the ambiguity and performance cost.</li>
+    <li><strong>Active vs inactive:</strong> only one active path between two tables. A Tickets table with Created On and Resolved On dates has one active relationship to Date and one inactive one you activate in DAX with <code>USERELATIONSHIP</code>.</li>
+    <li><strong>Keys:</strong> Dataverse lookups appear as an ID column (GUID) and a name column; build relationships on the GUID columns. The Dataverse connector does not create them for you.</li>
+  </ul>
+  <h3 id="date-table">Always have a date table</h3>
+  <p>Time intelligence needs a proper date table: one row per day, no gaps, marked as a date table.</p>
+<pre><code class="language-plaintext" data-lang="DAX">Date =
+ADDCOLUMNS (
+    CALENDAR ( DATE ( 2024, 1, 1 ), DATE ( 2027, 12, 31 ) ),
+    "Year", YEAR ( [Date] ),
+    "Month Number", MONTH ( [Date] ),
+    "Month", FORMAT ( [Date], "MMM" ),
+    "Year Month", FORMAT ( [Date], "YYYY-MM" ),
+    "Weekday", FORMAT ( [Date], "ddd" )
+)</code></pre>
+  <p>After creating it, choose <em>Mark as date table</em> and relate <code>Date[Date]</code> to the date columns in your facts. Because Dataverse stores date-times in UTC, add a Power Query step that converts <code>createdon</code> to a date (and to the business time zone if needed) before relating it.</p>
+</section>
+
+<section id="dax-basics">
+  <h2>DAX basics</h2>
+  <p>DAX (Data Analysis Expressions) is the formula language of the semantic model. It looks like Excel but works on tables and columns, and its results depend on <strong>context</strong>.</p>
+  <h3 id="columns-vs-measures">Calculated columns vs measures</h3>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th></th><th>Calculated column</th><th>Measure</th></tr></thead>
+      <tbody>
+        <tr><td>Evaluated</td><td>At refresh, once per row, stored in the model</td><td>At query time, for the current filter context</td></tr>
+        <tr><td>Context</td><td>Row context</td><td>Filter context (slicers, rows, columns, filters)</td></tr>
+        <tr><td>Uses memory</td><td>Yes</td><td>No (only the definition)</td></tr>
+        <tr><td>Use for</td><td>Values you slice or filter by (age band, "Is overdue" flag)</td><td>Aggregations you display (counts, sums, averages, ratios)</td></tr>
+      </tbody>
+    </table>
+  </div>
+<pre><code class="language-plaintext" data-lang="DAX">-- Calculated column on Tickets: resolution time in hours
+Resolution Hours =
+IF (
+    NOT ISBLANK ( Tickets[Resolved On] ),
+    DATEDIFF ( Tickets[Created On], Tickets[Resolved On], HOUR )
+)
+
+-- Measures
+Tickets = COUNTROWS ( Tickets )
+Avg Resolution Hours = AVERAGE ( Tickets[Resolution Hours] )
+Open Tickets = CALCULATE ( [Tickets], Tickets[Status] = "Open" )</code></pre>
+  <div class="callout tip"><strong>Tip</strong><p>Default to measures. Create a calculated column only when you need to put the value on an axis, in a slicer or in a relationship, and even then consider doing it in Power Query instead, where it compresses better.</p></div>
+  <h3 id="filter-context">Filter context and CALCULATE</h3>
+  <p>When a visual shows <em>Tickets</em> by Category, each cell is evaluated with a filter context (Category = Network, plus any slicers). <code>CALCULATE</code> evaluates an expression under a <em>modified</em> filter context; it is the most important function in DAX.</p>
+<pre><code class="language-plaintext" data-lang="DAX">-- High priority tickets, regardless of the Priority slicer
+High Priority Tickets =
+CALCULATE ( [Tickets], Priority[Priority] = "High" )
+
+-- Share of all tickets: remove the Category filter for the denominator
+% of All Tickets =
+DIVIDE ( [Tickets], CALCULATE ( [Tickets], ALL ( Category ) ) )
+
+-- SLA met: resolved within the due date
+SLA Met % =
+DIVIDE (
+    CALCULATE ( [Tickets], FILTER ( Tickets, Tickets[Resolved On] &lt;= Tickets[SLA Due] ) ),
+    CALCULATE ( [Tickets], NOT ISBLANK ( Tickets[Resolved On] ) )
+)
+
+-- Use the inactive relationship to count by resolved date
+Tickets Resolved =
+CALCULATE ( [Tickets], USERELATIONSHIP ( Tickets[Resolved Date], 'Date'[Date] ) )</code></pre>
+  <p>Use <code>DIVIDE</code> rather than <code>/</code>, because it handles division by zero by returning blank.</p>
+  <h3 id="time-intelligence">Time intelligence</h3>
+<pre><code class="language-plaintext" data-lang="DAX">Tickets YTD = TOTALYTD ( [Tickets], 'Date'[Date] )
+
+Tickets Previous Month =
+CALCULATE ( [Tickets], DATEADD ( 'Date'[Date], -1, MONTH ) )
+
+Tickets MoM % =
+DIVIDE ( [Tickets] - [Tickets Previous Month], [Tickets Previous Month] )
+
+Tickets Rolling 30 Days =
+CALCULATE (
+    [Tickets],
+    DATESINPERIOD ( 'Date'[Date], MAX ( 'Date'[Date] ), -30, DAY )
+)</code></pre>
+  <h3 id="variables">Variables make DAX readable</h3>
+<pre><code class="language-plaintext" data-lang="DAX">Backlog Change =
+VAR OpenNow  = [Open Tickets]
+VAR OpenPrev = CALCULATE ( [Open Tickets], DATEADD ( 'Date'[Date], -7, DAY ) )
+RETURN
+    OpenNow - OpenPrev</code></pre>
+</section>
+
+<section id="connecting-dataverse">
+  <h2>Connecting Power BI to Dataverse</h2>
+  <p>There are several ways to get Dataverse data into Power BI. Choosing well is the difference between a report that refreshes in a minute and one that times out.</p>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>Option</th><th>How it works</th><th>Use when</th></tr></thead>
+      <tbody>
+        <tr><td>Dataverse connector, Import</td><td>Queries the TDS (SQL) endpoint at refresh and caches data in the model</td><td>Default choice; small to medium volumes; best report performance; you can combine other sources</td></tr>
+        <tr><td>Dataverse connector, DirectQuery</td><td>Sends queries to Dataverse on every interaction</td><td>Near real-time data, or when Dataverse row-level security must be enforced per user (with single sign-on)</td></tr>
+        <tr><td>Link to Microsoft Fabric</td><td>Dataverse maintains a Delta Parquet replica and exposes it in OneLake through shortcuts, with a lakehouse, SQL endpoint and semantic model created for you</td><td>Large volumes, combining with other enterprise data, Direct Lake reports, data engineering</td></tr>
+        <tr><td>Azure Synapse Link for Dataverse</td><td>Continuous export to Azure Data Lake Storage Gen2 with a Synapse workspace</td><td>Existing Azure analytics estates; hundreds of thousands to millions of rows</td></tr>
+        <tr><td>Dataverse (legacy) / Common Data Service (legacy) connector</td><td>OData-based older connector</td><td>Edge cases only, for example result sets over 80 MB or image data type; prefer the Dataverse connector</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <h3 id="dataverse-connector-steps">Using the Dataverse connector</h3>
+  <ol class="steps">
+    <li><strong>Make sure the TDS endpoint is on.</strong> Admin center &gt; Manage &gt; Environments &gt; your environment &gt; Settings &gt; Product &gt; Features &gt; <em>TDS endpoint</em>. If <em>Enable user level access control for TDS endpoint</em> is on, users need the <em>Allow user to access TDS endpoint</em> privilege in a security role.</li>
+    <li><strong>Find the environment URL.</strong> In make.powerapps.com, Settings &gt; Session details &gt; copy the Instance url. Use it without <code>https://</code> and without a trailing slash, for example <code>contoso.crm4.dynamics.com</code>.</li>
+    <li><strong>Connect.</strong> Power BI Desktop &gt; Get data &gt; Dataverse &gt; Connect &gt; sign in &gt; expand the environment &gt; select tables &gt; Transform data (to shape before loading).</li>
+    <li><strong>Choose Import or DirectQuery.</strong> Microsoft recommends Import wherever possible.</li>
+    <li><strong>Network:</strong> the connector uses TCP port 1433 and/or 5558. If only 5558 is open, append it: <code>contoso.crm4.dynamics.com,5558</code>.</li>
+  </ol>
+  <h3 id="dataverse-gotchas">What you will notice</h3>
+  <ul>
+    <li><strong>Lookups</strong> arrive as two columns, the ID (for example <code>cts_category</code>) and a name (<code>cts_categoryname</code>). Create relationships yourself on the ID columns; the connector does not create them.</li>
+    <li><strong>Choices</strong> arrive as the integer value plus a label column (<code>cts_priorityname</code>). Filtering on the label column is slower because it joins internal label tables; filter on the value. If labels are blank, publish all customisations in the maker portal.</li>
+    <li><strong>Multi-select Choices</strong> come through as comma-separated integers only; labels are not returned.</li>
+    <li><strong>Result size:</strong> the TDS endpoint caps a result at 80 MB ("Return records size can't exceed 83886080"). Remove columns and filter rows.</li>
+    <li><strong>Timeouts:</strong> SQL endpoint queries have a five-minute timeout, two minutes for complex queries (for example <code>SELECT *</code> or nested joins).</li>
+    <li><strong>Security:</strong> the endpoint honours Dataverse security for the signed-in identity. In Import mode, the data is refreshed with the credential configured on the semantic model, and every report viewer sees what that credential could see unless you add Power BI row-level security.</li>
+    <li><strong>Unsupported:</strong> some types (file, image, choices labels, partylist) and elastic and virtual tables are not available through the SQL endpoint.</li>
+  </ul>
+  <h3 id="native-sql">Native SQL queries</h3>
+  <p>The Dataverse SQL endpoint is read-only and supports a T-SQL subset (SELECT, WHERE, JOIN, GROUP BY, TOP). You can send a native query from Power Query and keep folding enabled:</p>
+<pre><code class="language-plaintext" data-lang="Power Query M">let
+    Source = CommonDataService.Database("contoso.crm4.dynamics.com"),
+    Result = Value.NativeQuery(
+        Source,
+        "SELECT t.cts_ticketid, t.cts_name, t.cts_priority, t.createdon, c.cts_name AS category
+         FROM cts_ticket t
+         LEFT JOIN cts_category c ON t.cts_category = c.cts_categoryid
+         WHERE t.statecode = 0",
+        null,
+        [EnableFolding = true]
+    )
+in
+    Result</code></pre>
+<pre><code class="language-sql" data-lang="SQL">-- Try it first in SQL Server Management Studio (server = contoso.crm4.dynamics.com, Entra ID auth)
+SELECT TOP 10 cts_name, cts_priorityname, createdon
+FROM cts_ticket
+WHERE statecode = 0
+ORDER BY createdon DESC;</code></pre>
+  <p>You can mimic a "My open tickets" view with <code>WHERE ownerid = CURRENT_USER</code> in a DirectQuery native query when single sign-on is enabled.</p>
+  <h3 id="import-vs-directquery">Import vs DirectQuery: decision guide</h3>
+  <ul>
+    <li><strong>Import</strong> when data is up to a few hundred thousand rows per fact table and refreshing up to 8 times a day (Pro) or 48 times a day (PPU/capacity) is fresh enough.</li>
+    <li><strong>DirectQuery</strong> when users must see changes immediately or must see only rows Dataverse lets them see. Keep result sets small (Microsoft's guidance treats more than about 20,000 rows returned as large), expect slower visuals, and enable single sign-on (Microsoft Entra ID OAuth2) in the semantic model's data source settings so queries run as the viewer.</li>
+    <li><strong>Composite:</strong> dimension tables in Dual or Import mode, facts in DirectQuery. Do not use Dual for dimensions that must inherit Dataverse security.</li>
+    <li><strong>Link to Fabric / Synapse Link</strong> for millions of rows or enterprise analytics.</li>
+  </ul>
+  <h3 id="fabric-link">Link to Microsoft Fabric in practice</h3>
+  <p>In make.powerapps.com go to <strong>Analyze &gt; Link to Microsoft Fabric</strong> from the Tables area (or <em>Link data &gt; New link &gt; Fabric link</em>). The wizard links the environment to a Fabric workspace and creates a lakehouse, SQL endpoint and semantic model with shortcuts to your tables. Requirements include the System Administrator role in the environment, workspace admin rights, contributor or admin access to a Fabric capacity (or a trial), and certain Fabric tenant settings. By default, non-system tables with <em>Track changes</em> enabled are included. The replica is stored in Dataverse and consumes Dataverse database capacity; sync can take up to about an hour, so it is near real-time, not real-time.</p>
+</section>
+
+<section id="reports-dashboards">
+  <h2>Reports and dashboards</h2>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th></th><th>Report</th><th>Dashboard</th></tr></thead>
+      <tbody>
+        <tr><td>Built in</td><td>Power BI Desktop or the service</td><td>Power BI service only</td></tr>
+        <tr><td>Pages</td><td>One or many pages</td><td>A single canvas</td></tr>
+        <tr><td>Data source</td><td>One semantic model</td><td>Tiles pinned from many reports and models</td></tr>
+        <tr><td>Interactivity</td><td>Full: slicers, cross-filtering, drill-through, tooltips, bookmarks</td><td>Limited; clicking a tile opens the source report</td></tr>
+        <tr><td>Alerts</td><td>Subscriptions</td><td>Data-driven alerts on card, KPI and gauge tiles</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <h3 id="report-design">Report design for app users</h3>
+  <ul>
+    <li><strong>Start with questions</strong> ("Are we meeting SLA? Where is the backlog growing?"), not with charts.</li>
+    <li><strong>Top-left KPIs</strong> (cards for Open tickets, SLA Met %, Avg resolution hours), trends in the middle, detail tables at the bottom.</li>
+    <li><strong>Use drill-through</strong> pages for detail (right-click a category to see its tickets).</li>
+    <li><strong>Field parameters and bookmarks</strong> to switch views without duplicating visuals.</li>
+    <li><strong>Accessibility:</strong> sufficient contrast, alt text on visuals, logical tab order, do not rely on colour alone.</li>
+    <li><strong>Performance:</strong> fewer visuals per page; use Performance Analyzer in Desktop to find slow visuals and DAX.</li>
+  </ul>
+</section>
+
+<section id="row-level-security">
+  <h2>Row-level security (RLS)</h2>
+  <p>RLS restricts which rows of a semantic model each viewer can see. You define <strong>roles</strong> with DAX filters in Desktop, publish, then add members in the service.</p>
+  <ol class="steps">
+    <li><strong>Define roles:</strong> Desktop &gt; Modeling &gt; Manage roles &gt; New. Add a DAX filter to a table; rows where the expression is TRUE are visible.</li>
+    <li><strong>Publish</strong> the report and model.</li>
+    <li><strong>Assign members:</strong> in the service, on the semantic model choose More options &gt; Security, and add users or Entra security groups (Microsoft 365 groups are not supported) to each role.</li>
+    <li><strong>Test</strong> with <em>Test as role</em> (and <em>Now viewing as</em>), and with a real viewer account for dynamic rules.</li>
+  </ol>
+<pre><code class="language-plaintext" data-lang="DAX">-- Static role "Europe": filter on the Region dimension
+[Region] = "Europe"
+
+-- Dynamic role "Agent sees own tickets": filter on the Agent dimension
+[Agent Email] = USERPRINCIPALNAME ()
+
+-- Dynamic role via a mapping table UserRegion (Email, Region) related to Region
+-- Filter on UserRegion:
+[Email] = USERPRINCIPALNAME ()</code></pre>
+  <div class="callout warn"><strong>Watch out</strong><p>RLS applies only to users with the <strong>Viewer</strong> role in the workspace (or to people the content is shared with). Workspace Admins, Members and Contributors can edit the model, so RLS does not filter their view. Roles are additive: a user in two roles sees the union. A user with no role typically sees no data.</p></div>
+  <h3 id="rls-vs-dataverse">RLS vs Dataverse security</h3>
+  <p>Import mode does not inherit Dataverse security; you must re-implement it with RLS (often by loading a mapping of user to business unit or owner). DirectQuery with single sign-on uses the viewer's Dataverse permissions directly, at the cost of performance. Many teams use both: a DirectQuery model for sensitive detail, and an Import model with simple RLS for broad KPIs.</p>
+</section>
+
+<section id="publishing-sharing">
+  <h2>Publishing and sharing</h2>
+  <ol class="steps">
+    <li><strong>Create a workspace</strong> per solution or team (for example <em>Helpdesk Analytics</em>), not in My workspace.</li>
+    <li><strong>Assign workspace roles:</strong> Admin, Member, Contributor (build and edit), Viewer (consume). Prefer Entra groups.</li>
+    <li><strong>Publish</strong> from Desktop (Home &gt; Publish) to the workspace.</li>
+    <li><strong>Configure the semantic model:</strong> data source credentials, single sign-on if using DirectQuery, scheduled refresh, RLS members.</li>
+    <li><strong>Distribute</strong> using an <strong>app</strong> (a packaged, read-only view of selected reports and dashboards with audiences), direct sharing of a report, Teams, SharePoint embedding or subscriptions.</li>
+  </ol>
+  <h3 id="deployment-pipelines">Dev, test, prod for Power BI</h3>
+  <p>Like Power Platform environments, Power BI and Fabric offer <strong>deployment pipelines</strong> to promote content between Development, Test and Production workspaces, with rules that switch data source parameters (for example the Dataverse environment URL). Combine with Git integration and the PBIP format to keep reports in source control.</p>
+</section>
+
+<section id="embedding">
+  <h2>Embedding Power BI in Power Apps and Teams</h2>
+  <h3 id="model-driven-embedding">Model-driven apps</h3>
+  <ul>
+    <li><strong>Power BI embedded system dashboard:</strong> in a solution, <em>New &gt; Dashboard &gt; Power BI embedded</em>, pick report or dashboard, workspace and item, then add it to the app with <em>Add page &gt; Dashboard</em>. Turn on <em>Use environment variable</em> so each environment points to its own workspace and report without unmanaged changes. This ignores the admin center's <em>Power BI visualization embedding</em> setting, which only controls whether users can add embedded reports to personal dashboards.</li>
+    <li><strong>Report on a main form:</strong> embed a report section on a form and filter it by the current row (for example show this project's spend chart on the Project form). This is configured by adding a placeholder subgrid to the form, exporting the solution as unmanaged, replacing that control in <code>customizations.xml</code> with the Power BI control (workspace ID, report ID, TileUrl and an optional <code>PowerBIFilter</code> that maps a form column to a report field), and re-importing into development. Power BI embedding is disabled by default and must be enabled for the environment first, and the form designer does not render the control meaningfully.</li>
+    <li>Users still need the right Power BI licence and access to the report.</li>
+  </ul>
+  <h3 id="canvas-embedding">Canvas apps</h3>
+  <p>The <strong>Power BI tile</strong> control (Insert &gt; Charts &gt; Power BI tile) shows a dashboard tile. Set Workspace, Dashboard and Tile, or set <strong>TileUrl</strong>. With the original API you can append one filter:</p>
+<pre><code class="language-plaintext" data-lang="Power Fx">// TileUrl property: show the tile filtered to the category picked in a dropdown
+"https://app.powerbi.com/embed?dashboardId=&lt;DashboardID&gt;&amp;tileId=&lt;TileID&gt;&amp;config=&lt;Config&gt;" &amp;
+"&amp;$filter=Category/Name eq '" &amp; drpCategory.Selected.Name &amp; "'"</code></pre>
+  <p>Limits for that filter: one filter, only <code>eq</code>, string fields only, pinned visual tiles only. Set <code>LoadPowerBIContent</code> to false when the tile is not visible, and avoid more than three tiles loading at once. Share the dashboard with app users or they will see nothing. With <code>AllowNewAPI</code> set to true you can embed reports and filter with Power BI URL filters, but some hosts (mobile, Teams, SharePoint) may not support the new API.</p>
+  <h3 id="powerapps-visual">Power Apps inside Power BI</h3>
+  <p>The reverse direction is often more useful: the <strong>Power Apps visual</strong> places a canvas app inside a report, and the report passes the currently filtered rows to the app through <code>PowerBIIntegration.Data</code>. Users can act on what they see (reassign a ticket, add a comment) without leaving the report.</p>
+<pre><code class="language-plaintext" data-lang="Power Fx">// Gallery Items in an app created from the Power Apps visual
+PowerBIIntegration.Data
+
+// Look up the full Dataverse row for the first selected ticket
+LookUp(Tickets, 'Ticket Number' = First(PowerBIIntegration.Data).'Ticket Number')
+
+// After writing back, refresh the report (only for apps created from the visual,
+// and only when the source uses DirectQuery)
+PowerBIIntegration.Refresh()</code></pre>
+  <p>Limits: up to 1,000 records are passed; the app must be shared separately; only "Embed for your organization" is supported; data written back appears in Import-mode reports only after the next refresh.</p>
+  <h3 id="teams-embedding">Teams</h3>
+  <p>Add a report as a <strong>tab</strong> in a Teams channel or chat (the Power BI tab), use the Power BI app in Teams to browse workspaces and apps, and share report links in chats. Permissions still come from Power BI: a channel member without access to the report sees an access message, not the data.</p>
+</section>
+
+<section id="power-automate-integration">
+  <h2>Power BI and Power Automate</h2>
+  <p>The two products integrate in both directions.</p>
+  <h3 id="flows-from-power-bi">Power BI starting flows</h3>
+  <ul>
+    <li><strong>Data-driven alerts:</strong> set an alert on a dashboard card, KPI or gauge tile ("Open tickets above 50"), then use the Power BI connector trigger <em>When a data driven alert is triggered</em> to post to Teams, create a Planner task or email the on-call lead.</li>
+    <li><strong>Power Automate visual:</strong> add the visual to a report (Insert &gt; Power Automate in Desktop), drag fields into <em>Power Automate Data</em>, and create an instant flow from within the visual. Report users click the button and the flow receives the filtered values (up to 1,000 records). Flows must be created from the visual so the trigger has the data fields; users need run permission.</li>
+  </ul>
+  <h3 id="flows-acting-on-power-bi">Flows acting on Power BI</h3>
+  <p>The Power BI connector's actions include <em>Refresh a dataset</em>, <em>Add rows to a dataset</em>, <em>Run a query against a dataset</em>, <em>Run a json query against a dataset</em>, <em>Export To File for Power BI Reports</em> and <em>Export To File for Paginated Reports</em>. Common patterns:</p>
+  <ol class="steps">
+    <li><strong>Refresh after load:</strong> when a dataflow finishes (Dataflows connector trigger <em>When a dataflow refresh completes</em>), check that Refresh Status equals Success, then run <em>Refresh a dataset</em> on the semantic model.</li>
+    <li><strong>Monthly or event-based refresh:</strong> Power BI has no monthly schedule option; a scheduled flow can call <em>Refresh a dataset</em> on the first of each month, or a Dataverse trigger can refresh after a key business event.</li>
+    <li><strong>Distribute a PDF:</strong> on a schedule, <em>Export To File for Power BI Reports</em> as PDF with a filter per region, then email each region manager their own copy.</li>
+    <li><strong>Query a measure:</strong> <em>Run a query against a dataset</em> with a DAX query to get "SLA Met % this week" and post it in Teams.</li>
+  </ol>
+<pre><code class="language-plaintext" data-lang="DAX">// DAX query for "Run a query against a dataset"
+EVALUATE
+SUMMARIZECOLUMNS (
+    'Category'[Name],
+    "Open Tickets", [Open Tickets],
+    "SLA Met %", [SLA Met %]
+)</code></pre>
+</section>
+
+<section id="refresh-gateways">
+  <h2>Refresh and gateways</h2>
+  <p>An Import model must be refreshed to pick up new data. Configure it on the semantic model: <em>Refresh &gt; Schedule refresh</em>, set <em>Configure a refresh schedule</em> to On, and choose frequency and times.</p>
+  <ul>
+    <li><strong>Limits:</strong> up to 8 scheduled refreshes per day with Pro; up to 48 with PPU, Premium or Fabric capacity (which allows roughly every 15 minutes).</li>
+    <li><strong>Timing:</strong> refresh typically starts within 15 minutes of the slot, sometimes later.</li>
+    <li><strong>Auto-pause:</strong> after two months with no views of reports or dashboards on the model, scheduled refresh is paused and the owner is emailed.</li>
+    <li><strong>Failures:</strong> after four consecutive failures (or an unrecoverable error like expired credentials) the schedule is deactivated. Fix the cause and turn it back on. Check <em>Refresh history</em>.</li>
+    <li><strong>Incremental refresh</strong> (on PPU or capacity) refreshes only recent partitions of large fact tables, for example only the last 30 days of tickets.</li>
+  </ul>
+  <h3 id="gateways">Gateways</h3>
+  <p>Cloud sources such as Dataverse and SharePoint Online do not need a gateway. Data behind your firewall (on-premises SQL Server, file shares) does. The <strong>on-premises data gateway</strong> is a Windows service that relays queries securely:</p>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>Mode</th><th>Who uses it</th><th>Notes</th></tr></thead>
+      <tbody>
+        <tr><td>Standard (enterprise) mode</td><td>Many users and services: Power BI, Power Apps, Power Automate, Fabric</td><td>Installed by IT on a server, can be clustered for high availability; data source credentials are managed centrally by gateway admins</td></tr>
+        <tr><td>Personal mode</td><td>One user, Power BI only</td><td>Runs on the user's machine; you supply credentials; not for production</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <div class="callout note"><strong>Note</strong><p>In Power Apps and Power Automate, using the on-premises gateway is a premium capability, so app and flow users need premium licences. The same gateway cluster can serve Power BI and Power Platform.</p></div>
+</section>
+
+<section id="lab">
+  <h2>Lab: Helpdesk SLA report over Dataverse</h2>
+  <div class="lab">
+    <div class="lab-head"><span class="badge">Lab</span><h4>Build, secure, publish and embed a Dataverse report</h4><span class="time">90 min</span></div>
+    <p><strong>Goal:</strong> build a star-schema model over Dataverse tickets, write core DAX measures, add RLS, publish, schedule refresh, embed in a model-driven app and trigger a flow from the report.</p>
+    <p><strong>You need:</strong> the Contoso Helpdesk Ticket table from the intro lab (or Project Tracker tables) with at least 30 sample rows across categories, priorities and owners; Power BI Desktop; a Pro or PPU licence; the TDS endpoint enabled.</p>
+    <ol class="steps">
+      <li><strong>Prepare data.</strong> Add a <em>Category</em> table (lookup from Ticket), a <em>Resolved On</em> date-time and an <em>SLA Due</em> date-time column on Ticket. Import or type sample rows with a mix of resolved and open tickets.</li>
+      <li><strong>Connect.</strong> Desktop &gt; Get data &gt; Dataverse. Create a parameter <em>EnvironmentUrl</em> and use it in the Source step. Select <code>cts_ticket</code>, <code>cts_category</code> and <code>systemuser</code>. Choose <strong>Import</strong>.</li>
+      <li><strong>Shape.</strong> Keep only needed columns (ticket ID, name, priority value and label, category ID, owner ID, created on, resolved on, SLA due, statecode). Convert dates from UTC to your business time zone and add <em>Created Date</em> and <em>Resolved Date</em> date columns. Rename columns to friendly names. Check <em>View Native Query</em> on the filter step to confirm folding.</li>
+      <li><strong>Model.</strong> Create the DAX Date table from this page and mark it. Relationships: Category[Category ID] to Tickets[Category ID], Agent[User ID] to Tickets[Owner ID], Date[Date] to Tickets[Created Date] (active) and to Tickets[Resolved Date] (inactive). Single direction.</li>
+      <li><strong>Measures.</strong> Create <em>Tickets</em>, <em>Open Tickets</em>, <em>Avg Resolution Hours</em> (with the calculated column or a Power Query column), <em>SLA Met %</em>, <em>Tickets Resolved</em> (USERELATIONSHIP), <em>Tickets Previous Month</em> and <em>Tickets MoM %</em>. Put them in a dedicated measures table.</li>
+      <li><strong>Report.</strong> Page 1: KPI cards (Open Tickets, SLA Met %, Avg Resolution Hours), a line chart of Tickets by Date with Tickets Resolved, a bar chart by Category, a slicer for Priority. Page 2: a drill-through "Category detail" table of tickets.</li>
+      <li><strong>RLS.</strong> Manage roles &gt; <em>Agent</em> with filter on Agent: <code>[Primary Email] = USERPRINCIPALNAME()</code>. Use <em>View as</em> in Desktop to check.</li>
+      <li><strong>Publish</strong> to a new workspace <em>Helpdesk Analytics</em>. In the service, set data source credentials (OAuth), schedule refresh twice a day, and add a test user to the Agent role. Share with that user as Viewer and confirm they see only their tickets.</li>
+      <li><strong>Embed in a model-driven app.</strong> In your solution: New &gt; Dashboard &gt; Power BI embedded, choose the report, tick <em>Use environment variable</em>. Add it to the Helpdesk model-driven app as a dashboard page and publish.</li>
+      <li><strong>Alert and flow.</strong> Pin the Open Tickets card to a new dashboard, set a data alert above a threshold, and build a flow with <em>When a data driven alert is triggered</em> that posts a message to a Teams channel.</li>
+      <li><strong>Optional: Power Automate visual.</strong> Add the visual to page 2 with Ticket ID in its data, create an instant flow that emails the selected tickets' owners, and test with Ctrl+click.</li>
+    </ol>
+    <p><strong>Check your work:</strong> measures give correct numbers against a manual count in Dataverse; the test viewer sees only their own tickets; scheduled refresh succeeds in Refresh history; the report appears inside the model-driven app; lowering the alert threshold produces a Teams message.</p>
+  </div>
+</section>
+
+<section id="best-practices">
+  <h2>Best practices and common mistakes</h2>
+  <h3 id="do">Do</h3>
+  <ul>
+    <li>Model a star schema with a proper date table; relate on GUID keys.</li>
+    <li>Prefer Import; use DirectQuery only for real-time or security reasons, and keep it lean.</li>
+    <li>Remove unused columns early so queries fold and models stay small.</li>
+    <li>Use measures for aggregations and <code>DIVIDE</code> for ratios; use variables for readable DAX.</li>
+    <li>Parameterise the Dataverse environment URL and use deployment pipelines for Dev/Test/Prod.</li>
+    <li>Use workspaces and apps for distribution, Entra groups for access, and test RLS as a real viewer.</li>
+    <li>Use environment variables for Power BI embedded dashboards in solutions.</li>
+    <li>Consider Link to Microsoft Fabric for large volumes instead of fighting TDS limits.</li>
+  </ul>
+  <h3 id="dont">Don't</h3>
+  <ul>
+    <li>Don't import entire Dataverse tables with every system column.</li>
+    <li>Don't filter on choice label columns in large queries; filter on values.</li>
+    <li>Don't use bidirectional relationships by default.</li>
+    <li>Don't assume Import mode respects Dataverse security; it does not.</li>
+    <li>Don't publish to My workspace for anything shared.</li>
+    <li>Don't forget that workspace Members and Contributors bypass RLS.</li>
+    <li>Don't use a personal gateway for production refreshes.</li>
+  </ul>
+</section>
+
+<section id="interview">
+  <h2>Interview questions</h2>
+  <details class="qa"><summary><span class="lvl b">Basic</span> What is the difference between Power BI Desktop and the Power BI service?</summary><div><p>Desktop is a free Windows application for connecting, transforming and modelling data and designing reports. The service is the cloud platform where reports are published to workspaces, dashboards are built, refresh and security are configured, and content is shared through apps, Teams and subscriptions. Power BI is also a core workload of Microsoft Fabric.</p></div></details>
+  <details class="qa"><summary><span class="lvl b">Basic</span> What is the difference between a report and a dashboard?</summary><div><p>A report is a multi-page interactive view over one semantic model, built in Desktop or the service. A dashboard is a single-page canvas in the service of tiles pinned from one or more reports; it supports data-driven alerts on certain tiles and clicking a tile opens its report.</p></div></details>
+  <details class="qa"><summary><span class="lvl b">Basic</span> Calculated column or measure: what is the difference?</summary><div><p>A calculated column is computed per row at refresh and stored, using row context; use it for values you slice or relate on. A measure is computed at query time in the current filter context and is not stored; use it for aggregations like totals, averages and ratios. Prefer measures.</p></div></details>
+  <details class="qa"><summary><span class="lvl b">Basic</span> What is a star schema?</summary><div><p>A model where central fact tables (events with numeric values) relate to surrounding dimension tables (descriptive attributes like date, category, customer) through one-to-many relationships, with filters flowing from dimensions to facts. It is simpler, faster and gives more predictable DAX than a normalised relational copy.</p></div></details>
+  <details class="qa"><summary><span class="lvl i">Intermediate</span> What does CALCULATE do?</summary><div><p>It evaluates an expression in a modified filter context. Filter arguments add, replace or remove filters (for example <code>CALCULATE([Tickets], Priority[Priority] = "High")</code> or <code>ALL(Category)</code> to remove a filter). It also turns row context into filter context (context transition) when used inside iterators or calculated columns.</p></div></details>
+  <details class="qa"><summary><span class="lvl i">Intermediate</span> What is query folding and why does it matter?</summary><div><p>Power Query pushes transformation steps down to the source as a native query so the source does the filtering and column selection. It reduces data transfer and refresh time. Check it with View Native Query or Query diagnostics and keep folding-breaking steps late in the query.</p></div></details>
+  <details class="qa"><summary><span class="lvl i">Intermediate</span> How do you connect Power BI to Dataverse and what are the main options?</summary><div><p>Use the Dataverse connector in Desktop with the environment URL (no https or trailing slash); it uses the TDS endpoint, which must be enabled. Choose Import (recommended, cached, scheduled refresh) or DirectQuery (live, can enforce Dataverse security with SSO, slower). For large volumes use Link to Microsoft Fabric or Azure Synapse Link. The legacy connector is only for edge cases such as results over 80 MB.</p></div></details>
+  <details class="qa"><summary><span class="lvl i">Intermediate</span> How does row-level security work in Power BI?</summary><div><p>Define roles with DAX filters in Desktop (static, or dynamic using USERPRINCIPALNAME and a mapping table), publish, then assign users or security groups to roles on the semantic model in the service and test with Test as role. RLS filters Viewers and people the content is shared with, not workspace Admins, Members or Contributors. Roles are additive.</p></div></details>
+  <details class="qa"><summary><span class="lvl i">Intermediate</span> What licences do report viewers need?</summary><div><p>With content in shared capacity, both author and viewers need Pro (or all PPU for PPU content). If the workspace is on Fabric F64 or larger capacity (or Premium capacity), free-licensed users can view shared content; authors still need Pro or PPU to publish.</p></div></details>
+  <details class="qa"><summary><span class="lvl a">Advanced</span> What limits do you hit with the Dataverse TDS endpoint and how do you work around them?</summary><div><p>An 80 MB result size limit, a five-minute query timeout (two minutes for complex queries), unsupported types such as file, image and multi-select choice labels, no elastic or virtual tables, and the endpoint counts against API limits. Work around with fewer columns, row filters, native queries with folding, incremental refresh, Synapse Link or Link to Microsoft Fabric for large volumes.</p></div></details>
+  <details class="qa"><summary><span class="lvl a">Advanced</span> How do you embed Power BI in a model-driven app so it works across Dev, Test and Prod?</summary><div><p>Create a Power BI embedded system dashboard in the solution and turn on Use environment variable, which stores the workspace and report reference as JSON in an environment variable. In each target environment set the variable value to that environment's workspace and report, so no unmanaged customisation is needed. Pair it with Power BI deployment pipelines that promote the report between workspaces.</p></div></details>
+  <details class="qa"><summary><span class="lvl a">Advanced</span> How can Power BI and Power Automate work together?</summary><div><p>Power BI can start flows through data-driven alerts on dashboard tiles (trigger "When a data driven alert is triggered") and through the Power Automate visual, which passes filtered report data to an instant flow. Flows can act on Power BI with actions like Refresh a dataset, Add rows to a dataset, Run a query against a dataset and Export To File for Power BI Reports, for example refreshing after a dataflow completes or emailing filtered PDFs.</p></div></details>
+  <details class="qa"><summary><span class="lvl s">Scenario</span> Managers complain that the SLA report shows tickets from other departments. The model uses Import mode over Dataverse. Why, and what do you do?</summary><div><p>Import mode refreshes with the semantic model's credential, so every viewer sees whatever that credential could see; Dataverse security is not applied per viewer. Implement RLS: load a mapping of manager to department or business unit (or use owner email), create a dynamic role using USERPRINCIPALNAME, assign managers (via a security group) as role members, ensure they are Viewers not Members, and test as a real viewer. Alternatively use DirectQuery with SSO for strict Dataverse security, accepting slower performance.</p></div></details>
+  <details class="qa"><summary><span class="lvl s">Scenario</span> A report over three million Dataverse rows times out on refresh. What are your options?</summary><div><p>First reduce data: remove columns, filter to the needed period, and check folding. Use incremental refresh on PPU or capacity so only recent partitions refresh. Pre-aggregate if detail is not needed. If it is still too big, switch the source to Link to Microsoft Fabric (Direct Lake or SQL endpoint over the OneLake replica) or Azure Synapse Link, which are designed for that volume and avoid TDS limits.</p></div></details>
+  <details class="qa"><summary><span class="lvl s">Scenario</span> Support agents want to reassign tickets directly from the Power BI backlog report. How?</summary><div><p>Add the Power Apps visual to the report with Ticket ID and owner fields, create a canvas app from the visual that reads <code>PowerBIIntegration.Data</code>, lets the agent pick a new owner and patches the Dataverse ticket, then calls <code>PowerBIIntegration.Refresh()</code> if the model uses DirectQuery. Share the app with agents separately, mind the 1,000-record limit, and for Import models explain that changes appear after the next refresh.</p></div></details>
+</section>
+
+<section id="takeaways">
+  <h2>Key takeaways</h2>
+  <ul>
+    <li>Build in Desktop, share in the service; Power BI is a core workload of Microsoft Fabric.</li>
+    <li>Shape data in Power Query with folding in mind; model as a star schema with a marked date table.</li>
+    <li>Use measures and CALCULATE for most logic; understand filter context.</li>
+    <li>Connect to Dataverse with the Dataverse connector: Import by default, DirectQuery with SSO for live, secured data, Link to Microsoft Fabric for scale.</li>
+    <li>RLS secures Import models; it applies to Viewers, not editors.</li>
+    <li>Embed Power BI in model-driven apps (with environment variables), canvas apps and Teams; embed Power Apps and Power Automate in Power BI.</li>
+    <li>Plan refresh limits, auto-pause behaviour and gateways for on-premises data.</li>
+  </ul>
+</section>
+
+<section id="references">
+  <h2>References</h2>
+  <ul class="refs">
+    <li><a href="https://learn.microsoft.com/power-bi/fundamentals/fabric-power-bi" target="_blank" rel="noopener">Power BI and Microsoft Fabric</a></li>
+    <li><a href="https://learn.microsoft.com/power-bi/service-features-license-type" target="_blank" rel="noopener">Power BI service per-user and capacity-based licenses</a></li>
+    <li><a href="https://learn.microsoft.com/power-apps/maker/data-platform/data-platform-powerbi-connector" target="_blank" rel="noopener">Create a Power BI report using data from Dataverse</a></li>
+    <li><a href="https://learn.microsoft.com/power-bi/guidance/powerbi-modeling-guidance-for-power-platform" target="_blank" rel="noopener">Power BI modeling guidance for Power Platform</a></li>
+    <li><a href="https://learn.microsoft.com/power-apps/maker/data-platform/use-powerbi-dataverse" target="_blank" rel="noopener">Use Power BI with Microsoft Dataverse data</a></li>
+    <li><a href="https://learn.microsoft.com/power-apps/developer/data-platform/dataverse-sql-query" target="_blank" rel="noopener">Use SQL to query data (Dataverse SQL endpoint)</a></li>
+    <li><a href="https://learn.microsoft.com/en-us/power-platform/admin/control-tds-settings" target="_blank" rel="noopener">Control access of the TDS endpoint</a></li>
+    <li><a href="https://learn.microsoft.com/power-apps/maker/data-platform/azure-synapse-link-view-in-fabric" target="_blank" rel="noopener">Link your Dataverse environment to Microsoft Fabric</a></li>
+    <li><a href="https://learn.microsoft.com/en-us/power-apps/maker/data-platform/fabric-link-to-data-platform" target="_blank" rel="noopener">Link to Microsoft Fabric: prerequisites and limitations</a></li>
+    <li><a href="https://learn.microsoft.com/en-us/power-bi/service-admin-rls" target="_blank" rel="noopener">Row-level security (RLS) with Power BI</a></li>
+    <li><a href="https://learn.microsoft.com/power-bi/refresh-scheduled-refresh" target="_blank" rel="noopener">Configure scheduled refresh</a></li>
+    <li><a href="https://learn.microsoft.com/en-us/power-bi/connect-data/service-gateway-personal-mode" target="_blank" rel="noopener">Use a personal gateway in Power BI</a></li>
+    <li><a href="https://learn.microsoft.com/powerapps/maker/model-driven-apps/create-edit-powerbi-embedded-page" target="_blank" rel="noopener">Create or edit a Power BI embedded system dashboard</a></li>
+    <li><a href="https://learn.microsoft.com/power-apps/maker/model-driven-apps/embed-powerbi-report-in-system-form" target="_blank" rel="noopener">Embed a Power BI report in a model-driven app main form</a></li>
+    <li><a href="https://learn.microsoft.com/en-us/power-apps/maker/canvas-apps/controls/control-power-bi-tile" target="_blank" rel="noopener">Power BI tile control in Power Apps</a></li>
+    <li><a href="https://learn.microsoft.com/en-us/power-apps/maker/canvas-apps/powerapps-custom-visual" target="_blank" rel="noopener">Power Apps visual for Power BI</a></li>
+    <li><a href="https://learn.microsoft.com/power-automate/trigger-flow-powerbi-report" target="_blank" rel="noopener">Create a Power Automate visual for Power BI</a></li>
+    <li><a href="https://learn.microsoft.com/en-us/connectors/powerbi/" target="_blank" rel="noopener">Power BI connector reference</a></li>
+    <li><a href="https://learn.microsoft.com/en-us/power-query/dataflows/trigger-dataflows-and-power-bi-dataset-sequentially" target="_blank" rel="noopener">Trigger dataflows and Power BI semantic models sequentially</a></li>
+  </ul>
+</section>
+
+</div>
+<div class="finish reveal"><p>Finished this module?</p><button class="btn primary done-btn" data-slug="power-bi"><span class="done-label">Mark as complete</span></button></div>
+<div class="pager"><a class="pager-prev" href="power-automate.html"><small>Previous</small><span>Power Automate</span></a><a class="pager-next" href="customization.html"><small>Next</small><span>Customization Deep Dive</span></a></div>
+</article>
+<aside class="toc" aria-label="On this page"><div class="toc-inner"><div class="toc-title">On this page</div><a class="toc-h2" href="#overview">Overview</a><a class="toc-h3" href="#what-you-will-learn">What you will learn</a><a class="toc-h3" href="#prerequisites">Prerequisites</a><a class="toc-h2" href="#power-bi-landscape">Desktop, service and Fabric</a><a class="toc-h3" href="#power-bi-licensing">Licensing in one table</a><a class="toc-h2" href="#power-query">Power Query and M basics</a><a class="toc-h3" href="#m-structure">The shape of an M query</a><a class="toc-h3" href="#common-transformations">Transformations you will use constantly</a><a class="toc-h3" href="#query-folding">Query folding</a><a class="toc-h2" href="#data-modeling">Data modelling: think in stars</a><a class="toc-h3" href="#relationships-bi">Relationships</a><a class="toc-h3" href="#date-table">Always have a date table</a><a class="toc-h2" href="#dax-basics">DAX basics</a><a class="toc-h3" href="#columns-vs-measures">Calculated columns vs measures</a><a class="toc-h3" href="#filter-context">Filter context and CALCULATE</a><a class="toc-h3" href="#time-intelligence">Time intelligence</a><a class="toc-h3" href="#variables">Variables make DAX readable</a><a class="toc-h2" href="#connecting-dataverse">Connecting Power BI to Dataverse</a><a class="toc-h3" href="#dataverse-connector-steps">Using the Dataverse connector</a><a class="toc-h3" href="#dataverse-gotchas">What you will notice</a><a class="toc-h3" href="#native-sql">Native SQL queries</a><a class="toc-h3" href="#import-vs-directquery">Import vs DirectQuery: decision guide</a><a class="toc-h3" href="#fabric-link">Link to Microsoft Fabric in practice</a><a class="toc-h2" href="#reports-dashboards">Reports and dashboards</a><a class="toc-h3" href="#report-design">Report design for app users</a><a class="toc-h2" href="#row-level-security">Row-level security (RLS)</a><a class="toc-h3" href="#rls-vs-dataverse">RLS vs Dataverse security</a><a class="toc-h2" href="#publishing-sharing">Publishing and sharing</a><a class="toc-h3" href="#deployment-pipelines">Dev, test, prod for Power BI</a><a class="toc-h2" href="#embedding">Embedding Power BI in Power Apps and Teams</a><a class="toc-h3" href="#model-driven-embedding">Model-driven apps</a><a class="toc-h3" href="#canvas-embedding">Canvas apps</a><a class="toc-h3" href="#powerapps-visual">Power Apps inside Power BI</a><a class="toc-h3" href="#teams-embedding">Teams</a><a class="toc-h2" href="#power-automate-integration">Power BI and Power Automate</a><a class="toc-h3" href="#flows-from-power-bi">Power BI starting flows</a><a class="toc-h3" href="#flows-acting-on-power-bi">Flows acting on Power BI</a><a class="toc-h2" href="#refresh-gateways">Refresh and gateways</a><a class="toc-h3" href="#gateways">Gateways</a><a class="toc-h2" href="#lab">Lab: Helpdesk SLA report over Dataverse</a><a class="toc-h2" href="#best-practices">Best practices and common mistakes</a><a class="toc-h3" href="#do">Do</a><a class="toc-h3" href="#dont">Don&#x27;t</a><a class="toc-h2" href="#interview">Interview questions</a><a class="toc-h2" href="#takeaways">Key takeaways</a><a class="toc-h2" href="#references">References</a></div></aside>
+</main>
+</div>
+<script src="../assets/js/search-index.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/powershell.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/csharp.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/typescript.min.js"></script>
+<script src="../assets/js/app.js"></script>
+</body>
+</html>

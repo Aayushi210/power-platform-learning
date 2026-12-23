@@ -1,0 +1,1473 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dataverse APIs, FetchXML and SDK · Power Platform Path</title>
+<meta name="description" content="Every way to talk to Dataverse from code: the Web API (OData v4) in depth, FetchXML, the SDK for .NET with ServiceClient, bulk operations, the read-only SQL (TDS) endpoint, authentication with Microsoft Entra ID, and robust error and throttling handling.">
+<script>(function(){try{var t=localStorage.getItem('ppp-theme');if(!t){t=matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'}document.documentElement.dataset.theme=t}catch(e){}})();</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github.min.css" id="hl-light">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css" id="hl-dark" disabled>
+<link rel="stylesheet" href="../assets/css/style.css">
+</head>
+<body class="" data-prefix="../" data-page="dataverse-apis">
+<div class="read-progress" id="readProgress"></div>
+<header class="topbar">
+  <button class="icon-btn menu-btn" id="menuBtn" aria-label="Open menu"><span></span><span></span><span></span></button>
+  <a class="brand" href="../index.html"><span class="logo" aria-hidden="true"><i></i><i></i><i></i><i></i></span>Power Platform Path</a>
+  <div class="search">
+    <input id="searchInput" type="search" placeholder="Search topics… ( / )" autocomplete="off" aria-label="Search">
+    <div class="search-results" id="searchResults" role="listbox"></div>
+  </div>
+  <a class="top-link" href="../roadmap.html">Roadmap</a>
+  <a class="top-link" href="../learn/interview.html">Interview</a>
+  <button class="icon-btn" id="themeBtn" aria-label="Toggle dark mode"><span class="sun">☀</span><span class="moon">☾</span></button>
+</header>
+<div class="shell">
+<nav class="sidebar" id="sidebar" aria-label="Course modules">
+<a class="side-link side-top" href="../roadmap.html">Roadmap &amp; progress</a>
+<div class="side-stage"><div class="side-stage-title">Stage 1 · Foundations</div>
+<a class="side-link" data-slug="intro" href="../learn/intro.html"><span class="tick" aria-hidden="true"></span><span class="side-text">What is Power Platform</span></a>
+<a class="side-link" data-slug="environments-admin" href="../learn/environments-admin.html"><span class="tick" aria-hidden="true"></span><span class="side-text">Environments &amp; Admin Center</span></a>
+<a class="side-link" data-slug="dataverse-basics" href="../learn/dataverse-basics.html"><span class="tick" aria-hidden="true"></span><span class="side-text">Dataverse Fundamentals</span></a>
+<a class="side-link" data-slug="canvas-apps" href="../learn/canvas-apps.html"><span class="tick" aria-hidden="true"></span><span class="side-text">Canvas Apps &amp; Power Fx</span></a>
+<a class="side-link" data-slug="model-driven-apps" href="../learn/model-driven-apps.html"><span class="tick" aria-hidden="true"></span><span class="side-text">Model-Driven Apps</span></a>
+<a class="side-link" data-slug="power-automate" href="../learn/power-automate.html"><span class="tick" aria-hidden="true"></span><span class="side-text">Power Automate</span></a>
+<a class="side-link" data-slug="power-bi" href="../learn/power-bi.html"><span class="tick" aria-hidden="true"></span><span class="side-text">Power BI for Makers</span></a>
+</div>
+<div class="side-stage"><div class="side-stage-title">Stage 2 · Building real solutions</div>
+<a class="side-link" data-slug="customization" href="../learn/customization.html"><span class="tick" aria-hidden="true"></span><span class="side-text">Customization Deep Dive</span><span class="deep-dot" title="Deep dive"></span></a>
+<a class="side-link" data-slug="javascript-client-api" href="../learn/javascript-client-api.html"><span class="tick" aria-hidden="true"></span><span class="side-text">JavaScript &amp; Client API</span><span class="deep-dot" title="Deep dive"></span></a>
+<a class="side-link" data-slug="dataverse-deep-dive" href="../learn/dataverse-deep-dive.html"><span class="tick" aria-hidden="true"></span><span class="side-text">Dataverse End to End</span><span class="deep-dot" title="Deep dive"></span></a>
+<a class="side-link active" data-slug="dataverse-apis" href="../learn/dataverse-apis.html"><span class="tick" aria-hidden="true"></span><span class="side-text">Dataverse APIs, FetchXML &amp; SDK</span><span class="deep-dot" title="Deep dive"></span></a>
+<a class="side-link" data-slug="sharepoint-integration" href="../learn/sharepoint-integration.html"><span class="tick" aria-hidden="true"></span><span class="side-text">SharePoint End to End</span><span class="deep-dot" title="Deep dive"></span></a>
+<a class="side-link" data-slug="connectors" href="../learn/connectors.html"><span class="tick" aria-hidden="true"></span><span class="side-text">Connectors &amp; Custom Connectors</span></a>
+<a class="side-link" data-slug="power-pages" href="../learn/power-pages.html"><span class="tick" aria-hidden="true"></span><span class="side-text">Power Pages</span></a>
+<a class="side-link" data-slug="copilot-ai" href="../learn/copilot-ai.html"><span class="tick" aria-hidden="true"></span><span class="side-text">Copilot Studio &amp; AI Builder</span></a>
+</div>
+<div class="side-stage"><div class="side-stage-title">Stage 3 · Pro developer</div>
+<a class="side-link" data-slug="plugins" href="../learn/plugins.html"><span class="tick" aria-hidden="true"></span><span class="side-text">Plugins (C#) Deep Dive</span><span class="deep-dot" title="Deep dive"></span></a>
+<a class="side-link" data-slug="custom-apis" href="../learn/custom-apis.html"><span class="tick" aria-hidden="true"></span><span class="side-text">Custom APIs, Webhooks &amp; Events</span></a>
+<a class="side-link" data-slug="pcf" href="../learn/pcf.html"><span class="tick" aria-hidden="true"></span><span class="side-text">PCF Controls Deep Dive</span><span class="deep-dot" title="Deep dive"></span></a>
+<a class="side-link" data-slug="alm" href="../learn/alm.html"><span class="tick" aria-hidden="true"></span><span class="side-text">Solutions &amp; ALM</span></a>
+<a class="side-link" data-slug="integration-azure" href="../learn/integration-azure.html"><span class="tick" aria-hidden="true"></span><span class="side-text">Integration &amp; Azure</span></a>
+<a class="side-link" data-slug="security-governance" href="../learn/security-governance.html"><span class="tick" aria-hidden="true"></span><span class="side-text">Security &amp; Governance</span></a>
+<a class="side-link" data-slug="performance-best-practices" href="../learn/performance-best-practices.html"><span class="tick" aria-hidden="true"></span><span class="side-text">Performance, Testing &amp; Troubleshooting</span></a>
+</div>
+<div class="side-stage"><div class="side-stage-title">Practice &amp; reference</div>
+<a class="side-link" data-slug="interview" href="../learn/interview.html"><span class="tick" aria-hidden="true"></span><span class="side-text">Interview Question Bank</span></a>
+<a class="side-link" data-slug="projects" href="../learn/projects.html"><span class="tick" aria-hidden="true"></span><span class="side-text">Hands-on Projects</span></a>
+<a class="side-link" data-slug="cheatsheets" href="../learn/cheatsheets.html"><span class="tick" aria-hidden="true"></span><span class="side-text">Cheat Sheets</span></a>
+</div>
+</nav>
+<div class="scrim" id="scrim"></div>
+<main class="content" id="content">
+<article class="article">
+<div class="crumbs"><a href="../roadmap.html">Stage 2 · Building real solutions</a></div>
+<header class="article-head reveal">
+  <div class="pills"><span class="pill lvl-intermediate">Intermediate</span><span class="pill deep">Deep dive</span><span class="pill">180 min read</span><span class="pill">~8 h with labs</span></div>
+  <h1>Dataverse APIs, FetchXML and SDK</h1>
+  <p class="lead">Every way to talk to Dataverse from code: the Web API (OData v4) in depth, FetchXML, the SDK for .NET with ServiceClient, bulk operations, the read-only SQL (TDS) endpoint, authentication with Microsoft Entra ID, and robust error and throttling handling.</p>
+  <div class="head-actions"><button class="btn done-btn" data-slug="dataverse-apis"><span class="done-label">Mark as complete</span></button></div>
+</header>
+<div class="prose">
+
+
+<section id="overview">
+<h2>Overview</h2>
+<p>Every app, flow, plug-in and integration in Power Platform eventually reads and writes Dataverse through an API. Low-code tools hide the details, but as soon as you build an integration, an Azure Function, a migration job, a PCF control or a custom page, you need to know the APIs well: how to authenticate, how to write efficient queries, how to page through millions of rows, how to batch writes, and how to survive throttling.</p>
+<p>This page continues the <strong>Contoso Helpdesk</strong> scenario from the Dataverse End to End module. Contoso has an ERP that pushes products and customers into Dataverse every night, a customer portal backend that creates cases, and a reporting team that wants SQL access. We build each of those pieces with the right API.</p>
+<p><strong>What you will learn</strong></p>
+<ul>
+  <li>The three endpoints (Web API, Organization service through the SDK for .NET, and the read-only TDS/SQL endpoint) and when to use each.</li>
+  <li>Authentication with Microsoft Entra ID: app registrations, application users, delegated and client credentials flows with MSAL.</li>
+  <li>The Web API in depth: URLs, entity sets, query options, annotations, Prefer headers, paging, CRUD, upsert, associations, <code>$batch</code>, functions, actions, Custom APIs, optimistic concurrency and impersonation.</li>
+  <li>FetchXML in depth: filters, joins (including outer joins and "not exists" patterns), aggregation, grouping and paging cookies.</li>
+  <li>The SDK for .NET with <code>ServiceClient</code>: CRUD, early-bound classes, QueryExpression, QueryByAttribute, LINQ, ExecuteMultiple, bulk operations and metadata queries.</li>
+  <li>The SQL (TDS) endpoint from SSMS and Power BI, and its limits.</li>
+  <li>Error handling and service protection retry code you can reuse.</li>
+</ul>
+<p><strong>Prerequisites:</strong> Dataverse End to End (security, keys, API limits), a developer environment where you are System Administrator, .NET 8 SDK and Visual Studio Code or Visual Studio, and a REST client (Insomnia, Postman, or the VS Code REST Client extension). You also need permission to create an app registration in Microsoft Entra ID, or a colleague who can create one for you.</p>
+</section>
+
+<section id="endpoints">
+<h2>The three endpoints</h2>
+<div class="cards">
+  <div class="card"><h4>Web API</h4><p>OData v4 REST over HTTPS at <code>/api/data/v9.2/</code>. Works from any language and platform. JSON only.</p></div>
+  <div class="card"><h4>SDK for .NET (Organization service)</h4><p>Strongly typed .NET classes (<code>IOrganizationService</code>, <code>Entity</code>, <code>QueryExpression</code>). Used by plug-ins and by .NET apps through <code>ServiceClient</code>.</p></div>
+  <div class="card"><h4>TDS (SQL) endpoint</h4><p>Read-only SQL over the SQL Server wire protocol. For SSMS queries and Power BI. Enforces Dataverse security.</p></div>
+</div>
+<p>Under the covers all three go through the same Dataverse platform: the same messages, the same security checks, the same plug-in pipeline (the TDS endpoint is read-only and does not trigger plug-ins registered on Retrieve or RetrieveMultiple). Picking an API is about developer experience, platform and performance, not about capabilities that bypass the platform.</p>
+<div class="mermaid">
+flowchart LR
+  A["JavaScript, Python, Power Automate HTTP, any language"] --> W["Web API (OData v4)"]
+  B[".NET apps, Azure Functions"] --> S["SDK for .NET via ServiceClient"]
+  P["Plug-ins"] --> O["IOrganizationService (in pipeline)"]
+  R["SSMS, Power BI"] --> T["TDS endpoint (read-only SQL)"]
+  W --> D["Dataverse platform: security, messages, pipeline"]
+  S --> D
+  O --> D
+  T --> D
+</div>
+<div class="callout note"><strong>Note</strong><p>The old SOAP-based <code>OrganizationServiceProxy</code> and <code>OrganizationWebProxyClient</code> are deprecated; use <code>ServiceClient</code> from <code>Microsoft.PowerPlatform.Dataverse.Client</code>. The very old OData v2 Organization Data Service should also be replaced by the Web API. <code>CrmServiceClient</code> (Xrm.Tooling) still works for .NET Framework but uses the retired ADAL library; prefer <code>ServiceClient</code>, which uses MSAL.</p></div>
+</section>
+
+<section id="authentication">
+<h2>Authentication with Microsoft Entra ID</h2>
+<p>Dataverse only accepts OAuth 2.0 access tokens issued by Microsoft Entra ID. There are two main patterns.</p>
+<div class="table-wrap"><table>
+<thead><tr><th></th><th>Delegated (user present)</th><th>Application (server-to-server)</th></tr></thead>
+<tbody>
+<tr><td>Who is the caller</td><td>A signed-in person</td><td>An application user in Dataverse</td></tr>
+<tr><td>OAuth flow</td><td>Authorization code (with PKCE) or interactive; device code for CLIs</td><td>Client credentials (secret, certificate or managed identity)</td></tr>
+<tr><td>Scope</td><td><code>https://yourorg.crm.dynamics.com/user_impersonation</code></td><td><code>https://yourorg.crm.dynamics.com/.default</code></td></tr>
+<tr><td>Entra API permission</td><td>Dynamics CRM, delegated <em>Access Dynamics 365 as organization users</em></td><td>Not required; access comes from the app user's roles</td></tr>
+<tr><td>License</td><td>User needs a license</td><td>Application user is unlicensed</td></tr>
+<tr><td>Contoso use</td><td>Internal tool where agents act as themselves</td><td>Nightly ERP sync, portal backend</td></tr>
+</tbody></table></div>
+
+<h3 id="auth-setup">Setting up server-to-server access</h3>
+<ol class="steps">
+  <li><strong>Register an app</strong> in the Microsoft Entra admin center (App registrations &gt; New registration). Single tenant is fine for internal integrations.</li>
+  <li><strong>Add a credential</strong> under Certificates &amp; secrets. Prefer a certificate or, for Azure-hosted code, a managed identity. Copy a secret value immediately; it is shown only once.</li>
+  <li><strong>Create a least-privilege security role</strong> in the target environment, for example <em>Contoso Integration</em>.</li>
+  <li><strong>Create the application user</strong> in the Power Platform admin center: Manage &gt; Environments &gt; your environment &gt; Settings &gt; Users + permissions &gt; Application users &gt; <strong>+ New app user</strong>, add the app, choose a business unit and assign the role.</li>
+  <li><strong>Request tokens</strong> with the client credentials flow and scope <code>https://yourorg.crm.dynamics.com/.default</code>.</li>
+</ol>
+
+<h3 id="auth-msal-csharp">Getting a token with MSAL in C#</h3>
+<pre><code class="language-csharp" data-lang="C#">// dotnet add package Microsoft.Identity.Client
+using Microsoft.Identity.Client;
+
+string tenantId = "your-tenant-id";
+string clientId = "your-app-id";
+string clientSecret = Environment.GetEnvironmentVariable("CONTOSO_CLIENT_SECRET");
+string envUrl = "https://contoso.crm.dynamics.com";
+
+IConfidentialClientApplication app = ConfidentialClientApplicationBuilder
+    .Create(clientId)
+    .WithClientSecret(clientSecret)
+    .WithAuthority($"https://login.microsoftonline.com/{tenantId}")
+    .Build();
+
+// MSAL caches the token; call this before each request (or in a DelegatingHandler)
+AuthenticationResult result = await app
+    .AcquireTokenForClient(new[] { $"{envUrl}/.default" })
+    .ExecuteAsync();
+
+var http = new HttpClient { BaseAddress = new Uri($"{envUrl}/api/data/v9.2/") };
+http.DefaultRequestHeaders.Authorization =
+    new System.Net.Http.Headers.AuthenticationHeaderValue("Bearer", result.AccessToken);
+http.DefaultRequestHeaders.Add("OData-MaxVersion", "4.0");
+http.DefaultRequestHeaders.Add("OData-Version", "4.0");
+http.DefaultRequestHeaders.Accept.ParseAdd("application/json");
+
+var whoAmI = await http.GetStringAsync("WhoAmI");
+Console.WriteLine(whoAmI); // {"BusinessUnitId":"...","UserId":"...","OrganizationId":"..."}</code></pre>
+<p>Access tokens last about an hour. MSAL caches and refreshes them, so the recommended pattern is a <code>DelegatingHandler</code> that calls MSAL before every request rather than setting the header once.</p>
+
+<h3 id="auth-msal-js">Getting a token from JavaScript</h3>
+<p>For a Node.js backend (the Contoso portal API), use <code>@azure/msal-node</code> with the client credentials flow. For browser single-page apps use <code>@azure/msal-browser</code> with the authorization code flow and the <code>user_impersonation</code> scope. Code that runs <em>inside</em> a model-driven app (web resources, PCF controls) does not need tokens at all: it uses <code>Xrm.WebApi</code> or relative URLs with the user's session.</p>
+<pre><code class="language-javascript" data-lang="JavaScript">// npm install @azure/msal-node
+import { ConfidentialClientApplication } from "@azure/msal-node";
+
+const envUrl = "https://contoso.crm.dynamics.com";
+const cca = new ConfidentialClientApplication({
+  auth: {
+    clientId: process.env.CONTOSO_CLIENT_ID,
+    authority: `https://login.microsoftonline.com/${process.env.CONTOSO_TENANT_ID}`,
+    clientSecret: process.env.CONTOSO_CLIENT_SECRET,
+  },
+});
+
+export async function dataverse(path, options = {}) {
+  const { accessToken } = await cca.acquireTokenByClientCredential({
+    scopes: [`${envUrl}/.default`],
+  });
+  const res = await fetch(`${envUrl}/api/data/v9.2/${path}`, {
+    ...options,
+    headers: {
+      Authorization: `Bearer ${accessToken}`,
+      Accept: "application/json",
+      "Content-Type": "application/json; charset=utf-8",
+      "OData-MaxVersion": "4.0",
+      "OData-Version": "4.0",
+      ...(options.headers || {}),
+    },
+  });
+  return res;
+}</code></pre>
+<div class="callout warn"><strong>Watch out</strong><p>Never ship a client secret in a browser app or a mobile app; secrets belong only on servers you control (and ideally in Azure Key Vault). Microsoft's documentation also warns that username/password flows require a very high degree of trust and recommends more secure options such as managed identities where possible.</p></div>
+</section>
+
+<section id="web-api-basics">
+<h2>Web API fundamentals</h2>
+
+<h3 id="webapi-url">URL structure</h3>
+<pre><code class="language-plaintext" data-lang="URL">https://{environment}.{region}.dynamics.com/api/data/v9.2/{resource}
+
+https://contoso.crm.dynamics.com/api/data/v9.2/accounts               entity set (collection)
+https://contoso.crm.dynamics.com/api/data/v9.2/accounts(GUID)         one row by primary key
+https://contoso.crm.dynamics.com/api/data/v9.2/accounts(accountnumber='A-100')   by alternate key
+https://contoso.crm.dynamics.com/api/data/v9.2/accounts(GUID)/name    one property
+https://contoso.crm.dynamics.com/api/data/v9.2/WhoAmI                 unbound function
+https://contoso.crm.dynamics.com/api/data/v9.2/$metadata              CSDL service metadata
+https://contoso.crm.dynamics.com/api/data/v9.2/                       service document (all entity sets)</code></pre>
+<ul>
+  <li>The region part varies (<code>crm</code> North America, <code>crm4</code> Europe, <code>crm7</code> Japan and so on). Copy the exact URL from Power Apps &gt; Settings &gt; <strong>Developer resources</strong>.</li>
+  <li><code>v9.2</code> is the current version.</li>
+  <li>The resource name is the table's <strong>entity set name</strong> (usually the plural of the logical name: <code>account</code> becomes <code>accounts</code>, <code>contoso_case</code> becomes <code>contoso_cases</code>). Do not guess; read <code>EntitySetName</code> from the table definition or the service document.</li>
+  <li>URLs are limited to 32 KB. Inside a <code>$batch</code> body a GET can be about 64 KB, which helps with long FetchXML.</li>
+</ul>
+
+<h3 id="webapi-headers">Standard headers</h3>
+<pre><code class="language-http" data-lang="HTTP">Authorization: Bearer eyJ0eXAi...
+Accept: application/json
+OData-MaxVersion: 4.0
+OData-Version: 4.0
+If-None-Match: null
+Content-Type: application/json; charset=utf-8     (when sending a body)</code></pre>
+<p><code>If-None-Match: null</code> stops browsers and proxies returning cached results (notably for expanded collections).</p>
+
+<h3 id="webapi-prefer">Prefer headers and annotations</h3>
+<div class="table-wrap"><table>
+<thead><tr><th>Prefer value</th><th>Effect</th></tr></thead>
+<tbody>
+<tr><td><code>odata.include-annotations="*"</code></td><td>Return all annotations: formatted values, lookup logical names, error details, paging annotations. List specific ones to keep responses small.</td></tr>
+<tr><td><code>odata.include-annotations="OData.Community.Display.V1.FormattedValue"</code></td><td>Only display labels: choice labels, lookup names, formatted dates and currency.</td></tr>
+<tr><td><code>return=representation</code></td><td>POST returns <code>201 Created</code> with the new row, PATCH returns <code>200 OK</code> with the updated row (instead of <code>204 No Content</code>). Combine with <code>$select</code>.</td></tr>
+<tr><td><code>odata.maxpagesize=500</code></td><td>Page size for queries (up to 5,000 for standard tables, 500 for elastic).</td></tr>
+<tr><td><code>odata.track-changes</code></td><td>Start a change tracking query that returns a delta link.</td></tr>
+<tr><td><code>odata.continue-on-error</code></td><td>In <code>$batch</code>, keep processing after a failed request.</td></tr>
+</tbody></table></div>
+<p>Combine values with commas, for example <code>Prefer: odata.maxpagesize=100,odata.include-annotations="*"</code>. Annotations you will use constantly:</p>
+<pre><code class="language-json" data-lang="JSON">{
+  "statuscode": 1,
+  "statuscode@OData.Community.Display.V1.FormattedValue": "In Progress",
+  "_customerid_value": "7a1f0c3e-0000-0000-0000-000000000001",
+  "_customerid_value@OData.Community.Display.V1.FormattedValue": "Fabrikam Ltd",
+  "_customerid_value@Microsoft.Dynamics.CRM.lookuplogicalname": "account",
+  "_customerid_value@Microsoft.Dynamics.CRM.associatednavigationproperty": "customerid_account",
+  "@odata.etag": "W/\"468026\""
+}</code></pre>
+<p>Notice how lookups appear: a lookup column <code>customerid</code> is returned as the read-only property <code>_customerid_value</code>, and you <em>write</em> it through a navigation property with <code>@odata.bind</code>.</p>
+
+<h3 id="webapi-other-headers">Other Dataverse headers</h3>
+<div class="table-wrap"><table>
+<thead><tr><th>Header</th><th>Purpose</th></tr></thead>
+<tbody>
+<tr><td><code>If-Match: *</code> or an ETag</td><td>Update only if the row exists (no accidental create), or optimistic concurrency.</td></tr>
+<tr><td><code>CallerObjectId: {Entra object id}</code></td><td>Impersonate another user (needs Act on Behalf of Another User).</td></tr>
+<tr><td><code>MSCRM.SuppressDuplicateDetection: false</code></td><td>Enforce duplicate detection rules on create/update.</td></tr>
+<tr><td><code>MSCRM.BypassBusinessLogicExecution: CustomSync,CustomAsync</code></td><td>Skip custom synchronous and/or asynchronous plug-ins and workflows (needs the bypass privilege).</td></tr>
+<tr><td><code>MSCRM.BypassCustomPluginExecution: true</code></td><td>Legacy way to skip synchronous custom plug-ins; prefer the header above.</td></tr>
+<tr><td><code>MSCRM.SuppressCallbackRegistrationExpanderJob: true</code></td><td>Do not trigger Power Automate flows for this operation (bulk loads).</td></tr>
+<tr><td><code>MSCRM.SolutionUniqueName: ContosoHelpdesk</code></td><td>Add a component created through the API to an unmanaged solution.</td></tr>
+<tr><td><code>Consistency: Strong</code></td><td>Force fresh cached items (metadata, labels, permissions); use sparingly.</td></tr>
+<tr><td><code>MSCRM.SessionToken</code></td><td>Read-your-writes consistency on elastic tables.</td></tr>
+</tbody></table></div>
+</section>
+
+<section id="web-api-query">
+<h2>Querying with the Web API</h2>
+<p>Supported query options: <code>$select</code>, <code>$filter</code>, <code>$orderby</code>, <code>$top</code>, <code>$expand</code>, <code>$apply</code> and <code>$count</code>. Not supported: <code>$skip</code>, <code>$search</code> and <code>$format</code>. Option names are case-sensitive.</p>
+
+<h3 id="query-select-filter">$select, $filter, $orderby and $top</h3>
+<pre><code class="language-http" data-lang="HTTP">### Always $select: never return every column
+GET [Organization URI]/api/data/v9.2/accounts?$select=name,accountnumber,revenue&amp;$orderby=name asc&amp;$top=10
+
+### Comparison and logical operators: eq ne gt ge lt le and or not
+GET [Organization URI]/api/data/v9.2/contoso_cases?$select=contoso_title&amp;$filter=contoso_priority eq 3 and statecode eq 0
+
+### String functions
+GET [Organization URI]/api/data/v9.2/accounts?$select=name&amp;$filter=contains(name,'contoso') or startswith(name,'fab')
+
+### Filter on a lookup by GUID (use the _value property)
+GET [Organization URI]/api/data/v9.2/contoso_cases?$select=contoso_title&amp;$filter=_ownerid_value eq 9f1b...guid
+
+### Filter on a column of a related (N:1) table
+GET [Organization URI]/api/data/v9.2/contoso_cases?$select=contoso_title&amp;$filter=customerid_account/name eq 'Fabrikam Ltd'</code></pre>
+
+<h3 id="query-functions">Dataverse query functions</h3>
+<p>Dataverse adds dozens of query functions that map to FetchXML condition operators. Use the full name with the <code>Microsoft.Dynamics.CRM</code> namespace and named parameters, ideally with parameter aliases:</p>
+<pre><code class="language-http" data-lang="HTTP">### Cases modified in the last 12 hours
+GET [Organization URI]/api/data/v9.2/contoso_cases?$select=contoso_title&amp;$filter=Microsoft.Dynamics.CRM.LastXHours(PropertyName=@p1,PropertyValue=@p2)&amp;@p1='modifiedon'&amp;@p2=12
+
+### Between and In
+GET [Organization URI]/api/data/v9.2/accounts?$select=name&amp;$filter=Microsoft.Dynamics.CRM.Between(PropertyName='numberofemployees',PropertyValues=["5","2000"])
+GET [Organization URI]/api/data/v9.2/contacts?$select=fullname&amp;$filter=Microsoft.Dynamics.CRM.In(PropertyName=@p1,PropertyValues=@p2)&amp;@p1='lastname'&amp;@p2=["OBrian","O'Brian"]
+
+### Rows owned by the calling user
+GET [Organization URI]/api/data/v9.2/contoso_cases?$select=contoso_title&amp;$filter=Microsoft.Dynamics.CRM.EqualUserId(PropertyName='ownerid')</code></pre>
+<p>You cannot negate a query function with <code>not</code>; use its companion (<code>NotEqualUserId</code>) or a different function (<code>OlderThanXDays</code>).</p>
+
+<h3 id="query-lambda">Filtering on child rows with any and all</h3>
+<pre><code class="language-http" data-lang="HTTP">### Accounts that have at least one open high-priority case
+GET [Organization URI]/api/data/v9.2/accounts?$select=name&amp;$filter=contoso_case_customer_accounts/any(c:c/statecode eq 0 and c/contoso_priority eq 3)
+
+### Accounts where every task is completed
+GET [Organization URI]/api/data/v9.2/accounts?$select=name&amp;$filter=Account_Tasks/all(t:t/statecode eq 1)</code></pre>
+<p>The collection name is the one-to-many navigation property (relationship schema name). The examples assume a relationship called <code>contoso_case_customer_accounts</code>; check yours in <code>$metadata</code>.</p>
+
+<h3 id="query-expand">$expand: joining related tables</h3>
+<pre><code class="language-http" data-lang="HTTP">### N:1 (single-valued): case with its customer account name and owner
+GET [Organization URI]/api/data/v9.2/contoso_cases?$select=contoso_title&amp;$expand=customerid_account($select=name),owninguser($select=fullname)
+
+### 1:N (collection-valued) with nested options
+GET [Organization URI]/api/data/v9.2/accounts?$select=name&amp;$expand=Account_Tasks($select=subject;$filter=statecode eq 0;$orderby=createdon desc;$top=5)
+
+### Multi-level N:1 expansion
+GET [Organization URI]/api/data/v9.2/tasks?$select=subject&amp;$expand=regardingobjectid_contact_task($select=fullname;$expand=parentcustomerid_account($select=name))</code></pre>
+<p>Rules to remember: up to 15 <code>$expand</code> options per query; always <code>$select</code> inside expansions; a single collection expansion is not paged and can return up to 5,000 related rows per parent, so limit it with <code>$top</code> and <code>$filter</code>; nested expansions of collections are paged when you send <code>odata.maxpagesize</code> but do not allow <code>$top</code> or <code>$orderby</code>; nested <code>$expand</code> does not support N:N relationships (use FetchXML). The Web API can only join along defined relationships; FetchXML can join on any matching columns.</p>
+
+<h3 id="query-apply">Aggregation with $apply</h3>
+<pre><code class="language-http" data-lang="HTTP">### Total revenue
+GET [Organization URI]/api/data/v9.2/accounts?$apply=aggregate(revenue with sum as total)
+
+### Cases per status
+GET [Organization URI]/api/data/v9.2/contoso_cases?$apply=groupby((statuscode),aggregate($count as count))
+
+### Filter, then group (distinct list of owners of Washington accounts)
+GET [Organization URI]/api/data/v9.2/accounts?$apply=filter(address1_stateorprovince eq 'WA')/groupby((_ownerid_value))</code></pre>
+<p>Limits: aggregates evaluate at most 50,000 rows (error <code>AggregateQueryRecordLimit exceeded</code>, code <code>8004E023</code>); no <code>groupby</code> on date-time values and date grouping is UTC only; no <code>$orderby</code> on aggregate values; no distinct count. FetchXML is more capable for reporting queries.</p>
+
+<h3 id="query-count">Counting rows</h3>
+<pre><code class="language-http" data-lang="HTTP">GET [Organization URI]/api/data/v9.2/contoso_cases?$select=contoso_caseid&amp;$filter=statecode eq 0&amp;$count=true
+Prefer: odata.include-annotations="Microsoft.Dynamics.CRM.totalrecordcount,Microsoft.Dynamics.CRM.totalrecordcountlimitexceeded"
+
+### Response contains "@odata.count": 5000 and "...totalrecordcountlimitexceeded": true when there are more than 5,000
+
+### Approximate count of a whole table (snapshot from the last 24 hours)
+GET [Organization URI]/api/data/v9.2/RetrieveTotalRecordCount(EntityNames=@p1)?@p1=['contoso_case']</code></pre>
+
+<h3 id="query-metadata">Querying table definitions</h3>
+<pre><code class="language-http" data-lang="HTTP">### Entity set name and display name of a table
+GET [Organization URI]/api/data/v9.2/EntityDefinitions(LogicalName='contoso_case')?$select=EntitySetName,DisplayName,PrimaryIdAttribute
+
+### Choice values of a column (cast to the derived metadata type)
+GET [Organization URI]/api/data/v9.2/EntityDefinitions(LogicalName='contoso_case')/Attributes(LogicalName='contoso_priority')/Microsoft.Dynamics.CRM.PicklistAttributeMetadata?$select=LogicalName&amp;$expand=OptionSet($select=Options)
+
+### All one-to-many relationships of account
+GET [Organization URI]/api/data/v9.2/RelationshipDefinitions/Microsoft.Dynamics.CRM.OneToManyRelationshipMetadata?$select=SchemaName,ReferencingEntity&amp;$filter=ReferencedEntity eq 'account'</code></pre>
+<p>Metadata queries are not paged and can be large; filter them and add <code>LabelLanguages=1033</code> to return only one language.</p>
+</section>
+
+<section id="web-api-paging">
+<h2>Paging large result sets</h2>
+<p>Dataverse never returns more than 5,000 standard rows (500 elastic) per response. To read more, page with <code>odata.maxpagesize</code> and follow <code>@odata.nextLink</code>.</p>
+<pre><code class="language-http" data-lang="HTTP">GET [Organization URI]/api/data/v9.2/contoso_cases?$select=contoso_title&amp;$orderby=contoso_caseid
+Prefer: odata.maxpagesize=500
+
+HTTP/1.1 200 OK
+Preference-Applied: odata.maxpagesize=500
+{
+  "value": [ ... 500 rows ... ],
+  "@odata.nextLink": "[Organization URI]/api/data/v9.2/contoso_cases?$select=contoso_title&amp;$orderby=contoso_caseid&amp;$skiptoken=%3Ccookie%20pagenumber=%222%22..."
+}</code></pre>
+<pre><code class="language-javascript" data-lang="JavaScript">// Read every open case, page by page, using the dataverse() helper from the auth section
+async function getAllOpenCases() {
+  const rows = [];
+  let url = "contoso_cases?$select=contoso_title,contoso_priority&amp;$filter=statecode eq 0&amp;$orderby=contoso_caseid";
+  while (url) {
+    const res = await dataverse(url, { headers: { Prefer: "odata.maxpagesize=1000" } });
+    if (!res.ok) throw new Error(`${res.status} ${await res.text()}`);
+    const body = await res.json();
+    rows.push(...body.value);
+    const next = body["@odata.nextLink"];
+    // nextLink is absolute; strip the base so the helper can reuse it unchanged
+    url = next ? next.substring(next.indexOf("/api/data/v9.2/") + "/api/data/v9.2/".length) : null;
+  }
+  return rows;
+}</code></pre>
+<ul>
+  <li>Never modify the next link or re-encode its <code>$skiptoken</code>; send the same <code>Prefer</code> header on every page.</li>
+  <li>Order by a unique column (ideally the primary key) so rows do not repeat or disappear between pages.</li>
+  <li>Do not combine <code>$top</code> with paging (with both, <code>$top</code> is ignored).</li>
+  <li>Stop when there is no <code>@odata.nextLink</code>.</li>
+</ul>
+</section>
+
+<section id="web-api-write">
+<h2>Creating, updating and deleting with the Web API</h2>
+
+<h3 id="write-create">Create</h3>
+<pre><code class="language-http" data-lang="HTTP">POST [Organization URI]/api/data/v9.2/contoso_cases
+Content-Type: application/json; charset=utf-8
+
+{
+  "contoso_title": "Laptop dock not detected",
+  "contoso_priority": 3,
+  "contoso_ticketnumber": "PORTAL-000981",
+  "customerid_account@odata.bind": "/accounts(7a1f0c3e-0000-0000-0000-000000000001)",
+  "contoso_ProductId@odata.bind": "/contoso_products(contoso_erpcode='PRD-10045')"
+}
+
+HTTP/1.1 204 No Content
+OData-EntityId: [Organization URI]/api/data/v9.2/contoso_cases(5b2e...guid)</code></pre>
+<ul>
+  <li>The new row's URI is in the <code>OData-EntityId</code> header. Add <code>Prefer: return=representation</code> and a <code>$select</code> to get <code>201 Created</code> with the row in the body instead.</li>
+  <li><strong>Lookups are set with <code>@odata.bind</code></strong> on the <em>single-valued navigation property</em>, whose name is case-sensitive and often differs from the column's logical name (for custom lookups it is usually the schema name, such as <code>contoso_ProductId</code>). Read it from <code>$metadata</code> or the relationship's <code>ReferencingEntityNavigationPropertyName</code>.</li>
+  <li>You can reference the related row by alternate key, as with the product above.</li>
+  <li>Choice columns take the integer value; multi-select choices take a comma-separated string such as <code>"1,3"</code>.</li>
+</ul>
+
+<h3 id="write-deep-insert">Deep insert</h3>
+<p>Create related rows in one atomic request by nesting them. This creates an account, its primary contact, an opportunity and a task on that opportunity, four rows that either all succeed or all fail:</p>
+<pre><code class="language-json" data-lang="JSON">{
+  "name": "Sample Account",
+  "primarycontactid": { "firstname": "John", "lastname": "Smith" },
+  "opportunity_customer_accounts": [
+    {
+      "name": "Opportunity associated to Sample Account",
+      "Opportunity_Tasks": [ { "subject": "Task associated to opportunity" } ]
+    }
+  ]
+}</code></pre>
+<p>Deep insert is not supported on elastic tables.</p>
+
+<h3 id="write-update">Update, update one property, delete</h3>
+<pre><code class="language-http" data-lang="HTTP">### Update (If-Match: * prevents an accidental create if the row does not exist)
+PATCH [Organization URI]/api/data/v9.2/contoso_cases(5b2e...guid)
+If-Match: *
+Content-Type: application/json
+
+{ "contoso_priority": 2, "ownerid@odata.bind": "/teams(1c3d...guid)" }
+
+### Update one property
+PUT [Organization URI]/api/data/v9.2/contoso_cases(5b2e...guid)/contoso_title
+Content-Type: application/json
+
+{ "value": "Laptop dock not detected after update" }
+
+### Clear one property
+DELETE [Organization URI]/api/data/v9.2/contoso_cases(5b2e...guid)/contoso_description
+
+### Delete a row (404 if it does not exist)
+DELETE [Organization URI]/api/data/v9.2/contoso_cases(5b2e...guid)</code></pre>
+<p>Send only the columns you change. Sending unchanged values still counts as a change, fires plug-ins registered on those columns and writes audit entries.</p>
+
+<h3 id="write-upsert">Upsert</h3>
+<pre><code class="language-http" data-lang="HTTP">### Create or update by alternate key; key values are in the URL, not the body
+PATCH [Organization URI]/api/data/v9.2/contoso_products(contoso_erpcode='PRD-10045')
+Content-Type: application/json
+Prefer: return=representation
+
+{ "contoso_name": "Laptop Dock v2", "contoso_listprice": 129.00 }
+
+### 201 Created means it was inserted, 200 OK means it was updated
+### If-Match: *      only update (404 if missing)
+### If-None-Match: * only create (412 if it exists)</code></pre>
+
+<h3 id="write-associate">Associate and disassociate</h3>
+<pre><code class="language-http" data-lang="HTTP">### Set an N:1 lookup on an existing row (equivalent to @odata.bind in a PATCH)
+PUT [Organization URI]/api/data/v9.2/contacts(00aa...guid)/parentcustomerid_account/$ref
+Content-Type: application/json
+
+{ "@odata.id": "[Organization URI]/api/data/v9.2/accounts(ce9e...guid)" }
+
+### Add a row to a 1:N or N:N collection (POST to the collection's $ref)
+POST [Organization URI]/api/data/v9.2/systemusers(77aa...guid)/contoso_systemuser_contoso_skill/$ref
+Content-Type: application/json
+
+{ "@odata.id": "[Organization URI]/api/data/v9.2/contoso_skills(9b1c...guid)" }
+
+### Remove from a collection
+DELETE [Organization URI]/api/data/v9.2/systemusers(77aa...guid)/contoso_systemuser_contoso_skill/$ref?$id=[Organization URI]/api/data/v9.2/contoso_skills(9b1c...guid)
+
+### Clear an N:1 lookup: set the navigation property to null (no @odata.bind)
+PATCH [Organization URI]/api/data/v9.2/contacts(00aa...guid)
+If-Match: *
+Content-Type: application/json
+
+{ "parentcustomerid_account": null }</code></pre>
+<p>The <code>@odata.id</code> value must be an absolute URL. For N:N associations the caller needs Append on both tables; for N:1 they need Append on the child and Append To on the parent.</p>
+
+<h3 id="write-bulk-webapi">Bulk operations through the Web API</h3>
+<p><code>CreateMultiple</code>, <code>UpdateMultiple</code> and <code>UpsertMultiple</code> are actions bound to the entity set. Each target needs an <code>@odata.type</code>:</p>
+<pre><code class="language-http" data-lang="HTTP">POST [Organization URI]/api/data/v9.2/contoso_products/Microsoft.Dynamics.CRM.CreateMultiple
+Content-Type: application/json; charset=utf-8
+
+{
+  "Targets": [
+    { "@odata.type": "Microsoft.Dynamics.CRM.contoso_product", "contoso_name": "Dock A", "contoso_erpcode": "PRD-1" },
+    { "@odata.type": "Microsoft.Dynamics.CRM.contoso_product", "contoso_name": "Dock B", "contoso_erpcode": "PRD-2" }
+  ]
+}
+
+HTTP/1.1 200 OK
+{ "Ids": [ "8f4c...", "904c..." ] }</code></pre>
+<p>On standard tables these are all-or-nothing: one bad row fails the request. The SDK section covers sizing and plug-in implications.</p>
+</section>
+
+<section id="web-api-batch">
+<h2>$batch and change sets</h2>
+<p>A <code>$batch</code> request packs up to 1,000 individual requests into one HTTP call (the Web API equivalent of <code>ExecuteMultiple</code>). A <strong>change set</strong> inside the batch is atomic: all its operations succeed or all roll back (the equivalent of <code>ExecuteTransaction</code>). GET requests are allowed in the batch but not inside a change set.</p>
+<pre><code class="language-http" data-lang="HTTP">POST [Organization URI]/api/data/v9.2/$batch
+OData-MaxVersion: 4.0
+OData-Version: 4.0
+Accept: application/json
+Content-Type: multipart/mixed; boundary="batch_contoso1"
+
+--batch_contoso1
+Content-Type: multipart/mixed; boundary="changeset_contoso1"
+
+--changeset_contoso1
+Content-Type: application/http
+Content-Transfer-Encoding: binary
+Content-ID: 1
+
+POST [Organization URI]/api/data/v9.2/contoso_cases HTTP/1.1
+Content-Type: application/json; type=entry
+
+{ "contoso_title": "Printer jam", "customerid_account@odata.bind": "/accounts(7a1f0c3e-0000-0000-0000-000000000001)" }
+--changeset_contoso1
+Content-Type: application/http
+Content-Transfer-Encoding: binary
+Content-ID: 2
+
+POST $1/contoso_case_Tasks HTTP/1.1
+Content-Type: application/json; type=entry
+
+{ "subject": "Call customer back within 4 hours" }
+--changeset_contoso1--
+
+--batch_contoso1
+Content-Type: application/http
+Content-Transfer-Encoding: binary
+
+GET [Organization URI]/api/data/v9.2/WhoAmI HTTP/1.1
+Accept: application/json
+
+--batch_contoso1--</code></pre>
+<ul>
+  <li><code>$1</code> refers to the row created by the item with <code>Content-ID: 1</code>, so the task is created under the new case in the same transaction. Referencing an ID that has not appeared yet returns 400.</li>
+  <li>Boundaries must be unique strings, every line ending must be CRLF, and the batch ends with <code>--batch_id--</code>.</li>
+  <li>By default the batch stops at the first failure. Add <code>Prefer: odata.continue-on-error</code> to continue (this does not apply inside a change set, which is atomic).</li>
+  <li>A batch counts as one request for the request-count limit, but its execution time is the sum of its parts.</li>
+  <li>Use <code>$batch</code> also to send a long GET (such as a large FetchXML) in the request body when the URL would exceed 32 KB.</li>
+</ul>
+</section>
+
+<section id="web-api-operations">
+<h2>Functions, actions and Custom APIs</h2>
+<p>Dataverse messages that are not plain CRUD appear in the Web API as <strong>functions</strong> (no side effects, called with GET) or <strong>actions</strong> (may change data, called with POST). Each can be <strong>unbound</strong> (called at the root) or <strong>bound</strong> to a table, a row or a collection.</p>
+<pre><code class="language-http" data-lang="HTTP">### Unbound function
+GET [Organization URI]/api/data/v9.2/WhoAmI
+
+### Unbound function with parameters (use aliases)
+GET [Organization URI]/api/data/v9.2/GetTimeZoneCodeByLocalizedName(LocalizedStandardName=@p1,LocaleId=@p2)?@p1='Pacific Standard Time'&amp;@p2=1033
+
+### Bound function: the first parameter comes from the URL; namespace is required
+GET [Organization URI]/api/data/v9.2/systemusers(da45...guid)/Microsoft.Dynamics.CRM.RetrieveUserPrivileges
+
+### Function taking a row reference
+GET [Organization URI]/api/data/v9.2/systemusers(af9b...guid)/Microsoft.Dynamics.CRM.RetrievePrincipalAccess(Target=@tid)?@tid={'@odata.id':'contoso_cases(5b2e...guid)'}
+
+### Unbound action with entity parameters (@odata.type required)
+POST [Organization URI]/api/data/v9.2/Merge
+Content-Type: application/json
+
+{
+  "Target":      { "@odata.type": "Microsoft.Dynamics.CRM.account", "accountid": "cc1e...guid" },
+  "Subordinate": { "@odata.type": "Microsoft.Dynamics.CRM.account", "accountid": "e408...guid" },
+  "PerformParentingChecks": false
+}
+
+### Bound action on a row
+POST [Organization URI]/api/data/v9.2/queues(56ae...guid)/Microsoft.Dynamics.CRM.AddToQueue
+Content-Type: application/json
+
+{ "Target": { "@odata.type": "Microsoft.Dynamics.CRM.letter", "activityid": "59ae...guid" } }</code></pre>
+<p><strong>Custom APIs</strong> (your own messages, covered in the Custom APIs module) are exposed the same way. Suppose Contoso created an unbound Custom API <code>contoso_EscalateCase</code> with input <code>CaseId</code> (Guid) and <code>Reason</code> (String) and output <code>EscalationId</code>; and a bound function <code>contoso_GetSlaStatus</code> on <code>contoso_case</code>:</p>
+<pre><code class="language-http" data-lang="HTTP">### Unbound Custom API (action)
+POST [Organization URI]/api/data/v9.2/contoso_EscalateCase
+Content-Type: application/json
+
+{ "CaseId": "5b2e...guid", "Reason": "VIP customer" }
+
+HTTP/1.1 200 OK
+{ "@odata.context": "...$metadata#Microsoft.Dynamics.CRM.contoso_EscalateCaseResponse", "EscalationId": "c8d1...guid" }
+
+### Custom API bound to a row and defined as a function
+GET [Organization URI]/api/data/v9.2/contoso_cases(5b2e...guid)/Microsoft.Dynamics.CRM.contoso_GetSlaStatus()</code></pre>
+<p>If you forget the namespace on a bound operation you get <code>400 Request message has unresolved parameters</code>. Parameter names are case-sensitive.</p>
+</section>
+
+<section id="web-api-concurrency">
+<h2>Optimistic concurrency and impersonation</h2>
+
+<h3 id="concurrency">Optimistic concurrency with ETags</h3>
+<p>Two agents open the same case; both edit; the second save silently overwrites the first. Optimistic concurrency prevents this "lost update". Each retrieved row includes <code>@odata.etag</code> (a row version). Send it back in <code>If-Match</code>:</p>
+<pre><code class="language-http" data-lang="HTTP">GET [Organization URI]/api/data/v9.2/contoso_cases(5b2e...guid)?$select=contoso_priority
+### response: "@odata.etag": "W/\"470867\"", "contoso_priority": 2
+
+PATCH [Organization URI]/api/data/v9.2/contoso_cases(5b2e...guid)
+If-Match: W/"470867"
+Content-Type: application/json
+
+{ "contoso_priority": 3 }
+
+### 204 No Content if nobody changed it in between
+### 412 Precondition Failed: "The version of the existing record doesn't match the RowVersion property provided."</code></pre>
+<p>On 412, re-read the row, re-apply your change if it still makes sense, and retry. The same header works on DELETE. A GET with <code>If-None-Match: W/"470867"</code> returns <code>304 Not Modified</code> if the row is unchanged (not with <code>$expand</code> or annotations). In the SDK set <code>ConcurrencyBehavior.IfRowVersionMatches</code> on <code>UpdateRequest</code> with <code>Entity.RowVersion</code> populated.</p>
+
+<h3 id="impersonation">Impersonation</h3>
+<p>The Contoso portal backend runs as an application user but must create cases <em>as</em> the agent who approved them, so ownership and auditing are correct. Impersonation lets a caller with the <strong>Act on Behalf of Another User</strong> privilege (<code>prvActOnBehalfOfAnotherUser</code>, included in the Delegate role) run a request as someone else.</p>
+<pre><code class="language-http" data-lang="HTTP">POST [Organization URI]/api/data/v9.2/contoso_cases
+CallerObjectId: aaaaaaaa-0000-1111-2222-bbbbbbbbbbbb
+Content-Type: application/json
+
+{ "contoso_title": "Created on behalf of an agent" }</code></pre>
+<ul>
+  <li><code>CallerObjectId</code> is the impersonated user's Microsoft Entra object ID (preferred). The legacy <code>MSCRMCallerID</code> header takes the Dataverse <code>systemuserid</code>.</li>
+  <li>The effective permissions are the <strong>intersection</strong> of both users' privileges: the action must be allowed for the impersonator and the impersonated user.</li>
+  <li><code>createdby</code> and the owner become the impersonated user; <code>createdonbehalfby</code> records the real caller, so the audit trail stays honest.</li>
+  <li>In the SDK, set <code>ServiceClient.CallerAADObjectId</code> (or <code>CallerId</code> with the systemuserid).</li>
+</ul>
+</section>
+
+<section id="api-tools">
+<h2>Tools for exploring the Web API</h2>
+<h3 id="tools-insomnia">Insomnia or Postman</h3>
+<p>Microsoft Learn documents an Insomnia setup that needs no app registration, using a Microsoft-provided client ID pre-approved for Dataverse. Create an environment with:</p>
+<pre><code class="language-json" data-lang="JSON">{
+  "url": "https://contoso.api.crm.dynamics.com",
+  "version": "9.2",
+  "webapiurl": "{{ _.url }}/api/data/v{{ _.version }}/",
+  "redirecturl": "https://localhost",
+  "authurl": "https://login.microsoftonline.com/common/oauth2/authorize?resource={{ _.url }}",
+  "clientid": "51f81489-12ee-4a9e-aaae-a2591f45987d"
+}</code></pre>
+<p>Then on each request set Auth to OAuth 2.0, grant type Implicit, authorization URL <code>_.authurl</code>, client ID <code>_.clientid</code>, redirect URL <code>_.redirecturl</code>, and add the standard headers plus <code>Prefer: odata.include-annotations="*"</code>. Postman works the same way with an OAuth 2.0 authorization configured on the collection; for server-to-server tests use the client credentials grant with your own app registration and the <code>/.default</code> scope.</p>
+<h3 id="tools-rest-client">VS Code REST Client files</h3>
+<p>If you prefer text files in source control, the community REST Client extension for VS Code runs <code>.http</code> files. Get a token with the PAC CLI or Azure CLI and paste it into a variable:</p>
+<pre><code class="language-http" data-lang="HTTP">@env = https://contoso.crm.dynamics.com
+@token = paste-token-here
+
+### Who am I
+GET {{env}}/api/data/v9.2/WhoAmI
+Authorization: Bearer {{token}}
+Accept: application/json
+OData-MaxVersion: 4.0
+OData-Version: 4.0
+
+### Top 5 open cases
+GET {{env}}/api/data/v9.2/contoso_cases?$select=contoso_title&amp;$filter=statecode eq 0&amp;$top=5
+Authorization: Bearer {{token}}
+Accept: application/json
+Prefer: odata.include-annotations="*"</code></pre>
+<pre><code class="language-bash" data-lang="Bash"># One way to get a short-lived delegated token for testing (Azure CLI signed in as you)
+az account get-access-token --resource https://contoso.crm.dynamics.com --query accessToken -o tsv</code></pre>
+<h3 id="tools-browser">The browser</h3>
+<p>For quick GET queries, sign in to a model-driven app and paste a Web API URL into a new tab of the same browser. The session cookie authenticates you. A JSON viewer extension makes the output readable.</p>
+</section>
+
+<section id="fetchxml">
+<h2>FetchXML in depth</h2>
+<p>FetchXML is Dataverse's own XML query language. It is used by views, charts, reports, Power Automate's <em>Fetch Xml Query</em> option, the SDK and the Web API. It can do things OData cannot: join on any columns, outer joins with null filters, rich aggregation with date grouping, hierarchical operators, and querying retained data. If you are serious about Dataverse, you must be fluent in it.</p>
+
+<h3 id="fetch-anatomy">Anatomy of a query</h3>
+<pre><code class="language-xml" data-lang="FetchXML">&lt;fetch top="50"&gt;
+  &lt;entity name="contoso_case"&gt;
+    &lt;attribute name="contoso_title" /&gt;
+    &lt;attribute name="contoso_priority" /&gt;
+    &lt;attribute name="createdon" /&gt;
+    &lt;order attribute="createdon" descending="true" /&gt;
+    &lt;filter type="and"&gt;
+      &lt;condition attribute="statecode" operator="eq" value="0" /&gt;
+      &lt;condition attribute="contoso_priority" operator="in"&gt;
+        &lt;value&gt;2&lt;/value&gt;
+        &lt;value&gt;3&lt;/value&gt;
+      &lt;/condition&gt;
+      &lt;filter type="or"&gt;
+        &lt;condition attribute="ownerid" operator="eq-userid" /&gt;
+        &lt;condition attribute="createdon" operator="last-x-days" value="7" /&gt;
+      &lt;/filter&gt;
+    &lt;/filter&gt;
+  &lt;/entity&gt;
+&lt;/fetch&gt;</code></pre>
+<ul>
+  <li><code>&lt;fetch&gt;</code> attributes: <code>top</code>, <code>count</code> and <code>page</code> (paging), <code>paging-cookie</code>, <code>distinct</code>, <code>aggregate</code>, <code>returntotalrecordcount</code>, <code>datasource="retained"</code> (long-term retention).</li>
+  <li><code>&lt;entity name&gt;</code> takes the <strong>logical name</strong> (singular), not the entity set name.</li>
+  <li>Always list attributes; avoid <code>&lt;all-attributes /&gt;</code>.</li>
+  <li>Filters nest freely with <code>type="and"</code> or <code>type="or"</code>. A query can have at most 500 conditions in total, and string comparisons are case-insensitive.</li>
+  <li>Operators include <code>eq</code>, <code>ne</code>, <code>lt</code>, <code>gt</code>, <code>like</code>, <code>begins-with</code>, <code>in</code>, <code>between</code>, <code>null</code>, <code>not-null</code>, date operators (<code>today</code>, <code>last-x-days</code>, <code>next-x-weeks</code>, <code>olderthan-x-months</code>, <code>on-or-after</code>), user operators (<code>eq-userid</code>, <code>eq-userteams</code>, <code>eq-useroruserteams</code>, <code>eq-businessid</code>) and hierarchy operators (<code>under</code>, <code>eq-or-under</code>, <code>above</code>).</li>
+</ul>
+
+<h3 id="fetch-joins">Joins with link-entity</h3>
+<pre><code class="language-xml" data-lang="FetchXML">&lt;!-- Open cases with their customer account name and the owner's business unit --&gt;
+&lt;fetch top="20"&gt;
+  &lt;entity name="contoso_case"&gt;
+    &lt;attribute name="contoso_title" /&gt;
+    &lt;filter&gt;&lt;condition attribute="statecode" operator="eq" value="0" /&gt;&lt;/filter&gt;
+    &lt;link-entity name="account" from="accountid" to="customerid" link-type="inner" alias="acc"&gt;
+      &lt;attribute name="name" /&gt;
+      &lt;filter&gt;&lt;condition attribute="address1_country" operator="eq" value="Germany" /&gt;&lt;/filter&gt;
+    &lt;/link-entity&gt;
+    &lt;link-entity name="systemuser" from="systemuserid" to="owninguser" link-type="outer" alias="own"&gt;
+      &lt;attribute name="fullname" /&gt;
+      &lt;link-entity name="businessunit" from="businessunitid" to="businessunitid" alias="bu"&gt;
+        &lt;attribute name="name" /&gt;
+      &lt;/link-entity&gt;
+    &lt;/link-entity&gt;
+  &lt;/entity&gt;
+&lt;/fetch&gt;</code></pre>
+<p>Columns from linked tables come back as <em>aliased values</em> named <code>alias.column</code> (for example <code>acc.name</code>). In the SDK they arrive as <code>AliasedValue</code>; in the Web API as properties like <code>acc.name</code>. A query can contain up to 15 <code>link-entity</code> elements.</p>
+<div class="table-wrap"><table>
+<thead><tr><th>link-type</th><th>Behavior</th></tr></thead>
+<tbody>
+<tr><td><code>inner</code> (default)</td><td>Only parents that have matching linked rows; one result row per match.</td></tr>
+<tr><td><code>outer</code></td><td>Left outer join: all parents, nulls where there is no match.</td></tr>
+<tr><td><code>exists</code> / <code>in</code></td><td>Like inner but each parent at most once, implemented with EXISTS or IN; no linked columns returned. Good for "has at least one".</td></tr>
+<tr><td><code>matchfirstrowusingcrossapply</code></td><td>Each parent once, with columns from one matching linked row.</td></tr>
+<tr><td><code>any</code> / <code>not any</code></td><td>Used inside a filter: parents with any / with no matching linked rows.</td></tr>
+<tr><td><code>all</code> / <code>not all</code></td><td>Inside a filter. <code>all</code> returns parents that have linked rows but none matching the link's filter (invert the condition to get "every child satisfies X"); <code>not all</code> behaves like <code>any</code>.</td></tr>
+</tbody></table></div>
+
+<h3 id="fetch-not-exists">"Not exists" patterns</h3>
+<p>A classic interview question: find accounts that have <em>no</em> cases. There are two documented ways.</p>
+<pre><code class="language-xml" data-lang="FetchXML">&lt;!-- Pattern 1: outer join plus a null condition on the linked table --&gt;
+&lt;fetch&gt;
+  &lt;entity name="account"&gt;
+    &lt;attribute name="name" /&gt;
+    &lt;link-entity name="contoso_case" from="customerid" to="accountid" link-type="outer" alias="c" /&gt;
+    &lt;filter&gt;
+      &lt;condition entityname="c" attribute="contoso_caseid" operator="null" /&gt;
+    &lt;/filter&gt;
+  &lt;/entity&gt;
+&lt;/fetch&gt;
+
+&lt;!-- Pattern 2: 'not any' inside a filter (no duplicate parents, often clearer) --&gt;
+&lt;fetch&gt;
+  &lt;entity name="account"&gt;
+    &lt;attribute name="name" /&gt;
+    &lt;filter&gt;
+      &lt;link-entity name="contoso_case" from="customerid" to="accountid" link-type="not any"&gt;
+        &lt;filter&gt;&lt;condition attribute="statecode" operator="eq" value="0" /&gt;&lt;/filter&gt;
+      &lt;/link-entity&gt;
+    &lt;/filter&gt;
+  &lt;/entity&gt;
+&lt;/fetch&gt;</code></pre>
+<p>Pattern 2 as written finds accounts with no <em>open</em> cases. Notice the <code>entityname</code> attribute in pattern 1: it lets a condition in the parent filter refer to a linked table by alias, which is how you express OR conditions across tables too.</p>
+
+<h3 id="fetch-nn">Many-to-many joins</h3>
+<pre><code class="language-xml" data-lang="FetchXML">&lt;!-- Users with the skill 'Networking' through a native N:N intersect table --&gt;
+&lt;fetch&gt;
+  &lt;entity name="systemuser"&gt;
+    &lt;attribute name="fullname" /&gt;
+    &lt;link-entity name="contoso_systemuser_contoso_skill" from="systemuserid" to="systemuserid" intersect="true"&gt;
+      &lt;link-entity name="contoso_skill" from="contoso_skillid" to="contoso_skillid"&gt;
+        &lt;filter&gt;&lt;condition attribute="contoso_name" operator="eq" value="Networking" /&gt;&lt;/filter&gt;
+      &lt;/link-entity&gt;
+    &lt;/link-entity&gt;
+  &lt;/entity&gt;
+&lt;/fetch&gt;</code></pre>
+
+<h3 id="fetch-aggregate">Aggregation and grouping</h3>
+<p>Set <code>aggregate="true"</code> on <code>&lt;fetch&gt;</code>; give every attribute an <code>alias</code>; use <code>aggregate</code> (avg, count, countcolumn, max, min, sum) or <code>groupby="true"</code>. <code>countcolumn</code> with <code>distinct="true"</code> counts unique values. Date groups use <code>dategrouping</code> (day, week, month, quarter, year, fiscal-period, fiscal-year) in the user's time zone unless <code>usertimezone="false"</code>.</p>
+<pre><code class="language-xml" data-lang="FetchXML">&lt;!-- Contoso monthly report: cases per month and priority, with average resolution hours --&gt;
+&lt;fetch aggregate="true"&gt;
+  &lt;entity name="contoso_case"&gt;
+    &lt;attribute name="contoso_caseid" alias="cases" aggregate="count" /&gt;
+    &lt;attribute name="contoso_resolutionhours" alias="avg_hours" aggregate="avg" /&gt;
+    &lt;attribute name="createdon" alias="month" groupby="true" dategrouping="month" /&gt;
+    &lt;attribute name="createdon" alias="year" groupby="true" dategrouping="year" /&gt;
+    &lt;attribute name="contoso_priority" alias="priority" groupby="true" /&gt;
+    &lt;filter&gt;&lt;condition attribute="createdon" operator="this-year" /&gt;&lt;/filter&gt;
+    &lt;order alias="year" /&gt;
+    &lt;order alias="month" /&gt;
+    &lt;order alias="priority" /&gt;
+  &lt;/entity&gt;
+&lt;/fetch&gt;</code></pre>
+<p>Aggregates ignore nulls (an average is over non-null values). By default an aggregate query may scan at most 50,000 rows; above that you get <code>AggregateQueryRecordLimit exceeded</code> (<code>-2147164125</code>). Split the query by date range or category and combine the results, or set a lower <code>aggregatelimit</code>. For hierarchical tables <code>rowaggregate="CountChildren"</code> returns the number of child rows.</p>
+
+<h3 id="fetch-paging">Paging with the paging cookie</h3>
+<p><code>count</code> sets the page size (default and maximum 5,000 for standard tables, 500 for elastic). Simple paging with <code>page</code> alone is limited to 50,000 rows and slows down as you go deeper. Paging cookies have no such limit: pass the cookie from each response unchanged together with the next page number. Paging needs a deterministic order (primary key or unique columns). Some queries, for example ones sorted on a linked table's column, do not return a cookie and fall back to simple paging.</p>
+<pre><code class="language-csharp" data-lang="C#">// Generic FetchXML pager (SDK for .NET); based on the pattern in Microsoft Learn
+static List&lt;Entity&gt; RetrieveAll(IOrganizationService service, string fetchXml, int pageSize = 5000)
+{
+    var all = new List&lt;Entity&gt;();
+    XElement fetch = XElement.Parse(fetchXml);
+    int page = 1;
+    fetch.SetAttributeValue("count", pageSize);
+    fetch.SetAttributeValue("page", page);
+
+    while (true)
+    {
+        EntityCollection result = service.RetrieveMultiple(new FetchExpression(fetch.ToString()));
+        all.AddRange(result.Entities);
+        if (!result.MoreRecords) break;
+
+        fetch.SetAttributeValue("paging-cookie", result.PagingCookie); // XElement escapes it
+        fetch.SetAttributeValue("page", ++page);
+    }
+    return all;
+}</code></pre>
+<p>In the Web API, send FetchXML URL-encoded in the <code>fetchXml</code> parameter of the entity set, with <code>Prefer: odata.include-annotations="*"</code>. The response carries <code>@Microsoft.Dynamics.CRM.morerecords</code> and <code>@Microsoft.Dynamics.CRM.fetchxmlpagingcookie</code>; put the cookie's value into the next request's <code>paging-cookie</code> attribute.</p>
+<pre><code class="language-javascript" data-lang="JavaScript">const fetchXml = `&lt;fetch count="500" page="1"&gt;
+  &lt;entity name="contoso_case"&gt;
+    &lt;attribute name="contoso_title" /&gt;
+    &lt;order attribute="contoso_caseid" /&gt;
+  &lt;/entity&gt;
+&lt;/fetch&gt;`;
+const res = await dataverse(`contoso_cases?fetchXml=${encodeURIComponent(fetchXml)}`, {
+  headers: { Prefer: 'odata.include-annotations="*"' },
+});
+const body = await res.json();
+console.log(body.value.length, body["@Microsoft.Dynamics.CRM.morerecords"]);</code></pre>
+
+<h3 id="fetch-count">Counting with FetchXML</h3>
+<pre><code class="language-xml" data-lang="FetchXML">&lt;fetch returntotalrecordcount="true" page="1" count="50"&gt;
+  &lt;entity name="contoso_case"&gt;
+    &lt;attribute name="contoso_title" /&gt;
+    &lt;filter&gt;&lt;condition attribute="statecode" operator="eq" value="0" /&gt;&lt;/filter&gt;
+  &lt;/entity&gt;
+&lt;/fetch&gt;</code></pre>
+<p>The SDK exposes <code>EntityCollection.TotalRecordCount</code> (up to 5,000) and <code>TotalRecordCountLimitExceeded</code>. Do not combine <code>returntotalrecordcount</code> with <code>top</code>.</p>
+
+<h3 id="fetch-builder">FetchXML Builder and other tools</h3>
+<p>Nobody writes complex FetchXML by hand from scratch. Common approaches:</p>
+<ul>
+  <li><strong>Advanced find (modern) in model-driven apps:</strong> build a view with the filter editor, then download the FetchXML.</li>
+  <li><strong>FetchXML Builder</strong> (a free community tool in XrmToolBox): build queries visually, run them, see results, and convert them to Web API OData URLs, QueryExpression C# code or SQL. It is the most popular Dataverse developer tool for a reason.</li>
+  <li><strong>PAC CLI:</strong> <code>pac env fetch</code> runs a FetchXML query against the active environment from a terminal.</li>
+  <li><strong>Power Automate:</strong> the Dataverse <em>List rows</em> action accepts a FetchXML query.</li>
+</ul>
+<div class="callout tip"><strong>Tip</strong><p>In the SDK you can convert between FetchXML and QueryExpression with <code>FetchXmlToQueryExpressionRequest</code> and <code>QueryExpressionToFetchXmlRequest</code>, but some FetchXML-only features are lost when converting to QueryExpression.</p></div>
+</section>
+
+<section id="sdk-dotnet">
+<h2>The SDK for .NET with ServiceClient</h2>
+<p>For .NET code outside plug-ins, use the NuGet package <code>Microsoft.PowerPlatform.Dataverse.Client</code>. Its <code>ServiceClient</code> class implements <code>IOrganizationService</code> (plus async versions), handles MSAL authentication and token refresh, and automatically retries service protection errors after the Retry-After delay. At the time of writing the package targets .NET 8 (and newer) and .NET Framework 4.6.2 and later; .NET 6 targets were removed.</p>
+<div class="callout warn"><strong>Watch out</strong><p>Do not use <code>ServiceClient</code> (or <code>CrmServiceClient</code>) inside a plug-in. Plug-ins receive an <code>IOrganizationService</code> from the execution context, which joins the pipeline transaction. Plug-ins reference <code>Microsoft.CrmSdk.CoreAssemblies</code>, not the Dataverse.Client package.</p></div>
+
+<h3 id="sdk-connect">Connecting</h3>
+<pre><code class="language-bash" data-lang="Bash">dotnet new console -n Contoso.DataverseSync
+cd Contoso.DataverseSync
+dotnet add package Microsoft.PowerPlatform.Dataverse.Client</code></pre>
+<pre><code class="language-csharp" data-lang="C#">using Microsoft.PowerPlatform.Dataverse.Client;
+using Microsoft.Xrm.Sdk;
+using Microsoft.Crm.Sdk.Messages;
+
+// Server-to-server with a client secret (store the secret in Key Vault or user secrets)
+string conn = "AuthType=ClientSecret;" +
+              "Url=https://contoso.crm.dynamics.com;" +
+              "ClientId=00000000-0000-0000-0000-000000000000;" +
+              $"ClientSecret={Environment.GetEnvironmentVariable("CONTOSO_CLIENT_SECRET")}";
+
+// Other common forms:
+//   AuthType=Certificate;Url=...;ClientId=...;Thumbprint=...
+//   AuthType=OAuth;Url=...;Username=...;AppId=...;RedirectUri=http://localhost;LoginPrompt=Auto   (interactive, dev only)
+
+using var svc = new ServiceClient(conn);
+if (!svc.IsReady)
+    throw new Exception($"Connection failed: {svc.LastError}");
+
+var who = (WhoAmIResponse)svc.Execute(new WhoAmIRequest());
+Console.WriteLine($"Connected as {who.UserId} to {svc.ConnectedOrgFriendlyName}");</code></pre>
+<p>Valid <code>AuthType</code> values for Dataverse online are <code>OAuth</code>, <code>Certificate</code> and <code>ClientSecret</code> (<code>Office365</code> is deprecated). Create one <code>ServiceClient</code> and reuse it; it is designed to be long-lived. For parallel work with .NET 8 use the async methods on one instance, or <code>Clone()</code> one instance per thread.</p>
+
+<h3 id="sdk-crud">CRUD with late-bound Entity</h3>
+<pre><code class="language-csharp" data-lang="C#">// Create
+var newCase = new Entity("contoso_case")
+{
+    ["contoso_title"] = "VPN drops every hour",
+    ["contoso_priority"] = new OptionSetValue(3),
+    ["customerid"] = new EntityReference("account", accountId),
+    ["contoso_sladue"] = DateTime.UtcNow.AddHours(8)
+};
+Guid caseId = svc.Create(newCase);
+
+// Retrieve (always name the columns)
+Entity c = svc.Retrieve("contoso_case", caseId,
+    new ColumnSet("contoso_title", "contoso_priority", "customerid"));
+string title = c.GetAttributeValue&lt;string&gt;("contoso_title");
+EntityReference customer = c.GetAttributeValue&lt;EntityReference&gt;("customerid");
+string priorityLabel = c.FormattedValues["contoso_priority"];   // label, e.g. "High"
+
+// Update only what changes
+var update = new Entity("contoso_case", caseId) { ["contoso_priority"] = new OptionSetValue(2) };
+svc.Update(update);
+
+// Retrieve and update by alternate key
+var byKey = new Entity("contoso_case", "contoso_ticketnumber", "PORTAL-000981")
+{
+    ["contoso_title"] = "VPN drops every hour (confirmed)"
+};
+svc.Update(byKey);
+
+// Associate N:N rows
+svc.Associate("systemuser", agentId,
+    new Relationship("contoso_systemuser_contoso_skill"),
+    new EntityReferenceCollection { new EntityReference("contoso_skill", skillId) });
+
+// Delete
+svc.Delete("contoso_case", caseId);</code></pre>
+<p>Type mapping to remember: lookups are <code>EntityReference</code>, choices <code>OptionSetValue</code>, multi-select choices <code>OptionSetValueCollection</code>, currency <code>Money</code>, and date-times are <code>DateTime</code> (send UTC).</p>
+
+<h3 id="sdk-early-bound">Early-bound classes with pac modelbuilder</h3>
+<p>Late-bound code uses strings for table and column names, so typos only show up at run time. <strong>Early-bound</strong> classes are generated from your environment's metadata and give compile-time checking and IntelliSense.</p>
+<pre><code class="language-powershell" data-lang="PowerShell">pac auth create --environment https://contoso-dev.crm.dynamics.com
+pac modelbuilder build `
+  --entitynamesfilter 'account;contact;contoso_case;contoso_product;contoso_skill' `
+  --messagenamesfilter 'contoso_*' `
+  --generatesdkmessages `
+  --emitfieldsclasses `
+  --namespace 'Contoso.Model' `
+  --serviceContextName 'ContosoContext' `
+  --outdirectory '.\Model' `
+  --writesettingsTemplateFile
+
+# Later, regenerate with the same settings
+pac modelbuilder build --outdirectory .\Model --settingsTemplateFile .\Model\builderSettings.json</code></pre>
+<p>Always filter tables and messages; generating everything takes a long time and produces huge files. <code>--serviceContextName</code> generates an <code>OrganizationServiceContext</code> subclass for LINQ; <code>--generatesdkmessages</code> creates request and response classes for your Custom APIs.</p>
+<pre><code class="language-csharp" data-lang="C#">using Contoso.Model;
+
+var c = new contoso_case
+{
+    contoso_title = "Monitor flickers",
+    contoso_priority = contoso_case_contoso_priority.High,   // generated enum
+    CustomerId = new EntityReference(Account.EntityLogicalName, accountId)
+};
+Guid id = svc.Create(c);
+
+contoso_case loaded = svc.Retrieve(contoso_case.EntityLogicalName, id,
+        new ColumnSet(contoso_case.Fields.contoso_title)).ToEntity&lt;contoso_case&gt;();</code></pre>
+<p>The exact generated property and enum names depend on your schema names; open the generated files to see them. Regenerate after schema changes, and keep the generated code in source control.</p>
+
+<h3 id="sdk-query">Querying: QueryExpression, QueryByAttribute, FetchExpression and LINQ</h3>
+<div class="table-wrap"><table>
+<thead><tr><th>Option</th><th>Strengths</th><th>Limits</th></tr></thead>
+<tbody>
+<tr><td><code>FetchExpression</code> (FetchXML)</td><td>Most capable: aggregates, any-column joins, retained data</td><td>XML strings</td></tr>
+<tr><td><code>QueryExpression</code></td><td>Strongly typed object model; joins, nested filters, paging</td><td>Supports most but not all FetchXML features</td></tr>
+<tr><td><code>QueryByAttribute</code></td><td>Very simple "column equals value" queries</td><td>Single table, all conditions ANDed, no grouping or aggregates</td></tr>
+<tr><td>LINQ (<code>OrganizationServiceContext</code>)</td><td>Familiar C# syntax, works great with early-bound</td><td>Translated to QueryExpression, so limited to its capabilities</td></tr>
+</tbody></table></div>
+<pre><code class="language-csharp" data-lang="C#">// QueryExpression: open high-priority cases for German accounts, newest first
+var q = new QueryExpression("contoso_case")
+{
+    ColumnSet = new ColumnSet("contoso_title", "createdon"),
+    Criteria = new FilterExpression(LogicalOperator.And)
+    {
+        Conditions =
+        {
+            new ConditionExpression("statecode", ConditionOperator.Equal, 0),
+            new ConditionExpression("contoso_priority", ConditionOperator.Equal, 3)
+        }
+    },
+    Orders = { new OrderExpression("createdon", OrderType.Descending) },
+    TopCount = 50
+};
+LinkEntity acc = q.AddLink("account", "customerid", "accountid", JoinOperator.Inner);
+acc.EntityAlias = "acc";
+acc.Columns = new ColumnSet("name");
+acc.LinkCriteria.AddCondition("address1_country", ConditionOperator.Equal, "Germany");
+
+foreach (Entity e in svc.RetrieveMultiple(q).Entities)
+{
+    var accountName = (string)e.GetAttributeValue&lt;AliasedValue&gt;("acc.name")?.Value;
+    Console.WriteLine($"{e["contoso_title"]} - {accountName}");
+}
+
+// QueryByAttribute: products in a category
+var qba = new QueryByAttribute("contoso_product") { ColumnSet = new ColumnSet("contoso_name") };
+qba.AddAttributeValue("contoso_category", 100000001);
+EntityCollection products = svc.RetrieveMultiple(qba);
+
+// LINQ with the generated context
+using var ctx = new ContosoContext(svc);
+var recent = (from cs in ctx.contoso_caseSet
+              where cs.statecode == contoso_caseState.Active
+              orderby cs.CreatedOn descending
+              select new { cs.contoso_title, cs.CreatedOn })
+             .Take(10)
+             .ToList();</code></pre>
+
+<h3 id="sdk-paging">Paging RetrieveMultiple with QueryExpression</h3>
+<pre><code class="language-csharp" data-lang="C#">static List&lt;Entity&gt; RetrieveAll(IOrganizationService svc, QueryExpression query, int pageSize = 5000)
+{
+    var all = new List&lt;Entity&gt;();
+    query.PageInfo = new PagingInfo { Count = pageSize, PageNumber = 1 };
+    if (query.Orders.Count == 0)                       // deterministic order for stable paging
+        query.AddOrder(query.EntityName + "id", OrderType.Ascending);
+
+    while (true)
+    {
+        EntityCollection page = svc.RetrieveMultiple(query);
+        all.AddRange(page.Entities);
+        if (!page.MoreRecords) break;
+        query.PageInfo.PageNumber++;
+        query.PageInfo.PagingCookie = page.PagingCookie;
+    }
+    return all;
+}</code></pre>
+<p>Do not combine <code>TopCount</code> with <code>PageInfo</code>. The primary key column is usually the logical name plus <code>id</code> (for example <code>contoso_caseid</code>), which is what the helper assumes.</p>
+
+<h3 id="sdk-execute-multiple">ExecuteMultiple and ExecuteTransaction</h3>
+<pre><code class="language-csharp" data-lang="C#">var batch = new ExecuteMultipleRequest
+{
+    Settings = new ExecuteMultipleSettings { ContinueOnError = true, ReturnResponses = false },
+    Requests = new OrganizationRequestCollection()
+};
+foreach (var row in rowsToUpdate)
+    batch.Requests.Add(new UpdateRequest { Target = row });
+
+var result = (ExecuteMultipleResponse)svc.Execute(batch);
+foreach (var item in result.Responses.Where(r =&gt; r.Fault != null))
+    Console.WriteLine($"Request {item.RequestIndex} failed: {item.Fault.Message}");
+
+// All-or-nothing alternative
+var tx = new ExecuteTransactionRequest
+{
+    Requests = new OrganizationRequestCollection
+    {
+        new CreateRequest { Target = newCase },
+        new UpdateRequest { Target = accountUpdate }
+    },
+    ReturnResponses = true
+};
+svc.Execute(tx);</code></pre>
+<ul>
+  <li><code>ExecuteMultiple</code>: up to 1,000 requests (the typical limit); each runs in its own transaction; cannot be nested; with <code>ReturnResponses = false</code> only faults come back. The old limit of two concurrent ExecuteMultiple calls was removed.</li>
+  <li><code>ExecuteTransaction</code>: one transaction for all requests; any failure rolls back everything. Keep it small, because it holds locks for its whole duration.</li>
+  <li>Do not use either inside plug-ins; they lengthen the pipeline transaction and risk timeouts.</li>
+</ul>
+
+<h3 id="sdk-bulk">Bulk operations: CreateMultiple, UpdateMultiple, UpsertMultiple</h3>
+<p>Bulk messages are the fastest way to write many rows of one table. Unlike ExecuteMultiple (many separate operations), a bulk message is a single operation over a collection, and plug-ins registered on the bulk message run once per request instead of once per row.</p>
+<pre><code class="language-csharp" data-lang="C#">// Nightly ERP sync: upsert products in batches of 500 using an alternate key
+static void UpsertProducts(ServiceClient svc, IReadOnlyList&lt;ErpProduct&gt; source, int batchSize = 500)
+{
+    for (int i = 0; i &lt; source.Count; i += batchSize)
+    {
+        var targets = new EntityCollection { EntityName = "contoso_product" };
+        foreach (var p in source.Skip(i).Take(batchSize))
+        {
+            var e = new Entity("contoso_product", "contoso_erpcode", p.Code);
+            e["contoso_name"] = p.Name;
+            e["contoso_listprice"] = new Money(p.Price);
+            targets.Entities.Add(e);
+        }
+
+        var resp = (UpsertMultipleResponse)svc.Execute(new UpsertMultipleRequest { Targets = targets });
+        int created = resp.Results.Count(r =&gt; r.RecordCreated);
+        Console.WriteLine($"Batch {i / batchSize + 1}: {created} created, {targets.Entities.Count - created} updated");
+    }
+}
+
+record ErpProduct(string Code, string Name, decimal Price);</code></pre>
+<div class="table-wrap"><table>
+<thead><tr><th></th><th>Standard tables</th><th>Elastic tables</th></tr></thead>
+<tbody>
+<tr><td>Messages</td><td>CreateMultiple, UpdateMultiple, UpsertMultiple (DeleteMultiple not supported; use BulkDelete)</td><td>All four including DeleteMultiple</td></tr>
+<tr><td>Failure behavior</td><td>All or nothing</td><td>Partial success; per-row errors in <code>Plugin.BulkApiErrorDetails</code></td></tr>
+<tr><td>Suggested batch size</td><td>Start at 100 to 1,000 for small rows without plug-ins; make it configurable</td><td>100 per request, sent in parallel</td></tr>
+<tr><td>Support</td><td>All custom tables and many (not all) standard tables; check <code>sdkmessagefilter</code></td><td>All</td></tr>
+</tbody></table></div>
+<ul>
+  <li>Existing plug-ins on Create and Update still run for each row in a bulk request (the pipelines are merged). If you move logic to the bulk event, remove it from the single event or it runs twice.</li>
+  <li><code>UpdateMultiple</code> silently ignores duplicate keys after the first; <code>UpsertMultiple</code> fails if two targets share a key.</li>
+  <li>With plug-ins registered, requests larger than about 116.85 MB fail with "Message size exceeded when sending context to Sandbox".</li>
+  <li>Each bulk request counts as one request for service protection, but each target counts toward entitlement limits.</li>
+  <li>Do not call bulk messages from plug-in code.</li>
+</ul>
+
+<h3 id="sdk-parallel">Parallelism done right</h3>
+<pre><code class="language-csharp" data-lang="C#">// .NET 8: parallel creates with one ServiceClient, capped by the server's recommendation
+svc.EnableAffinityCookie = false;   // spread requests across web servers
+var options = new ParallelOptions { MaxDegreeOfParallelism = svc.RecommendedDegreesOfParallelism };
+var ids = new ConcurrentBag&lt;Guid&gt;();
+
+await Parallel.ForEachAsync(casesToCreate, options, async (entity, token) =&gt;
+{
+    ids.Add(await svc.CreateAsync(entity, token));
+});</code></pre>
+<p><code>RecommendedDegreesOfParallelism</code> comes from the <code>x-ms-dop-hint</code> response header and changes over time. Never create parallel requests inside a plug-in.</p>
+
+<h3 id="sdk-metadata">Metadata queries in the SDK</h3>
+<pre><code class="language-csharp" data-lang="C#">// Read the options of a choice column
+var resp = (RetrieveAttributeResponse)svc.Execute(new RetrieveAttributeRequest
+{
+    EntityLogicalName = "contoso_case",
+    LogicalName = "contoso_priority",
+    RetrieveAsIfPublished = false
+});
+var picklist = (PicklistAttributeMetadata)resp.AttributeMetadata;
+foreach (OptionMetadata o in picklist.OptionSet.Options)
+    Console.WriteLine($"{o.Value} = {o.Label.UserLocalizedLabel?.Label}");
+
+// Efficient filtered metadata: only secured columns across tables
+var mq = new EntityQueryExpression
+{
+    Properties = new MetadataPropertiesExpression("LogicalName", "Attributes"),
+    AttributeQuery = new AttributeQueryExpression
+    {
+        Properties = new MetadataPropertiesExpression("LogicalName", "IsSecured"),
+        Criteria = new MetadataFilterExpression
+        {
+            Conditions = { new MetadataConditionExpression("IsSecured", MetadataConditionOperator.Equals, true) }
+        }
+    }
+};
+var meta = (RetrieveMetadataChangesResponse)svc.Execute(
+    new RetrieveMetadataChangesRequest { Query = mq });</code></pre>
+<p><code>RetrieveMetadataChangesRequest</code> also returns a <code>ServerVersionStamp</code> so you can cache metadata and later ask only for what changed.</p>
+</section>
+
+<section id="client-api-pointer">
+<h2>JavaScript inside apps: Xrm.WebApi</h2>
+<p>Inside model-driven apps (form scripts, ribbon commands, web resources) and PCF controls you do not acquire tokens or build URLs. Use <code>Xrm.WebApi</code> (or <code>context.webAPI</code> in PCF), which wraps the same Web API with the signed-in user's session:</p>
+<pre><code class="language-javascript" data-lang="JavaScript">const result = await Xrm.WebApi.retrieveMultipleRecords(
+  "contoso_case",
+  "?$select=contoso_title&amp;$filter=statecode eq 0&amp;$top=10"
+);
+result.entities.forEach(c =&gt; console.log(c.contoso_title));</code></pre>
+<p>Options, the same queries and paging rules apply. The JavaScript Client API module covers <code>Xrm.WebApi</code>, <code>execute</code> and <code>executeMultiple</code> in detail.</p>
+</section>
+
+<section id="tds-endpoint">
+<h2>The SQL (TDS) endpoint</h2>
+<p>The TDS endpoint makes Dataverse look like a read-only SQL Server database. Contoso's reporting team uses it from SQL Server Management Studio for ad-hoc analysis and from Power BI.</p>
+<h3 id="tds-connect">Connecting from SSMS</h3>
+<ol class="steps">
+  <li><strong>Check the setting.</strong> In the Power Platform admin center the environment setting <em>Enable TDS endpoint</em> must be on (it is on by default). To limit who can use it, turn on <em>user level access control for TDS endpoint</em> and grant the miscellaneous privilege <em>Allow user to access TDS endpoint</em> only to the roles that need it.</li>
+  <li><strong>Open SSMS</strong> (version 18.12.1 or later). Server name: <code>contoso.crm.dynamics.com</code> (append <code>,5558</code> if only port 5558 is open). Ports 1433 and/or 5558 must be reachable.</li>
+  <li><strong>Authentication:</strong> Microsoft Entra MFA (preferred) or Microsoft Entra password. SQL and Windows authentication are not supported.</li>
+  <li><strong>Query:</strong> the database is named after your organization; tables appear by logical name.</li>
+</ol>
+<pre><code class="language-sql" data-lang="SQL">-- Open high-priority cases per account, last 30 days
+SELECT TOP 100
+       a.name                       AS account_name,
+       COUNT(*)                     AS open_cases
+FROM   contoso_case c
+JOIN   account a ON c.customerid = a.accountid
+WHERE  c.statecode = 0
+  AND  c.contoso_priority = 3
+  AND  c.createdon &gt;= DATEADD(day, -30, GETUTCDATE())
+GROUP  BY a.name
+ORDER  BY open_cases DESC;
+
+-- Lookups come with a name column; choices with a name column
+SELECT TOP 10 contoso_title, owneridname, contoso_priorityname FROM contoso_case;</code></pre>
+
+<h3 id="tds-limits">Limits and behavior</h3>
+<ul>
+  <li><strong>Read-only:</strong> no INSERT, UPDATE or DELETE.</li>
+  <li><strong>Security:</strong> runs under Dataverse security for the signed-in user (rows and columns they cannot see are not returned).</li>
+  <li><strong>Timeout:</strong> 5 minutes, reduced to 2 minutes for queries with <code>SELECT *</code> or nested FROMs/JOINs. There is no hard maximum result size, but for big extracts use Synapse Link, Fabric link or dataflows.</li>
+  <li><strong>Not supported:</strong> elastic tables, virtual tables, the audit table, and column types such as file, image, partylist (join <code>activityparty</code> instead), choices (multi-select), xml, binary and others.</li>
+  <li><strong>Service protection limits apply.</strong> Plug-ins on Retrieve and RetrieveMultiple do not run.</li>
+  <li>Dates are returned in UTC. Lookups expose <code>&lt;lookup&gt;id</code> and <code>&lt;lookup&gt;name</code>; choices expose a label column.</li>
+  <li>Performance tips: select fewer than 100 columns, use <code>TOP</code>, filter on choice values not labels, and do not use <code>NOLOCK</code>.</li>
+</ul>
+<h3 id="tds-powerbi">Power BI</h3>
+<p>In Power Apps, the table command <strong>Analyze in Power BI</strong> opens Power BI Desktop with a connection to the TDS endpoint. Use it for operational reports on moderate volumes. For large historical analytics, Link to Microsoft Fabric with Direct Lake scales far better and does not consume your users' API capacity.</p>
+</section>
+
+<section id="choosing-api">
+<h2>Choosing the right API</h2>
+<div class="table-wrap"><table>
+<thead><tr><th>Scenario</th><th>Best choice</th><th>Why</th></tr></thead>
+<tbody>
+<tr><td>Plug-in or custom workflow activity</td><td><code>IOrganizationService</code> from the context</td><td>Joins the transaction; no auth; never ServiceClient or HttpClient to the same org.</td></tr>
+<tr><td>.NET integration, Azure Function, migration tool</td><td>SDK via <code>ServiceClient</code></td><td>Typed classes, built-in retry, bulk messages, early-bound.</td></tr>
+<tr><td>Node.js, Python, Java, Go backend</td><td>Web API</td><td>Plain HTTPS and JSON from any platform.</td></tr>
+<tr><td>Form script, ribbon command, web resource</td><td><code>Xrm.WebApi</code></td><td>Uses the user's session; no tokens.</td></tr>
+<tr><td>PCF control</td><td><code>context.webAPI</code></td><td>Same as above, plus works in canvas and model-driven hosts.</td></tr>
+<tr><td>Power Automate</td><td>Dataverse connector; HTTP with Microsoft Entra ID only for gaps</td><td>Low-code, handles auth and paging.</td></tr>
+<tr><td>Ad-hoc SQL analysis, small Power BI reports</td><td>TDS endpoint</td><td>Familiar SQL, read-only, security enforced.</td></tr>
+<tr><td>Large-scale analytics, data warehouse</td><td>Link to Fabric or Azure Synapse Link</td><td>No API pressure on the transactional system.</td></tr>
+<tr><td>Complex report queries, outer joins, grouping</td><td>FetchXML (via SDK or Web API)</td><td>Most expressive query language.</td></tr>
+<tr><td>Loading thousands of rows</td><td>Bulk messages (CreateMultiple, UpsertMultiple) in parallel</td><td>Highest throughput, plug-ins run once per batch.</td></tr>
+</tbody></table></div>
+</section>
+
+<section id="error-handling">
+<h2>Error handling and service protection retries</h2>
+<h3 id="errors-webapi">Web API errors</h3>
+<pre><code class="language-json" data-lang="JSON">{
+  "error": {
+    "code": "0x80040217",
+    "message": "contoso_case With Id = 5b2e... Does Not Exist",
+    "@Microsoft.PowerApps.CDS.ErrorDetails.OperationStatus": "0",
+    "@Microsoft.PowerApps.CDS.HelpLink": "...",
+    "@Microsoft.PowerApps.CDS.TraceText": "..."
+  }
+}</code></pre>
+<p>The extra details appear when you send <code>Prefer: odata.include-annotations="*"</code>. Status codes to handle: <strong>400</strong> bad request (often a wrong property or navigation name), <strong>401</strong> token missing or expired, <strong>403</strong> missing privilege, <strong>404</strong> row not found, <strong>412</strong> concurrency or duplicate (upsert with If-None-Match), <strong>413</strong> payload too large, <strong>429</strong> service protection, <strong>5xx</strong> transient server errors.</p>
+
+<h3 id="errors-sdk">SDK faults</h3>
+<p>The SDK throws <code>FaultException&lt;OrganizationServiceFault&gt;</code>. <code>Detail.ErrorCode</code> is the Dataverse error number (for example <code>-2147220685</code> duplicate detected, <code>-2147204783</code> SQL timeout), and <code>Detail.ErrorDetails</code> holds extra data such as <code>Retry-After</code>.</p>
+
+<h3 id="errors-retry">A reusable retry policy for the SDK</h3>
+<pre><code class="language-csharp" data-lang="C#">public static class DataverseRetry
+{
+    // Service protection error codes
+    private static readonly int[] ThrottleCodes = { -2147015902, -2147015903, -2147015898 };
+
+    public static async Task&lt;T&gt; ExecuteAsync&lt;T&gt;(Func&lt;Task&lt;T&gt;&gt; action, int maxRetries = 5)
+    {
+        for (int attempt = 0; ; attempt++)
+        {
+            try
+            {
+                return await action();
+            }
+            catch (FaultException&lt;OrganizationServiceFault&gt; ex)
+                when (ThrottleCodes.Contains(ex.Detail.ErrorCode) &amp;&amp; attempt &lt; maxRetries)
+            {
+                TimeSpan wait = ex.Detail.ErrorDetails.TryGetValue("Retry-After", out object ra) &amp;&amp; ra is TimeSpan ts
+                    ? ts
+                    : TimeSpan.FromSeconds(Math.Pow(2, attempt));   // fallback: exponential backoff
+                Console.WriteLine($"Throttled ({ex.Detail.ErrorCode}); waiting {wait.TotalSeconds:N0}s");
+                await Task.Delay(wait);
+            }
+            catch (FaultException&lt;OrganizationServiceFault&gt; ex)
+                when (ex.Detail.ErrorCode == -2147204783 &amp;&amp; attempt &lt; 2)   // SQL timeout: retry once or twice
+            {
+                await Task.Delay(TimeSpan.FromSeconds(5 * (attempt + 1)));
+            }
+        }
+    }
+}
+
+// Usage (ServiceClient already retries throttling; this matters for raw IOrganizationService wrappers)
+Guid id = await DataverseRetry.ExecuteAsync(() =&gt; svc.CreateAsync(newCase));</code></pre>
+
+<h3 id="errors-retry-webapi">A retry loop for the Web API in JavaScript</h3>
+<pre><code class="language-javascript" data-lang="JavaScript">async function dataverseWithRetry(path, options = {}, maxRetries = 5) {
+  for (let attempt = 0; ; attempt++) {
+    const res = await dataverse(path, options);           // helper from the auth section
+    if (res.status !== 429 &amp;&amp; res.status &lt; 500) return res;
+    if (attempt &gt;= maxRetries) return res;
+    const retryAfter = Number(res.headers.get("Retry-After"));
+    const waitMs = Number.isFinite(retryAfter) &amp;&amp; retryAfter &gt; 0
+      ? retryAfter * 1000
+      : Math.min(30000, 1000 * 2 ** attempt);
+    await new Promise(r =&gt; setTimeout(r, waitMs));
+  }
+}</code></pre>
+<div class="callout tip"><strong>Tip</strong><p>Log the throttling events with the wait time. If you see many, reduce parallelism or batch size instead of only retrying; the waits grow the more demanding your traffic is.</p></div>
+</section>
+
+<section id="lab">
+<h2>Lab 1: Console app CRUD with ServiceClient</h2>
+<div class="lab">
+  <div class="lab-head"><span class="badge">Lab</span><h4>Build the Contoso sync console app</h4><span class="time">60 min</span></div>
+  <p><strong>Goal:</strong> authenticate as an application user, create, read, update, upsert and delete Contoso rows, page through results, and load 2,000 rows with UpsertMultiple.</p>
+  <ol class="steps">
+    <li><strong>Prepare Dataverse.</strong> Create (or reuse from the previous module) the table <em>Product</em> (<code>contoso_product</code>) with Name, ERP Code (text) and List Price (currency), and an alternate key on ERP Code. Wait until the key is Active.</li>
+    <li><strong>Register an app</strong> in Microsoft Entra ID with a client secret, create a security role with Organization-level Create/Read/Write/Delete on Product, and create an application user for the app with that role.</li>
+    <li><strong>Create the project:</strong> <code>dotnet new console -n Contoso.DataverseSync</code>, add <code>Microsoft.PowerPlatform.Dataverse.Client</code>, and store the secret with <code>dotnet user-secrets</code> or an environment variable.</li>
+    <li><strong>Connect</strong> with a <code>ClientSecret</code> connection string, check <code>IsReady</code>, and print <code>WhoAmI</code>. Confirm the user id matches your application user.</li>
+    <li><strong>CRUD:</strong> create a product, retrieve it with a ColumnSet, update the price, retrieve it again by alternate key (a <code>RetrieveRequest</code> whose <code>Target</code> is <code>new EntityReference("contoso_product", "contoso_erpcode", "PRD-1")</code>, or a QueryByAttribute), then delete it.</li>
+    <li><strong>Bulk load:</strong> generate 2,000 fake products in memory and call the <code>UpsertProducts</code> method from this page with batches of 500. Time it.</li>
+    <li><strong>Re-run</strong> the bulk load. Every row should be reported as updated, proving idempotency.</li>
+    <li><strong>Query:</strong> use the <code>RetrieveAll</code> helper with a QueryExpression on products where price is greater than 100, ordered by ERP code, page size 500. Print the count.</li>
+    <li><strong>Stretch:</strong> generate early-bound classes for <code>contoso_product</code> with <code>pac modelbuilder build</code> and rewrite the create code with the typed class.</li>
+  </ol>
+  <p><strong>Check your work:</strong> the console prints your application user's id; the first bulk run reports 2,000 created and the second 2,000 updated; the query count matches a view filtered the same way in the model-driven app; and in the product rows, <em>Created By</em> shows your application user.</p>
+</div>
+</section>
+
+<section id="lab-2">
+<h2>Lab 2: Web API calls from a REST client</h2>
+<div class="lab">
+  <div class="lab-head"><span class="badge">Lab</span><h4>Explore the Web API with Insomnia, Postman or VS Code REST Client</h4><span class="time">45 min</span></div>
+  <p><strong>Goal:</strong> authenticate interactively, then run every major Web API operation against the Contoso tables.</p>
+  <ol class="steps">
+    <li><strong>Configure the client</strong> with the Insomnia environment shown in the tools section (or Postman with OAuth 2.0). Send <code>GET {{webapiurl}}</code>; you should see the service document listing entity sets. Find the entity set name of your case table.</li>
+    <li><strong>WhoAmI:</strong> <code>GET {{webapiurl}}WhoAmI</code>.</li>
+    <li><strong>Query:</strong> list the top 5 accounts with <code>$select=name</code>, then add <code>Prefer: odata.include-annotations="*"</code> and observe formatted values and the ETag.</li>
+    <li><strong>Create a case</strong> with <code>POST</code>, binding the customer with <code>customerid_account@odata.bind</code>. Repeat with <code>Prefer: return=representation</code> and <code>$select</code>.</li>
+    <li><strong>Expand:</strong> retrieve the case with <code>$expand=customerid_account($select=name)</code>.</li>
+    <li><strong>Concurrency:</strong> retrieve the case's ETag, update it with <code>If-Match</code> using that ETag (204), then send the same request again with the old ETag (412).</li>
+    <li><strong>Upsert</strong> a product by alternate key twice with <code>Prefer: return=representation</code> and note 201 then 200.</li>
+    <li><strong>Batch:</strong> send the <code>$batch</code> example from this page (adjust names) to create a case and a task in one change set. Then break the second request (misspell a column) and confirm that neither row was created.</li>
+    <li><strong>Paging:</strong> request accounts with <code>Prefer: odata.maxpagesize=2</code> and follow <code>@odata.nextLink</code> twice.</li>
+    <li><strong>Function:</strong> call <code>RetrieveTotalRecordCount</code> for accounts, and an aggregate with <code>$apply=groupby((statecode),aggregate($count as count))</code>.</li>
+  </ol>
+  <p><strong>Check your work:</strong> you have saved requests for every step; the failing change set left no partial data; the 412 response contains the "version of the existing record doesn't match" message; and you can explain why the second upsert returned 200.</p>
+</div>
+</section>
+
+<section id="lab-3">
+<h2>Lab 3: A FetchXML aggregate report</h2>
+<div class="lab">
+  <div class="lab-head"><span class="badge">Lab</span><h4>Monthly case report with outer joins and grouping</h4><span class="time">40 min</span></div>
+  <p><strong>Goal:</strong> produce a monthly helpdesk report using FetchXML aggregation, and a list of accounts with no open cases, then run both from C# and the Web API.</p>
+  <ol class="steps">
+    <li><strong>Seed data:</strong> create at least 30 cases across several accounts, priorities and months (you can back-date with data import, or vary priorities and accept a single month).</li>
+    <li><strong>Build the aggregate query</strong> in FetchXML Builder (XrmToolBox) or by hand: count of cases and average resolution hours grouped by year, month and priority for this year (see the aggregation section). Execute it and check that totals add up to the number of cases.</li>
+    <li><strong>Add a join:</strong> group additionally by the customer account's country using a <code>link-entity</code> to account with an <code>alias</code> and <code>groupby="true"</code> on the linked attribute.</li>
+    <li><strong>Accounts without open cases:</strong> write both "not exists" patterns (outer join with null condition, and <code>link-type="not any"</code>) and confirm they return the same accounts.</li>
+    <li><strong>Run from C#:</strong> execute the aggregate query with <code>svc.RetrieveMultiple(new FetchExpression(xml))</code> and read the aliased values: <code>(int)((AliasedValue)e["cases"]).Value</code>.</li>
+    <li><strong>Run from the Web API:</strong> URL-encode the FetchXML into <code>contoso_cases?fetchXml=...</code> and compare results.</li>
+    <li><strong>Hit the limit (optional):</strong> in a test environment with more than 50,000 rows, run an aggregate without filters to see <code>AggregateQueryRecordLimit exceeded</code>, then split it by quarter.</li>
+  </ol>
+  <p><strong>Check your work:</strong> the grouped counts sum to the total case count; both "not exists" queries return identical account lists; C# and Web API results match.</p>
+</div>
+</section>
+
+<section id="best-practices">
+<h2>Best practices and common mistakes</h2>
+<h3 id="bp-do">Do</h3>
+<ul>
+  <li>Always <strong>select only the columns you need</strong> (<code>$select</code>, <code>ColumnSet</code>, <code>&lt;attribute&gt;</code>).</li>
+  <li>Use <strong>application users</strong> with least-privilege roles for integrations, and certificates or managed identities over secrets.</li>
+  <li>Reuse one long-lived <code>ServiceClient</code>; honor <code>RecommendedDegreesOfParallelism</code>; disable the affinity cookie for bulk loads.</li>
+  <li>Use <strong>alternate keys plus upsert</strong> for idempotent integrations, and <strong>bulk messages</strong> for volume.</li>
+  <li>Use <code>If-Match: *</code> on updates and ETags where users may edit concurrently.</li>
+  <li>Page with <code>@odata.nextLink</code> or paging cookies, with a deterministic order.</li>
+  <li>Handle 429 everywhere with Retry-After; log and tune rather than hammering.</li>
+  <li>Prefer FetchXML for complex reporting queries and the TDS endpoint or Fabric for analytics.</li>
+  <li>Read entity set and navigation property names from metadata; never guess them.</li>
+</ul>
+<h3 id="bp-dont">Do not</h3>
+<ul>
+  <li>Do not return all columns, and do not use <code>&lt;all-attributes /&gt;</code> in production code.</li>
+  <li>Do not use <code>$skip</code> (unsupported) or combine <code>$top</code> with paging.</li>
+  <li>Do not send unchanged values in updates; they trigger plug-ins and audit noise.</li>
+  <li>Do not use <code>ServiceClient</code>, HttpClient to Dataverse, ExecuteMultiple or parallel threads inside plug-ins.</li>
+  <li>Do not embed secrets in client-side code or source control.</li>
+  <li>Do not build reports that loop through millions of rows with the Web API; use Fabric or Synapse Link.</li>
+  <li>Do not ignore <code>MoreRecords</code>; a query silently capped at 5,000 rows is a classic production bug.</li>
+</ul>
+<h3 id="bp-mistakes">Common mistakes and fixes</h3>
+<div class="table-wrap"><table>
+<thead><tr><th>Symptom</th><th>Cause</th><th>Fix</th></tr></thead>
+<tbody>
+<tr><td>400 "undeclared property" on create</td><td>Used the column name instead of the navigation property for a lookup</td><td>Use <code>NavProperty@odata.bind</code> with the exact, case-sensitive name</td></tr>
+<tr><td>404 on <code>/api/data/v9.2/contoso_case</code></td><td>Logical name instead of entity set name</td><td>Use <code>contoso_cases</code> (EntitySetName)</td></tr>
+<tr><td>Only 5,000 rows processed</td><td>No paging</td><td>Follow nextLink / MoreRecords</td></tr>
+<tr><td>PATCH created a new row</td><td>No If-Match on an update by id or key</td><td>Add <code>If-Match: *</code></td></tr>
+<tr><td>"Request message has unresolved parameters"</td><td>Missing namespace on bound function or action</td><td>Prefix with <code>Microsoft.Dynamics.CRM.</code></td></tr>
+<tr><td>Bulk load very slow</td><td>One request per row, single thread</td><td>UpsertMultiple batches, parallel up to the DOP hint</td></tr>
+</tbody></table></div>
+</section>
+
+<section id="interview">
+<h2>Interview questions</h2>
+
+<details class="qa"><summary><span class="lvl b">Basic</span> What APIs does Dataverse expose?</summary><div><p>The Web API (OData v4 REST at /api/data/v9.2/, any platform, JSON), the Organization service used through the SDK for .NET (IOrganizationService, ServiceClient for apps, the context service in plug-ins), and the read-only TDS endpoint that emulates SQL Server for SSMS and Power BI. Inside apps, Xrm.WebApi and the PCF webAPI wrap the Web API. All go through the same platform security and pipeline.</p></div></details>
+
+<details class="qa"><summary><span class="lvl b">Basic</span> What is an entity set name and why does it matter?</summary><div><p>It is the name of the table's collection in the Web API URL, usually the plural of the logical name (account becomes accounts). FetchXML and the SDK use the logical name; the Web API uses the entity set name. Using the wrong one gives 404. Read it from EntitySetName in the table definition or from the service document.</p></div></details>
+
+<details class="qa"><summary><span class="lvl b">Basic</span> How do you set a lookup with the Web API?</summary><div><p>With the single-valued navigation property and @odata.bind: "customerid_account@odata.bind": "/accounts(guid)". You can also reference by alternate key (/accounts(accountnumber='A-1')). To clear it, PATCH the navigation property to null, or DELETE its $ref. When reading, the value appears as _customerid_value with annotations for the name and target table.</p></div></details>
+
+<details class="qa"><summary><span class="lvl b">Basic</span> What does Prefer: return=representation do?</summary><div><p>It makes POST return 201 Created with the created row and PATCH return 200 OK with the updated row, instead of 204 No Content. Combine it with $select to control the returned columns. With upsert, it lets you tell a create (201) from an update (200).</p></div></details>
+
+<details class="qa"><summary><span class="lvl b">Basic</span> How do you authenticate a background service to Dataverse?</summary><div><p>Register an app in Microsoft Entra ID with a certificate, secret or managed identity, create an application user in the environment bound to that app with a least-privilege security role, and use the OAuth client credentials flow with scope https://org.crm.dynamics.com/.default (MSAL, or ServiceClient with AuthType=ClientSecret or Certificate). Application users are unlicensed and subject to the same service protection limits.</p></div></details>
+
+<details class="qa"><summary><span class="lvl i">Intermediate</span> How does paging work in the Web API, FetchXML and QueryExpression?</summary><div><p>Web API: Prefer: odata.maxpagesize sets the page size (max 5,000 standard, 500 elastic); follow @odata.nextLink unchanged until it disappears. FetchXML: count and page attributes, plus the paging-cookie returned with each page (no 50,000-row limit, unlike simple paging). QueryExpression: PageInfo with Count, PageNumber and PagingCookie, looping while MoreRecords is true. In all cases use a deterministic order and do not mix top with paging.</p></div></details>
+
+<details class="qa"><summary><span class="lvl i">Intermediate</span> Explain $batch and change sets.</summary><div><p>$batch sends up to 1,000 requests in one multipart HTTP request; by default it stops at the first error unless Prefer: odata.continue-on-error is set. A change set inside it is atomic: all operations commit or all roll back, and items can reference earlier creates with $Content-ID. GETs cannot be inside a change set. $batch is the Web API equivalent of ExecuteMultiple; a change set equals ExecuteTransaction. It counts as one request for the request-count limit but its execution time accumulates.</p></div></details>
+
+<details class="qa"><summary><span class="lvl i">Intermediate</span> What is the difference between a function and an action, bound and unbound?</summary><div><p>Functions have no side effects and are called with GET (WhoAmI, RetrievePrincipalAccess); actions may change data and are called with POST (Merge, AddToQueue, most Custom APIs). Unbound operations are called at the service root; bound ones are appended to a row, collection or table URL with the full Microsoft.Dynamics.CRM namespace, and their first parameter comes from that URL. Entity parameters need @odata.type.</p></div></details>
+
+<details class="qa"><summary><span class="lvl i">Intermediate</span> How do you implement optimistic concurrency?</summary><div><p>Read the row's @odata.etag (or Entity.RowVersion in the SDK), and send it in If-Match on PATCH or DELETE (ConcurrencyBehavior.IfRowVersionMatches in the SDK). If someone changed the row meanwhile, Dataverse returns 412 Precondition Failed; re-read, re-evaluate and retry. If-Match: * is different: it just ensures the row exists so a PATCH cannot create.</p></div></details>
+
+<details class="qa"><summary><span class="lvl i">Intermediate</span> QueryExpression, QueryByAttribute, FetchXML or LINQ: when do you use each?</summary><div><p>FetchXML for the most capable queries (aggregates, any-column and outer joins with null filters, retained data, reuse from views). QueryExpression for strongly typed dynamic query building in C#. QueryByAttribute for simple equality lookups on one table. LINQ for readable code with early-bound classes, knowing it is translated to QueryExpression and shares its limits.</p></div></details>
+
+<details class="qa"><summary><span class="lvl i">Intermediate</span> What are the TDS endpoint's limitations?</summary><div><p>Read-only; Microsoft Entra authentication only; 5-minute timeout (2 minutes with SELECT * or nested joins); no elastic, virtual or audit tables; several column types unsupported (file, image, partylist, multi-select choices, xml, binary); service protection limits apply; plug-ins on Retrieve do not run; dates in UTC. Admins can require a specific privilege to use it. It suits ad-hoc SQL and modest Power BI reports, not bulk extraction.</p></div></details>
+
+<details class="qa"><summary><span class="lvl a">Advanced</span> Compare ExecuteMultiple, ExecuteTransaction and CreateMultiple.</summary><div><p>ExecuteMultiple bundles up to 1,000 independent requests of any type to save round trips; each runs in its own transaction; ContinueOnError and ReturnResponses control behavior. ExecuteTransaction runs a set of requests in one transaction, all or nothing, with longer locks. CreateMultiple/UpdateMultiple/UpsertMultiple are single operations over a collection of one table: fastest, plug-ins on the bulk event run once per request, all-or-nothing on standard tables, partial success on elastic tables. For large loads of one table use bulk messages in parallel.</p></div></details>
+
+<details class="qa"><summary><span class="lvl a">Advanced</span> How does impersonation work and what permissions result?</summary><div><p>The caller (often an application user) needs prvActOnBehalfOfAnotherUser (Delegate role). It sends CallerObjectId (the target user's Entra object id) or the legacy MSCRMCallerID header, or sets CallerAADObjectId/CallerId on ServiceClient. The operation runs with the intersection of both users' privileges. Ownership and createdby show the impersonated user and createdonbehalfby shows the real caller.</p></div></details>
+
+<details class="qa"><summary><span class="lvl a">Advanced</span> How would you find accounts that have no active cases with FetchXML, and why not just filter in code?</summary><div><p>Either an outer link-entity from account to case with a condition entityname="alias" attribute="caseid" operator="null" (adding the active filter in the link's filter), or a filter containing a link-entity with link-type="not any" and a filter on statecode. Filtering in code would require retrieving every account and every case, wasting API calls and time; the database does it in one query.</p></div></details>
+
+<details class="qa"><summary><span class="lvl a">Advanced</span> What are the FetchXML aggregation limits and how do you work around them?</summary><div><p>Aggregates scan at most 50,000 rows by default; above that you get AggregateQueryRecordLimit exceeded (8004E023). Work around by splitting the query (by date range, BU or category) and summing results, using a lower aggregatelimit if an approximation is acceptable, or moving the analysis to Fabric or Synapse Link. OData $apply has the same 50,000 limit plus restrictions (no date-time groupby, UTC date grouping, no orderby on aggregates, no distinct count).</p></div></details>
+
+<details class="qa"><summary><span class="lvl a">Advanced</span> What happens to plug-ins when you switch an integration from Create to CreateMultiple?</summary><div><p>The Create and CreateMultiple pipelines are merged: plug-ins registered on Create still run once per row, and plug-ins on CreateMultiple run once per request with an EntityCollection. For performance, move high-volume synchronous logic to the bulk event, but remove it from the single event or it runs twice; Dataverse does not prevent duplicates. Watch the 116.85 MB sandbox message size when plug-ins are registered, and never call bulk messages from inside plug-ins.</p></div></details>
+
+<details class="qa"><summary><span class="lvl s">Scenario</span> A Node.js portal backend creates cases. Occasionally users report "Something went wrong" during peak hours. How do you diagnose and fix it?</summary><div><p>Log the HTTP status and Dataverse error codes. Peak-hour failures are typically 429 service protection responses (shared application user, too many parallel calls) or SQL timeouts from blocking. Add a Retry-After aware retry, limit concurrency, cache reference data instead of querying it per request, and consider splitting load across multiple application users only if it is a legitimate design (each user has its own limits). Show a friendly busy message instead of raw errors. If timeouts occur, look for long synchronous plug-ins or cascades on case create.</p></div></details>
+
+<details class="qa"><summary><span class="lvl s">Scenario</span> You must sync 3 million product prices nightly from an ERP within one hour. Design it.</summary><div><p>Alternate key on the ERP code; read changed records only from the ERP (delta). Use UpsertMultiple from a .NET worker with ServiceClient, batches of a configurable size (start around 500 for small rows), Parallel.ForEachAsync capped at RecommendedDegreesOfParallelism, affinity cookie disabled, Retry-After handling. Bypass custom synchronous logic only if approved and the identity has the bypass privilege, and suppress flow triggers if appropriate. Monitor throttling and execution time; if the table is mainly high-volume telemetry rather than relational data, consider an elastic table.</p></div></details>
+
+<details class="qa"><summary><span class="lvl s">Scenario</span> Two dispatchers keep overwriting each other's changes on the same case from a custom app. What do you do?</summary><div><p>Implement optimistic concurrency: retrieve the ETag with the row, send it in If-Match on update, and on 412 reload the row and show the user what changed so they can merge. Also send only changed columns so unrelated fields are not overwritten. In model-driven forms Dataverse already handles this for many tables; custom apps must do it themselves.</p></div></details>
+
+<details class="qa"><summary><span class="lvl s">Scenario</span> The reporting team wants live SQL access to Dataverse for a 50-million-row history table. What do you recommend?</summary><div><p>The TDS endpoint is fine for ad-hoc and moderate queries, but at that size the 5-minute (or 2-minute) timeouts, service protection limits and load on the transactional system make it a poor fit for regular reporting. Recommend Link to Microsoft Fabric (Delta Parquet in a Dataverse-managed lake, OneLake shortcuts, Direct Lake for Power BI) or Azure Synapse Link to their own storage. Keep TDS for quick checks, controlled with the TDS access privilege.</p></div></details>
+
+<details class="qa"><summary><span class="lvl s">Scenario</span> A developer's query returns exactly 5,000 rows every time even though there are more. Explain and fix.</summary><div><p>Dataverse returns at most 5,000 standard rows per page. The code is reading only the first page. Fix it to follow @odata.nextLink (Web API) or loop on MoreRecords with PagingCookie (SDK, FetchXML), with a deterministic order. If only a count is needed, use $count (capped at 5,000 with a limit-exceeded annotation), returntotalrecordcount, an aggregate count (up to 50,000) or RetrieveTotalRecordCount for an approximate total.</p></div></details>
+</section>
+
+<section id="takeaways">
+<h2>Key takeaways</h2>
+<ul>
+  <li>Web API for any platform, ServiceClient for .NET apps, the context service in plug-ins, Xrm.WebApi inside apps, TDS for read-only SQL.</li>
+  <li>Authenticate background services as application users with the client credentials flow and the /.default scope.</li>
+  <li>Master the Web API basics: entity set names, $select everywhere, @odata.bind for lookups, Prefer headers and annotations.</li>
+  <li>Always page (nextLink, paging cookies, MoreRecords) with a deterministic order; 5,000 rows per page is the ceiling.</li>
+  <li>Use alternate keys with upsert for idempotency, ETags for concurrency, and $batch change sets or ExecuteTransaction for atomicity.</li>
+  <li>FetchXML is the most expressive query language: outer joins, not any, aggregation with date grouping, paging cookies.</li>
+  <li>Bulk messages plus controlled parallelism are the fastest way to load data; every client must honor Retry-After.</li>
+</ul>
+</section>
+
+<section id="references">
+<h2>References</h2>
+<ul class="refs">
+<li><a href="https://learn.microsoft.com/lt-lt/power-apps/developer/data-platform/webapi/compose-http-requests-handle-errors" target="_blank" rel="noopener">Compose HTTP requests and handle errors</a></li>
+<li><a href="https://learn.microsoft.com/powerapps/developer/data-platform/authenticate-oauth" target="_blank" rel="noopener">Use OAuth authentication with Microsoft Dataverse</a></li>
+<li><a href="https://learn.microsoft.com/power-platform/admin/manage-application-users" target="_blank" rel="noopener">Manage application users</a></li>
+<li><a href="https://learn.microsoft.com/power-apps/developer/data-platform/xrm-tooling/use-connection-strings-xrm-tooling-connect" target="_blank" rel="noopener">Use connection strings to connect to Dataverse</a></li>
+<li><a href="https://www.nuget.org/packages/Microsoft.PowerPlatform.Dataverse.Client/" target="_blank" rel="noopener">Microsoft.PowerPlatform.Dataverse.Client on NuGet</a></li>
+<li><a href="https://learn.microsoft.com/zh-tw/power-apps/developer/data-platform/webapi/query/overview" target="_blank" rel="noopener">Query data using OData (overview)</a></li>
+<li><a href="https://learn.microsoft.com/en-us/power-apps/developer/data-platform/webapi/query/filter-rows" target="_blank" rel="noopener">Filter rows using OData</a></li>
+<li><a href="https://learn.microsoft.com/power-apps/developer/data-platform/webapi/query/join-tables" target="_blank" rel="noopener">Join tables using OData</a></li>
+<li><a href="https://learn.microsoft.com/en-in/power-apps/developer/data-platform/webapi/query/aggregate-data" target="_blank" rel="noopener">Aggregate data using OData</a></li>
+<li><a href="https://learn.microsoft.com/en-us/power-apps/developer/data-platform/webapi/query/count-rows" target="_blank" rel="noopener">Count rows using OData</a></li>
+<li><a href="https://learn.microsoft.com/fi-fi/power-apps/developer/data-platform/webapi/query/page-results" target="_blank" rel="noopener">Page results using OData</a></li>
+<li><a href="https://learn.microsoft.com/en-us/power-apps/developer/data-platform/webapi/query-metadata-web-api" target="_blank" rel="noopener">Query table definitions using the Web API</a></li>
+<li><a href="https://learn.microsoft.com/power-apps/developer/data-platform/webapi/create-entity-web-api" target="_blank" rel="noopener">Create a table row using the Web API</a></li>
+<li><a href="https://learn.microsoft.com/power-apps/developer/data-platform/webapi/update-delete-entities-using-web-api" target="_blank" rel="noopener">Update and delete table rows using the Web API</a></li>
+<li><a href="https://learn.microsoft.com/en-us/power-apps/developer/data-platform/use-upsert-insert-update-record" target="_blank" rel="noopener">Use Upsert to create or update a record</a></li>
+<li><a href="https://learn.microsoft.com/en-za/power-apps/developer/data-platform/webapi/associate-disassociate-entities-using-web-api" target="_blank" rel="noopener">Associate and disassociate table rows using the Web API</a></li>
+<li><a href="https://learn.microsoft.com/en-us/powerapps/developer/data-platform/webapi/execute-batch-operations-using-web-api" target="_blank" rel="noopener">Execute batch operations using the Web API</a></li>
+<li><a href="https://learn.microsoft.com/en-ie/power-apps/developer/data-platform/webapi/use-web-api-functions" target="_blank" rel="noopener">Use Web API functions</a></li>
+<li><a href="https://learn.microsoft.com/en-ie/power-apps/developer/data-platform/webapi/use-web-api-actions" target="_blank" rel="noopener">Use Web API actions</a></li>
+<li><a href="https://learn.microsoft.com/en-in/power-apps/developer/data-platform/webapi/perform-conditional-operations-using-web-api" target="_blank" rel="noopener">Perform conditional operations using the Web API</a></li>
+<li><a href="https://learn.microsoft.com/en-us/power-apps/developer/data-platform/webapi/impersonate-another-user-web-api" target="_blank" rel="noopener">Impersonate another user using the Web API</a></li>
+<li><a href="https://learn.microsoft.com/en-us/power-apps/developer/data-platform/webapi/multitable-lookup" target="_blank" rel="noopener">Multi-table lookups</a></li>
+<li><a href="https://learn.microsoft.com/en-my/power-apps/developer/data-platform/webapi/insomnia" target="_blank" rel="noopener">Use Insomnia with Dataverse Web API</a></li>
+<li><a href="https://learn.microsoft.com/power-apps/developer/data-platform/fetchxml/join-tables" target="_blank" rel="noopener">Join tables using FetchXML</a></li>
+<li><a href="https://learn.microsoft.com/en-sg/power-apps/developer/data-platform/fetchxml/reference/link-entity" target="_blank" rel="noopener">FetchXML link-entity element reference</a></li>
+<li><a href="https://learn.microsoft.com/power-apps/developer/data-platform/fetchxml/aggregate-data" target="_blank" rel="noopener">Aggregate data using FetchXML</a></li>
+<li><a href="https://learn.microsoft.com/en-us/powerapps/developer/data-platform/fetchxml/page-results" target="_blank" rel="noopener">Page results using FetchXML</a></li>
+<li><a href="https://learn.microsoft.com/sr-cyrl-rs/power-apps/developer/data-platform/fetchxml/count-rows" target="_blank" rel="noopener">Count rows using FetchXML</a></li>
+<li><a href="https://learn.microsoft.com/fi-fi/power-apps/developer/data-platform/webapi/use-fetchxml-web-api" target="_blank" rel="noopener">Use FetchXML to query data</a></li>
+<li><a href="https://learn.microsoft.com/en-us/power-platform/developer/cli/reference/env" target="_blank" rel="noopener">pac env command reference</a></li>
+<li><a href="https://learn.microsoft.com/power-platform/developer/cli/reference/modelbuilder" target="_blank" rel="noopener">pac modelbuilder command reference</a></li>
+<li><a href="https://learn.microsoft.com/en-us/powerapps/developer/data-platform/org-service/entity-operations-query-data" target="_blank" rel="noopener">Query data using the SDK for .NET</a></li>
+<li><a href="https://learn.microsoft.com/power-apps/developer/data-platform/org-service/build-queries-with-linq-net-language-integrated-query" target="_blank" rel="noopener">Build queries with LINQ</a></li>
+<li><a href="https://learn.microsoft.com/en-us/power-apps/developer/data-platform/org-service/execute-multiple-requests" target="_blank" rel="noopener">Execute multiple requests using the SDK for .NET</a></li>
+<li><a href="https://learn.microsoft.com/en-us/power-apps/developer/data-platform/bulk-operations" target="_blank" rel="noopener">Use bulk operation messages</a></li>
+<li><a href="https://learn.microsoft.com/en-us/power-apps/developer/data-platform/webapi/reference/createmultiple" target="_blank" rel="noopener">CreateMultiple action reference</a></li>
+<li><a href="https://learn.microsoft.com/power-apps/developer/data-platform/bypass-custom-business-logic" target="_blank" rel="noopener">Bypass custom Dataverse logic</a></li>
+<li><a href="https://learn.microsoft.com/en-ie/power-apps/developer/data-platform/send-parallel-requests" target="_blank" rel="noopener">Send parallel requests</a></li>
+<li><a href="https://learn.microsoft.com/en-us/power-apps/developer/data-platform/api-limits" target="_blank" rel="noopener">Service protection API limits</a></li>
+<li><a href="https://learn.microsoft.com/power-apps/developer/data-platform/dataverse-sql-query" target="_blank" rel="noopener">Use SQL to query data (TDS endpoint)</a></li>
+<li><a href="https://learn.microsoft.com/en-us/power-apps/developer/data-platform/use-change-tracking-synchronize-data-external-systems" target="_blank" rel="noopener">Use change tracking to synchronize data with external systems</a></li>
+</ul>
+</section>
+
+</div>
+<div class="finish reveal"><p>Finished this module?</p><button class="btn primary done-btn" data-slug="dataverse-apis"><span class="done-label">Mark as complete</span></button></div>
+<div class="pager"><a class="pager-prev" href="dataverse-deep-dive.html"><small>Previous</small><span>Dataverse End to End</span></a><a class="pager-next" href="sharepoint-integration.html"><small>Next</small><span>SharePoint End to End</span></a></div>
+</article>
+<aside class="toc" aria-label="On this page"><div class="toc-inner"><div class="toc-title">On this page</div><a class="toc-h2" href="#overview">Overview</a><a class="toc-h2" href="#endpoints">The three endpoints</a><a class="toc-h2" href="#authentication">Authentication with Microsoft Entra ID</a><a class="toc-h3" href="#auth-setup">Setting up server-to-server access</a><a class="toc-h3" href="#auth-msal-csharp">Getting a token with MSAL in C#</a><a class="toc-h3" href="#auth-msal-js">Getting a token from JavaScript</a><a class="toc-h2" href="#web-api-basics">Web API fundamentals</a><a class="toc-h3" href="#webapi-url">URL structure</a><a class="toc-h3" href="#webapi-headers">Standard headers</a><a class="toc-h3" href="#webapi-prefer">Prefer headers and annotations</a><a class="toc-h3" href="#webapi-other-headers">Other Dataverse headers</a><a class="toc-h2" href="#web-api-query">Querying with the Web API</a><a class="toc-h3" href="#query-select-filter">$select, $filter, $orderby and $top</a><a class="toc-h3" href="#query-functions">Dataverse query functions</a><a class="toc-h3" href="#query-lambda">Filtering on child rows with any and all</a><a class="toc-h3" href="#query-expand">$expand: joining related tables</a><a class="toc-h3" href="#query-apply">Aggregation with $apply</a><a class="toc-h3" href="#query-count">Counting rows</a><a class="toc-h3" href="#query-metadata">Querying table definitions</a><a class="toc-h2" href="#web-api-paging">Paging large result sets</a><a class="toc-h2" href="#web-api-write">Creating, updating and deleting with the Web API</a><a class="toc-h3" href="#write-create">Create</a><a class="toc-h3" href="#write-deep-insert">Deep insert</a><a class="toc-h3" href="#write-update">Update, update one property, delete</a><a class="toc-h3" href="#write-upsert">Upsert</a><a class="toc-h3" href="#write-associate">Associate and disassociate</a><a class="toc-h3" href="#write-bulk-webapi">Bulk operations through the Web API</a><a class="toc-h2" href="#web-api-batch">$batch and change sets</a><a class="toc-h2" href="#web-api-operations">Functions, actions and Custom APIs</a><a class="toc-h2" href="#web-api-concurrency">Optimistic concurrency and impersonation</a><a class="toc-h3" href="#concurrency">Optimistic concurrency with ETags</a><a class="toc-h3" href="#impersonation">Impersonation</a><a class="toc-h2" href="#api-tools">Tools for exploring the Web API</a><a class="toc-h3" href="#tools-insomnia">Insomnia or Postman</a><a class="toc-h3" href="#tools-rest-client">VS Code REST Client files</a><a class="toc-h3" href="#tools-browser">The browser</a><a class="toc-h2" href="#fetchxml">FetchXML in depth</a><a class="toc-h3" href="#fetch-anatomy">Anatomy of a query</a><a class="toc-h3" href="#fetch-joins">Joins with link-entity</a><a class="toc-h3" href="#fetch-not-exists">&quot;Not exists&quot; patterns</a><a class="toc-h3" href="#fetch-nn">Many-to-many joins</a><a class="toc-h3" href="#fetch-aggregate">Aggregation and grouping</a><a class="toc-h3" href="#fetch-paging">Paging with the paging cookie</a><a class="toc-h3" href="#fetch-count">Counting with FetchXML</a><a class="toc-h3" href="#fetch-builder">FetchXML Builder and other tools</a><a class="toc-h2" href="#sdk-dotnet">The SDK for .NET with ServiceClient</a><a class="toc-h3" href="#sdk-connect">Connecting</a><a class="toc-h3" href="#sdk-crud">CRUD with late-bound Entity</a><a class="toc-h3" href="#sdk-early-bound">Early-bound classes with pac modelbuilder</a><a class="toc-h3" href="#sdk-query">Querying: QueryExpression, QueryByAttribute, FetchExpression and LINQ</a><a class="toc-h3" href="#sdk-paging">Paging RetrieveMultiple with QueryExpression</a><a class="toc-h3" href="#sdk-execute-multiple">ExecuteMultiple and ExecuteTransaction</a><a class="toc-h3" href="#sdk-bulk">Bulk operations: CreateMultiple, UpdateMultiple, UpsertMultiple</a><a class="toc-h3" href="#sdk-parallel">Parallelism done right</a><a class="toc-h3" href="#sdk-metadata">Metadata queries in the SDK</a><a class="toc-h2" href="#client-api-pointer">JavaScript inside apps: Xrm.WebApi</a><a class="toc-h2" href="#tds-endpoint">The SQL (TDS) endpoint</a><a class="toc-h3" href="#tds-connect">Connecting from SSMS</a><a class="toc-h3" href="#tds-limits">Limits and behavior</a><a class="toc-h3" href="#tds-powerbi">Power BI</a><a class="toc-h2" href="#choosing-api">Choosing the right API</a><a class="toc-h2" href="#error-handling">Error handling and service protection retries</a><a class="toc-h3" href="#errors-webapi">Web API errors</a><a class="toc-h3" href="#errors-sdk">SDK faults</a><a class="toc-h3" href="#errors-retry">A reusable retry policy for the SDK</a><a class="toc-h3" href="#errors-retry-webapi">A retry loop for the Web API in JavaScript</a><a class="toc-h2" href="#lab">Lab 1: Console app CRUD with ServiceClient</a><a class="toc-h2" href="#lab-2">Lab 2: Web API calls from a REST client</a><a class="toc-h2" href="#lab-3">Lab 3: A FetchXML aggregate report</a><a class="toc-h2" href="#best-practices">Best practices and common mistakes</a><a class="toc-h3" href="#bp-do">Do</a><a class="toc-h3" href="#bp-dont">Do not</a><a class="toc-h3" href="#bp-mistakes">Common mistakes and fixes</a><a class="toc-h2" href="#interview">Interview questions</a><a class="toc-h2" href="#takeaways">Key takeaways</a><a class="toc-h2" href="#references">References</a></div></aside>
+</main>
+</div>
+<script src="../assets/js/search-index.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/powershell.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/csharp.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/typescript.min.js"></script>
+<script src="../assets/js/app.js"></script>
+</body>
+</html>

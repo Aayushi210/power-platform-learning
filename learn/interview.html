@@ -1,0 +1,775 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Interview Question Bank · Power Platform Path</title>
+<meta name="description" content="More than 180 Power Platform interview questions with model answers, from licensing basics to plug-ins, PCF, ALM and scenario-based design questions. Filter by level and practise one section at a time.">
+<script>(function(){try{var t=localStorage.getItem('ppp-theme');if(!t){t=matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'}document.documentElement.dataset.theme=t}catch(e){}})();</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github.min.css" id="hl-light">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css" id="hl-dark" disabled>
+<link rel="stylesheet" href="../assets/css/style.css">
+</head>
+<body class="" data-prefix="../" data-page="interview">
+<div class="read-progress" id="readProgress"></div>
+<header class="topbar">
+  <button class="icon-btn menu-btn" id="menuBtn" aria-label="Open menu"><span></span><span></span><span></span></button>
+  <a class="brand" href="../index.html"><span class="logo" aria-hidden="true"><i></i><i></i><i></i><i></i></span>Power Platform Path</a>
+  <div class="search">
+    <input id="searchInput" type="search" placeholder="Search topics… ( / )" autocomplete="off" aria-label="Search">
+    <div class="search-results" id="searchResults" role="listbox"></div>
+  </div>
+  <a class="top-link" href="../roadmap.html">Roadmap</a>
+  <a class="top-link" href="../learn/interview.html">Interview</a>
+  <button class="icon-btn" id="themeBtn" aria-label="Toggle dark mode"><span class="sun">☀</span><span class="moon">☾</span></button>
+</header>
+<div class="shell">
+<nav class="sidebar" id="sidebar" aria-label="Course modules">
+<a class="side-link side-top" href="../roadmap.html">Roadmap &amp; progress</a>
+<div class="side-stage"><div class="side-stage-title">Stage 1 · Foundations</div>
+<a class="side-link" data-slug="intro" href="../learn/intro.html"><span class="tick" aria-hidden="true"></span><span class="side-text">What is Power Platform</span></a>
+<a class="side-link" data-slug="environments-admin" href="../learn/environments-admin.html"><span class="tick" aria-hidden="true"></span><span class="side-text">Environments &amp; Admin Center</span></a>
+<a class="side-link" data-slug="dataverse-basics" href="../learn/dataverse-basics.html"><span class="tick" aria-hidden="true"></span><span class="side-text">Dataverse Fundamentals</span></a>
+<a class="side-link" data-slug="canvas-apps" href="../learn/canvas-apps.html"><span class="tick" aria-hidden="true"></span><span class="side-text">Canvas Apps &amp; Power Fx</span></a>
+<a class="side-link" data-slug="model-driven-apps" href="../learn/model-driven-apps.html"><span class="tick" aria-hidden="true"></span><span class="side-text">Model-Driven Apps</span></a>
+<a class="side-link" data-slug="power-automate" href="../learn/power-automate.html"><span class="tick" aria-hidden="true"></span><span class="side-text">Power Automate</span></a>
+<a class="side-link" data-slug="power-bi" href="../learn/power-bi.html"><span class="tick" aria-hidden="true"></span><span class="side-text">Power BI for Makers</span></a>
+</div>
+<div class="side-stage"><div class="side-stage-title">Stage 2 · Building real solutions</div>
+<a class="side-link" data-slug="customization" href="../learn/customization.html"><span class="tick" aria-hidden="true"></span><span class="side-text">Customization Deep Dive</span><span class="deep-dot" title="Deep dive"></span></a>
+<a class="side-link" data-slug="javascript-client-api" href="../learn/javascript-client-api.html"><span class="tick" aria-hidden="true"></span><span class="side-text">JavaScript &amp; Client API</span><span class="deep-dot" title="Deep dive"></span></a>
+<a class="side-link" data-slug="dataverse-deep-dive" href="../learn/dataverse-deep-dive.html"><span class="tick" aria-hidden="true"></span><span class="side-text">Dataverse End to End</span><span class="deep-dot" title="Deep dive"></span></a>
+<a class="side-link" data-slug="dataverse-apis" href="../learn/dataverse-apis.html"><span class="tick" aria-hidden="true"></span><span class="side-text">Dataverse APIs, FetchXML &amp; SDK</span><span class="deep-dot" title="Deep dive"></span></a>
+<a class="side-link" data-slug="sharepoint-integration" href="../learn/sharepoint-integration.html"><span class="tick" aria-hidden="true"></span><span class="side-text">SharePoint End to End</span><span class="deep-dot" title="Deep dive"></span></a>
+<a class="side-link" data-slug="connectors" href="../learn/connectors.html"><span class="tick" aria-hidden="true"></span><span class="side-text">Connectors &amp; Custom Connectors</span></a>
+<a class="side-link" data-slug="power-pages" href="../learn/power-pages.html"><span class="tick" aria-hidden="true"></span><span class="side-text">Power Pages</span></a>
+<a class="side-link" data-slug="copilot-ai" href="../learn/copilot-ai.html"><span class="tick" aria-hidden="true"></span><span class="side-text">Copilot Studio &amp; AI Builder</span></a>
+</div>
+<div class="side-stage"><div class="side-stage-title">Stage 3 · Pro developer</div>
+<a class="side-link" data-slug="plugins" href="../learn/plugins.html"><span class="tick" aria-hidden="true"></span><span class="side-text">Plugins (C#) Deep Dive</span><span class="deep-dot" title="Deep dive"></span></a>
+<a class="side-link" data-slug="custom-apis" href="../learn/custom-apis.html"><span class="tick" aria-hidden="true"></span><span class="side-text">Custom APIs, Webhooks &amp; Events</span></a>
+<a class="side-link" data-slug="pcf" href="../learn/pcf.html"><span class="tick" aria-hidden="true"></span><span class="side-text">PCF Controls Deep Dive</span><span class="deep-dot" title="Deep dive"></span></a>
+<a class="side-link" data-slug="alm" href="../learn/alm.html"><span class="tick" aria-hidden="true"></span><span class="side-text">Solutions &amp; ALM</span></a>
+<a class="side-link" data-slug="integration-azure" href="../learn/integration-azure.html"><span class="tick" aria-hidden="true"></span><span class="side-text">Integration &amp; Azure</span></a>
+<a class="side-link" data-slug="security-governance" href="../learn/security-governance.html"><span class="tick" aria-hidden="true"></span><span class="side-text">Security &amp; Governance</span></a>
+<a class="side-link" data-slug="performance-best-practices" href="../learn/performance-best-practices.html"><span class="tick" aria-hidden="true"></span><span class="side-text">Performance, Testing &amp; Troubleshooting</span></a>
+</div>
+<div class="side-stage"><div class="side-stage-title">Practice &amp; reference</div>
+<a class="side-link active" data-slug="interview" href="../learn/interview.html"><span class="tick" aria-hidden="true"></span><span class="side-text">Interview Question Bank</span></a>
+<a class="side-link" data-slug="projects" href="../learn/projects.html"><span class="tick" aria-hidden="true"></span><span class="side-text">Hands-on Projects</span></a>
+<a class="side-link" data-slug="cheatsheets" href="../learn/cheatsheets.html"><span class="tick" aria-hidden="true"></span><span class="side-text">Cheat Sheets</span></a>
+</div>
+</nav>
+<div class="scrim" id="scrim"></div>
+<main class="content" id="content">
+<article class="article">
+<div class="crumbs"><a href="../roadmap.html">Practice &amp; reference</a></div>
+<header class="article-head reveal">
+  <div class="pills"><span class="pill lvl-all">All levels</span><span class="pill">240 min read</span><span class="pill">~6 h with labs</span></div>
+  <h1>Interview Question Bank</h1>
+  <p class="lead">More than 180 Power Platform interview questions with model answers, from licensing basics to plug-ins, PCF, ALM and scenario-based design questions. Filter by level and practise one section at a time.</p>
+  <div class="head-actions"><button class="btn done-btn" data-slug="interview"><span class="done-label">Mark as complete</span></button></div>
+</header>
+<div class="prose">
+
+
+<section id="overview">
+<h2>Overview: how to use this question bank</h2>
+<p>This page collects the questions that come up again and again in interviews for Power Platform makers, functional consultants, developers and solution architects. Each answer is written the way a strong candidate would say it: short, correct, and with a reason behind it. Where code makes the point faster, a small snippet is included.</p>
+<p>Questions are tagged by level. Use the level filter at the top of the page to practise one level at a time:</p>
+<ul>
+  <li><span class="lvl b">Basic</span> definitions and "what is" questions every candidate should answer without thinking.</li>
+  <li><span class="lvl i">Intermediate</span> how things work and when to choose one option over another.</li>
+  <li><span class="lvl a">Advanced</span> internals, edge cases and tricky behaviour that separate senior candidates.</li>
+  <li><span class="lvl s">Scenario</span> open design questions where the interviewer wants to hear your reasoning.</li>
+</ul>
+
+<h3 id="how-to-prepare">How to prepare</h3>
+<ol class="steps">
+  <li><strong>Read the answer, then close it and say it out loud.</strong> Interviews are spoken. If you cannot explain delegation or the plug-in pipeline in 60 seconds without notes, practise until you can.</li>
+  <li><strong>Back every answer with a real example.</strong> "On my last project we had a sync plug-in that..." is worth more than a textbook definition. If you have no project experience yet, build the projects on the <a href="projects.html">Hands-on Projects</a> page and use those.</li>
+  <li><strong>Learn the numbers that matter.</strong> Delegation row limit, plug-in timeout, depth limit, API limits, FetchXML page size. The <a href="cheatsheets.html">Cheat Sheets</a> page lists them.</li>
+  <li><strong>For scenario questions, use a structure.</strong> Clarify requirements, state assumptions, propose an architecture, explain trade-offs, cover security, ALM and monitoring. Interviewers mark the structure as much as the answer.</li>
+  <li><strong>Be honest about gaps.</strong> "I have not used elastic tables in production, but I know they are backed by Azure Cosmos DB and suited to high-volume data" is a good answer. Guessing is not.</li>
+</ol>
+
+<h3 id="role-map">Which sections to focus on for your role</h3>
+<div class="table-wrap">
+<table>
+<thead><tr><th>Section</th><th>Maker</th><th>Functional consultant</th><th>Developer</th><th>Solution architect</th></tr></thead>
+<tbody>
+<tr><td>Platform &amp; licensing basics</td><td>Must</td><td>Must</td><td>Should</td><td>Must</td></tr>
+<tr><td>Environments, admin &amp; governance</td><td>Should</td><td>Must</td><td>Should</td><td>Must</td></tr>
+<tr><td>Dataverse &amp; data modeling</td><td>Must</td><td>Must</td><td>Must</td><td>Must</td></tr>
+<tr><td>Dataverse security model</td><td>Should</td><td>Must</td><td>Must</td><td>Must</td></tr>
+<tr><td>Canvas apps &amp; Power Fx</td><td>Must</td><td>Should</td><td>Should</td><td>Should</td></tr>
+<tr><td>Model-driven apps &amp; customization</td><td>Should</td><td>Must</td><td>Must</td><td>Should</td></tr>
+<tr><td>JavaScript / Client API</td><td>Nice</td><td>Should</td><td>Must</td><td>Should</td></tr>
+<tr><td>Power Automate</td><td>Must</td><td>Must</td><td>Must</td><td>Should</td></tr>
+<tr><td>SharePoint integration</td><td>Must</td><td>Should</td><td>Should</td><td>Should</td></tr>
+<tr><td>Plugins</td><td>Nice</td><td>Should (concepts)</td><td>Must</td><td>Must</td></tr>
+<tr><td>Custom APIs &amp; integration</td><td>Nice</td><td>Should</td><td>Must</td><td>Must</td></tr>
+<tr><td>PCF controls</td><td>Nice</td><td>Nice</td><td>Must</td><td>Should</td></tr>
+<tr><td>ALM &amp; DevOps</td><td>Should</td><td>Must</td><td>Must</td><td>Must</td></tr>
+<tr><td>Power Pages</td><td>Should</td><td>Should</td><td>Should</td><td>Should</td></tr>
+<tr><td>Copilot Studio &amp; AI</td><td>Should</td><td>Should</td><td>Should</td><td>Must</td></tr>
+<tr><td>Performance &amp; troubleshooting</td><td>Should</td><td>Should</td><td>Must</td><td>Must</td></tr>
+<tr><td>Scenario-based / system design</td><td>Nice</td><td>Should</td><td>Must</td><td>Must</td></tr>
+<tr><td>Behavioural</td><td>Must</td><td>Must</td><td>Must</td><td>Must</td></tr>
+</tbody>
+</table>
+</div>
+<div class="callout tip"><strong>Tip</strong><p>Product names change often. Use current names in interviews (Dataverse, Power Pages, Copilot Studio, Microsoft Entra ID, Power Platform admin center), but show you know the old ones (CDS, portals, Power Virtual Agents, Azure AD) because older code and blog posts still use them.</p></div>
+</section>
+
+<section id="platform-licensing">
+<h2>Platform &amp; licensing basics</h2>
+
+<details class="qa"><summary><span class="lvl b">Basic</span> What are the main products in Microsoft Power Platform?</summary><div><p>Power Apps (canvas apps, model-driven apps and code apps), Power Automate (cloud flows, desktop flows for RPA, and process mining), Power Pages (external-facing websites), Copilot Studio (agents and conversational AI) and Power BI (analytics). They share Microsoft Dataverse as the common data platform, more than a thousand connectors, AI Builder, and a single admin and governance layer in the Power Platform admin center.</p></div></details>
+
+<details class="qa"><summary><span class="lvl b">Basic</span> What is the difference between a canvas app and a model-driven app?</summary><div><p>A canvas app starts from a blank screen: you design every control and write Power Fx formulas, and it can connect to hundreds of data sources. A model-driven app is generated from the Dataverse data model: you configure tables, forms, views, dashboards and business process flows, and the platform renders a consistent, responsive UI. Choose canvas for task-focused or mobile experiences with custom layout; choose model-driven for data-heavy back-office apps with complex relationships, security and processes.</p></div></details>
+
+<details class="qa"><summary><span class="lvl b">Basic</span> What is the difference between a standard and a premium connector?</summary><div><p>Standard connectors (SharePoint, Outlook, Teams, Excel Online and so on) are covered by the Power Apps and Power Automate use rights that come with many Microsoft 365 licences. Premium connectors, which include Dataverse, SQL Server, HTTP, custom connectors and on-premises data gateway connections, need a premium licence such as Power Apps Premium, Power Apps per app, Power Automate Premium, or a pay-as-you-go plan. If an app uses even one premium connector, every user of that app needs premium rights.</p></div></details>
+
+<details class="qa"><summary><span class="lvl i">Intermediate</span> Explain the main Power Apps licensing options at a high level.</summary><div><p>Microsoft 365 seeded rights let users run apps that use standard connectors. Power Apps Premium is a per-user licence that allows unlimited apps with premium connectors and Dataverse. Power Apps per app licences a user for a single app (or site). Pay-as-you-go links an environment to an Azure subscription and bills per active user per app each month, which is useful for unpredictable usage. Dynamics 365 licences also include Power Apps rights for apps that extend those Dynamics apps. Always check the current licensing guide because prices and rules change.</p></div></details>
+
+<details class="qa"><summary><span class="lvl i">Intermediate</span> What are Power Platform requests and why do they matter?</summary><div><p>Power Platform requests are the daily allocation of API calls (connector actions, Dataverse operations, flow actions) that each licence gives a user over 24 hours. Low-tier licences get a smaller allocation than premium ones. They matter for flow design: a flow that loops over thousands of rows can exhaust its owner's allocation and be slowed down. Design with bulk operations, filtering at source and fewer actions, and consider a Power Automate Process licence for heavy automation.</p></div></details>
+
+<details class="qa"><summary><span class="lvl b">Basic</span> What is Microsoft Dataverse in one sentence, and how is it different from a SQL database?</summary><div><p>Dataverse is a managed, secure, cloud data platform that stores data in tables with rich metadata, relationships, business logic and a role-based security model. Unlike a plain SQL database, it gives you security roles, auditing, business rules, plug-in events, a Web API, model-driven UI and solution-based ALM out of the box; the trade-off is that you work through its APIs and limits rather than writing arbitrary SQL against it (there is a read-only TDS/SQL endpoint for querying).</p></div></details>
+
+<details class="qa"><summary><span class="lvl b">Basic</span> What is Dataverse for Teams?</summary><div><p>It is a lighter version of Dataverse that is created inside a Microsoft Teams team, included with many Microsoft 365 licences. It lets people build apps, flows and agents inside Teams without premium licences. It has lower capacity, a simpler security model (team owners, members, guests) and fewer features. When a solution outgrows it, an admin can upgrade the environment to a full Dataverse environment.</p></div></details>
+
+<details class="qa"><summary><span class="lvl i">Intermediate</span> When would you choose SharePoint lists over Dataverse as the data source?</summary><div><p>SharePoint lists are fine for small, simple, departmental data where users already have Microsoft 365 licences and the app uses only standard connectors. Choose Dataverse when you need relational data, row-level and column-level security, more than a few thousand rows with good delegation, transactions, server-side business logic (plug-ins), auditing, model-driven apps or proper ALM. A good interview answer mentions licence cost as the main reason teams start on SharePoint, and delegation and security as the main reasons they move.</p></div></details>
+
+<details class="qa"><summary><span class="lvl i">Intermediate</span> What is AI Builder and how is it licensed?</summary><div><p>AI Builder provides prebuilt and custom AI models (document processing, text classification, object detection, prediction) and prompts that you can use in Power Apps and Power Automate. Usage consumes AI Builder credits, which come with some premium licences or can be bought as add-ons, and are allocated at tenant or environment level. Prompts built with the prompt builder are also usable from Copilot Studio agents.</p></div></details>
+</section>
+
+<section id="environments-governance">
+<h2>Environments, admin &amp; governance</h2>
+
+<details class="qa"><summary><span class="lvl b">Basic</span> What is an environment, and what types exist?</summary><div><p>An environment is a container for apps, flows, agents, data and Dataverse, with its own security, region and capacity. Types are Default (one per tenant, every licensed user is a maker), Production, Sandbox (can be reset and copied), Trial, Developer (personal, for one maker) and Teams (Dataverse for Teams). A typical setup is separate Dev, Test and Prod environments per solution, with Developer environments for individual makers.</p></div></details>
+
+<details class="qa"><summary><span class="lvl i">Intermediate</span> Why is building in the Default environment a bad idea for business-critical apps?</summary><div><p>Every licensed user can create resources in the Default environment and it cannot be deleted, backed up and restored like others, so it gets cluttered and is hard to govern. It also makes ALM difficult because there is no clean separation between development and production. Use it for personal productivity, rename it (for example "Personal Productivity"), apply a strict data policy, and move important apps into dedicated managed environments.</p></div></details>
+
+<details class="qa"><summary><span class="lvl i">Intermediate</span> What are data loss prevention (DLP) policies?</summary><div><p>DLP policies (shown as data policies in the admin center) classify connectors into Business, Non-business and Blocked groups. An app or flow cannot use connectors from Business and Non-business groups together, and cannot use Blocked connectors at all. Policies can apply to the whole tenant or to selected environments, and the most restrictive combination wins. You can also use connector action control and endpoint filtering, for example to allow the HTTP connector only to approved URLs.</p></div></details>
+
+<details class="qa"><summary><span class="lvl i">Intermediate</span> What are Managed Environments and what do they give you?</summary><div><p>Managed Environments is a set of premium governance features you switch on per environment. It includes limits on sharing canvas apps, usage insights and a weekly digest, data policy views, solution checker enforcement on import, maker welcome content, IP firewall and other security options, and it is required for target environments in Power Platform pipelines. Users of apps in a managed environment need premium licences.</p></div></details>
+
+<details class="qa"><summary><span class="lvl i">Intermediate</span> How do you restrict who can access a Dataverse environment?</summary><div><p>Associate a Microsoft Entra security group with the environment. Only members of that group (plus admins) are added as users and can access it, even if they have a licence. Inside the environment, security roles then control what each user can do. For service accounts, create an application user linked to an Entra app registration.</p></div></details>
+
+<details class="qa"><summary><span class="lvl b">Basic</span> Who can manage environments, and what admin roles exist?</summary><div><p>Microsoft Entra roles such as Power Platform Administrator and Dynamics 365 Administrator can manage all environments in the Power Platform admin center. Inside a Dataverse environment, the System Administrator security role has full rights and System Customizer can customize. Environment admin and environment maker roles exist for environments. Good practice is least privilege and using Privileged Identity Management for admin roles.</p></div></details>
+
+<details class="qa"><summary><span class="lvl i">Intermediate</span> What are environment groups and rules?</summary><div><p>Environment groups let admins organize environments (for example all Developer environments for a business unit) and apply rules to the whole group at once, such as sharing limits, solution checker enforcement, backup retention or a default deployment pipeline. They reduce the work of configuring each environment one by one and are a key part of a scalable environment strategy.</p></div></details>
+
+<details class="qa"><summary><span class="lvl i">Intermediate</span> What is the CoE Starter Kit, and what is its status today?</summary><div><p>The Center of Excellence (CoE) Starter Kit is a set of solutions (inventory flows, dashboards, governance and nurture apps) that collect tenant-wide data about apps, flows, makers and environments. Microsoft now states that it is no longer actively maintained: it remains available, but gets no new features and issues are not addressed. Its core scenarios have moved into the Power Platform admin center as Inventory, Usage, Monitor and Actions, plus APIs such as the Power Platform inventory API.</p></div></details>
+
+<details class="qa"><summary><span class="lvl a">Advanced</span> How do backups and restores work for Dataverse environments?</summary><div><p>System backups are taken automatically and kept for a retention period (Managed Environments let you set 7, 14, 21 or 28 days for production). You can also take manual backups before risky changes. A restore goes into a sandbox (or a production environment switched to sandbox type temporarily), never over the top of production directly in place. You can also copy an environment (full or customizations and schema only) to refresh test from production, and must then handle sensitive data and turn off integrations in the copy.</p></div></details>
+
+<details class="qa"><summary><span class="lvl a">Advanced</span> What is tenant isolation?</summary><div><p>Tenant isolation is a tenant-level setting that blocks connectors from establishing connections to other Microsoft Entra tenants (inbound, outbound or both), with an allow list for approved partner tenants. It stops users from moving data out to a personal or partner tenant using connectors that authenticate with Entra ID. It complements DLP policies, which work at connector level inside the tenant.</p></div></details>
+</section>
+
+<section id="dataverse-modeling">
+<h2>Dataverse &amp; data modeling</h2>
+
+<details class="qa"><summary><span class="lvl b">Basic</span> What are tables, columns and rows, and what were they called before?</summary><div><p>Tables store data (previously entities), columns are the attributes of a table (previously fields or attributes) and rows are individual records. The SDK still uses the old names, so in C# you work with <code>Entity</code>, <code>Attributes</code> and <code>EntityReference</code>.</p></div></details>
+
+<details class="qa"><summary><span class="lvl b">Basic</span> What are the table types in Dataverse?</summary><div><p>Standard tables (user or team owned, or organization owned), activity tables (such as email, task, appointment, and custom activities that appear in the timeline), virtual tables (data lives in an external system and is fetched at runtime), and elastic tables (backed by Azure Cosmos DB for very high volumes). Ownership is chosen at creation and cannot be changed later, so decide carefully.</p></div></details>
+
+<details class="qa"><summary><span class="lvl i">Intermediate</span> What relationship types exist and what are cascading behaviours?</summary><div><p>One-to-many (1:N, a lookup on the child), many-to-one (the same relationship seen from the child) and many-to-many (N:N, through a hidden intersect table, or a manual intersect table when you need extra columns). Cascading behaviour controls what happens to child rows when the parent is assigned, shared, deleted, reparented or merged: Cascade All, Cascade Active, Cascade User-Owned, Cascade None, Remove Link, or Restrict (for delete). A relationship can be parental (cascade all) or referential.</p></div></details>
+
+<details class="qa"><summary><span class="lvl i">Intermediate</span> What is the difference between calculated, rollup and formula columns?</summary><div><p>Calculated columns compute a value from columns on the same row or a parent row when the row is retrieved. Rollup columns aggregate values from related child rows (sum, count, min, max) and are recalculated by a scheduled system job or on demand, so they are not real time. Formula columns use Power Fx and are evaluated at retrieve time; they are the modern replacement for many calculated column scenarios, but they are not searchable or sortable. None of them should be used where you need a guaranteed real-time aggregate inside a transaction; use a plug-in for that.</p></div></details>
+
+<details class="qa"><summary><span class="lvl i">Intermediate</span> What is a choice column, and when do you use a global choice?</summary><div><p>A choice column (previously option set or picklist) stores one value from a list; a choices column (multi-select) stores several. A global choice is defined once and reused by many columns, which keeps values consistent (for example "Region" on several tables). Use a lookup to a table instead when the list changes often, needs extra attributes, or must be maintained by business users without a solution deployment.</p></div></details>
+
+<details class="qa"><summary><span class="lvl i">Intermediate</span> What are alternate keys and why are they important for integration?</summary><div><p>An alternate key is a unique index on one or more columns (for example an ERP customer number). It lets integrations identify a row without knowing its GUID and enables upsert: create the row if the key is not found, otherwise update it. Keys also prevent duplicates at database level. Dataverse builds the index asynchronously, so check that the key status is Active before relying on it.</p><pre><code class="language-plaintext" data-lang="HTTP">PATCH [org]/api/data/v9.2/accounts(contoso_erpnumber='C-1001')
+Content-Type: application/json
+
+{ "name": "Contoso Ltd", "telephone1": "555-0100" }</code></pre></div></details>
+
+<details class="qa"><summary><span class="lvl i">Intermediate</span> What are virtual tables?</summary><div><p>Virtual tables expose data from an external system (SQL, SharePoint, Salesforce, or a custom data provider) as if it were a Dataverse table, without copying it. Users see the data in model-driven apps and you can query it with the usual APIs. Limitations include no offline, restricted auditing and security (organization-owned only), and performance that depends on the source. Use them when data must stay in the source system and be shown live.</p></div></details>
+
+<details class="qa"><summary><span class="lvl a">Advanced</span> What are elastic tables and when would you choose one?</summary><div><p>Elastic tables are Dataverse tables stored in Azure Cosmos DB. They scale horizontally for very high write volumes (IoT readings, telemetry, logs), support a time-to-live per row and a partition key, and work best with the bulk messages <code>CreateMultiple</code> and <code>UpdateMultiple</code>. They have trade-offs: fewer relationship and feature options than standard tables, a smaller default page size (500 rows), and different transaction behaviour. Use them for large, simple, append-mostly data, not for core business entities with complex relationships.</p></div></details>
+
+<details class="qa"><summary><span class="lvl b">Basic</span> What is a solution publisher prefix and why does it matter?</summary><div><p>Every custom component gets the prefix of the publisher of the solution it was created in, for example <code>contoso_projectcode</code>. The prefix shows who owns the component and avoids name clashes between vendors. Always create your own publisher and solution before building anything, because components created in the default solution get the default <code>cr123_</code> style prefix and cannot be renamed.</p></div></details>
+
+<details class="qa"><summary><span class="lvl i">Intermediate</span> How does auditing work in Dataverse?</summary><div><p>Auditing must be turned on at three levels: environment, table and column. Once on, Dataverse records create, update, delete and some access events with old and new values in the audit log, viewable from the record's Audit History. Audit data uses log capacity, so set a retention period and audit only what compliance requires. For analytics on audit data, export it rather than querying it heavily.</p></div></details>
+
+<details class="qa"><summary><span class="lvl a">Advanced</span> How would you design a data model for a helpdesk with cases, customers, products and SLAs?</summary><div><p>Use Account and Contact for customers (the built-in tables give you relationships and security for free), a custom or built-in Case table with lookups to customer, product and assigned team, a Product table, and a Case Comment or activity table for the conversation. Store SLA targets in a configuration table (priority to response and resolution hours) rather than hard-coding them. Add alternate keys for any external IDs, global choices for priority and category, and plan ownership: cases user or team owned so security roles and queues work. Keep the model normalized but avoid lookups chains deeper than needed for reporting.</p></div></details>
+
+<details class="qa"><summary><span class="lvl a">Advanced</span> What are the main options to get Dataverse data into analytics?</summary><div><p>Azure Synapse Link for Dataverse (export to Azure Data Lake or Synapse with change feeds), Link to Microsoft Fabric (Dataverse data appears in OneLake without copying pipelines), the TDS/SQL endpoint for read-only SQL queries from tools like Power BI, and the Dataverse connector in Power BI for smaller datasets. For large or historical reporting, prefer Synapse Link or Fabric so you do not consume API capacity and slow the transactional system.</p></div></details>
+</section>
+
+<section id="dataverse-security">
+<h2>Dataverse security model</h2>
+
+<details class="qa"><summary><span class="lvl b">Basic</span> What are the building blocks of Dataverse security?</summary><div><p>Business units (a hierarchy that groups users and data), security roles (privileges such as Create, Read, Write, Delete, Append, Append To, Assign, Share, each with an access level), teams, record ownership, record sharing, column security profiles, and hierarchy security. Access to the environment itself is controlled by the Entra security group and the user's licence.</p></div></details>
+
+<details class="qa"><summary><span class="lvl i">Intermediate</span> Explain the access levels in a security role.</summary><div><p>None, User (rows the user owns, or that are shared with them or their teams), Business Unit (all rows in the user's business unit), Parent: Child Business Units (the user's business unit and all below it) and Organization (all rows). They apply per privilege per table, so a support agent might have Organization Read on Accounts but only User Write on Cases.</p></div></details>
+
+<details class="qa"><summary><span class="lvl i">Intermediate</span> What is the difference between Append and Append To?</summary><div><p>Append on the child table lets the user attach that row to something; Append To on the parent table lets other rows be attached to it. To set the Account lookup on a Contact, the user needs Append on Contact and Append To on Account. Missing Append To is a classic cause of "you do not have permission" errors when setting lookups.</p></div></details>
+
+<details class="qa"><summary><span class="lvl i">Intermediate</span> What types of teams exist?</summary><div><p>Owner teams can own rows and have security roles. Access teams cannot own rows; they are created per row (often from an access team template) to share that row with a dynamic group of people. Microsoft Entra group teams are linked to an Entra security or Microsoft 365 group, so membership is managed in Entra and roles assigned to the team apply to its members. Group teams are the usual way to manage security at scale.</p></div></details>
+
+<details class="qa"><summary><span class="lvl i">Intermediate</span> How does column-level security work?</summary><div><p>You enable column security on a column, then create column security profiles that grant Read, Create (when creating a row) and Update on that column to specific users or teams. Everyone else sees the column as empty and locked; users with the System Administrator role always have full access to secured columns. It is used for salary, national ID or other sensitive data. It adds overhead, so do not secure columns you do not need to.</p></div></details>
+
+<details class="qa"><summary><span class="lvl a">Advanced</span> What is hierarchy security?</summary><div><p>Hierarchy security lets managers see and act on rows owned by people below them, in addition to normal role access. There are two models: the manager hierarchy (based on the Manager field of the user and the business unit) and the position hierarchy (based on positions that can cross business units). You set a depth, and managers get read and write access to their direct reports' data and read access further down. It reduces the need for many business units.</p></div></details>
+
+<details class="qa"><summary><span class="lvl a">Advanced</span> What does "modernized business units" (matrix data access) change?</summary><div><p>Traditionally a user's security roles came from their own business unit, and rows they created were owned in that unit. With the modernized business units setting, you can assign a user security roles from other business units, so they can access data across units without moving them or using sharing. Rows can also be owned by a business unit different from the owner's own unit. It simplifies matrix organizations where people work across regions.</p></div></details>
+
+<details class="qa"><summary><span class="lvl a">Advanced</span> Why can heavy record sharing cause performance problems?</summary><div><p>Every share creates a row in the principal object access (POA) table. Sharing thousands of rows to many users, or cascading shares through relationships, makes that table huge, and every query has to check it, which slows retrieval. Prefer business units, owner teams, group teams and hierarchy security for broad access, and keep sharing for exceptions. Access teams are better than individual shares when a row needs a small dynamic group.</p></div></details>
+
+<details class="qa"><summary><span class="lvl i">Intermediate</span> What is an application user and how do you create one?</summary><div><p>An application user represents a non-interactive identity (an Entra app registration or managed identity) inside Dataverse. You register an app in Entra ID, then in the Power Platform admin center add an application user for that app ID and assign it a custom security role with only the privileges it needs. Integrations, Azure Functions and CI/CD pipelines use it with the client credentials flow. It does not need a paid user licence.</p></div></details>
+
+<details class="qa"><summary><span class="lvl s">Scenario</span> Sales reps should see only their own opportunities, managers their team's, and finance all of them but only read. How would you set it up?</summary><div><p>Give reps a security role with User level on Opportunity. Use hierarchy security (manager hierarchy) so managers automatically see their reports' opportunities, or put each sales team in its own business unit and give managers Business Unit level. Give finance a role with Organization Read and no Write or Delete. If some fields such as margin should be hidden from reps, add column security. Test each persona with a test user, not just by reading the role matrix.</p></div></details>
+</section>
+
+<section id="canvas-powerfx">
+<h2>Canvas apps &amp; Power Fx (including delegation)</h2>
+
+<details class="qa"><summary><span class="lvl b">Basic</span> What is delegation?</summary><div><p>Delegation means Power Apps sends the filter, sort or lookup to the data source so the source does the work and returns only matching rows. If a formula is not delegable, Power Apps downloads only the first N rows (500 by default, configurable up to 10,000 under Settings, Data row limit) and runs the formula locally, so results can be silently incomplete. Studio shows a delegation warning (blue underline) when this happens.</p></div></details>
+
+<details class="qa"><summary><span class="lvl i">Intermediate</span> Which functions are typically delegable to Dataverse, and which are never delegable?</summary><div><p>For Dataverse, <code>Filter</code>, <code>LookUp</code>, <code>Search</code> (text), <code>Sort</code>, <code>SortByColumns</code>, <code>StartsWith</code>, comparison operators, <code>And</code>/<code>Or</code>/<code>Not</code>, <code>In</code>, <code>IsBlank</code> and aggregates <code>Sum</code>, <code>Min</code>, <code>Max</code>, <code>Average</code>, <code>CountRows</code> (aggregates limited to 50,000 rows) are delegable. Never delegable: <code>FirstN</code>, <code>Last</code>, <code>LastN</code>, <code>Choices</code>, <code>Concat</code>, <code>Collect</code>, <code>ClearCollect</code>, <code>GroupBy</code> and <code>Ungroup</code>. Wrapping a column in a function like <code>Len</code>, <code>Trim</code> or <code>Text</code> inside a filter also breaks delegation.</p><pre><code class="language-plaintext" data-lang="Power Fx">// Delegable on Dataverse
+Filter(Cases, Status = 'Status (Cases)'.Active &amp;&amp; StartsWith(Title, txtSearch.Text))
+
+// NOT delegable: arithmetic on the column inside the filter
+Filter(Orders, Quantity * Price &gt; 1000)</code></pre></div></details>
+
+<details class="qa"><summary><span class="lvl i">Intermediate</span> How do you work around a non-delegable requirement?</summary><div><p>Push the logic to the source: add a calculated or formula column, create a view, or pre-filter with a delegable condition so the remaining set is below the row limit before applying the non-delegable part. For SharePoint, index columns and filter on them first. For complex queries, call a Power Automate flow or a Custom API that runs the query server-side and returns the result. Raising the data row limit is a last resort, not a fix.</p></div></details>
+
+<details class="qa"><summary><span class="lvl b">Basic</span> What is the difference between Set, UpdateContext and a collection?</summary><div><p><code>Set</code> creates a global variable available on all screens. <code>UpdateContext</code> creates a context variable scoped to one screen (also settable through <code>Navigate</code>). Collections (<code>Collect</code>, <code>ClearCollect</code>) hold tables of rows in memory. Prefer named formulas in <code>App.Formulas</code> for values that can be computed declaratively, because they are recalculated automatically and do not need to be initialised in <code>OnStart</code>.</p></div></details>
+
+<details class="qa"><summary><span class="lvl i">Intermediate</span> Why is heavy logic in App.OnStart a problem and what do you use instead?</summary><div><p>Everything in <code>OnStart</code> runs before the first screen appears, so loading many collections makes the app slow to start. Use named formulas in <code>App.Formulas</code>, which are evaluated lazily when first needed, load data on the screen that needs it, use <code>Concurrent</code> for independent loads, and set <code>App.StartScreen</code> instead of navigating in <code>OnStart</code>.</p><pre><code class="language-plaintext" data-lang="Power Fx">// App.Formulas
+CurrentUserEmail = User().Email;
+MyOpenCases = Filter(Cases, Owner.'Primary Email' = CurrentUserEmail &amp;&amp; Status = 'Status (Cases)'.Active);</code></pre></div></details>
+
+<details class="qa"><summary><span class="lvl i">Intermediate</span> When do you use Patch instead of SubmitForm?</summary><div><p><code>SubmitForm</code> is simplest when you use an Edit form control: it validates required fields and handles <code>OnSuccess</code>/<code>OnFailure</code>. Use <code>Patch</code> when you have a custom layout without a form, when you need to update several tables, or when you update rows in bulk. Patch with <code>Defaults(Table)</code> creates a row; Patch with an existing record updates it. Always handle errors with <code>IfError</code> or check <code>Errors(Table)</code>.</p><pre><code class="language-plaintext" data-lang="Power Fx">IfError(
+    Patch(Cases, Defaults(Cases), { Title: txtTitle.Text, Priority: 'Priority (Cases)'.High }),
+    Notify("Could not save: " &amp; FirstError.Message, NotificationType.Error),
+    Notify("Case created", NotificationType.Success); Navigate(scrCases)
+)</code></pre></div></details>
+
+<details class="qa"><summary><span class="lvl i">Intermediate</span> How do you update many rows efficiently from a canvas app?</summary><div><p>Patch with a table instead of looping: <code>Patch(Source, TableOfRecordsWithIds)</code> sends the changes in one call per batch rather than one call per row inside <code>ForAll</code>. Use <code>UpdateIf</code>/<code>RemoveIf</code> for simple conditions, knowing they run locally and simulate delegation only up to the data row limit. For thousands of rows, hand off to a flow or a bulk server operation.</p></div></details>
+
+<details class="qa"><summary><span class="lvl i">Intermediate</span> What are canvas components and component libraries?</summary><div><p>Components are reusable groups of controls with custom input and output properties (and behaviour properties that raise events). A component library stores components centrally so many apps can use them; when the library is updated, makers get a prompt to accept the update. Use them for headers, navigation menus, dialogs and design-system controls.</p></div></details>
+
+<details class="qa"><summary><span class="lvl a">Advanced</span> How does error handling work in modern Power Fx?</summary><div><p>Errors are values that flow through formulas. <code>IfError(value, fallback)</code> catches them, <code>IsError</code> tests, <code>Error()</code> raises a custom error, and <code>App.OnError</code> is a central handler for unhandled errors where you can log with <code>Trace</code> to Application Insights. Data source errors are also available through <code>Errors(DataSource)</code>. Turning on the formula-level error management setting is standard in new apps.</p></div></details>
+
+<details class="qa"><summary><span class="lvl a">Advanced</span> What is the difference between ForAll and a delegable query, and what does ForAll return?</summary><div><p><code>ForAll</code> evaluates a formula for each row of a table and returns a table of the results; it is not delegable, so the input table is limited by the row limit, and it runs requests one after another, which is slow for writes. It is fine for transforming an in-memory table or building a table to pass to a single <code>Patch</code>. It is not a loop with side effects you should rely on for ordering.</p></div></details>
+
+<details class="qa"><summary><span class="lvl a">Advanced</span> How do you make a canvas app work offline?</summary><div><p>For Dataverse, use the built-in offline capability for canvas apps with an offline profile that defines which tables and rows sync to the device; formulas keep working against the local copy and changes sync when the device is back online. The older approach used <code>SaveData</code>/<code>LoadData</code> with collections, which works for any source but needs custom conflict handling. Keep offline datasets small and test sync conflicts.</p></div></details>
+
+<details class="qa"><summary><span class="lvl s">Scenario</span> A gallery shows only 500 of 20,000 SharePoint items. Users complain search does not find older items. What do you do?</summary><div><p>Confirm the delegation warning, then rewrite the filter with delegable operations for SharePoint: use <code>StartsWith</code> on a text column instead of <code>Search</code> or <code>in</code>, use <code>=</code> on indexed columns, and avoid <code>Not</code> and <code>IsBlank</code>. Index the filtered columns in the list settings. If users need contains-style search across 20,000 items, call a flow using the SharePoint search or a filtered Get items with OData, or move the data to Dataverse where <code>Search</code> is delegable.</p></div></details>
+</section>
+
+<section id="model-driven">
+<h2>Model-driven apps &amp; customization</h2>
+
+<details class="qa"><summary><span class="lvl b">Basic</span> What are the main components of a model-driven app?</summary><div><p>The site map (navigation), tables with their forms (main, quick create, quick view, card), views (public, personal, system), charts and dashboards, business process flows, and command bar buttons. The app designer selects which of these the app includes. Security roles decide who can open the app.</p></div></details>
+
+<details class="qa"><summary><span class="lvl b">Basic</span> What is a business rule and what is its scope?</summary><div><p>A business rule is no-code logic on a table: show or hide, enable or lock, set required, set a value, set a default, show an error message, based on conditions. Scope can be a specific form, all forms, or Entity (table). With Entity scope the rule also runs on the server when data is saved through any channel, but UI actions like show/hide only apply on forms.</p></div></details>
+
+<details class="qa"><summary><span class="lvl i">Intermediate</span> What is a business process flow and how is its data stored?</summary><div><p>A business process flow (BPF) guides users through stages and steps (for example Qualify, Develop, Propose, Close) shown at the top of the form. Each BPF is itself a table, and every running instance is a row in that table linked to the main record, storing active stage and path. That means you can report on BPF progress, secure BPFs with roles, and move stages from code or flows.</p></div></details>
+
+<details class="qa"><summary><span class="lvl i">Intermediate</span> How do you add a custom button to the command bar today?</summary><div><p>Use the modern command designer in the app designer. You can add buttons to the main grid, sub-grid, form or associated view, set visibility and action with Power Fx (for example <code>Patch</code> and <code>Notify</code>) or call a JavaScript function in a web resource. Classic ribbon customization with Ribbon Workbench is still used for complex rules and older commands.</p><pre><code class="language-plaintext" data-lang="Power Fx">// Visible property of a "Resolve" button on the Case form
+Self.Selected.Item.Status = 'Status (Cases)'.Active</code></pre></div></details>
+
+<details class="qa"><summary><span class="lvl i">Intermediate</span> What is a custom page?</summary><div><p>A custom page is a canvas-style page (built with Power Fx and canvas controls) that lives inside a model-driven app. You can add it to the site map, or open it as a dialog or side pane with <code>Xrm.Navigation.navigateTo</code>. It is used for wizards, rich dashboards or layouts that model-driven forms cannot do, while keeping the user inside the model-driven app.</p></div></details>
+
+<details class="qa"><summary><span class="lvl i">Intermediate</span> What is the difference between a quick view form and a quick create form?</summary><div><p>A quick view form is read-only and shows data from a related parent row inside another form (for example customer details on a Case). A quick create form is a short form that opens in a side panel to create a row quickly without leaving the current page; it must be enabled on the table ("Allow quick create").</p></div></details>
+
+<details class="qa"><summary><span class="lvl i">Intermediate</span> How do views and the Power Apps grid control relate?</summary><div><p>Views define which rows and columns a list shows (FetchXML filter, sort and columns). The Power Apps grid control is the modern rendering for those views and sub-grids, with inline editing, infinite scrolling, jump bar and customizable cell renderers via PCF. You can configure it per table or per sub-grid.</p></div></details>
+
+<details class="qa"><summary><span class="lvl a">Advanced</span> What is solution layering and what happens when you edit a managed component in production?</summary><div><p>Every component has layers: the system layer, one layer per managed solution in import order, and the unmanaged active layer on top. The runtime shows the merged result of all layers, with the top winning. If someone edits a managed component directly in production, that change goes into the unmanaged active layer and hides later managed updates for that component. You fix it by removing the active customization (Solution layers, Remove active customizations) and stopping direct edits.</p></div></details>
+
+<details class="qa"><summary><span class="lvl a">Advanced</span> How do you choose between a business rule, JavaScript, a Power Automate flow and a plug-in?</summary><div><p>Business rules for simple field logic with no code. JavaScript for rich form interactions that must react immediately in the UI. Power Automate for asynchronous work, approvals and calling other systems, where a delay of seconds is acceptable. Plug-ins for logic that must run synchronously in the transaction, apply to every channel (API, import, apps), validate or block a save, or perform at scale. A strong answer mentions that UI-only logic is not security: anything enforced must run on the server.</p></div></details>
+
+<details class="qa"><summary><span class="lvl s">Scenario</span> The business wants a field to be required only when Priority is High, on every form and through the API. What do you build?</summary><div><p>For the UI, an Entity-scoped business rule that sets the field required when Priority is High (or JavaScript if logic is complex). Because "required" in the UI does not stop API calls, add server-side validation too: a synchronous pre-operation plug-in on Create and Update (filtered on priority and the field) that throws <code>InvalidPluginExecutionException</code> with a friendly message if the field is blank. Use a pre-image on Update to read the stored value if the field is not in the target.</p></div></details>
+</section>
+
+<section id="javascript-clientapi">
+<h2>JavaScript / Client API</h2>
+
+<details class="qa"><summary><span class="lvl b">Basic</span> What is formContext and why should you not use Xrm.Page?</summary><div><p><code>formContext</code> is the object that represents the form (or grid row) that raised the event; you get it with <code>executionContext.getFormContext()</code>. <code>Xrm.Page</code> is deprecated because it always points to the main form and breaks in scenarios like quick create, multiple forms and embedded grids. Always tick "Pass execution context as first parameter" when registering the handler.</p><pre><code class="language-javascript" data-lang="JavaScript">var Contoso = Contoso || {};
+Contoso.Case = {
+  onLoad: function (executionContext) {
+    var formContext = executionContext.getFormContext();
+    formContext.getAttribute("prioritycode").addOnChange(Contoso.Case.onPriorityChange);
+    Contoso.Case.onPriorityChange(executionContext);
+  },
+  onPriorityChange: function (executionContext) {
+    var formContext = executionContext.getFormContext();
+    var isHigh = formContext.getAttribute("prioritycode").getValue() === 1;
+    formContext.getAttribute("contoso_justification").setRequiredLevel(isHigh ? "required" : "none");
+  }
+};</code></pre></div></details>
+
+<details class="qa"><summary><span class="lvl b">Basic</span> What form events can you handle?</summary><div><p>Form <code>OnLoad</code>, <code>OnSave</code>, column <code>OnChange</code>, tab <code>TabStateChange</code>, iframe <code>OnReadyStateComplete</code>, lookup <code>PreSearch</code>, business process flow events (<code>OnStageChange</code>, <code>OnStageSelected</code>, <code>OnProcessStatusChange</code>), grid events (<code>OnRecordSelect</code>, <code>OnChange</code>, <code>OnSave</code> on editable grids), and <code>PostSave</code> via <code>formContext.data.entity.addOnPostSave</code>.</p></div></details>
+
+<details class="qa"><summary><span class="lvl i">Intermediate</span> How do you cancel a save in OnSave?</summary><div><p>Call <code>executionContext.getEventArgs().preventDefault()</code>. You can check <code>getSaveMode()</code> to treat save-and-close or auto-save differently. For asynchronous validation (for example calling Web API before allowing save), use an async OnSave handler that returns a promise; async handlers must be enabled in the app settings and are subject to a timeout.</p><pre><code class="language-javascript" data-lang="JavaScript">function onSave(executionContext) {
+  var formContext = executionContext.getFormContext();
+  var due = formContext.getAttribute("contoso_duedate").getValue();
+  if (due &amp;&amp; due &lt; new Date()) {
+    executionContext.getEventArgs().preventDefault();
+    formContext.ui.setFormNotification("Due date cannot be in the past.", "ERROR", "dueDate");
+  }
+}</code></pre></div></details>
+
+<details class="qa"><summary><span class="lvl i">Intermediate</span> How do you retrieve related data from JavaScript?</summary><div><p>Use <code>Xrm.WebApi.retrieveRecord</code> or <code>retrieveMultipleRecords</code> with OData query options. They return promises, so use <code>async</code>/<code>await</code> or <code>.then</code>. Select only the columns you need. Lookup values come back as <code>_columnname_value</code>, and you can request formatted values via annotations.</p><pre><code class="language-javascript" data-lang="JavaScript">async function loadCustomerTier(formContext) {
+  var customer = formContext.getAttribute("customerid").getValue();
+  if (!customer) return;
+  var id = customer[0].id.replace(/[{}]/g, "");
+  var account = await Xrm.WebApi.retrieveRecord("account", id, "?$select=name,contoso_tier");
+  formContext.ui.setFormNotification("Customer tier: " + account.contoso_tier, "INFO", "tier");
+}</code></pre></div></details>
+
+<details class="qa"><summary><span class="lvl i">Intermediate</span> How do you filter a lookup based on another field?</summary><div><p>Register a <code>PreSearch</code> handler with <code>addPreSearch</code> on the lookup control, and inside it call <code>addCustomFilter</code> with a FetchXML filter fragment. Remember to remove and re-add the handler if the driving field changes, or keep a reference to the function.</p><pre><code class="language-javascript" data-lang="JavaScript">function onLoad(executionContext) {
+  var formContext = executionContext.getFormContext();
+  formContext.getControl("contoso_productid").addPreSearch(function () {
+    var category = formContext.getAttribute("contoso_category").getValue();
+    if (category !== null) {
+      var filter = "&lt;filter&gt;&lt;condition attribute='contoso_category' operator='eq' value='" + category + "' /&gt;&lt;/filter&gt;";
+      formContext.getControl("contoso_productid").addCustomFilter(filter, "contoso_product");
+    }
+  });
+}</code></pre></div></details>
+
+<details class="qa"><summary><span class="lvl i">Intermediate</span> What does Xrm.Navigation offer?</summary><div><p><code>navigateTo</code> (open a list, record, web resource or custom page inline or as a dialog), <code>openForm</code>, <code>openAlertDialog</code>, <code>openConfirmDialog</code>, <code>openErrorDialog</code>, <code>openFile</code>, <code>openUrl</code> and <code>openWebResource</code>. <code>navigateTo</code> with <code>target: 2</code> opens a modal dialog, which is the standard way to show a custom page as a popup.</p></div></details>
+
+<details class="qa"><summary><span class="lvl a">Advanced</span> How do you call a Custom API from JavaScript?</summary><div><p>Use <code>Xrm.WebApi.online.execute</code> with a request object that has a <code>getMetadata</code> function describing the operation name, type (0 action, 1 function, 2 CRUD) and parameter types. For bound APIs, include the entity parameter. Alternatively call the Web API URL directly with <code>fetch</code>, which is simpler for actions with simple parameters.</p><pre><code class="language-javascript" data-lang="JavaScript">var request = {
+  CaseId: caseId,
+  getMetadata: function () {
+    return {
+      boundParameter: null,
+      parameterTypes: { CaseId: { typeName: "Edm.String", structuralProperty: 1 } },
+      operationType: 0,
+      operationName: "contoso_CalculateSla"
+    };
+  }
+};
+var response = await Xrm.WebApi.online.execute(request);
+var result = await response.json();</code></pre></div></details>
+
+<details class="qa"><summary><span class="lvl a">Advanced</span> How do you write maintainable client scripts for a large project?</summary><div><p>Write TypeScript with type definitions (for example the <code>@types/xrm</code> package), bundle with a tool like webpack or esbuild into one namespaced file per table, avoid global functions, keep logic small and testable, and deploy through solutions. Never rely on undocumented DOM; use only the supported Client API, because DOM changes break scripts on platform updates.</p></div></details>
+
+<details class="qa"><summary><span class="lvl a">Advanced</span> What is the difference between setVisible on a control and setDisplayState or tab visibility, and does hiding a field secure it?</summary><div><p><code>control.setVisible(false)</code> hides one control, <code>tab.setVisible</code> and <code>section.setVisible</code> hide containers, and <code>tab.setDisplayState</code> expands or collapses a tab. None of them secure data: the value is still in the form data and available through the API. Use column security or security roles to protect data.</p></div></details>
+
+<details class="qa"><summary><span class="lvl s">Scenario</span> A form takes 8 seconds to load. Scripts are suspected. How do you investigate?</summary><div><p>Use the browser developer tools Network and Performance tabs and the form's Monitor session to see which requests and handlers are slow. Common causes are synchronous XHR calls, many Web API calls in OnLoad that could be one query, loading large libraries, and too many sub-grids and tabs expanded by default. Fix by making calls async and in parallel (<code>Promise.all</code>), collapsing tabs and loading their content on <code>TabStateChange</code>, and removing unused handlers.</p></div></details>
+</section>
+
+<section id="power-automate">
+<h2>Power Automate</h2>
+
+<details class="qa"><summary><span class="lvl b">Basic</span> What types of flows exist?</summary><div><p>Cloud flows: automated (triggered by an event), instant (triggered by a button, app or agent) and scheduled. Desktop flows automate Windows desktop and web UIs (RPA) and run through Power Automate for desktop, attended or unattended. Business process flows guide users in model-driven apps. Agent flows are flows built for and called from Copilot Studio agents.</p></div></details>
+
+<details class="qa"><summary><span class="lvl i">Intermediate</span> How do you prevent a Dataverse-triggered flow from firing unnecessarily or looping?</summary><div><p>Use the "When a row is added, modified or deleted" trigger with Select columns (so it fires only when specific columns change), a Filter rows OData expression, and the scope setting. Add trigger conditions in the trigger settings for extra checks. If the flow updates the same row, filter on columns it does not change, or check a flag, to avoid infinite loops.</p><pre><code class="language-plaintext" data-lang="Expression">@equals(triggerOutputs()?['body/statuscode'], 1)</code></pre></div></details>
+
+<details class="qa"><summary><span class="lvl i">Intermediate</span> How do you implement error handling in a cloud flow?</summary><div><p>Wrap actions in a Try scope, add a Catch scope configured to run after the Try has failed, skipped or timed out, and optionally a Finally scope. In Catch, use <code>result('Try')</code> to get the failed action's error, log it (to a Dataverse table or Application Insights) and notify. Configure retry policies on actions calling flaky APIs, and use Terminate with status Failed so the run shows as failed.</p><pre><code class="language-plaintext" data-lang="Expression">first(filter(result('Try'), item()?['status'], 'Failed'))?['error']?['message']</code></pre></div></details>
+
+<details class="qa"><summary><span class="lvl i">Intermediate</span> What are the main limits to know for cloud flows?</summary><div><p>A run can last up to 30 days, run history is kept 30 days, a flow can have up to 500 actions, nesting depth is 8, Apply to each handles up to 100,000 items (5,000 on low profile licences) and can run up to 50 iterations in parallel when concurrency is turned on, Do until defaults to 60 iterations (maximum 5,000), and synchronous HTTP requests time out after 120 seconds. Daily Power Platform request limits depend on the owner's licence.</p></div></details>
+
+<details class="qa"><summary><span class="lvl i">Intermediate</span> How do approvals work, and how do you handle multi-level approvals?</summary><div><p>The Approvals connector creates an approval (Approve/Reject, first to respond, everyone must approve, or custom responses) that users answer in Outlook, Teams or the Approvals centre; the flow waits until a response arrives (up to the 30-day run limit). For multi-level approvals, chain approvals with conditions, or drive levels from a configuration table so the approver chain is data, not hard-coded. For approvals longer than 30 days, store the state in Dataverse and restart the flow per level.</p></div></details>
+
+<details class="qa"><summary><span class="lvl i">Intermediate</span> What is a connection reference and why do solutions need them?</summary><div><p>A connection reference is a solution component that points to a connection for a given connector. Flows inside solutions use connection references instead of direct connections, so when you deploy to another environment you only map each reference to a connection there (manually or with a deployment settings file) instead of editing every flow.</p></div></details>
+
+<details class="qa"><summary><span class="lvl i">Intermediate</span> What are child flows and why use them?</summary><div><p>A child flow is an instant flow with the "Manually trigger a flow" trigger and a "Respond to a Power App or flow" action, called from a parent with "Run a Child Flow". They must be in the same solution. They let you reuse logic, keep flows under the action limit, and test parts in isolation. The child should use embedded connections (not run-only user connections) when called from a parent.</p></div></details>
+
+<details class="qa"><summary><span class="lvl a">Advanced</span> How do you process 50,000 Dataverse rows in a flow efficiently?</summary><div><p>Avoid Apply to each with one update per row where possible. Filter at source with OData and FetchXML so you only fetch what you need, turn on pagination with a threshold, and use concurrency on loops when order does not matter. For heavy updates, call a Custom API or a bulk operation server-side, or use a dataflow. Watch the owner's Power Platform request limits; a Process licence can be assigned to a heavy flow.</p></div></details>
+
+<details class="qa"><summary><span class="lvl a">Advanced</span> What does trigger concurrency control do and when is it needed?</summary><div><p>By default a flow can have many runs in parallel. Turning on concurrency control on the trigger limits how many runs execute at once (1 to 100, default 25), with others waiting. Set it to 1 when runs must be processed in order or when parallel runs would cause conflicts, such as generating sequential numbers. Once on, you cannot turn it off again without recreating the trigger.</p></div></details>
+
+<details class="qa"><summary><span class="lvl a">Advanced</span> How do you run a flow as a service account rather than the maker?</summary><div><p>Connections in a flow run as the identity that created the connection. In solution flows, create connections with a dedicated service account or use a service principal for supported connectors (Dataverse supports service principal connections), and set the flow owner to that account. For instant flows triggered from apps, decide whether each user provides their own connection (run-only users) or the embedded connection is used.</p></div></details>
+
+<details class="qa"><summary><span class="lvl s">Scenario</span> A scheduled flow that syncs orders sometimes creates duplicates. What do you check?</summary><div><p>Check whether runs overlap (a run takes longer than the schedule interval), so two runs process the same window: set trigger concurrency to 1. Use an alternate key and upsert instead of create, so repeated rows update rather than duplicate. Track the last processed timestamp in a configuration row rather than using "now minus interval". Check retry policies: a retried create after a timeout can create a second row, which upsert also fixes.</p></div></details>
+</section>
+
+<section id="sharepoint-integration">
+<h2>SharePoint integration</h2>
+
+<details class="qa"><summary><span class="lvl b">Basic</span> How can Dataverse and SharePoint work together for documents?</summary><div><p>Server-based SharePoint integration lets model-driven apps store documents in SharePoint document libraries: each enabled table gets a library and each row gets a folder, shown on the Documents tab of the row. Documents stay in SharePoint (cheaper storage, versioning, co-authoring) while the metadata relationship (document location rows) lives in Dataverse.</p></div></details>
+
+<details class="qa"><summary><span class="lvl b">Basic</span> What is the SharePoint list view threshold?</summary><div><p>SharePoint lists can hold millions of items, but operations that touch more than 5,000 items at once without an index (such as a filtered view on a non-indexed column) are blocked by the list view threshold. Index the columns you filter on and design views that return fewer than 5,000 items. This matters for Power Apps delegation and Power Automate Get items as well.</p></div></details>
+
+<details class="qa"><summary><span class="lvl i">Intermediate</span> Which SharePoint operations are delegable in Power Apps?</summary><div><p><code>Filter</code>, <code>LookUp</code>, <code>Sort</code> and <code>SortByColumns</code> are delegable for most column types. <code>=</code> is delegable on numbers, text, Yes/No, dates and complex columns; comparison operators like <code>&gt;</code> work on numbers and dates but not text; <code>StartsWith</code> works on text. <code>Not</code>, <code>IsBlank</code> and <code>Search</code> are not delegable, and the ID column only delegates with <code>=</code>. Use <code>Column = Blank()</code> instead of <code>IsBlank(Column)</code>.</p></div></details>
+
+<details class="qa"><summary><span class="lvl i">Intermediate</span> How do you handle SharePoint Person, Choice and Lookup columns in Patch?</summary><div><p>They are complex columns, so you pass a record. A Choice needs <code>{ Value: "High" }</code>, a Lookup needs <code>{ Id: 3, Value: "Contoso" }</code>, and a Person needs a record with <code>Claims</code> in the form <code>"i:0#.f|membership|user@contoso.com"</code> plus display name and email fields. Getting this shape right is the most common Patch error with SharePoint.</p><pre><code class="language-plaintext" data-lang="Power Fx">Patch(LeaveRequests, Defaults(LeaveRequests), {
+    Title: "Annual leave",
+    LeaveType: { Value: "Annual" },
+    Approver: {
+        '@odata.type': "#Microsoft.Azure.Connectors.SharePoint.SPListExpandedUser",
+        Claims: "i:0#.f|membership|" &amp; cmbApprover.Selected.Mail,
+        DisplayName: cmbApprover.Selected.DisplayName,
+        Email: cmbApprover.Selected.Mail,
+        Department: "", JobTitle: "", Picture: ""
+    }
+})</code></pre></div></details>
+
+<details class="qa"><summary><span class="lvl i">Intermediate</span> How do you call SharePoint REST from Power Automate?</summary><div><p>Use the "Send an HTTP request to SharePoint" action, which uses the connection's identity, so you do not need an app registration. It is used for things the standard actions cannot do: breaking permission inheritance, creating folders with metadata, batch requests, or reading list settings. It is a standard connector action, so no premium licence is needed.</p><pre><code class="language-plaintext" data-lang="HTTP">POST _api/web/lists/getbytitle('Leave Requests')/items(12)/breakroleinheritance(copyRoleAssignments=false,clearSubscopes=true)
+Accept: application/json;odata=nometadata</code></pre></div></details>
+
+<details class="qa"><summary><span class="lvl i">Intermediate</span> How do you secure items in a SharePoint-based app so users only see their own requests?</summary><div><p>Hiding items in the gallery filter is not security, because users can open the list directly. Options: set list advanced settings so users can read and edit only items they created, or break inheritance per item with a flow and grant access to the requester and approver. For complex security, move to Dataverse, which has real row-level security.</p></div></details>
+
+<details class="qa"><summary><span class="lvl a">Advanced</span> What are the risks of using SharePoint as the backend for a large business app?</summary><div><p>Delegation limits and the 5,000 threshold make queries over large lists hard; there are no transactions, so multi-list updates can be half done; security is item-level and does not scale well; relationships are only lookups with limits on the number of lookup columns per view; and there is no server-side business logic except flows. It is a good start for small apps, but plan a migration path to Dataverse if the app grows.</p></div></details>
+
+<details class="qa"><summary><span class="lvl s">Scenario</span> Users want to attach documents in a canvas app built on Dataverse and store them in SharePoint. How?</summary><div><p>Use the attachment control or an add-picture control in the app to capture the file, then call a Power Automate flow (instant, triggered from the app) that creates the file in the SharePoint library folder for that row, and create or reuse the document location row in Dataverse so it also shows on the model-driven Documents tab. Alternatively, use a Dataverse file column if the files are small and you prefer to keep everything in Dataverse.</p></div></details>
+</section>
+
+<section id="plugins">
+<h2>Plugins (C#)</h2>
+
+<details class="qa"><summary><span class="lvl b">Basic</span> What is a plug-in?</summary><div><p>A plug-in is a .NET class that implements <code>IPlugin</code> and runs on the Dataverse server in response to a message (Create, Update, Delete, Assign, a Custom API and so on) at a chosen stage of the event pipeline. It runs in a sandbox, inside or outside the database transaction depending on stage and mode, and applies to every channel that calls the API.</p><pre><code class="language-csharp" data-lang="C#">public class CasePreCreate : IPlugin
+{
+    public void Execute(IServiceProvider serviceProvider)
+    {
+        var context = (IPluginExecutionContext)serviceProvider.GetService(typeof(IPluginExecutionContext));
+        var tracing = (ITracingService)serviceProvider.GetService(typeof(ITracingService));
+        var factory = (IOrganizationServiceFactory)serviceProvider.GetService(typeof(IOrganizationServiceFactory));
+        var service = factory.CreateOrganizationService(context.UserId);
+
+        if (context.InputParameters.Contains("Target") &amp;&amp; context.InputParameters["Target"] is Entity target)
+        {
+            tracing.Trace("Setting default priority");
+            if (!target.Contains("prioritycode"))
+                target["prioritycode"] = new OptionSetValue(2);
+        }
+    }
+}</code></pre></div></details>
+
+<details class="qa"><summary><span class="lvl b">Basic</span> What are the pipeline stages and their numbers?</summary><div><p>PreValidation (10), PreOperation (20), MainOperation (30, used only by Microsoft and by Custom APIs and virtual table providers) and PostOperation (40). PreValidation runs before security checks and, for the top-level operation, outside the database transaction. PreOperation and synchronous PostOperation run inside the transaction. Asynchronous steps can only be registered in PostOperation and run later, outside the transaction.</p></div></details>
+
+<details class="qa"><summary><span class="lvl i">Intermediate</span> When do you use PreValidation, PreOperation or PostOperation?</summary><div><p>PreValidation to validate and cancel early, before the transaction starts, which is cheaper. PreOperation to change values on the Target before they are saved (for example set defaults, calculate fields), because changes to the Target are saved without an extra update. PostOperation when you need the record ID (on Create) or need to create or update related records after the main change. Avoid updating the same record in PostOperation, because that triggers another Update.</p></div></details>
+
+<details class="qa"><summary><span class="lvl i">Intermediate</span> What are pre-images and post-images and when are they available?</summary><div><p>Images are snapshots of the row's columns registered on a step: a pre-image is the row before the operation, a post-image after. There is no pre-image on Create (the row did not exist) and no post-image on Delete (it no longer exists). Post-images are only available in PostOperation. On Update, the Target contains only changed columns, so you use a pre-image to read other values. Include only the columns you need.</p><pre><code class="language-csharp" data-lang="C#">Entity pre = context.PreEntityImages.Contains("PreImage") ? context.PreEntityImages["PreImage"] : null;
+var oldStatus = pre?.GetAttributeValue&lt;OptionSetValue&gt;("statuscode")?.Value;
+var target = (Entity)context.InputParameters["Target"];
+var newStatus = target.GetAttributeValue&lt;OptionSetValue&gt;("statuscode")?.Value ?? oldStatus;</code></pre></div></details>
+
+<details class="qa"><summary><span class="lvl i">Intermediate</span> What are filtering attributes and why are they important?</summary><div><p>Filtering attributes on an Update step make the plug-in run only when at least one of the listed columns is in the update request. Without them, the plug-in runs on every update to the table, including system updates, which hurts performance and can cause loops. Note it triggers when the column is sent, even if the value did not actually change, so compare with the pre-image if you need a real change.</p></div></details>
+
+<details class="qa"><summary><span class="lvl i">Intermediate</span> How do you show an error message to the user from a plug-in?</summary><div><p>Throw an <code>InvalidPluginExecutionException</code> with a clear message. In a synchronous step, the operation is cancelled, the transaction is rolled back, and the message is shown in the app (or returned in the API error). Any other unhandled exception also rolls back but shows a generic error, so catch, trace and rethrow as <code>InvalidPluginExecutionException</code> with a user-friendly message.</p></div></details>
+
+<details class="qa"><summary><span class="lvl i">Intermediate</span> What is the difference between context.UserId and context.InitiatingUserId?</summary><div><p><code>InitiatingUserId</code> is the user who actually started the operation. <code>UserId</code> is the user the plug-in runs as, which equals the initiating user unless the step is configured to run in another user's context (impersonation) or the caller used impersonation. Pass <code>context.UserId</code> to <code>CreateOrganizationService</code> to respect the caller's security, or <code>null</code> to run as the SYSTEM user when you need elevated access.</p></div></details>
+
+<details class="qa"><summary><span class="lvl a">Advanced</span> Why must a plug-in class be stateless?</summary><div><p>Dataverse caches plug-in instances and may call <code>Execute</code> on the same instance from multiple threads at the same time. If you store request data in class fields, one request can read another's data, causing hard-to-reproduce bugs. Keep all per-request data in local variables; only store immutable configuration (such as the unsecure and secure configuration strings passed to the constructor) in fields.</p><pre><code class="language-csharp" data-lang="C#">public class SlaPlugin : IPlugin
+{
+    private readonly string _config;           // OK: read-only configuration
+    // private Entity _target;                 // WRONG: per-request state in a field
+
+    public SlaPlugin(string unsecureConfig, string secureConfig)
+    {
+        _config = unsecureConfig;
+    }
+
+    public void Execute(IServiceProvider serviceProvider) { /* use locals only */ }
+}</code></pre></div></details>
+
+<details class="qa"><summary><span class="lvl a">Advanced</span> What is context.Depth and should you use it to stop loops?</summary><div><p><code>Depth</code> counts how deep the current call is in a chain of plug-ins and workflows that trigger each other. If it reaches the maximum (8 by default) within the time limit (one hour by default), Dataverse treats it as an infinite loop and aborts. Microsoft advises not to build logic on Depth, because the same operation can arrive through different paths with different depths. Prevent loops with filtering attributes, by not updating fields that trigger the same step, and by checking whether a value actually changed.</p></div></details>
+
+<details class="qa"><summary><span class="lvl a">Advanced</span> What is the plug-in timeout and how do you handle long work?</summary><div><p>A Dataverse message operation, including all synchronous plug-ins on it, must complete within 2 minutes or it fails with a timeout and rolls back. Microsoft recommends keeping a plug-in under about 2 seconds. Move long work to an asynchronous step, or better, hand it off to Azure (Service Bus plus Azure Functions) or Power Automate. Never call slow external services synchronously without a short HTTP timeout.</p></div></details>
+
+<details class="qa"><summary><span class="lvl a">Advanced</span> How do shared variables work between steps?</summary><div><p><code>context.SharedVariables</code> is a collection that passes data from one step to later steps in the same pipeline, for example a value computed in PreOperation reused in PostOperation. Values must be serializable. A quirk: a value set in a PreValidation step on Create, Update or Delete is found in <code>context.ParentContext.SharedVariables</code> in later stages, not directly in <code>context.SharedVariables</code>.</p></div></details>
+
+<details class="qa"><summary><span class="lvl a">Advanced</span> Is PreValidation always outside the transaction?</summary><div><p>Only for the top-level operation. If your plug-in in PostOperation creates a related row, that nested Create also passes through PreValidation, but it now runs inside the calling plug-in's transaction. So throwing an exception in that nested PreValidation rolls back the parent operation too. This is a common trick question.</p></div></details>
+
+<details class="qa"><summary><span class="lvl a">Advanced</span> How do you call an external API from a plug-in safely?</summary><div><p>Use <code>HttpClient</code> with a short timeout (a few seconds), reuse it rather than creating a new one per call where possible, and only call HTTPS endpoints. Sandbox plug-ins cannot access the local file system, registry or arbitrary ports, and they cannot use IP addresses directly in some configurations. Prefer asynchronous patterns: post a message to Azure Service Bus or a webhook and let an Azure Function do the slow call. Store secrets in secure configuration or environment variables backed by Azure Key Vault, never in code.</p></div></details>
+
+<details class="qa"><summary><span class="lvl a">Advanced</span> What are plug-in packages (dependent assemblies)?</summary><div><p>A plug-in package is a NuGet package that contains your plug-in assembly plus dependent assemblies, created with <code>pac plugin init</code> and registered as a package. It replaces ILMerge, which Microsoft does not support. Assemblies in a package do not need to be signed. Projects must be SDK-style and target .NET Framework (for example net462), and each assembly is limited to 16 MB. Custom workflow activities are not supported in packages.</p></div></details>
+
+<details class="qa"><summary><span class="lvl a">Advanced</span> What are CreateMultiple and UpdateMultiple, and how do they affect plug-ins?</summary><div><p>They are bulk messages that create or update many rows of one table in a single request, giving much better throughput than ExecuteMultiple. Dataverse merges the pipelines: plug-ins registered on Create or Update still run for each item, but registering on CreateMultiple or UpdateMultiple lets you process the whole <code>Targets</code> collection at once, which is more efficient. When you write a new plug-in for a table that receives bulk loads, consider registering on the Multiple message and handling <code>EntityCollection Targets</code>.</p></div></details>
+
+<details class="qa"><summary><span class="lvl a">Advanced</span> Why should you avoid ExecuteMultiple or ExecuteTransaction inside a plug-in?</summary><div><p>A plug-in already runs inside a transaction, and Microsoft advises against batch request types there: they do not give a performance benefit inside the sandbox, all operations still roll back together, and long batches push the operation towards the 2-minute timeout. Do the work with individual requests, or move bulk work out of the synchronous pipeline.</p></div></details>
+
+<details class="qa"><summary><span class="lvl a">Advanced</span> How do you debug a plug-in in a cloud environment?</summary><div><p>Turn on plug-in trace logging (Exception or All) in system settings and write useful <code>ITracingService.Trace</code> messages; read them in Plug-in Trace Log or with Plugin Trace Viewer in XrmToolBox. For step-through debugging, install the Plug-in Profiler in the Plug-in Registration Tool, profile the step, reproduce the issue, then replay the captured context in Visual Studio. You can also send telemetry to Application Insights with the <code>ILogger</code> service.</p></div></details>
+
+<details class="qa"><summary><span class="lvl a">Advanced</span> How do you unit test plug-ins?</summary><div><p>Keep the business logic in plain classes that take an <code>IOrganizationService</code> and data as parameters, so most code can be tested without Dataverse. For the plug-in entry point, use a mocking framework (such as Moq) or an in-memory fake context library such as FakeXrmEasy (check its licence terms) to simulate the execution context, Target, images and service calls. Test the happy path, missing attributes, and the exception messages.</p></div></details>
+
+<details class="qa"><summary><span class="lvl s">Scenario</span> A synchronous plug-in on Case update intermittently fails with SQL timeouts and deadlocks. What would you investigate?</summary><div><p>Check how many plug-ins and flows fire on the same update (execution order and filtering attributes), whether the plug-in queries large tables without good filters or retrieves all columns, and whether it updates parent rows (such as Account totals) that many concurrent case updates also lock. Fixes: add filtering attributes, retrieve only needed columns, move non-critical work to async, avoid updating hot parent rows synchronously (aggregate asynchronously instead), and keep transactions short.</p></div></details>
+</section>
+
+<section id="custom-apis-integration">
+<h2>Custom APIs &amp; integration</h2>
+
+<details class="qa"><summary><span class="lvl b">Basic</span> What is a Custom API and how is it different from a custom process action?</summary><div><p>A Custom API is a developer-defined Dataverse message with typed request parameters and response properties, implemented by a plug-in in the main operation stage. It appears in the Web API and SDK like any built-in message. Compared to custom process actions (built with the classic workflow designer), Custom APIs are code-first, support functions (GET) as well as actions, can be bound to a table or collection, can be private, can require a privilege, and control whether others can register steps on them.</p></div></details>
+
+<details class="qa"><summary><span class="lvl i">Intermediate</span> What is the difference between a function and an action Custom API?</summary><div><p>A function (<code>IsFunction</code> = true) is called with HTTP GET and must not change data; it needs at least one response property and is limited by the 32 KB URL length. An action is called with POST and can change data. Power Automate's Dataverse connector can only call actions, and you cannot change the type after creation, so choose carefully.</p></div></details>
+
+<details class="qa"><summary><span class="lvl i">Intermediate</span> What are the binding types of a Custom API?</summary><div><p>Global (not tied to a table), Entity (bound to one row; the platform adds a <code>Target</code> EntityReference parameter) and EntityCollection (bound to the table's entity set). Bound APIs are called on the row's URL in the Web API, for example <code>POST incidents(guid)/Microsoft.Dynamics.CRM.contoso_Escalate</code>.</p></div></details>
+
+<details class="qa"><summary><span class="lvl a">Advanced</span> What does AllowedCustomProcessingStepType control?</summary><div><p>It controls whether other developers can register plug-in steps on your Custom API. None means only your main plug-in runs. Async Only allows other asynchronous steps after the operation (good for business events). Sync and Async allows others to add synchronous steps that can change inputs or cancel the operation. Pick the most restrictive option your design allows to protect the API's behaviour.</p></div></details>
+
+<details class="qa"><summary><span class="lvl i">Intermediate</span> How does an external system authenticate to the Dataverse Web API?</summary><div><p>Register an app in Microsoft Entra ID, create an application user for it in the environment with a least-privilege security role, and use the OAuth 2.0 client credentials flow (client secret or, better, a certificate or managed identity) to get a token for the environment URL scope. In .NET, use <code>ServiceClient</code> from <code>Microsoft.PowerPlatform.Dataverse.Client</code>, which handles tokens and retry on service protection limits.</p><pre><code class="language-csharp" data-lang="C#">var conn = "AuthType=ClientSecret;Url=https://contoso.crm.dynamics.com;ClientId=" + clientId + ";ClientSecret=" + secret;
+using var client = new ServiceClient(conn);
+var account = new Entity("account") { ["name"] = "Fabrikam" };
+Guid id = client.Create(account);</code></pre></div></details>
+
+<details class="qa"><summary><span class="lvl i">Intermediate</span> What are service protection API limits?</summary><div><p>They protect the service per user per web server over a 5-minute sliding window: 6,000 requests, 20 minutes of combined execution time, and 52 concurrent requests. When exceeded, the Web API returns HTTP 429 with a <code>Retry-After</code> header (the SDK raises a fault with a Retry-After value). Clients must wait and retry; <code>ServiceClient</code> does this automatically. Design integrations with batching, bulk messages and parallelism tuned to the limits.</p></div></details>
+
+<details class="qa"><summary><span class="lvl a">Advanced</span> What options exist to send Dataverse events to Azure?</summary><div><p>Register a service endpoint step that posts the execution context to Azure Service Bus (queue or topic) or Azure Event Hubs, or a webhook that posts to an HTTP endpoint such as an Azure Function. These can be synchronous or asynchronous steps, registered with the Plug-in Registration Tool. Service Bus gives reliable, decoupled processing with retries and dead-lettering; webhooks are simpler but your endpoint must be available and fast.</p></div></details>
+
+<details class="qa"><summary><span class="lvl a">Advanced</span> How do you build a custom connector and when?</summary><div><p>Build a custom connector when an API has no existing connector and makers need to call it from apps, flows or agents. Define it from an OpenAPI definition, a Postman collection or from scratch; configure authentication (OAuth 2.0, API key, basic), actions, triggers and optional policies or C# custom code. Put it in a solution so it moves through ALM, and remember custom connectors are premium.</p></div></details>
+
+<details class="qa"><summary><span class="lvl s">Scenario</span> An ERP must push 200,000 product price updates every night into Dataverse. Design it.</summary><div><p>Use an Azure Data Factory or Azure Function job running as an application user. Match rows by an alternate key on the product code and use <code>UpdateMultiple</code> (or upsert in batches) with batch sizes tuned by testing, a few parallel threads, and handling of 429 Retry-After. Turn off or filter plug-ins and flows that do not need to run for price updates (filtering attributes, or bypass custom logic where the caller has the privilege). Log failures to a staging table for reprocessing, and run it outside business hours to avoid competing with users.</p></div></details>
+</section>
+
+<section id="pcf">
+<h2>PCF controls (Power Apps component framework)</h2>
+
+<details class="qa"><summary><span class="lvl b">Basic</span> What is a PCF code component?</summary><div><p>A code component is a reusable UI control written in TypeScript (optionally with React) using the Power Apps component framework. It replaces how a column or a dataset (view or sub-grid) is rendered in model-driven apps, can be used in canvas apps, and with some limits in Power Pages. It is packaged in a solution and has a manifest that declares its properties and resources.</p></div></details>
+
+<details class="qa"><summary><span class="lvl b">Basic</span> What are the field and dataset templates?</summary><div><p>A field component binds to a single column (for example a star rating for a whole-number column, a slider, a colour picker). A dataset component binds to a set of rows from a view or sub-grid (for example a Kanban board, a map of records, a calendar). You choose with <code>pac pcf init --template field</code> or <code>--template dataset</code>.</p><pre><code class="language-bash" data-lang="Bash">pac pcf init --namespace Contoso --name StarRating --template field --framework react --run-npm-install
+npm start watch</code></pre></div></details>
+
+<details class="qa"><summary><span class="lvl i">Intermediate</span> Explain the PCF lifecycle methods.</summary><div><p><code>init</code> runs once to set up the component: it receives the context, a <code>notifyOutputChanged</code> callback, saved state and (for standard controls) the container div. <code>updateView</code> runs whenever anything in the property bag changes (values, dataset, size, disabled state) and must re-render. <code>getOutputs</code> is called by the framework after you call <code>notifyOutputChanged</code> and returns the new values for bound properties. <code>destroy</code> cleans up event listeners and timers when the control is removed.</p><pre><code class="language-typescript" data-lang="TypeScript">export class StarRating implements ComponentFramework.StandardControl&lt;IInputs, IOutputs&gt; {
+  private value: number | null = null;
+  private notify!: () =&gt; void;
+  private container!: HTMLDivElement;
+
+  public init(context: ComponentFramework.Context&lt;IInputs&gt;, notifyOutputChanged: () =&gt; void,
+              state: ComponentFramework.Dictionary, container: HTMLDivElement): void {
+    this.notify = notifyOutputChanged;
+    this.container = container;
+  }
+
+  public updateView(context: ComponentFramework.Context&lt;IInputs&gt;): void {
+    this.value = context.parameters.rating.raw;
+    this.container.textContent = "Rating: " + (this.value ?? "-");
+  }
+
+  public getOutputs(): IOutputs {
+    return { rating: this.value ?? undefined };
+  }
+
+  public destroy(): void { }
+}</code></pre></div></details>
+
+<details class="qa"><summary><span class="lvl i">Intermediate</span> What do the property usage values bound, input and output mean?</summary><div><p><code>bound</code> properties are linked to a column; the control reads the value and can write it back through <code>getOutputs</code>. <code>input</code> properties are read-only configuration values set by the maker (for example max stars). <code>output</code> properties are values the control exposes to the host (useful in canvas apps). The manifest also uses <code>of-type</code> or <code>of-type-group</code> to declare which data types a property accepts.</p><pre><code class="language-xml" data-lang="XML">&lt;property name="rating" display-name-key="Rating" of-type="Whole.None" usage="bound" required="true" /&gt;
+&lt;property name="maxStars" display-name-key="Max stars" of-type="Whole.None" usage="input" required="false" default-value="5" /&gt;</code></pre></div></details>
+
+<details class="qa"><summary><span class="lvl i">Intermediate</span> What is the difference between a standard control and a virtual (React) control?</summary><div><p>A standard control (<code>control-type="standard"</code>) receives a container div and renders into the DOM itself, bundling any libraries it uses. A virtual control (<code>control-type="virtual"</code>) returns a React element from <code>updateView</code> and uses the platform's shared React and Fluent UI libraries declared with <code>platform-library</code>, so bundles are much smaller and rendering is faster. The manifest documentation still labels virtual controls as preview, they cannot be used in Power Pages, and you cannot convert an existing standard control in place.</p><pre><code class="language-xml" data-lang="XML">&lt;control namespace="Contoso" constructor="StarRating" version="1.0.0" display-name-key="StarRating" control-type="virtual"&gt;
+  &lt;resources&gt;
+    &lt;code path="index.ts" order="1" /&gt;
+    &lt;platform-library name="React" version="16.14.0" /&gt;
+    &lt;platform-library name="Fluent" version="9.46.2" /&gt;
+  &lt;/resources&gt;
+&lt;/control&gt;</code></pre></div></details>
+
+<details class="qa"><summary><span class="lvl i">Intermediate</span> How do you test and debug a PCF control locally?</summary><div><p>Run <code>npm start watch</code> to open the test harness in a browser, where you can change property values, resize the container and see <code>updateView</code> calls. For dataset controls, you can load sample data from a CSV in the harness. Use browser dev tools with source maps for breakpoints. For testing inside a real app, use <code>pac pcf push</code> to a dev environment, or use Fiddler or Requestly AutoResponder to redirect the deployed bundle to your local build.</p></div></details>
+
+<details class="qa"><summary><span class="lvl i">Intermediate</span> How do you deploy a PCF control properly for ALM?</summary><div><p><code>pac pcf push --publisher-prefix contoso</code> is for quick dev testing only; it uses a temporary solution. For ALM, create a solution project with <code>pac solution init</code>, add the PCF project with <code>pac solution add-reference --path ..\StarRating</code>, build with <code>dotnet build</code> (or msbuild) in Release, and import the resulting solution zip through your pipeline. Bump the control version in the manifest every release, or the platform may keep the cached old bundle.</p><pre><code class="language-bash" data-lang="Bash">mkdir ContosoControls &amp;&amp; cd ContosoControls
+pac solution init --publisher-name Contoso --publisher-prefix contoso
+pac solution add-reference --path ../StarRating
+dotnet build -c Release</code></pre></div></details>
+
+<details class="qa"><summary><span class="lvl a">Advanced</span> How does a dataset component handle paging, sorting and opening records?</summary><div><p>The dataset in <code>context.parameters.&lt;name&gt;</code> exposes <code>sortedRecordIds</code> and <code>records</code> for the current page, <code>columns</code> metadata, and <code>paging</code> with <code>totalResultCount</code>, <code>hasNextPage</code>, <code>loadNextPage()</code> and <code>setPageSize()</code>. You change sorting through <code>dataset.sorting</code> and filtering through <code>dataset.filtering</code>, then call <code>dataset.refresh()</code>. <code>dataset.openDatasetItem(entityReference)</code> opens a row the same way the platform would.</p><pre><code class="language-typescript" data-lang="TypeScript">const ds = context.parameters.cases;
+if (ds.loading) return;
+for (const id of ds.sortedRecordIds) {
+  const rec = ds.records[id];
+  console.log(rec.getFormattedValue("title"), rec.getValue("prioritycode"));
+}
+if (ds.paging.hasNextPage) { ds.paging.loadNextPage(); }</code></pre></div></details>
+
+<details class="qa"><summary><span class="lvl a">Advanced</span> How do you call Dataverse from a PCF control?</summary><div><p>Use <code>context.webAPI</code> (<code>createRecord</code>, <code>retrieveRecord</code>, <code>retrieveMultipleRecords</code>, <code>updateRecord</code>, <code>deleteRecord</code>) and declare <code>&lt;uses-feature name="WebAPI" required="true" /&gt;</code> in the manifest's <code>feature-usage</code>. It works in model-driven apps and canvas apps for Dataverse. Avoid calling the Web API from <code>updateView</code> every time; cache results and only refresh when inputs change.</p></div></details>
+
+<details class="qa"><summary><span class="lvl a">Advanced</span> What makes a PCF control premium?</summary><div><p>If the manifest declares <code>external-service-usage</code> with <code>enabled="true"</code> (because the control calls an external service like a map or AI API), the control is classed as premium and users of canvas apps using it need premium licences. Model-driven apps already require premium licences, so it matters mainly for canvas apps.</p></div></details>
+
+<details class="qa"><summary><span class="lvl a">Advanced</span> Why might updateView be called many times, and how do you keep it fast?</summary><div><p><code>updateView</code> runs for any change in the property bag: value changes, container resize (if you track it with <code>context.mode.trackContainerResize(true)</code>), disabled state, dataset loads and even unrelated parameter updates. Keep it cheap: compare new and old inputs and skip rendering if nothing relevant changed, avoid creating DOM from scratch each time, and in React controls let React's reconciliation handle updates and memoize expensive components.</p></div></details>
+
+<details class="qa"><summary><span class="lvl a">Advanced</span> How do you localize a PCF control and use its resources?</summary><div><p>Add <code>resx</code> files per language in the manifest resources (for example <code>strings/StarRating.1033.resx</code>), reference keys in <code>display-name-key</code> and <code>description-key</code>, and read strings at runtime with <code>context.resources.getString("key")</code>. Images and CSS are also declared in resources so they are bundled and served by the platform.</p></div></details>
+
+<details class="qa"><summary><span class="lvl a">Advanced</span> How do you respect the form's read-only state and security in a PCF control?</summary><div><p>Check <code>context.mode.isControlDisabled</code> (the form or field is read-only) and the bound property's <code>security</code> info (<code>editable</code>, <code>readable</code>) in <code>updateView</code>, and disable inputs accordingly. Do not assume the control is editable just because it renders; column security and inactive records make it read-only.</p></div></details>
+
+<details class="qa"><summary><span class="lvl a">Advanced</span> Can you share code between several PCF controls?</summary><div><p>Yes. Options are a shared npm package used by each control, or the <code>dependency</code> element in the manifest to depend on a library component so the shared library is loaded once (optionally on demand with <code>platform-action</code>). For React controls, sharing the platform React and Fluent libraries already removes the biggest duplication.</p></div></details>
+
+<details class="qa"><summary><span class="lvl s">Scenario</span> Users want a Kanban board of cases grouped by status, with drag and drop that updates the status. How do you build it?</summary><div><p>Build a dataset PCF control (React virtual control with Fluent UI) bound to a Cases view. Group <code>sortedRecordIds</code> by the status column in memory, render columns, and on drop call <code>context.webAPI.updateRecord</code> to change the status, then <code>dataset.refresh()</code>. Handle paging (load more pages or set page size), respect <code>isControlDisabled</code>, show errors from failed updates (such as a plug-in blocking the change), and make sure the board still works with keyboard for accessibility.</p></div></details>
+</section>
+
+<section id="alm-devops">
+<h2>ALM &amp; DevOps</h2>
+
+<details class="qa"><summary><span class="lvl b">Basic</span> What is the difference between managed and unmanaged solutions?</summary><div><p>Unmanaged solutions are used in development: components can be edited and deleting the solution leaves the components behind. Managed solutions are the deployable, locked package for test and production: components cannot be edited directly (unless allowed by managed properties), and deleting the solution removes its components and data in its tables. Always deploy managed solutions outside development.</p></div></details>
+
+<details class="qa"><summary><span class="lvl i">Intermediate</span> What are environment variables and how are they used across environments?</summary><div><p>Environment variables are solution components that hold configuration (text, number, JSON, yes/no, data source, or a secret backed by Azure Key Vault). They have a default value in the solution and a current value per environment. Apps, flows and plug-ins read them so you can change URLs, email addresses or SharePoint sites per environment without editing components. Set the values at import time with a deployment settings file.</p></div></details>
+
+<details class="qa"><summary><span class="lvl i">Intermediate</span> What is a deployment settings file?</summary><div><p>A JSON file, generated with <code>pac solution create-settings</code>, that lists the solution's environment variables and connection references. You fill in per-environment values and pass it with <code>pac solution import --settings-file</code> (or the equivalent pipeline task), so imports are fully automated without manual connection mapping.</p><pre><code class="language-bash" data-lang="Bash">pac solution create-settings --solution-zip ./out/ContosoHelpdesk_managed.zip --settings-file ./deploy/test.settings.json
+pac solution import --path ./out/ContosoHelpdesk_managed.zip --settings-file ./deploy/test.settings.json --async</code></pre></div></details>
+
+<details class="qa"><summary><span class="lvl i">Intermediate</span> What is the difference between solution update, upgrade and patch?</summary><div><p>An update imports a new version over the existing managed solution, adding and changing components but not removing deleted ones. An upgrade replaces the old solution completely, deleting components no longer in the new version (done in one step, or as import as holding followed by apply upgrade). A patch contains only some components and is layered on the parent; patches complicate ALM and are generally avoided in favour of upgrading the whole solution.</p></div></details>
+
+<details class="qa"><summary><span class="lvl i">Intermediate</span> What are Pipelines in Power Platform?</summary><div><p>Pipelines are an in-product ALM feature: an admin configures a pipeline in a host environment with stages (for example Dev to Test to Prod), and makers deploy solutions from the solution page. The solution is exported once and the same artifact goes to every stage. Targets must be managed environments. Pipelines support pre-deployment approvals, delegated deployments with a service principal, extension through Power Automate, and running from the CLI with <code>pac pipeline deploy</code>. They cannot deploy across tenants.</p></div></details>
+
+<details class="qa"><summary><span class="lvl i">Intermediate</span> How do you put a solution into source control?</summary><div><p>Export the unmanaged solution and unpack it with <code>pac solution unpack</code> (SolutionPackager) into a folder of XML, JSON and code files so changes can be diffed, then commit. Build by packing (<code>pac solution pack</code>) or by a <code>cdsproj</code> solution project. Alternatively, Dataverse Git integration connects a development environment directly to an Azure DevOps or GitHub repository for commit and pull from the maker portal. In both cases, source control is the source of truth and managed solutions are built from it.</p><pre><code class="language-bash" data-lang="Bash">pac solution export --name ContosoHelpdesk --path ./out/ContosoHelpdesk.zip --overwrite
+pac solution unpack --zipfile ./out/ContosoHelpdesk.zip --folder ./src/ContosoHelpdesk --packagetype Both --allowDelete</code></pre></div></details>
+
+<details class="qa"><summary><span class="lvl a">Advanced</span> Describe a CI/CD pipeline for Power Platform with GitHub Actions or Azure DevOps.</summary><div><p>CI: on a pull request, check out source, build PCF and plug-in projects, pack the solution, run solution checker, and publish the managed zip as an artifact. CD: on merge, import the managed solution into Test with a deployment settings file using a service principal, run smoke tests, then require an approval before importing into Production. Use the Power Platform Build Tools for Azure DevOps or the GitHub Actions for Power Platform, which wrap PAC CLI. Store secrets in the pipeline's secret store and use workload identity federation where possible.</p></div></details>
+
+<details class="qa"><summary><span class="lvl a">Advanced</span> What does solution checker do and how do you enforce it?</summary><div><p>Solution checker runs static analysis on a solution (plug-ins, JavaScript, flows, canvas apps) against best-practice rules and reports issues by severity. Run it from the maker portal, with <code>pac solution check</code>, or the pipeline task. In Managed Environments, admins can enforce it so imports with critical issues are warned or blocked.</p></div></details>
+
+<details class="qa"><summary><span class="lvl a">Advanced</span> How do you organise solutions for a large project?</summary><div><p>Use one publisher for the organisation and a small number of solutions with clear boundaries: for example a base solution with tables and security, then app solutions that depend on it, and a separate solution for code components. Too many solutions create dependency headaches; one huge solution makes teams step on each other. Keep components in their owning solution only and avoid adding unchanged system components with all assets.</p></div></details>
+
+<details class="qa"><summary><span class="lvl a">Advanced</span> How do you move reference and configuration data between environments?</summary><div><p>Solutions move metadata, not data. Use the Configuration Migration Tool (<code>pac tool cmt</code>, or <code>pac data</code>) to export a schema and data file for configuration tables (such as SLA settings or categories) and import them in each environment, preserving GUIDs so lookups match. Package Deployer can combine solutions and data into one package. For large volumes use dataflows or integration tools.</p></div></details>
+
+<details class="qa"><summary><span class="lvl s">Scenario</span> Two developers changed the same form in different dev environments and the second import overwrote the first. How do you prevent this?</summary><div><p>Use a single shared development environment per solution (or strict source control with frequent sync and merge), so changes to the same component are made in one place. Commit often, unpack to source control and review diffs in pull requests. Assign ownership of high-conflict components (forms, site map) and communicate before editing them. Pipelines in Power Platform also assume one development environment per solution.</p></div></details>
+</section>
+
+<section id="power-pages">
+<h2>Power Pages</h2>
+
+<details class="qa"><summary><span class="lvl b">Basic</span> What is Power Pages?</summary><div><p>Power Pages (formerly Power Apps portals) is a low-code platform for secure, external-facing websites on top of Dataverse. Customers, partners or citizens can sign in and view or submit data, such as raising a support case or checking an application status. It has a design studio, templates, Liquid templating, JavaScript and a Web API for custom experiences.</p></div></details>
+
+<details class="qa"><summary><span class="lvl i">Intermediate</span> How is data secured in Power Pages?</summary><div><p>Through web roles and table permissions. Users (contacts) are assigned web roles; table permissions grant create, read, write, delete, append and append-to on a table with a scope: Global, Contact (rows linked to the signed-in contact), Account (rows linked to the contact's parent account), Self (the contact's own row) or Parent (rows reached through a parent permission). Column permissions can restrict individual columns. Without a table permission, lists and forms show no data.</p></div></details>
+
+<details class="qa"><summary><span class="lvl i">Intermediate</span> What are lists, basic forms and multistep forms?</summary><div><p>Lists show rows from a Dataverse view on a page with search, filter and actions. Basic forms (previously entity forms) render a model-driven form to create, edit or view a row. Multistep forms (previously advanced forms) chain several steps, with conditions, for wizard-like processes such as an application. All of them obey table permissions when enabled.</p></div></details>
+
+<details class="qa"><summary><span class="lvl i">Intermediate</span> What is Liquid used for in Power Pages?</summary><div><p>Liquid is the server-side templating language used in web templates and page content. It can read site settings, content snippets and the current user, run FetchXML queries with the <code>fetchxml</code> tag, loop and branch, and include other templates. Data access from Liquid still respects table permissions.</p><pre><code class="language-plaintext" data-lang="Liquid">{% fetchxml mycases %}
+&lt;fetch top="10"&gt;
+  &lt;entity name="incident"&gt;
+    &lt;attribute name="title" /&gt;
+    &lt;filter&gt;&lt;condition attribute="customerid" operator="eq" value="{{ user.parentcustomerid.id }}" /&gt;&lt;/filter&gt;
+  &lt;/entity&gt;
+&lt;/fetch&gt;
+{% endfetchxml %}
+{% for case in mycases.results.entities %}&lt;li&gt;{{ case.title }}&lt;/li&gt;{% endfor %}</code></pre></div></details>
+
+<details class="qa"><summary><span class="lvl a">Advanced</span> How do you use the Power Pages Web API?</summary><div><p>Enable it per table with site settings <code>Webapi/&lt;table logical name&gt;/enabled</code> = true and <code>Webapi/&lt;table&gt;/fields</code> listing allowed columns (the <code>*</code> wildcard is deprecated). Configure table permissions for the web roles that call it. Call <code>/_api/&lt;entity set&gt;</code> from page JavaScript, including the anti-forgery (CSRF) token on every request. It supports create, read, update, delete and associate, but not calling actions or functions, and is meant for in-page experiences, not system integration.</p></div></details>
+
+<details class="qa"><summary><span class="lvl a">Advanced</span> What is the enhanced data model?</summary><div><p>The enhanced data model stores site configuration in a small number of system tables (such as Power Pages site components) instead of dozens of <code>adx_</code> tables. It makes sites solution-aware, faster to provision and easier to move with ALM. New sites use it; older standard-model sites can be migrated with <code>pac pages migrate-datamodel</code> or the admin center. When downloading with PAC CLI you choose <code>--modelVersion</code> Standard or Enhanced.</p></div></details>
+
+<details class="qa"><summary><span class="lvl a">Advanced</span> How do you handle ALM for a Power Pages site?</summary><div><p>With the enhanced data model, add the site to a solution and move it like other components, with site settings and environment variables for per-environment values. You can also download site content with <code>pac pages download</code>, keep it in source control, and upload with <code>pac pages upload</code> using deployment profiles for environment-specific settings. Table permissions and web roles must move too, or the site shows no data.</p></div></details>
+
+<details class="qa"><summary><span class="lvl s">Scenario</span> Customers of a company should see cases of their whole company, but only edit their own. How do you configure it?</summary><div><p>Create a web role "Customer user". Add an Account-scope table permission on Case with Read (cases linked to the contact's parent account), and a Contact-scope permission on Case with Read, Write, Create and Append so they can create and edit their own. Add a permission on the child Case Comment table with Parent scope under the case permission so comments follow case access. Test with two contacts from the same and different accounts.</p></div></details>
+</section>
+
+<section id="copilot-ai">
+<h2>Copilot Studio &amp; AI</h2>
+
+<details class="qa"><summary><span class="lvl b">Basic</span> What is Copilot Studio?</summary><div><p>Copilot Studio (formerly Power Virtual Agents) is the platform for building agents: conversational and autonomous assistants that answer from knowledge sources, call tools (connectors, flows, APIs, MCP servers) and follow topics. Agents can be published to Teams, websites, Microsoft 365 Copilot and other channels, and are stored in Dataverse so they move with solutions.</p></div></details>
+
+<details class="qa"><summary><span class="lvl i">Intermediate</span> What is generative orchestration and how is it different from classic orchestration?</summary><div><p>In classic orchestration, the agent matches the user's message to a topic using trigger phrases and follows the topic's dialog. With generative orchestration (the default for new agents), the agent uses a language model to choose which topics, tools, knowledge sources and child or connected agents to use, can combine several for one request, and asks for missing inputs. The quality depends heavily on clear names and descriptions for every component.</p></div></details>
+
+<details class="qa"><summary><span class="lvl i">Intermediate</span> What are topics, and when are they still useful with generative orchestration?</summary><div><p>Topics are authored conversation paths with nodes (messages, questions, conditions, variables, tool calls). With generative orchestration they are chosen by their description. They are still the right choice for deterministic, compliance-sensitive flows such as collecting a refund request or an escalation to a human, where you want exact questions and validation.</p></div></details>
+
+<details class="qa"><summary><span class="lvl i">Intermediate</span> What knowledge sources can an agent use?</summary><div><p>Public websites, SharePoint sites and OneDrive files, uploaded documents, Dataverse tables, and enterprise data through Microsoft Graph connectors and other connectors. The agent retrieves relevant passages and generates grounded answers with citations. Security trimming applies to sources like SharePoint, so users only get answers from content they can access when the agent uses their identity.</p></div></details>
+
+<details class="qa"><summary><span class="lvl a">Advanced</span> How do you let an agent take actions in Dataverse safely?</summary><div><p>Add tools such as a Dataverse connector action, an agent flow or a Custom API, with clear descriptions and constrained inputs. Decide the authentication: user authentication so actions run with the user's permissions, or maker-provided credentials only for safe operations. Require confirmation before writes, validate inputs in the flow or API, log actions, and apply DLP policies, which also govern connectors used by agents.</p></div></details>
+
+<details class="qa"><summary><span class="lvl a">Advanced</span> How do you do ALM for Copilot Studio agents?</summary><div><p>Create the agent inside a solution in a development environment; the agent, its topics, tools, flows, environment variables and connection references are solution components. Export and deploy the managed solution through pipelines like any other, setting connection references per environment. Test in each environment, because knowledge source URLs and connections differ.</p></div></details>
+
+<details class="qa"><summary><span class="lvl a">Advanced</span> What are prompts (AI Builder prompts) and where can you use them?</summary><div><p>Prompts are reusable instructions to a language model with typed inputs and outputs, optionally grounded on Dataverse data, built in the prompt builder. You can call them from Power Automate, canvas apps (via the AI model) and as tools in Copilot Studio agents. They are useful for summarising a case, classifying an email or extracting fields, and consume AI Builder credits or Copilot Studio capacity depending on where they run.</p></div></details>
+
+<details class="qa"><summary><span class="lvl s">Scenario</span> Design a support agent that answers from the knowledge base and creates a case when it cannot help.</summary><div><p>Use generative orchestration with the knowledge base (SharePoint or Dataverse knowledge articles) as a knowledge source. Add a "Create support case" topic or tool that collects title, description and product, then calls an agent flow or Custom API that creates the case in Dataverse as the signed-in user (authenticate users via Entra ID or the portal). Write precise descriptions so the agent only creates cases when the user asks or the answer fails, confirm before creating, and return the case number. Monitor analytics for unanswered questions to improve the knowledge base.</p></div></details>
+</section>
+
+<section id="performance-troubleshooting">
+<h2>Performance &amp; troubleshooting</h2>
+
+<details class="qa"><summary><span class="lvl i">Intermediate</span> What is Monitor and how do you use it?</summary><div><p>Monitor is a tool in Power Apps that records a live session of a canvas or model-driven app (and some flow scenarios), showing every network call, formula evaluation, duration, data size and error. You use it to find slow data calls, delegation issues, too many requests, and failing connectors. You can invite a user to share a session so you can see their issue.</p></div></details>
+
+<details class="qa"><summary><span class="lvl i">Intermediate</span> How do you improve canvas app performance?</summary><div><p>Use delegable queries and load only needed columns; avoid large collections in <code>OnStart</code> and use named formulas; use <code>Concurrent</code> for independent calls; reduce the number of controls per screen; avoid repeated lookups inside galleries (join data first or use views); cache reference data; and use the App checker for performance warnings.</p></div></details>
+
+<details class="qa"><summary><span class="lvl i">Intermediate</span> What are common query anti-patterns in Dataverse?</summary><div><p>Retrieving all columns, leading wildcards in <code>like</code> conditions (<code>%term</code>), filtering on calculated or formula columns, ordering on choice or status columns for paging, too many linked tables, and not using paging cookies for large result sets. Each forces Dataverse to scan more data. Microsoft documents these as query anti-patterns.</p></div></details>
+
+<details class="qa"><summary><span class="lvl a">Advanced</span> How do you troubleshoot "Generic SQL error" or timeouts during data operations?</summary><div><p>Check plug-in trace logs and the Monitor or network trace for the failing request. Typical causes are long-running synchronous plug-ins or flows on the same message, blocking from concurrent updates to the same rows, inefficient queries in plug-ins, and cascades (for example reassigning an account with thousands of child records). Reduce work in the transaction, move to async, and change cascading behaviour where appropriate.</p></div></details>
+
+<details class="qa"><summary><span class="lvl a">Advanced</span> How do you monitor Power Platform solutions in production?</summary><div><p>Send telemetry to Application Insights: canvas apps (instrumentation key or connection string in app settings plus <code>Trace</code>), model-driven apps and Dataverse through the admin center data export to Application Insights, plug-ins through <code>ILogger</code>, and flows through run history plus custom logging. Use the admin center Monitor and analytics for health and usage. Set alerts on failure rates and API throttling.</p></div></details>
+
+<details class="qa"><summary><span class="lvl a">Advanced</span> A user gets "Principal user is missing privilege". How do you resolve it?</summary><div><p>The error names the missing privilege (for example <code>prvReadcontoso_project</code>). Find which security role should grant it, check the user's roles and their business unit (a role from the wrong business unit may not apply), and check team membership. Remember Append and Append To for lookups and that a plug-in running as the user needs the same privileges for its own operations. Fix the role rather than giving System Administrator.</p></div></details>
+
+<details class="qa"><summary><span class="lvl a">Advanced</span> How do you find out why a flow is slow?</summary><div><p>Open the run history and look at the duration of each action. Common causes: loops with sequential actions over many items (turn on concurrency or use bulk operations), unnecessary Get actions inside loops, throttling of connectors (429 errors with retries), waiting on approvals, and large payloads. Also check whether the owner's licence request limit is being hit, which slows the flow down.</p></div></details>
+
+<details class="qa"><summary><span class="lvl s">Scenario</span> After a release, users report model-driven forms are slow only for some users. What could cause it?</summary><div><p>Differences in security (users with access to many rows through sharing make queries heavier), different forms or form order per security role, personal settings, sub-grids showing many rows, or client-side issues like browser extensions and network location. Compare a Monitor session for a fast and a slow user, check the POA growth if sharing increased, and check whether new JavaScript runs only for some roles.</p></div></details>
+</section>
+
+<section id="scenarios">
+<h2>Scenario-based / system design questions</h2>
+<p>For these questions, talk through: requirements and assumptions, data model, apps and UI, logic and automation, integration, security, ALM, monitoring and limits. Interviewers want to hear trade-offs.</p>
+
+<details class="qa"><summary><span class="lvl s">Scenario</span> Design a solution for 10,000 users with complex multi-level approvals.</summary><div><p>Use Dataverse for requests, approval steps and an approval matrix table (request type, amount range, level, approver role or team) so approvers are configured as data. Build a model-driven app for back-office approvers and a canvas or custom page for requesters. Drive approvals with Power Automate: one flow per approval level triggered by a status change, using the Approvals connector or a custom approval table (better for reporting, delegation and approvals longer than 30 days). Security: requesters see their own requests, approvers see what is assigned to their team via business units or teams. Plan licences (10,000 users need premium or per-app licences), use Process licences for heavy flows, monitor throttling, and deploy through pipelines with environment variables for configuration.</p></div></details>
+
+<details class="qa"><summary><span class="lvl s">Scenario</span> A synchronous plug-in is timing out. What do you do?</summary><div><p>First measure: enable trace logging and add timing traces to find the slow part. Common causes are calls to external services, large queries or loops of updates inside the plug-in, and other synchronous plug-ins on the same message using the 2-minute budget. Fix by adding filtering attributes, retrieving only needed columns, replacing per-row updates with fewer operations, and moving anything not required for the user's immediate result to an asynchronous step or to Azure Service Bus plus an Azure Function. If the external call is essential, add a short timeout and a fallback so the transaction is not held open.</p></div></details>
+
+<details class="qa"><summary><span class="lvl s">Scenario</span> Migrate SharePoint lists with 200,000 items to Dataverse.</summary><div><p>Analyse the lists first: column types, lookups between lists, person columns, attachments and versions. Design the Dataverse tables with alternate keys holding the SharePoint item ID so you can re-run loads and fix lookups. Use dataflows (Power Query) for straightforward lists, or Azure Data Factory or a .NET tool using <code>CreateMultiple</code> or <code>UpsertMultiple</code> for speed and control. Load parent tables first, then children, mapping lookups by key. Map people to systemuser by email. Move attachments to SharePoint document integration or file columns. Disable non-essential plug-ins and flows during the load, run in batches, validate counts and samples, do a delta load before cut-over, then repoint the apps (and fix delegation, which now works better).</p></div></details>
+
+<details class="qa"><summary><span class="lvl s">Scenario</span> Design a real-time integration between Dataverse and an ERP for orders.</summary><div><p>Outbound: register an asynchronous service endpoint step (or webhook) on order create and update to Azure Service Bus; an Azure Function consumes the message, transforms it and calls the ERP with retries and dead-lettering. Inbound: the ERP calls a Custom API or the Web API (or posts to Service Bus) running as an application user, using alternate keys and upsert. Use correlation IDs and a sync log table, design idempotent processing, and handle service protection limits. Keep the plug-in thin and never call the ERP synchronously in the transaction.</p></div></details>
+
+<details class="qa"><summary><span class="lvl s">Scenario</span> A canvas app is used by 2,000 field engineers with poor connectivity. Design it.</summary><div><p>Use Dataverse with the canvas app offline capability and an offline profile that syncs only the engineer's assigned work orders, assets and reference data. Keep screens simple, use device features (camera, barcode, GPS), queue changes locally and sync when online, and design conflict handling (last writer wins or server rules in plug-ins). Security: engineers see only their own work orders through roles and teams. Test on real devices with flight mode.</p></div></details>
+
+<details class="qa"><summary><span class="lvl s">Scenario</span> The business wants auto-numbering like CASE-2026-000123 that never duplicates under load. How?</summary><div><p>Use a Dataverse autonumber column with a format that includes a sequence and date token, which is generated by the platform and safe under concurrency. Avoid flows or plug-ins that read the last number and add one, because parallel requests produce duplicates. If the format needs data the autonumber cannot provide, use a plug-in in PreOperation that locks a counter row (update it first, then read) inside the transaction, accepting the contention cost.</p></div></details>
+
+<details class="qa"><summary><span class="lvl s">Scenario</span> Your environment is close to its database capacity. What do you do?</summary><div><p>Check capacity reports in the admin center to see which tables are largest. Typical fixes: set audit retention and delete old audit logs, use bulk delete jobs for old system jobs, plug-in trace logs and email bodies, move attachments and notes to SharePoint or file storage, archive old data with long-term retention, and review whether high-volume data belongs in elastic tables or outside Dataverse. Buy extra capacity only after cleaning up.</p></div></details>
+
+<details class="qa"><summary><span class="lvl s">Scenario</span> Design a customer self-service portal where customers raise and track cases and chat with an agent.</summary><div><p>Power Pages with Microsoft Entra External ID for sign-in, contacts linked to accounts, and table permissions (Account scope read, Contact scope create and write) on cases and comments. Use a basic or multistep form for new cases, a list for "My cases", and the Web API for a richer case timeline. Embed a Copilot Studio agent that answers from knowledge articles and can create a case through a tool. Notifications by Power Automate when status changes. ALM with the enhanced data model in solutions.</p></div></details>
+
+<details class="qa"><summary><span class="lvl s">Scenario</span> Two systems both update the same Dataverse rows and data keeps getting overwritten. How do you fix it?</summary><div><p>Define a system of record per column (for example ERP owns credit limit, CRM owns contact details) and have each integration update only its columns. Use optimistic concurrency (send the row version with <code>If-Match</code> in the Web API, or <code>ConcurrencyBehavior.IfRowVersionMatches</code> in the SDK) so stale updates fail and can be retried. Log changes with auditing to find which system overwrote what.</p></div></details>
+
+<details class="qa"><summary><span class="lvl s">Scenario</span> Leadership wants to know which of 3,000 apps and flows in the tenant are actually used and who owns them. How do you deliver it?</summary><div><p>Use the Power Platform admin center Inventory and Usage features to list apps, flows and agents with owners and usage, and the Power Platform inventory API or the Power Platform for Admins V2 connector to export it for a Power BI report. Flag orphaned resources (owners who left), unused apps, and resources in the Default environment. If the organisation already runs the CoE Starter Kit, its data can be used, knowing the kit is no longer actively maintained.</p></div></details>
+</section>
+
+<section id="behavioural">
+<h2>Behavioural questions for Power Platform roles</h2>
+<p>Use the STAR structure: Situation, Task, Action, Result. Keep each answer to about two minutes and finish with a measurable result or a lesson.</p>
+
+<details class="qa"><summary><span class="lvl b">Basic</span> Tell me about a Power Platform solution you are proud of.</summary><div><p>Pick one project and describe the business problem, your role, the architecture (data source, app type, automation, security, ALM) and a measurable result such as hours saved or errors reduced. Mention one hard technical decision and why you made it. Avoid listing every feature.</p></div></details>
+
+<details class="qa"><summary><span class="lvl b">Basic</span> How do you handle a business user who wants a feature that the platform does not support well?</summary><div><p>Show that you listen for the underlying need, explain the limitation in plain language (cost, licensing, performance, supportability), and offer alternatives such as a different design, a PCF control or a phased approach. Give an example where you reached agreement and the outcome.</p></div></details>
+
+<details class="qa"><summary><span class="lvl i">Intermediate</span> Describe a time you fixed a production issue under pressure.</summary><div><p>Explain how you contained the impact first (for example disabling a faulty flow or plug-in step), found the root cause using logs, fixed it through the proper ALM path rather than editing production, and what you changed afterwards (monitoring, tests, review checklist) to prevent it happening again.</p></div></details>
+
+<details class="qa"><summary><span class="lvl i">Intermediate</span> How do you balance citizen developers and governance?</summary><div><p>Talk about enabling rather than blocking: environment strategy (personal productivity, team, and managed production environments), data policies, a maker community with training and templates, a path to promote successful citizen apps into supported solutions, and automated inventory and clean-up. Interviewers want to hear that you protect data without killing innovation.</p></div></details>
+
+<details class="qa"><summary><span class="lvl i">Intermediate</span> How do you keep your Power Platform skills up to date?</summary><div><p>Mention release plans and release wave notes, Microsoft Learn, the Power Platform community and blogs, trying preview features in a developer environment, and certifications (for example PL-200, PL-400, PL-600). Give a recent feature you tried and what you learned.</p></div></details>
+
+<details class="qa"><summary><span class="lvl a">Advanced</span> Tell me about a time you disagreed with an architect or lead on a design.</summary><div><p>Show that you raised the concern with evidence (limits, performance tests, licensing cost), proposed an alternative, and respected the final decision or reached a compromise. End with what happened and what you learned about communicating technical risk.</p></div></details>
+</section>
+
+<section id="references">
+<h2>References</h2>
+<ul class="refs">
+<li><a href="https://learn.microsoft.com/en-us/power-apps/maker/canvas-apps/delegation-overview" target="_blank" rel="noopener">Understand delegation in a canvas app</a></li>
+<li><a href="https://learn.microsoft.com/en-us/power-apps/maker/canvas-apps/connections/connection-common-data-service" target="_blank" rel="noopener">Connect to Microsoft Dataverse (canvas apps, delegation table)</a></li>
+<li><a href="https://learn.microsoft.com/en-us/power-apps/maker/canvas-apps/connections/connection-sharepoint-online" target="_blank" rel="noopener">Connect to SharePoint from a canvas app</a></li>
+<li><a href="https://learn.microsoft.com/en-us/power-apps/developer/data-platform/event-framework" target="_blank" rel="noopener">Event framework in Microsoft Dataverse</a></li>
+<li><a href="https://learn.microsoft.com/en-us/power-apps/developer/data-platform/register-plug-in" target="_blank" rel="noopener">Register a plug-in</a></li>
+<li><a href="https://learn.microsoft.com/en-us/power-apps/developer/data-platform/understand-the-data-context" target="_blank" rel="noopener">Understand the execution context</a></li>
+<li><a href="https://learn.microsoft.com/en-us/dotnet/api/microsoft.xrm.sdk.iexecutioncontext.depth?view=dataverse-sdk-latest" target="_blank" rel="noopener">IExecutionContext.Depth property</a></li>
+<li><a href="https://learn.microsoft.com/en-us/power-apps/developer/data-platform/analyze-performance" target="_blank" rel="noopener">Analyze plug-in performance</a></li>
+<li><a href="https://learn.microsoft.com/en-us/power-apps/developer/data-platform/build-and-package" target="_blank" rel="noopener">Build and package plug-in code</a></li>
+<li><a href="https://learn.microsoft.com/en-us/power-apps/developer/data-platform/custom-api" target="_blank" rel="noopener">Create and use custom APIs</a></li>
+<li><a href="https://learn.microsoft.com/en-us/power-apps/developer/data-platform/api-limits" target="_blank" rel="noopener">Service protection API limits</a></li>
+<li><a href="https://learn.microsoft.com/en-us/power-apps/developer/data-platform/org-service/execute-multiple-requests" target="_blank" rel="noopener">Execute multiple requests using the SDK for .NET</a></li>
+<li><a href="https://learn.microsoft.com/en-us/power-apps/developer/data-platform/write-plugin-multiple-operation" target="_blank" rel="noopener">Write plug-ins for CreateMultiple and UpdateMultiple</a></li>
+<li><a href="https://learn.microsoft.com/en-us/power-apps/developer/component-framework/react-controls-platform-libraries" target="_blank" rel="noopener">React controls and platform libraries</a></li>
+<li><a href="https://learn.microsoft.com/en-us/power-apps/developer/component-framework/manifest-schema-reference/control" target="_blank" rel="noopener">PCF manifest: control element</a></li>
+<li><a href="https://learn.microsoft.com/en-us/power-apps/developer/component-framework/reference/control" target="_blank" rel="noopener">PCF StandardControl reference</a></li>
+<li><a href="https://learn.microsoft.com/en-us/power-apps/developer/model-driven-apps/clientapi/reference/xrm-navigation" target="_blank" rel="noopener">Xrm.Navigation (Client API reference)</a></li>
+<li><a href="https://learn.microsoft.com/en-us/power-automate/limits-and-config" target="_blank" rel="noopener">Limits of automated, scheduled and instant flows</a></li>
+<li><a href="https://learn.microsoft.com/en-us/power-platform/alm/pipelines" target="_blank" rel="noopener">Overview of pipelines in Power Platform</a></li>
+<li><a href="https://learn.microsoft.com/en-us/power-platform/alm/git-integration/overview" target="_blank" rel="noopener">Overview of Dataverse Git integration</a></li>
+<li><a href="https://learn.microsoft.com/en-us/power-platform/developer/cli/reference/solution" target="_blank" rel="noopener">PAC CLI solution command group</a></li>
+<li><a href="https://learn.microsoft.com/en-us/power-platform/admin/managed-environment-overview" target="_blank" rel="noopener">Managed environments overview</a></li>
+<li><a href="https://learn.microsoft.com/en-us/power-platform/guidance/coe/starter-kit" target="_blank" rel="noopener">CoE Starter Kit transition to Power Platform admin center</a></li>
+<li><a href="https://learn.microsoft.com/en-us/power-pages/configure/web-api-overview" target="_blank" rel="noopener">Power Pages Web API overview</a></li>
+<li><a href="https://learn.microsoft.com/en-us/microsoft-copilot-studio/advanced-generative-actions" target="_blank" rel="noopener">Orchestrate agent behavior with generative AI (Copilot Studio)</a></li>
+<li><a href="https://learn.microsoft.com/en-us/power-apps/developer/data-platform/elastic-tables" target="_blank" rel="noopener">Elastic tables for developers</a></li>
+<li><a href="https://learn.microsoft.com/en-us/power-apps/developer/data-platform/query-antipatterns" target="_blank" rel="noopener">Query anti-patterns (Dataverse)</a></li>
+<li><a href="https://learn.microsoft.com/en-us/troubleshoot/sharepoint/lists-and-libraries/items-exceeds-list-view-threshold" target="_blank" rel="noopener">The number of items in this list exceeds the list view threshold</a></li>
+<li><a href="https://learn.microsoft.com/en-us/power-platform/admin/powerapps-flow-licensing-faq" target="_blank" rel="noopener">Power Platform licensing FAQs</a></li>
+</ul>
+</section>
+
+</div>
+<div class="finish reveal"><p>Finished this module?</p><button class="btn primary done-btn" data-slug="interview"><span class="done-label">Mark as complete</span></button></div>
+<div class="pager"><a class="pager-prev" href="performance-best-practices.html"><small>Previous</small><span>Performance, Testing &amp; Troubleshooting</span></a><a class="pager-next" href="projects.html"><small>Next</small><span>Hands-on Projects</span></a></div>
+</article>
+<aside class="toc" aria-label="On this page"><div class="toc-inner"><div class="toc-title">On this page</div><a class="toc-h2" href="#overview">Overview: how to use this question bank</a><a class="toc-h3" href="#how-to-prepare">How to prepare</a><a class="toc-h3" href="#role-map">Which sections to focus on for your role</a><a class="toc-h2" href="#platform-licensing">Platform &amp; licensing basics</a><a class="toc-h2" href="#environments-governance">Environments, admin &amp; governance</a><a class="toc-h2" href="#dataverse-modeling">Dataverse &amp; data modeling</a><a class="toc-h2" href="#dataverse-security">Dataverse security model</a><a class="toc-h2" href="#canvas-powerfx">Canvas apps &amp; Power Fx (including delegation)</a><a class="toc-h2" href="#model-driven">Model-driven apps &amp; customization</a><a class="toc-h2" href="#javascript-clientapi">JavaScript / Client API</a><a class="toc-h2" href="#power-automate">Power Automate</a><a class="toc-h2" href="#sharepoint-integration">SharePoint integration</a><a class="toc-h2" href="#plugins">Plugins (C#)</a><a class="toc-h2" href="#custom-apis-integration">Custom APIs &amp; integration</a><a class="toc-h2" href="#pcf">PCF controls (Power Apps component framework)</a><a class="toc-h2" href="#alm-devops">ALM &amp; DevOps</a><a class="toc-h2" href="#power-pages">Power Pages</a><a class="toc-h2" href="#copilot-ai">Copilot Studio &amp; AI</a><a class="toc-h2" href="#performance-troubleshooting">Performance &amp; troubleshooting</a><a class="toc-h2" href="#scenarios">Scenario-based / system design questions</a><a class="toc-h2" href="#behavioural">Behavioural questions for Power Platform roles</a><a class="toc-h2" href="#references">References</a></div></aside>
+</main>
+</div>
+<script src="../assets/js/search-index.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/powershell.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/csharp.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/typescript.min.js"></script>
+<script src="../assets/js/app.js"></script>
+</body>
+</html>

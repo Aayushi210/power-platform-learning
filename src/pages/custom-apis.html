@@ -1,0 +1,757 @@
+<!--meta {"title": "Custom APIs, Webhooks & Events", "summary": "Define your own Dataverse messages with Custom APIs, call them from every client, and push Dataverse events out to webhooks, Azure Service Bus and Event Hubs. Includes business events, custom workflow activities and Power Fx functions.", "level": "Advanced", "minutes": 90} -->
+
+<section id="overview">
+<h2>Overview</h2>
+<p>Plug-ins react to messages that already exist: Create, Update, Associate and so on. Real systems also need <strong>operations of their own</strong> ("calculate the SLA for this case", "close this project") and ways to <strong>tell other systems</strong> that something happened. Dataverse covers both:</p>
+<ul>
+  <li><strong>Custom APIs</strong> let you define a new message with typed inputs and outputs, implement it with a plug-in, secure it with a privilege, and call it from the Web API, JavaScript, C#, Power Automate and Power Fx.</li>
+  <li><strong>Business events</strong> let you publish meaningful events (built-in or custom) that flows and Azure services can subscribe to.</li>
+  <li><strong>Webhooks, Azure Service Bus and Azure Event Hubs</strong> deliver the execution context of an operation to external code without you writing an HTTP client in a plug-in.</li>
+  <li><strong>Functions and low-code plug-ins</strong> (preview) let makers build server-side logic in Power Fx.</li>
+</ul>
+<p>We continue the Contoso scenario from the <a href="plugins.html">Plugins (C#) Deep Dive</a>, adding a helpdesk: cases need an SLA due date that is calculated the same way everywhere, and the operations team wants every new high-priority case pushed to an Azure Function and a Service Bus queue.</p>
+<p><strong>What you will learn</strong></p>
+<ul>
+  <li>When to use a Custom API instead of a custom process action, and how to design one.</li>
+  <li>Every Custom API property and parameter type, and three ways to create them.</li>
+  <li>How to implement the main operation plug-in and call the API from five clients.</li>
+  <li>Business events, webhooks, Service Bus and Event Hubs: registration, authentication, payloads and receivers.</li>
+  <li>How to choose between all these options.</li>
+</ul>
+<p><strong>Prerequisites:</strong> the Plugins deep dive (registration, execution context, PRT), basic JavaScript, and an Azure subscription for the integration sections (optional).</p>
+</section>
+
+<section id="custom-api-vs-action">
+<h2>Custom API vs custom process action</h2>
+<p>Before Custom APIs existed, developers created a <strong>custom process action</strong> (a special kind of classic workflow) just to get a new message name, left the workflow body empty, and registered a plug-in on it. It worked, but the message depended on a workflow that anyone could deactivate. A Custom API makes "a message whose logic is code" a first-class concept.</p>
+<div class="table-wrap">
+<table>
+<thead><tr><th>Capability</th><th>Custom process action</th><th>Custom API</th></tr></thead>
+<tbody>
+<tr><td>Declarative logic in the workflow designer (no code)</td><td>Yes</td><td>No</td></tr>
+<tr><td>Main operation logic in code</td><td>Yes (plug-in step or workflow activity)</td><td>Yes (Plugin Type on the API)</td></tr>
+<tr><td>Require a specific privilege to call</td><td>No</td><td>Yes</td></tr>
+<tr><td>Block extension by other publishers' plug-ins</td><td>Yes</td><td>Yes</td></tr>
+<tr><td>Make the message private (hidden from $metadata)</td><td>No</td><td>Yes</td></tr>
+<tr><td>Localizable names and descriptions</td><td>No</td><td>Yes</td></tr>
+<tr><td>OData Function (GET, no data change)</td><td>No</td><td>Yes</td></tr>
+<tr><td>Global (unbound) operation</td><td>Yes</td><td>Yes</td></tr>
+<tr><td>Bound to a table</td><td>Yes</td><td>Yes</td></tr>
+<tr><td>Bound to a table collection</td><td>No</td><td>Yes</td></tr>
+<tr><td>Compose or change by editing solution files</td><td>No</td><td>Yes</td></tr>
+<tr><td>Subject to the 2-minute time limit</td><td>No (only its custom workflow activity steps are)</td><td>Yes</td></tr>
+<tr><td>Can be deactivated by a user</td><td>Yes (it is a workflow)</td><td>No (status has no effect)</td></tr>
+</tbody>
+</table>
+</div>
+<p><strong>Rule of thumb:</strong> if a maker wants no-code logic in the classic designer, a custom process action is still an option. For anything a developer builds, use a Custom API. Microsoft's business events documentation also suggests converting custom process actions to Custom APIs when you want to expose them as events.</p>
+</section>
+
+<section id="design">
+<h2>Designing a Custom API</h2>
+<p>A Custom API is made of three kinds of rows: one <code>CustomAPI</code> row, zero or more <code>CustomAPIRequestParameter</code> rows and zero or more <code>CustomAPIResponseProperty</code> rows. Several properties <strong>cannot be changed after you save them</strong>, so design first.</p>
+
+<h3 id="api-properties">CustomAPI properties</h3>
+<div class="table-wrap">
+<table>
+<thead><tr><th>Property (schema name)</th><th>What it does</th><th>Changeable later?</th></tr></thead>
+<tbody>
+<tr><td>Unique Name (<code>UniqueName</code>)</td><td>The message name, e.g. <code>pp_CalculateSla</code>. Must include your solution publisher's customization prefix.</td><td>No</td></tr>
+<tr><td>Name, Display Name, Description</td><td>Primary name and localizable labels.</td><td>Yes</td></tr>
+<tr><td>Binding Type (<code>BindingType</code>)</td><td>0 Global, 1 Entity, 2 EntityCollection.</td><td>No</td></tr>
+<tr><td>Bound Entity Logical Name (<code>BoundEntityLogicalName</code>)</td><td>The table, when binding is Entity or EntityCollection.</td><td>No</td></tr>
+<tr><td>Is Function (<code>IsFunction</code>)</td><td>Yes: an OData Function called with GET that must not change data. No: an Action called with POST.</td><td>No</td></tr>
+<tr><td>Is Private (<code>IsPrivate</code>)</td><td>Hides the message from <code>$metadata</code> and code generators. It does not prevent calls.</td><td>Yes</td></tr>
+<tr><td>Allowed Custom Processing Step Type (<code>AllowedCustomProcessingStepType</code>)</td><td>0 None, 1 Async Only, 2 Sync and Async: whether others can register plug-in steps on your message.</td><td>No</td></tr>
+<tr><td>Execute Privilege Name (<code>ExecutePrivilegeName</code>)</td><td>Optional privilege the caller must hold.</td><td>Yes</td></tr>
+<tr><td>Enabled for Workflow (<code>WorkflowSdkStepEnabled</code>)</td><td>Lets classic workflows call the API.</td><td>No</td></tr>
+<tr><td>Plugin Type (<code>PluginTypeId</code>)</td><td>The class that implements the main operation.</td><td>Yes</td></tr>
+<tr><td>Is Customizable (<code>IsCustomizable</code>)</td><td>Managed property. Set to false before shipping a managed solution.</td><td>Managed property</td></tr>
+</tbody>
+</table>
+</div>
+
+<h3 id="binding">Binding type</h3>
+<ul>
+  <li><strong>Global</strong>: the operation is not about one table, e.g. <code>pp_CalculateSla</code>.</li>
+  <li><strong>Entity</strong>: the operation acts on one row, e.g. <code>pp_CloseProject</code> on a project. Dataverse automatically adds a <code>Target</code> request parameter of type EntityReference. In the Web API you call it on the row with the fully qualified name <code>Microsoft.Dynamics.CRM.pp_CloseProject</code>.</li>
+  <li><strong>EntityCollection</strong>: the operation applies to, or returns, a collection of a table. No parameter is added automatically.</li>
+</ul>
+<p>Microsoft notes that you can model everything as Global and pass references as parameters; binding mainly improves discoverability and makes Power Automate's "Perform a bound action" show the API for the right table.</p>
+
+<h3 id="function-vs-action">Function or Action?</h3>
+<div class="table-wrap">
+<table>
+<thead><tr><th></th><th>Function (Is Function = Yes)</th><th>Action (Is Function = No)</th></tr></thead>
+<tbody>
+<tr><td>HTTP verb</td><td>GET, parameters in the URL</td><td>POST, parameters in the body</td></tr>
+<tr><td>May change data</td><td>No</td><td>Yes</td></tr>
+<tr><td>Response properties</td><td>At least one required, or it does not appear in $metadata and returns 404</td><td>Optional</td></tr>
+<tr><td>Power Automate</td><td>Not available (the Dataverse connector only performs actions)</td><td>Available</td></tr>
+<tr><td>Enabled for Workflow</td><td>Not allowed</td><td>Allowed</td></tr>
+<tr><td>Size limit</td><td>URL limited to 32 KB (32,768 characters)</td><td>Request body</td></tr>
+</tbody>
+</table>
+</div>
+<div class="callout tip"><strong>Tip</strong><p>If there is any chance a flow will need to call it, make it an Action. Functions also need parameter aliases for strings with characters such as <code>/ &lt; &gt; * % &amp; : \ ? +</code>, for example <code>pp_GetRate(Code=@p)?@p='M%26M'</code>.</p></div>
+
+<h3 id="processing-step-type">Allowed custom processing step type</h3>
+<div class="table-wrap">
+<table>
+<thead><tr><th>Value</th><th>Meaning</th><th>Use when</th></tr></thead>
+<tbody>
+<tr><td>0 None</td><td>Only your main plug-in runs. Nobody else can register steps, change behaviour or cancel.</td><td>Internal APIs you want to keep fully under your control.</td></tr>
+<tr><td>1 Async Only</td><td>Others can react asynchronously after it completes, but cannot change or cancel it.</td><td>Business events (recommended by Microsoft).</td></tr>
+<tr><td>2 Sync and Async</td><td>Others can register synchronous steps that change behaviour or cancel, plus async steps.</td><td>Extensible platform APIs, like most built-in messages.</td></tr>
+</tbody>
+</table>
+</div>
+<p>Two practical consequences. First, you cannot pass secure or unsecure configuration to the main operation plug-in; the documented workaround is to register your logic as a PostOperation step instead, which requires Sync and Async. Second, the Plug-in Profiler cannot attach to the main operation stage; the same workaround applies when you need to profile.</p>
+
+<h3 id="parameters">Request parameters and response properties</h3>
+<p>Each parameter or property has a Unique Name (no special characters, cannot change), a Name (recommended format <code>{API unique name}.{parameter unique name}</code>), a display name, a description and a <strong>Type</strong>. Request parameters also have <strong>Is Optional</strong>. For Entity and EntityReference types you can set a <strong>Logical Entity Name</strong> to restrict the table.</p>
+<div class="table-wrap">
+<table>
+<thead><tr><th>Value</th><th>Type</th><th>Value</th><th>Type</th></tr></thead>
+<tbody>
+<tr><td>0</td><td>Boolean</td><td>7</td><td>Integer</td></tr>
+<tr><td>1</td><td>DateTime</td><td>8</td><td>Money</td></tr>
+<tr><td>2</td><td>Decimal</td><td>9</td><td>Picklist</td></tr>
+<tr><td>3</td><td>Entity</td><td>10</td><td>String</td></tr>
+<tr><td>4</td><td>EntityCollection</td><td>11</td><td>StringArray</td></tr>
+<tr><td>5</td><td>EntityReference</td><td>12</td><td>Guid</td></tr>
+<tr><td>6</td><td>Float</td><td></td><td></td></tr>
+</tbody>
+</table>
+</div>
+<p>If the API is Enabled for Workflow, the types are limited to Boolean, DateTime, Decimal, EntityReference (only when bound), Float, Integer, Money, Picklist, String and Guid; Entity, EntityCollection and StringArray are not allowed.</p>
+<div class="callout note"><strong>Note</strong><p>Once a managed solution with Is Customizable set to false is shipped, you can still <em>add</em> optional request parameters and response properties in later versions, but you cannot make new ones required. Design required parameters up front.</p></div>
+<p><strong>Security:</strong> set Execute Privilege Name to require a privilege. There is no supported way to create a brand-new privilege, so either reuse an existing one, or create a small custom table (for example <code>pp_slaconfig</code>) and use one of its generated privileges such as <code>prvReadpp_slaconfig</code>, then grant that table permission in the roles that may call the API.</p>
+</section>
+
+<section id="create">
+<h2>Creating a Custom API</h2>
+<p>Microsoft documents four ways to create the rows. All produce the same result; pick by your workflow.</p>
+<div class="cards">
+  <div class="card"><h4>Plug-in Registration Tool</h4><p>A GUI integrated with your plug-in work. Register, Register New Custom API, then add parameters and properties in the same dialog.</p></div>
+  <div class="card"><h4>Power Apps (maker portal)</h4><p>Inside a solution: New, More, Other, Custom API, then separate forms for each request parameter and response property.</p></div>
+  <div class="card"><h4>Code (Web API or SDK)</h4><p>Create the rows with a deep insert. Good for scripts and repeatable setup.</p></div>
+  <div class="card"><h4>Solution files</h4><p>Edit the XML definitions in an unpacked solution and import. Best for ALM and source control.</p></div>
+</div>
+
+<h3 id="create-maker">In the maker portal</h3>
+<ol class="steps">
+  <li><strong>Open your solution</strong> (publisher prefix <code>pp</code>) and select New, More, Other, Custom API.</li>
+  <li><strong>Fill in</strong> Unique Name <code>pp_CalculateSla</code>, Name, Display Name, Description, Binding Type Global, Is Function No, Allowed Custom Processing Step Type None, and leave Plugin Type empty for now. Save.</li>
+  <li><strong>Add request parameters</strong>: New, More, Other, Custom API Request Parameter. Select the Custom API, set Unique Name <code>Priority</code>, Type Integer, Is Optional No. Repeat for <code>StartTime</code>, Type DateTime, Is Optional Yes.</li>
+  <li><strong>Add response properties</strong>: New, More, Other, Custom API Response Property. <code>DueDate</code> (DateTime) and <code>SlaHours</code> (Integer).</li>
+  <li><strong>Register the plug-in assembly</strong> (next section), then edit the Custom API and set Plugin Type.</li>
+</ol>
+
+<h3 id="create-webapi">With the Web API (deep insert)</h3>
+<p>You can create the API and all its parameters in one request. The <code>MSCRM.SolutionUniqueName</code> header adds it to your solution.</p>
+<pre><code class="language-plaintext" data-lang="HTTP">POST [Organization URI]/api/data/v9.2/customapis
+MSCRM.SolutionUniqueName: ContosoHelpdesk
+Content-Type: application/json
+
+{
+  "uniquename": "pp_CalculateSla",
+  "name": "pp_CalculateSla",
+  "displayname": "Calculate SLA",
+  "description": "Returns the SLA due date for a priority and start time.",
+  "bindingtype": 0,
+  "isfunction": false,
+  "isprivate": false,
+  "allowedcustomprocessingsteptype": 0,
+  "workflowsdkstepenabled": false,
+  "PluginTypeId@odata.bind": "plugintypes(00000000-0000-0000-0000-000000000001)",
+  "CustomAPIRequestParameters": [
+    {
+      "uniquename": "Priority",
+      "name": "pp_CalculateSla.Priority",
+      "displayname": "Priority",
+      "description": "1 = High, 2 = Normal, 3 = Low",
+      "type": 7,
+      "isoptional": false
+    },
+    {
+      "uniquename": "StartTime",
+      "name": "pp_CalculateSla.StartTime",
+      "displayname": "Start time",
+      "description": "Defaults to now (UTC)",
+      "type": 1,
+      "isoptional": true
+    }
+  ],
+  "CustomAPIResponseProperties": [
+    {
+      "uniquename": "DueDate",
+      "name": "pp_CalculateSla.DueDate",
+      "displayname": "Due date",
+      "description": "SLA due date (UTC)",
+      "type": 1
+    },
+    {
+      "uniquename": "SlaHours",
+      "name": "pp_CalculateSla.SlaHours",
+      "displayname": "SLA hours",
+      "description": "Business hours allowed",
+      "type": 7
+    }
+  ]
+}</code></pre>
+<p>Replace the plug-in type ID with your own (from the PRT, or <code>GET [org]/api/data/v9.2/plugintypes?$filter=typename eq 'Contoso.Helpdesk.Plugins.CalculateSlaApi'</code>), or omit <code>PluginTypeId@odata.bind</code> and set it later. The SDK equivalent uses the early-bound <code>CustomAPI</code> class with the <code>customapi_customapirequestparameter</code> and <code>customapi_customapiresponseproperty</code> collections and a <code>CreateRequest</code> whose <code>SolutionUniqueName</code> parameter is set.</p>
+</section>
+
+<section id="implement">
+<h2>Implementing the main operation plug-in</h2>
+<p>The plug-in for a Custom API is an ordinary <code>IPlugin</code>. The differences:</p>
+<ul>
+  <li>You <strong>do not register a step</strong>. Register the assembly, then set the API's Plugin Type. The platform runs the class in the MainOperation stage (<code>context.Stage == 30</code>).</li>
+  <li>Request parameters arrive in <code>InputParameters</code> under their unique names. Optional parameters may be missing, so check with <code>Contains</code>.</li>
+  <li>Set every response property in <code>OutputParameters</code>. If a property is not set, the caller receives the default value for its type. Without any plug-in, all response properties return defaults.</li>
+  <li>Images are not available. Retrieve what you need.</li>
+  <li>The 2-minute limit applies, as for every message operation.</li>
+</ul>
+<pre><code class="language-csharp" data-lang="C#">using System;
+using Microsoft.Xrm.Sdk;
+
+namespace Contoso.Helpdesk.Plugins
+{
+    /// Main operation for the pp_CalculateSla Custom API.
+    public class CalculateSlaApi : IPlugin
+    {
+        public void Execute(IServiceProvider serviceProvider)
+        {
+            var context = (IPluginExecutionContext)serviceProvider.GetService(typeof(IPluginExecutionContext));
+            var tracing = (ITracingService)serviceProvider.GetService(typeof(ITracingService));
+
+            if (context.MessageName != "pp_CalculateSla" || context.Stage != 30)
+                throw new InvalidPluginExecutionException("CalculateSlaApi is registered on the wrong message or stage.");
+
+            int priority = (int)context.InputParameters["Priority"];
+            DateTime start = context.InputParameters.Contains("StartTime") &amp;&amp; context.InputParameters["StartTime"] is DateTime s
+                ? s.ToUniversalTime()
+                : DateTime.UtcNow;
+
+            int hours = SlaCalculator.HoursForPriority(priority);
+            DateTime due = SlaCalculator.AddBusinessHours(start, hours);
+
+            context.OutputParameters["SlaHours"] = hours;
+            context.OutputParameters["DueDate"] = due;
+
+            tracing.Trace("pp_CalculateSla: priority {0}, start {1:u}, due {2:u}", priority, start, due);
+        }
+    }
+
+    /// Pure logic, easy to unit test without any Dataverse fakes.
+    public static class SlaCalculator
+    {
+        public static int HoursForPriority(int priority)
+        {
+            switch (priority)
+            {
+                case 1: return 4;    // High
+                case 2: return 8;    // Normal
+                case 3: return 24;   // Low
+                default:
+                    throw new InvalidPluginExecutionException("Priority must be 1 (High), 2 (Normal) or 3 (Low).");
+            }
+        }
+
+        /// Adds working hours, skipping Saturdays and Sundays (UTC, 24-hour working days for simplicity).
+        public static DateTime AddBusinessHours(DateTime startUtc, int hours)
+        {
+            DateTime current = startUtc;
+            int remaining = hours;
+            while (remaining &gt; 0)
+            {
+                current = current.AddHours(1);
+                if (current.DayOfWeek != DayOfWeek.Saturday &amp;&amp; current.DayOfWeek != DayOfWeek.Sunday)
+                    remaining--;
+            }
+            return current;
+        }
+    }
+}</code></pre>
+<p>A real SLA engine would read business hours and holidays from a configuration table; keep that retrieval minimal and cache nothing in static fields (see the sandbox rules in the plug-in page).</p>
+<div class="callout warn"><strong>Watch out</strong><p>The parameter types in <code>InputParameters</code> follow the API definition: Integer arrives as <code>int</code>, DateTime as <code>DateTime</code>, Money as <code>Money</code>, Picklist as <code>OptionSetValue</code>, EntityReference as <code>EntityReference</code>. Casting to the wrong type throws an <code>InvalidCastException</code> that the user sees as a generic error.</p></div>
+</section>
+
+<section id="calling">
+<h2>Calling a Custom API from every client</h2>
+
+<h3 id="call-webapi">Web API</h3>
+<pre><code class="language-plaintext" data-lang="HTTP">POST [Organization URI]/api/data/v9.2/pp_CalculateSla
+Content-Type: application/json
+
+{ "Priority": 1, "StartTime": "2026-12-23T09:00:00Z" }
+
+HTTP/1.1 200 OK
+{
+  "@odata.context": "[Organization URI]/api/data/v9.2/$metadata#Microsoft.Dynamics.CRM.pp_CalculateSlaResponse",
+  "SlaHours": 4,
+  "DueDate": "2026-12-23T13:00:00Z"
+}</code></pre>
+<p>A bound action is called on the row, with the namespace-qualified name:</p>
+<pre><code class="language-plaintext" data-lang="HTTP">POST [Organization URI]/api/data/v9.2/pp_projects(ed5d4e42-850c-45b7-8b38-2677545107cc)/Microsoft.Dynamics.CRM.pp_CloseProject
+Content-Type: application/json
+
+{ "Reason": "Delivered and signed off" }</code></pre>
+<p>A function uses GET, for example <code>GET [org]/api/data/v9.2/pp_GetRate(Code=@p)?@p='GOLD'</code>.</p>
+
+<h3 id="call-js">JavaScript (model-driven apps)</h3>
+<p>In form scripts and command bar code, use <code>Xrm.WebApi.online.execute</code> with a request object whose prototype has a <code>getMetadata</code> function. <code>boundParameter</code> is <code>null</code> for unbound operations or <code>"entity"</code> for bound ones; <code>operationType</code> is 0 for an action, 1 for a function and 2 for CRUD; <code>structuralProperty</code> is 1 for primitive types, 2 complex, 3 enumeration, 4 collection and 5 entity type.</p>
+<pre><code class="language-javascript" data-lang="JavaScript">var Contoso = window.Contoso || {};
+
+Contoso.CalculateSlaRequest = function (priority, startTime) {
+    this.Priority = priority;
+    this.StartTime = startTime;   // a JavaScript Date
+};
+
+// getMetadata must be on the prototype, not on the constructor function
+Contoso.CalculateSlaRequest.prototype.getMetadata = function () {
+    return {
+        boundParameter: null,
+        parameterTypes: {
+            "Priority":  { typeName: "Edm.Int32", structuralProperty: 1 },
+            "StartTime": { typeName: "Edm.DateTimeOffset", structuralProperty: 1 }
+        },
+        operationType: 0,              // 0 = Action
+        operationName: "pp_CalculateSla"
+    };
+};
+
+// Form OnChange handler for the Priority column of the case form
+Contoso.onPriorityChange = async function (executionContext) {
+    var formContext = executionContext.getFormContext();
+    var priority = formContext.getAttribute("prioritycode").getValue();
+    if (priority === null) { return; }
+
+    try {
+        var request = new Contoso.CalculateSlaRequest(priority, new Date());
+        var response = await Xrm.WebApi.online.execute(request);
+        if (!response.ok) { return; }
+        var body = await response.json();
+        formContext.getAttribute("pp_sladuedate").setValue(new Date(body.DueDate));
+        formContext.ui.setFormNotification("SLA: " + body.SlaHours + " business hours", "INFO", "sla");
+    } catch (e) {
+        Xrm.Navigation.openErrorDialog({ message: e.message });
+    }
+};</code></pre>
+<div class="callout note"><strong>Note</strong><p>The <code>prioritycode</code> choice values on your case table must match the API's 1, 2, 3 contract. If they do not, map them in the script or make the API accept a Picklist and translate inside the plug-in.</p></div>
+
+<h3 id="call-csharp">C# (SDK for .NET)</h3>
+<pre><code class="language-csharp" data-lang="C#">// Late-bound: works everywhere, including inside other plug-ins
+var request = new OrganizationRequest("pp_CalculateSla")
+{
+    ["Priority"] = 1,
+    ["StartTime"] = DateTime.UtcNow
+};
+OrganizationResponse response = service.Execute(request);
+
+var dueDate = (DateTime)response["DueDate"];
+var slaHours = (int)response["SlaHours"];
+
+// Bound API: pass Target yourself
+var close = new OrganizationRequest("pp_CloseProject")
+{
+    ["Target"] = new EntityReference("pp_project", projectId),
+    ["Reason"] = "Delivered and signed off"
+};
+service.Execute(close);</code></pre>
+<p>Generate typed <code>pp_CalculateSlaRequest</code> and <code>pp_CalculateSlaResponse</code> classes with <code>pac modelbuilder build --generatesdkmessages --messagenamesfilter 'pp_*'</code>. Private APIs are not generated and must be called late-bound. Note also that Microsoft lists a limitation that private messages cannot be used in plug-ins.</p>
+
+<h3 id="call-flow">Power Automate</h3>
+<p>Only Actions appear in flows, because the Dataverse connector performs actions.</p>
+<ol class="steps">
+  <li><strong>Unbound:</strong> add the Microsoft Dataverse action <strong>Perform an unbound action</strong>, choose <code>pp_CalculateSla</code> as Action name, and fill in Priority and StartTime. The response properties (DueDate, SlaHours) are available as dynamic content in later steps.</li>
+  <li><strong>Bound:</strong> use <strong>Perform a bound action</strong>, select the Table name (Projects), the Action name (<code>pp_CloseProject</code>) and the Row ID.</li>
+</ol>
+
+<h3 id="call-powerfx">Power Fx (canvas apps and custom pages)</h3>
+<p>Canvas apps can call Dataverse actions directly through the <strong>Environment</strong> object, which reached general availability in late 2023. Add data, search for the <strong>Environment</strong> table of the Dataverse connector and add it. Then call the API like a function with a record of parameters:</p>
+<pre><code class="language-plaintext" data-lang="Power Fx">// Button.OnSelect
+Set(
+    slaResult,
+    Environment.pp_CalculateSla({ Priority: 1, StartTime: Now() })
+);
+
+// Label.Text
+"Due " &amp; Text(slaResult.DueDate, DateTimeFormat.ShortDateTime) &amp; " (" &amp; slaResult.SlaHours &amp; " h)"</code></pre>
+<p>If you create new APIs after adding the Environment data source, remove and re-add it so the new actions appear. Calling the API directly is faster than calling a flow that calls the API; Power Apps shows a warning banner when an app calls Power Automate just to invoke a Dataverse action.</p>
+</section>
+
+<section id="workflow-activities">
+<h2>Custom workflow activities</h2>
+<p>A custom workflow activity is a .NET Framework class deriving from <code>CodeActivity</code> (namespace <code>System.Activities</code>) with <code>InArgument&lt;T&gt;</code> and <code>OutArgument&lt;T&gt;</code> properties decorated with <code>[Input]</code>, <code>[Output]</code> and <code>[RequiredArgument]</code>. It appears as a step in the <strong>classic workflow designer</strong> and can be used in classic workflows and custom process actions.</p>
+<p>They are still supported and not marked deprecated; Microsoft recommends declarative options first and workflow extensions only when those cannot meet the requirement. They must be stateless, run in the sandbox, should finish within about two seconds when used synchronously, and are not supported in dependent-assembly packages. Register the assembly in the PRT (no steps) and set the activity's Name and WorkflowActivityGroupName so it appears in the designer.</p>
+<p>For new development, a Custom API with Enabled for Workflow set covers the same need (a reusable step that classic workflows can call) and is also callable from flows, apps and code.</p>
+</section>
+
+<section id="business-events">
+<h2>Business events</h2>
+<p>An <strong>event</strong> is something interesting that happened ("a high-priority case was created", "a customer returned a product"). <strong>Business events</strong> are Dataverse's way to expose such events, built-in or custom, so that subscribers respond to them asynchronously. Subscribers can be Power Automate flows, Azure Service Bus, Azure Event Hubs, webhooks and plug-ins.</p>
+<h3 id="catalog">Catalogs</h3>
+<p>To expose a business event you <strong>catalog</strong> it. A Catalog is a hierarchy: the top level represents a solution (for example "Contoso Helpdesk"), the next level is a Category (for example "Tables" or "Case events"), and events are added under categories. Table events are exposed per table; you cannot pick each operation individually, and sharing operations appear as GrantAccess, ModifyAccess and RevokeAccess.</p>
+<h3 id="custom-events">Custom events with a Custom API</h3>
+<p>To create your own event, define a Custom API that represents it, for example <code>pp_OnHighPriorityCase</code>, following Microsoft's guidance:</p>
+<ul>
+  <li>Set <strong>Allowed Custom Processing Step Type</strong> to <strong>Async Only</strong>, so subscribers cannot add synchronous logic.</li>
+  <li>Include <strong>request parameters only</strong>, no response properties, and do not set a main operation plug-in.</li>
+  <li>Design events to be clear in intent, specific, lightweight, and not a vehicle for transferring large data. Subscribers can retrieve details if they need them.</li>
+  <li>Custom business events only notify when an event has completed.</li>
+</ul>
+<p>Your code (a plug-in on Create of case, for instance) raises the event simply by calling the message: <code>service.Execute(new OrganizationRequest("pp_OnHighPriorityCase") { ["CaseId"] = caseRef })</code>.</p>
+<h3 id="events-flow">Consuming events in Power Automate</h3>
+<p>The Dataverse connector's trigger <strong>When an action is performed</strong> lists cataloged events. Create, Update and Delete of tables do not appear there because they are already available in the "When a row is added, modified or deleted" trigger.</p>
+</section>
+
+<section id="webhooks">
+<h2>Webhooks</h2>
+<p>A <strong>webhook</strong> registration tells Dataverse to POST the execution context of an operation, as JSON, to an HTTPS endpoint you own. There is no C# in Dataverse at all: you register an endpoint and a step, and your web service does the work. That keeps external HTTP calls out of your plug-ins.</p>
+<div class="mermaid">
+sequenceDiagram
+  participant App as Model-driven app
+  participant DV as Dataverse
+  participant Q as Async service
+  participant F as Azure Function
+  App-&gt;&gt;DV: Create incident (priority High)
+  DV-&gt;&gt;DV: Save, commit
+  DV-&gt;&gt;Q: Queue webhook step (async)
+  Q-&gt;&gt;F: POST RemoteExecutionContext JSON
+  F--&gt;&gt;Q: 200 OK within 60 s
+</div>
+
+<h3 id="webhook-register">Registering a webhook</h3>
+<ol class="steps">
+  <li><strong>In the PRT</strong>, select Register, Register New Web Hook (Ctrl+W).</li>
+  <li><strong>Name</strong> it, enter the <strong>Endpoint URL</strong> and choose an <strong>Authentication</strong> option (below). Only port 80 (HTTP) and 443 (HTTPS) are supported.</li>
+  <li><strong>Register a step</strong> on the webhook just like a plug-in step: message, table, stage, mode, filtering attributes, and optionally Delete AsyncOperation if successful. You cannot specify configuration for webhook steps.</li>
+  <li>Registrations are stored in the <code>ServiceEndpoint</code> table with Contract = 8; the authentication values cannot be read back.</li>
+</ol>
+<div class="table-wrap">
+<table>
+<thead><tr><th>Authentication</th><th>What Dataverse sends</th><th>Typical use</th></tr></thead>
+<tbody>
+<tr><td>HttpHeader</td><td>One or more key/value pairs as HTTP headers</td><td>API gateways expecting an API key header</td></tr>
+<tr><td>WebhookKey</td><td>A query string parameter named <code>code</code> with your value (enter only the value)</td><td>Azure Functions function keys</td></tr>
+<tr><td>HttpQueryString</td><td>One or more key/value pairs in the query string</td><td>Services that authenticate by query parameters</td></tr>
+</tbody>
+</table>
+</div>
+<p>Your endpoint is responsible for rejecting requests whose keys do not match.</p>
+
+<h3 id="webhook-payload">Payload, headers, timeout and retries</h3>
+<ul>
+  <li><strong>Body:</strong> the JSON serialisation of a <code>RemoteExecutionContext</code>, the same data passed to Service Bus integrations: <code>MessageName</code>, <code>PrimaryEntityName</code>, <code>PrimaryEntityId</code>, <code>InputParameters</code> (including <code>Target</code>), images, <code>Stage</code>, user IDs and more.</li>
+  <li><strong>Headers:</strong> <code>x-ms-dynamics-organization</code>, <code>x-ms-dynamics-entity-name</code>, <code>x-ms-dynamics-request-name</code>, <code>x-ms-correlation-request-id</code> (used by the platform for loop prevention) and, when the payload exceeds 256 KB, <code>x-ms-dynamics-msg-size-exceeded</code>.</li>
+  <li><strong>Size:</strong> above 256 KB, Dataverse removes <code>ParentContext</code>, <code>InputParameters</code>, <code>PreEntityImages</code> and <code>PostEntityImages</code>. Your receiver must then retrieve the row itself.</li>
+  <li><strong>Timeout:</strong> 60 seconds. A non-2xx status or no response counts as failure. Dataverse only reads the status code, never the response body.</li>
+  <li><strong>Retries:</strong> only for 502, 503 and 504, and only one more attempt.</li>
+  <li><strong>Synchronous webhooks:</strong> failures show an "Endpoint unavailable" dialog and roll back the operation, but the request already sent cannot be recalled. Prefer asynchronous unless the call must succeed for the save to succeed.</li>
+</ul>
+
+<h3 id="webhook-function">Receiver: an Azure Function</h3>
+<p>Here is an HTTP-triggered function (.NET isolated worker) that accepts the Dataverse POST, reads a few values without needing the Dataverse SDK, and hands the real work to a queue so it can answer quickly.</p>
+<pre><code class="language-csharp" data-lang="C#">using System.Linq;
+using System.Net;
+using System.Text.Json;
+using System.Threading.Tasks;
+using Microsoft.Azure.Functions.Worker;
+using Microsoft.Azure.Functions.Worker.Http;
+using Microsoft.Extensions.Logging;
+
+public class DataverseCaseWebhook
+{
+    private readonly ILogger&lt;DataverseCaseWebhook&gt; _logger;
+
+    public DataverseCaseWebhook(ILogger&lt;DataverseCaseWebhook&gt; logger) =&gt; _logger = logger;
+
+    // AuthorizationLevel.Function: Dataverse's WebhookKey option sends ?code=&lt;function key&gt;
+    [Function("DataverseCaseWebhook")]
+    public async Task&lt;HttpResponseData&gt; Run(
+        [HttpTrigger(AuthorizationLevel.Function, "post")] HttpRequestData req)
+    {
+        string org = req.Headers.TryGetValues("x-ms-dynamics-organization", out var o) ? o.First() : "unknown";
+        bool truncated = req.Headers.Contains("x-ms-dynamics-msg-size-exceeded");
+
+        using JsonDocument doc = await JsonDocument.ParseAsync(req.Body);
+        JsonElement root = doc.RootElement;
+
+        string message = root.GetProperty("MessageName").GetString();
+        string table = root.GetProperty("PrimaryEntityName").GetString();
+        string id = root.GetProperty("PrimaryEntityId").GetString();
+
+        string title = null;
+        if (!truncated &amp;&amp; root.TryGetProperty("InputParameters", out JsonElement inputs))
+        {
+            foreach (JsonElement p in inputs.EnumerateArray())
+            {
+                if (p.GetProperty("key").GetString() != "Target") continue;
+                foreach (JsonElement attr in p.GetProperty("value").GetProperty("Attributes").EnumerateArray())
+                {
+                    if (attr.GetProperty("key").GetString() == "title")
+                        title = attr.GetProperty("value").GetString();
+                }
+            }
+        }
+
+        _logger.LogInformation("{Org}: {Message} {Table} {Id} '{Title}' (truncated: {Truncated})",
+            org, message, table, id, title, truncated);
+
+        // Do the slow work elsewhere (queue, durable function) and answer well within 60 seconds
+        return req.CreateResponse(HttpStatusCode.OK);
+    }
+}</code></pre>
+<div class="callout tip"><strong>Tip</strong><p>Use <code>x-ms-correlation-request-id</code> and the context's <code>OperationId</code> to detect duplicates. Asynchronous jobs can be retried, so your endpoint may receive the same event twice.</p></div>
+</section>
+
+<section id="service-bus">
+<h2>Azure Service Bus integration</h2>
+<p>For reliable, high-volume delivery, Dataverse can post the execution context to <strong>Azure Service Bus</strong>. Microsoft contrasts the two options: Service Bus provides a full queuing mechanism for high-scale processing, while webhooks scale only as far as your web service does; webhooks allow synchronous and asynchronous steps, while Service Bus allows only asynchronous.</p>
+
+<h3 id="sb-contracts">Contracts</h3>
+<div class="table-wrap">
+<table>
+<thead><tr><th>Contract</th><th>Listener must be running?</th><th>Notes</th></tr></thead>
+<tbody>
+<tr><td>Queue</td><td>No</td><td>Messages wait in a persistent queue. Read destructively or with peek-lock.</td></tr>
+<tr><td>Topic</td><td>No</td><td>Like a queue, but many subscribers can each receive the message.</td></tr>
+<tr><td>One-way</td><td>Yes</td><td>Relay-based; the post fails if no listener is active.</td></tr>
+<tr><td>Two-way</td><td>Yes</td><td>Relay-based; the listener can return a string to the plug-in.</td></tr>
+<tr><td>REST</td><td>Yes</td><td>Two-way on a REST endpoint.</td></tr>
+<tr><td>Event Hub</td><td>No</td><td>For Azure Event Hubs (next section).</td></tr>
+</tbody>
+</table>
+</div>
+<p>Authorisation uses <strong>Shared Access Signatures (SAS)</strong>. The message body can be .NET Binary (default), JSON or XML, set by the endpoint's message format; choose JSON for non-.NET listeners. Above 192 KB, Dataverse removes <code>ParentContext</code>, <code>InputParameters</code> and the images, and if the message is still too big it is not sent.</p>
+
+<h3 id="sb-register">Registering a service endpoint (no code)</h3>
+<ol class="steps">
+  <li><strong>In Azure</strong>, create a Service Bus namespace and a queue (for example <code>dataverse-cases</code>) and a SAS policy with Send rights. Copy its connection string.</li>
+  <li><strong>In the PRT</strong>, Register, Register New Service Endpoint, and paste the connection string.</li>
+  <li><strong>Choose</strong> the designation type (Queue), the queue name, the message format (JSON) and which user information to send.</li>
+  <li><strong>Register a step</strong> on the service endpoint: Create of <code>incident</code>, PostOperation, Asynchronous. Dataverse's built-in service endpoint plug-in now posts every new case to the queue.</li>
+  <li><strong>Check</strong> System Jobs. Each post is a job of the asynchronous service; on transient errors it retries with an exponential back-off and the job waits.</li>
+</ol>
+
+<h3 id="sb-plugin">A custom Azure-aware plug-in</h3>
+<p>If you need to filter or enrich before posting (only high-priority cases, say), write a plug-in that calls <code>IServiceEndpointNotificationService</code>. Pass the service endpoint ID in the unsecure configuration.</p>
+<pre><code class="language-csharp" data-lang="C#">using System;
+using Microsoft.Xrm.Sdk;
+
+public sealed class PostHighPriorityCase : IPlugin
+{
+    private readonly Guid _serviceEndpointId;
+
+    public PostHighPriorityCase(string unsecureConfig, string secureConfig)
+    {
+        if (string.IsNullOrEmpty(unsecureConfig) || !Guid.TryParse(unsecureConfig, out _serviceEndpointId))
+            throw new InvalidPluginExecutionException("Pass the service endpoint ID as unsecure configuration.");
+    }
+
+    public void Execute(IServiceProvider serviceProvider)
+    {
+        var context = (IPluginExecutionContext)serviceProvider.GetService(typeof(IPluginExecutionContext));
+        var tracing = (ITracingService)serviceProvider.GetService(typeof(ITracingService));
+        var notification = (IServiceEndpointNotificationService)serviceProvider.GetService(typeof(IServiceEndpointNotificationService));
+
+        if (!(context.InputParameters["Target"] is Entity target)) return;
+        var priority = target.GetAttributeValue&lt;OptionSetValue&gt;("prioritycode");
+        if (priority == null || priority.Value != 1) return;     // 1 = High in this example
+
+        // Optional: add data the listener needs
+        context.SharedVariables["pp_source"] = "PostHighPriorityCase";
+
+        string response = notification.Execute(new EntityReference("serviceendpoint", _serviceEndpointId), context);
+        if (!string.IsNullOrEmpty(response))
+            tracing.Trace("Listener replied: {0}", response);   // only two-way and REST contracts reply
+    }
+}</code></pre>
+<p>Register it as <strong>asynchronous</strong>. Microsoft advises against using a synchronous plug-in to update external data through Service Bus, because a rollback of the core operation would leave the systems out of sync. Retries run the whole plug-in again, so keep it to "decide and post". The <code>OperationId</code> and <code>OperationCreatedOn</code> values in the posted context match the System Job's ID and creation time, which listeners can use for ordering and duplicate detection.</p>
+
+<h3 id="sb-listener">A queue listener</h3>
+<p>Microsoft's listener samples use the older <code>Microsoft.ServiceBus</code> API. In new .NET code you would typically use the current <code>Azure.Messaging.ServiceBus</code> package. With the endpoint's message format set to JSON, the body is the <code>RemoteExecutionContext</code> as JSON; Dataverse also adds properties such as organization, user IDs, table and request name to each message, which you should check to confirm it came from Dataverse.</p>
+<pre><code class="language-csharp" data-lang="C#">using System;
+using System.Text.Json;
+using System.Threading.Tasks;
+using Azure.Messaging.ServiceBus;
+
+public static class CaseQueueListener
+{
+    public static async Task Main()
+    {
+        string connectionString = Environment.GetEnvironmentVariable("SERVICEBUS_CONNECTION");
+        await using var client = new ServiceBusClient(connectionString);
+        ServiceBusProcessor processor = client.CreateProcessor("dataverse-cases",
+            new ServiceBusProcessorOptions { AutoCompleteMessages = false, MaxConcurrentCalls = 4 });
+
+        processor.ProcessMessageAsync += async args =&gt;
+        {
+            foreach (var prop in args.Message.ApplicationProperties)
+                Console.WriteLine($"  {prop.Key} = {prop.Value}");
+
+            using JsonDocument doc = JsonDocument.Parse(args.Message.Body.ToString());
+            string message = doc.RootElement.GetProperty("MessageName").GetString();
+            string id = doc.RootElement.GetProperty("PrimaryEntityId").GetString();
+            Console.WriteLine($"{message} of case {id}");
+
+            // ... process, then settle the message
+            await args.CompleteMessageAsync(args.Message);
+        };
+
+        processor.ProcessErrorAsync += args =&gt;
+        {
+            Console.Error.WriteLine(args.Exception);
+            return Task.CompletedTask;
+        };
+
+        await processor.StartProcessingAsync();
+        Console.WriteLine("Listening. Press Enter to stop.");
+        Console.ReadLine();
+        await processor.StopProcessingAsync();
+    }
+}</code></pre>
+</section>
+
+<section id="event-hubs">
+<h2>Azure Event Hubs</h2>
+<p><strong>Event Hubs</strong> is for ingesting and streaming large volumes of events for analytics (for example, every case change into a real-time dashboard or a data lake). The setup mirrors Service Bus:</p>
+<ol class="steps">
+  <li>Create an event hub in Azure and copy its connection string.</li>
+  <li>In the PRT, register a service endpoint with contract type <strong>Event Hub</strong>, message format JSON or XML, and SAS authorisation (the only option).</li>
+  <li>Register steps on the endpoint (or use an Azure-aware plug-in or custom workflow activity) for the messages and tables to stream.</li>
+  <li>Consume the hub with your usual Event Hubs tooling (Stream Analytics, Functions, Fabric) and check System Jobs for delivery status.</li>
+</ol>
+</section>
+
+<section id="low-code">
+<h2>Power Fx functions and low-code plug-ins</h2>
+<p>Dataverse also offers server-side logic written in <strong>Power Fx</strong>, aimed at makers:</p>
+<ul>
+  <li><strong>Functions in Dataverse (preview)</strong>, formerly known as instant low-code plug-ins. A function is a solution component with a display name, internal name, description, input and output parameters (Boolean, String, Float, Decimal, DateTime, Integer) and a Power Fx expression. It can reference up to five tables, runs with the permissions of the calling user, and is invoked manually from canvas apps and custom pages (through the Environment data source, for example <code>Environment.new_CalculateSum({ X: 1, Y: 2 })</code>) or from Power Automate (Perform an unbound action). Display name, name and description cannot be changed after creation.</li>
+  <li><strong>Automated low-code plug-ins (preview)</strong>, created in the Dataverse Accelerator app, run on table events without parameters, similar to a plug-in step.</li>
+</ul>
+<p>Microsoft's low-code plug-ins page states that instant low-code plug-ins are deprioritised and replaced with functions. Both features are preview, and Microsoft says preview features are not meant for production use. Watch the release plans before committing production workloads to them.</p>
+</section>
+
+<section id="choosing">
+<h2>Choosing the right option</h2>
+<div class="table-wrap">
+<table>
+<thead><tr><th>Need</th><th>Best fit</th><th>Why</th></tr></thead>
+<tbody>
+<tr><td>A reusable server operation with typed inputs and outputs, called from apps, flows and code</td><td>Custom API with a C# plug-in</td><td>One implementation, privilege-secured, callable everywhere</td></tr>
+<tr><td>The same, built by a maker without C#</td><td>Dataverse function (preview)</td><td>Power Fx, no registration; but preview</td></tr>
+<tr><td>No-code reusable logic in classic workflows</td><td>Custom process action</td><td>Designer-based; can be deactivated by users</td></tr>
+<tr><td>A reusable step inside classic workflows, in code</td><td>Custom API (Enabled for Workflow) or custom workflow activity</td><td>Custom API is callable from more places</td></tr>
+<tr><td>"Something happened" for others to subscribe to</td><td>Business event (Custom API, Async Only, cataloged)</td><td>Decoupled, appears in the When an action is performed trigger</td></tr>
+<tr><td>Notify an external HTTP service on data changes</td><td>Webhook</td><td>No code in Dataverse; any language on the receiver</td></tr>
+<tr><td>Reliable, high-volume delivery to other systems</td><td>Service Bus queue or topic</td><td>Persistent queue, retries, many subscribers</td></tr>
+<tr><td>Streaming events to analytics</td><td>Event Hubs</td><td>Built for high-throughput ingestion</td></tr>
+<tr><td>Integration with SaaS systems that have connectors</td><td>Power Automate</td><td>Connectors, run history, low code</td></tr>
+</tbody>
+</table>
+</div>
+</section>
+
+<section id="lab">
+<h2>Lab: Build pp_CalculateSla and call it from JavaScript and Power Automate</h2>
+<div class="lab">
+  <div class="lab-head"><span class="badge">Lab</span><h4>Create a Custom API with a plug-in and use it from a form and a flow</h4><span class="time">75 min</span></div>
+  <p><strong>Goal:</strong> one SLA calculation, implemented once in C#, used by a model-driven form script and by a cloud flow.</p>
+  <ol class="steps">
+    <li><strong>Prepare.</strong> In a solution with prefix <code>pp</code>, add a Date and Time column <code>pp_sladuedate</code> to the Case (<code>incident</code>) table, or to your own case table, and put it on the main form.</li>
+    <li><strong>Write the plug-in.</strong> Create a project with <code>pac plugin init</code>, add <code>CalculateSlaApi</code> and <code>SlaCalculator</code> from this page, and build.</li>
+    <li><strong>Register the assembly</strong> with <code>pac tool prt</code> (Register New Assembly). Do not register a step.</li>
+    <li><strong>Create the Custom API</strong> in your solution (maker portal or the Web API deep insert): Unique Name <code>pp_CalculateSla</code>, Binding Type Global, Is Function No, Allowed Custom Processing Step Type None, Plugin Type <code>Contoso.Helpdesk.Plugins.CalculateSlaApi</code>.</li>
+    <li><strong>Add parameters:</strong> request <code>Priority</code> (Integer, required) and <code>StartTime</code> (DateTime, optional); responses <code>DueDate</code> (DateTime) and <code>SlaHours</code> (Integer).</li>
+    <li><strong>Test with the Web API.</strong> From a browser tool or Postman, POST <code>{"Priority":1}</code> to <code>[org]/api/data/v9.2/pp_CalculateSla</code>. Expect SlaHours 4 and a DueDate four working hours from now. Try Priority 7 and read the error.</li>
+    <li><strong>Add the form script.</strong> Create a JavaScript web resource <code>pp_/scripts/case.js</code> with the code from the JavaScript section. On the case form, add the library and register <code>Contoso.onPriorityChange</code> on the OnChange event of Priority (pass the execution context). Map the priority values if your choice values differ from 1, 2, 3.</li>
+    <li><strong>Test the form.</strong> Change Priority and watch <code>pp_sladuedate</code> and the form notification update.</li>
+    <li><strong>Build the flow.</strong> Create an automated cloud flow with the Dataverse trigger "When a row is added, modified or deleted" (Change type Added, Table Cases). Add <strong>Perform an unbound action</strong>, Action name <code>pp_CalculateSla</code>, Priority set from the case's priority value. Add <strong>Update a row</strong> on the case setting <code>pp_sladuedate</code> to the action's DueDate.</li>
+    <li><strong>Test the flow.</strong> Create a case from a channel that does not run the form script (for example the Web API or an Excel import) and confirm the flow sets the due date.</li>
+    <li><strong>Secure it (stretch).</strong> Set Execute Privilege Name to a privilege of a small custom table, and confirm a user without that table permission gets an error when calling the API.</li>
+    <li><strong>Ship it.</strong> Make sure the solution contains the assembly, the Custom API with its parameters and properties, the web resource, the form and the flow.</li>
+  </ol>
+  <p><strong>Check your work:</strong> the same due date is produced by the Web API call, the form and the flow for the same priority and start time; changing the hours table in <code>SlaCalculator</code> and redeploying changes all three.</p>
+</div>
+</section>
+
+<section id="best-practices">
+<h2>Best practices and common mistakes</h2>
+<h3 id="do">Do</h3>
+<ul>
+  <li>Design names, binding, Is Function, step type and parameter types before saving; many cannot be changed.</li>
+  <li>Use your publisher prefix and clear verb-noun names (<code>pp_CalculateSla</code>, <code>pp_CloseProject</code>).</li>
+  <li>Default to Actions so flows can call them; use Functions only for read-only operations called from code.</li>
+  <li>Secure sensitive APIs with Execute Privilege Name.</li>
+  <li>Keep main operation plug-ins fast; queue long work for asynchronous processing.</li>
+  <li>Prefer webhooks or Service Bus over HTTP calls inside plug-ins for outbound notifications.</li>
+  <li>Make every receiver idempotent and handle truncated payloads (256 KB for webhooks, 192 KB for Service Bus).</li>
+  <li>Set Is Customizable to false on the API, parameters and properties before shipping a managed solution.</li>
+</ul>
+<h3 id="dont">Don't</h3>
+<ul>
+  <li>Don't treat Is Private as security; it only hides the API from metadata.</li>
+  <li>Don't add required parameters after release; add optional ones instead.</li>
+  <li>Don't use synchronous webhooks or synchronous Service Bus posts to update external systems.</li>
+  <li>Don't make a business event carry large data; keep it a lightweight notification.</li>
+  <li>Don't build production solutions on preview features (functions, low-code plug-ins) without a fallback plan.</li>
+  </ul>
+</section>
+
+<section id="interview">
+<h2>Interview questions</h2>
+<details class="qa"><summary><span class="lvl b">Basic</span> What is a Custom API?</summary><div><p>A developer-defined Dataverse message with a unique name, typed request parameters and response properties, optional privilege, and an optional plug-in that implements the main operation. It is callable from the Web API, SDK, JavaScript, Power Automate and Power Fx.</p></div></details>
+<details class="qa"><summary><span class="lvl b">Basic</span> Function vs Action?</summary><div><p>A Function is called with GET, must not change data, needs at least one response property and cannot be used from Power Automate. An Action is called with POST and can change data. The choice cannot be changed later.</p></div></details>
+<details class="qa"><summary><span class="lvl b">Basic</span> How do you implement a Custom API's logic?</summary><div><p>Write an <code>IPlugin</code>, register the assembly, and set the API's Plugin Type. No step is registered. The plug-in runs in stage 30, reads <code>InputParameters</code> and sets <code>OutputParameters</code>.</p></div></details>
+<details class="qa"><summary><span class="lvl i">Intermediate</span> Custom API vs custom process action?</summary><div><p>Custom APIs add privilege checks, private messages, localisation, Functions, collection binding and solution-file authoring, and cannot be deactivated by users. Custom process actions allow declarative workflow logic. For developer-built messages, use Custom APIs.</p></div></details>
+<details class="qa"><summary><span class="lvl i">Intermediate</span> What does AllowedCustomProcessingStepType control?</summary><div><p>Whether other developers can register steps on your message: None (no one), Async Only (react after completion, cannot change or cancel; recommended for business events), Sync and Async (full extensibility, including cancelling). It cannot be changed after saving.</p></div></details>
+<details class="qa"><summary><span class="lvl i">Intermediate</span> How do you call a Custom API from a model-driven form script?</summary><div><p>With <code>Xrm.WebApi.online.execute</code> and a request object whose prototype defines <code>getMetadata</code> returning <code>boundParameter</code>, <code>parameterTypes</code>, <code>operationType</code> (0 action, 1 function) and <code>operationName</code>. Read results with <code>response.json()</code>.</p></div></details>
+<details class="qa"><summary><span class="lvl i">Intermediate</span> What happens when a webhook payload is too large?</summary><div><p>Above 256 KB Dataverse adds the <code>x-ms-dynamics-msg-size-exceeded</code> header and removes ParentContext, InputParameters and the images. The receiver must retrieve the data it needs using the IDs that remain.</p></div></details>
+<details class="qa"><summary><span class="lvl a">Advanced</span> Webhook vs Service Bus: how do you choose?</summary><div><p>Webhooks are simple, support sync and async, and work with any HTTP service, but scale only as far as the endpoint and retry only once on 502/503/504. Service Bus is asynchronous only, but gives persistent queues, topics with multiple subscribers, and retries via the async service, making it better for high volume and reliability.</p></div></details>
+<details class="qa"><summary><span class="lvl a">Advanced</span> How do you create a custom business event?</summary><div><p>Define a Custom API with Async Only, request parameters only, no response properties and no main plug-in; catalog it under a catalog and category; raise it by executing the message from code. Subscribers use the When an action is performed trigger, plug-in steps, webhooks or service endpoints.</p></div></details>
+<details class="qa"><summary><span class="lvl a">Advanced</span> Why should an Azure-aware plug-in be asynchronous?</summary><div><p>A synchronous post makes users wait on Azure, and if the core operation rolls back after the post, the external system has data Dataverse does not. Async posts run after commit, are retried by the async service, and expose OperationId for duplicate detection.</p></div></details>
+<details class="qa"><summary><span class="lvl s">Scenario</span> The same SLA rule is implemented in a form script, a flow and an import job, and they disagree. What do you do?</summary><div><p>Move the rule into a Custom API action with a plug-in, and call it from all three: <code>Xrm.WebApi.online.execute</code> in the form, Perform an unbound action in the flow, and an <code>OrganizationRequest</code> in the import job. Unit test the calculation in one place.</p></div></details>
+<details class="qa"><summary><span class="lvl s">Scenario</span> An external team wants to know whenever a high-priority case is created, with minimal coupling. Design it.</summary><div><p>Raise a cataloged business event (Async Only Custom API with CaseId) from a plug-in, or register an asynchronous step on a Service Bus topic filtered by a custom Azure-aware plug-in. The external team subscribes to the topic. Keep the message small; they retrieve details by ID with their own application user.</p></div></details>
+<details class="qa"><summary><span class="lvl s">Scenario</span> Your Azure Function webhook sometimes processes the same case twice. Why and how to fix?</summary><div><p>Asynchronous jobs can be retried, and the webhook retries once on 502/503/504; slow responses near the 60-second timeout also cause failures and reruns. Respond quickly (queue the work), and make processing idempotent using the correlation ID, OperationId or a processed-ID store.</p></div></details>
+</section>
+
+<section id="takeaways">
+<h2>Key takeaways</h2>
+<ul>
+  <li>Custom APIs are the modern way to define your own Dataverse messages; design binding, Function vs Action and step type carefully because they are permanent.</li>
+  <li>The main operation plug-in runs in stage 30 with no registered step and no configuration; it reads InputParameters and sets OutputParameters.</li>
+  <li>Call Custom APIs from the Web API, <code>Xrm.WebApi.online.execute</code>, <code>OrganizationRequest</code>, Power Automate (Actions only) and Power Fx's Environment object.</li>
+  <li>Business events are Async Only Custom APIs (or built-in events) that you catalog for subscribers.</li>
+  <li>Webhooks push JSON to HTTPS endpoints with a 60-second timeout and minimal retries; Service Bus adds queues, topics and reliable retries; Event Hubs handles streaming at scale.</li>
+  <li>Power Fx functions and low-code plug-ins are promising but preview; C# Custom APIs remain the production choice for complex logic.</li>
+</ul>
+</section>
+
+<section id="references">
+<h2>References</h2>
+<ul class="refs">
+  <li><a href="https://learn.microsoft.com/power-apps/developer/data-platform/custom-api" target="_blank" rel="noopener">Create and use custom APIs</a></li>
+  <li><a href="https://learn.microsoft.com/en-ie/power-apps/developer/data-platform/custom-api-tables" target="_blank" rel="noopener">Custom API tables</a></li>
+  <li><a href="https://learn.microsoft.com/en-ie/power-apps/developer/data-platform/create-custom-api-with-code" target="_blank" rel="noopener">Create a custom API with code</a></li>
+  <li><a href="https://learn.microsoft.com/en-in/power-apps/developer/data-platform/custom-actions" target="_blank" rel="noopener">Create your own messages (custom process action vs custom API)</a></li>
+  <li><a href="https://learn.microsoft.com/en-us/power-apps/developer/model-driven-apps/clientapi/reference/xrm-webapi/online/execute" target="_blank" rel="noopener">Xrm.WebApi.online.execute (Client API reference)</a></li>
+  <li><a href="https://learn.microsoft.com/en-us/power-automate/dataverse/bound-unbound" target="_blank" rel="noopener">Perform bound actions or unbound actions</a></li>
+  <li><a href="https://www.microsoft.com/en-us/power-platform/blog/power-apps/direct-power-fx-dataverse-action-invocation-ga/" target="_blank" rel="noopener">Direct Power Fx Dataverse action invocation is GA</a></li>
+  <li><a href="https://learn.microsoft.com/en-ca/power-apps/maker/data-platform/functions-invoke" target="_blank" rel="noopener">Invoke a function from a canvas app or flow</a></li>
+  <li><a href="https://learn.microsoft.com/en-us/power-apps/maker/data-platform/functions-overview" target="_blank" rel="noopener">Functions in Dataverse (preview)</a></li>
+  <li><a href="https://learn.microsoft.com/en-us/power-apps/maker/data-platform/low-code-plug-ins" target="_blank" rel="noopener">Use low-code plug-ins in Dataverse (preview)</a></li>
+  <li><a href="https://learn.microsoft.com/power-apps/developer/data-platform/workflow/workflow-extensions" target="_blank" rel="noopener">Workflow extensions</a></li>
+  <li><a href="https://learn.microsoft.com/en-us/powerapps/developer/data-platform/business-events" target="_blank" rel="noopener">Microsoft Dataverse business events</a></li>
+  <li><a href="https://learn.microsoft.com/power-apps/developer/data-platform/use-webhooks" target="_blank" rel="noopener">Use webhooks to create external handlers for server events</a></li>
+  <li><a href="https://learn.microsoft.com/en-gb/power-apps/developer/data-platform/register-web-hook" target="_blank" rel="noopener">Register a webhook</a></li>
+  <li><a href="https://learn.microsoft.com/power-apps/developer/data-platform/azure-integration" target="_blank" rel="noopener">Azure Service Bus integration</a></li>
+  <li><a href="https://learn.microsoft.com/id-id/power-apps/developer/data-platform/write-custom-azure-aware-plugin" target="_blank" rel="noopener">Write a custom Azure-aware plug-in</a></li>
+  <li><a href="https://learn.microsoft.com/en-us/power-apps/developer/data-platform/write-listener-application-azure-solution" target="_blank" rel="noopener">Write a listener application for an Azure solution</a></li>
+  <li><a href="https://learn.microsoft.com/tr-tr/power-apps/developer/data-platform/work-event-data-azure-event-hub-solution" target="_blank" rel="noopener">Work with Dataverse event data in your Azure Event Hub solution</a></li>
+  <li><a href="https://learn.microsoft.com/en-us/power-platform/developer/cli/reference/modelbuilder" target="_blank" rel="noopener">pac modelbuilder command reference</a></li>
+</ul>
+</section>

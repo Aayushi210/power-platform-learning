@@ -1,0 +1,913 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cheat Sheets · Power Platform Path</title>
+<meta name="description" content="Dense quick-reference tables and snippets: Power Fx, delegation, Power Automate expressions, PAC CLI, Client API, plug-in pipeline, FetchXML, Web API, PCF, Dataverse limits, community tools and a glossary of old and new names.">
+<script>(function(){try{var t=localStorage.getItem('ppp-theme');if(!t){t=matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'}document.documentElement.dataset.theme=t}catch(e){}})();</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github.min.css" id="hl-light">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css" id="hl-dark" disabled>
+<link rel="stylesheet" href="../assets/css/style.css">
+</head>
+<body class="" data-prefix="../" data-page="cheatsheets">
+<div class="read-progress" id="readProgress"></div>
+<header class="topbar">
+  <button class="icon-btn menu-btn" id="menuBtn" aria-label="Open menu"><span></span><span></span><span></span></button>
+  <a class="brand" href="../index.html"><span class="logo" aria-hidden="true"><i></i><i></i><i></i><i></i></span>Power Platform Path</a>
+  <div class="search">
+    <input id="searchInput" type="search" placeholder="Search topics… ( / )" autocomplete="off" aria-label="Search">
+    <div class="search-results" id="searchResults" role="listbox"></div>
+  </div>
+  <a class="top-link" href="../roadmap.html">Roadmap</a>
+  <a class="top-link" href="../learn/interview.html">Interview</a>
+  <button class="icon-btn" id="themeBtn" aria-label="Toggle dark mode"><span class="sun">☀</span><span class="moon">☾</span></button>
+</header>
+<div class="shell">
+<nav class="sidebar" id="sidebar" aria-label="Course modules">
+<a class="side-link side-top" href="../roadmap.html">Roadmap &amp; progress</a>
+<div class="side-stage"><div class="side-stage-title">Stage 1 · Foundations</div>
+<a class="side-link" data-slug="intro" href="../learn/intro.html"><span class="tick" aria-hidden="true"></span><span class="side-text">What is Power Platform</span></a>
+<a class="side-link" data-slug="environments-admin" href="../learn/environments-admin.html"><span class="tick" aria-hidden="true"></span><span class="side-text">Environments &amp; Admin Center</span></a>
+<a class="side-link" data-slug="dataverse-basics" href="../learn/dataverse-basics.html"><span class="tick" aria-hidden="true"></span><span class="side-text">Dataverse Fundamentals</span></a>
+<a class="side-link" data-slug="canvas-apps" href="../learn/canvas-apps.html"><span class="tick" aria-hidden="true"></span><span class="side-text">Canvas Apps &amp; Power Fx</span></a>
+<a class="side-link" data-slug="model-driven-apps" href="../learn/model-driven-apps.html"><span class="tick" aria-hidden="true"></span><span class="side-text">Model-Driven Apps</span></a>
+<a class="side-link" data-slug="power-automate" href="../learn/power-automate.html"><span class="tick" aria-hidden="true"></span><span class="side-text">Power Automate</span></a>
+<a class="side-link" data-slug="power-bi" href="../learn/power-bi.html"><span class="tick" aria-hidden="true"></span><span class="side-text">Power BI for Makers</span></a>
+</div>
+<div class="side-stage"><div class="side-stage-title">Stage 2 · Building real solutions</div>
+<a class="side-link" data-slug="customization" href="../learn/customization.html"><span class="tick" aria-hidden="true"></span><span class="side-text">Customization Deep Dive</span><span class="deep-dot" title="Deep dive"></span></a>
+<a class="side-link" data-slug="javascript-client-api" href="../learn/javascript-client-api.html"><span class="tick" aria-hidden="true"></span><span class="side-text">JavaScript &amp; Client API</span><span class="deep-dot" title="Deep dive"></span></a>
+<a class="side-link" data-slug="dataverse-deep-dive" href="../learn/dataverse-deep-dive.html"><span class="tick" aria-hidden="true"></span><span class="side-text">Dataverse End to End</span><span class="deep-dot" title="Deep dive"></span></a>
+<a class="side-link" data-slug="dataverse-apis" href="../learn/dataverse-apis.html"><span class="tick" aria-hidden="true"></span><span class="side-text">Dataverse APIs, FetchXML &amp; SDK</span><span class="deep-dot" title="Deep dive"></span></a>
+<a class="side-link" data-slug="sharepoint-integration" href="../learn/sharepoint-integration.html"><span class="tick" aria-hidden="true"></span><span class="side-text">SharePoint End to End</span><span class="deep-dot" title="Deep dive"></span></a>
+<a class="side-link" data-slug="connectors" href="../learn/connectors.html"><span class="tick" aria-hidden="true"></span><span class="side-text">Connectors &amp; Custom Connectors</span></a>
+<a class="side-link" data-slug="power-pages" href="../learn/power-pages.html"><span class="tick" aria-hidden="true"></span><span class="side-text">Power Pages</span></a>
+<a class="side-link" data-slug="copilot-ai" href="../learn/copilot-ai.html"><span class="tick" aria-hidden="true"></span><span class="side-text">Copilot Studio &amp; AI Builder</span></a>
+</div>
+<div class="side-stage"><div class="side-stage-title">Stage 3 · Pro developer</div>
+<a class="side-link" data-slug="plugins" href="../learn/plugins.html"><span class="tick" aria-hidden="true"></span><span class="side-text">Plugins (C#) Deep Dive</span><span class="deep-dot" title="Deep dive"></span></a>
+<a class="side-link" data-slug="custom-apis" href="../learn/custom-apis.html"><span class="tick" aria-hidden="true"></span><span class="side-text">Custom APIs, Webhooks &amp; Events</span></a>
+<a class="side-link" data-slug="pcf" href="../learn/pcf.html"><span class="tick" aria-hidden="true"></span><span class="side-text">PCF Controls Deep Dive</span><span class="deep-dot" title="Deep dive"></span></a>
+<a class="side-link" data-slug="alm" href="../learn/alm.html"><span class="tick" aria-hidden="true"></span><span class="side-text">Solutions &amp; ALM</span></a>
+<a class="side-link" data-slug="integration-azure" href="../learn/integration-azure.html"><span class="tick" aria-hidden="true"></span><span class="side-text">Integration &amp; Azure</span></a>
+<a class="side-link" data-slug="security-governance" href="../learn/security-governance.html"><span class="tick" aria-hidden="true"></span><span class="side-text">Security &amp; Governance</span></a>
+<a class="side-link" data-slug="performance-best-practices" href="../learn/performance-best-practices.html"><span class="tick" aria-hidden="true"></span><span class="side-text">Performance, Testing &amp; Troubleshooting</span></a>
+</div>
+<div class="side-stage"><div class="side-stage-title">Practice &amp; reference</div>
+<a class="side-link" data-slug="interview" href="../learn/interview.html"><span class="tick" aria-hidden="true"></span><span class="side-text">Interview Question Bank</span></a>
+<a class="side-link" data-slug="projects" href="../learn/projects.html"><span class="tick" aria-hidden="true"></span><span class="side-text">Hands-on Projects</span></a>
+<a class="side-link active" data-slug="cheatsheets" href="../learn/cheatsheets.html"><span class="tick" aria-hidden="true"></span><span class="side-text">Cheat Sheets</span></a>
+</div>
+</nav>
+<div class="scrim" id="scrim"></div>
+<main class="content" id="content">
+<article class="article">
+<div class="crumbs"><a href="../roadmap.html">Practice &amp; reference</a></div>
+<header class="article-head reveal">
+  <div class="pills"><span class="pill lvl-all">All levels</span><span class="pill">60 min read</span><span class="pill">~2 h with labs</span></div>
+  <h1>Cheat Sheets</h1>
+  <p class="lead">Dense quick-reference tables and snippets: Power Fx, delegation, Power Automate expressions, PAC CLI, Client API, plug-in pipeline, FetchXML, Web API, PCF, Dataverse limits, community tools and a glossary of old and new names.</p>
+  <div class="head-actions"><button class="btn done-btn" data-slug="cheatsheets"><span class="done-label">Mark as complete</span></button></div>
+</header>
+<div class="prose">
+
+
+<section id="overview">
+<h2>Overview</h2>
+<p>This page is the one to keep open in a second tab while you build. It does not teach concepts (the module pages do that); it gives you the syntax, the numbers and the names you look up again and again. Every PAC CLI command and limit on this page was checked against Microsoft Learn in December 2026, but limits and commands change, so follow the reference links when something matters for production.</p>
+<ul>
+  <li>Power Fx functions grouped by job, with one-line examples</li>
+  <li>Delegation quick table for Dataverse and SharePoint</li>
+  <li>Power Automate expressions you will use every day</li>
+  <li>PAC CLI commands by group</li>
+  <li>Client API: formContext, Xrm.WebApi, Xrm.Navigation</li>
+  <li>Plug-in pipeline, images and execution context</li>
+  <li>FetchXML and Web API OData snippets</li>
+  <li>PCF manifest and lifecycle</li>
+  <li>Dataverse and Power Automate limits</li>
+  <li>Community tools and a glossary</li>
+</ul>
+</section>
+
+<section id="power-fx">
+<h2>Power Fx functions</h2>
+
+<h3 id="fx-data">Data (read and write)</h3>
+<div class="table-wrap">
+<table>
+<thead><tr><th>Function</th><th>Use</th><th>Example</th></tr></thead>
+<tbody>
+<tr><td><code>Filter</code></td><td>Rows matching a condition</td><td><code>Filter(Cases, Priority = 'Priority (Cases)'.High)</code></td></tr>
+<tr><td><code>LookUp</code></td><td>First row matching, or a column of it</td><td><code>LookUp(Accounts, 'Account Number' = "C-1001", Name)</code></td></tr>
+<tr><td><code>Search</code></td><td>Contains-text search over columns</td><td><code>Search(Accounts, txtSearch.Text, name)</code></td></tr>
+<tr><td><code>Patch</code></td><td>Create or update rows</td><td><code>Patch(Cases, Defaults(Cases), {Title: "New"})</code></td></tr>
+<tr><td><code>Defaults</code></td><td>Template for a new row</td><td><code>Patch(Cases, Defaults(Cases), {...})</code></td></tr>
+<tr><td><code>Collect</code> / <code>ClearCollect</code></td><td>Add rows to a collection or table</td><td><code>ClearCollect(colTypes, 'Asset Types')</code></td></tr>
+<tr><td><code>Remove</code> / <code>RemoveIf</code></td><td>Delete rows</td><td><code>RemoveIf(colCart, Qty = 0)</code></td></tr>
+<tr><td><code>UpdateIf</code></td><td>Update rows matching a condition</td><td><code>UpdateIf(colCart, Id = 3, {Qty: Qty + 1})</code></td></tr>
+<tr><td><code>SubmitForm</code> / <code>ResetForm</code> / <code>NewForm</code> / <code>EditForm</code></td><td>Work with form controls</td><td><code>SubmitForm(frmCase)</code></td></tr>
+<tr><td><code>Refresh</code></td><td>Reload a data source</td><td><code>Refresh(Cases)</code></td></tr>
+<tr><td><code>Relate</code> / <code>Unrelate</code></td><td>Link rows in 1:N or N:N</td><td><code>Relate(ThisItem.Products, cmbProduct.Selected)</code></td></tr>
+<tr><td><code>Set</code></td><td>Global variable</td><td><code>Set(gblUser, User())</code></td></tr>
+<tr><td><code>UpdateContext</code></td><td>Screen variable</td><td><code>UpdateContext({locShowDialog: true})</code></td></tr>
+<tr><td><code>Concurrent</code></td><td>Run independent formulas in parallel</td><td><code>Concurrent(ClearCollect(a, A), ClearCollect(b, B))</code></td></tr>
+<tr><td><code>User()</code></td><td>Current user's email, full name, image</td><td><code>User().Email</code></td></tr>
+</tbody>
+</table>
+</div>
+
+<h3 id="fx-text">Text</h3>
+<div class="table-wrap">
+<table>
+<thead><tr><th>Function</th><th>Use</th><th>Example</th></tr></thead>
+<tbody>
+<tr><td><code>&amp;</code> / <code>Concatenate</code></td><td>Join text</td><td><code>"Case " &amp; ThisItem.'Case Number'</code></td></tr>
+<tr><td><code>Text</code></td><td>Format a number or date</td><td><code>Text(Now(), "yyyy-mm-dd hh:mm")</code></td></tr>
+<tr><td><code>Value</code></td><td>Text to number</td><td><code>Value(txtQty.Text)</code></td></tr>
+<tr><td><code>Left</code> / <code>Mid</code> / <code>Right</code></td><td>Parts of text</td><td><code>Left(txtCode.Text, 3)</code></td></tr>
+<tr><td><code>Len</code></td><td>Length</td><td><code>Len(txtComment.Text) &gt; 500</code></td></tr>
+<tr><td><code>Upper</code> / <code>Lower</code> / <code>Proper</code></td><td>Change case</td><td><code>Proper("contoso ltd")</code></td></tr>
+<tr><td><code>Trim</code> / <code>TrimEnds</code></td><td>Remove spaces</td><td><code>Trim(txtName.Text)</code></td></tr>
+<tr><td><code>Substitute</code> / <code>Replace</code></td><td>Replace by text or by position</td><td><code>Substitute(txtPhone.Text, " ", "")</code></td></tr>
+<tr><td><code>Split</code></td><td>Text to a single-column table</td><td><code>Split("a;b;c", ";")</code></td></tr>
+<tr><td><code>Concat</code></td><td>Table to text</td><td><code>Concat(colTags, Value, ", ")</code></td></tr>
+<tr><td><code>StartsWith</code> / <code>EndsWith</code></td><td>Prefix or suffix test</td><td><code>StartsWith(Title, "INC")</code></td></tr>
+<tr><td><code>IsMatch</code> / <code>Match</code> / <code>MatchAll</code></td><td>Regular expressions</td><td><code>IsMatch(txtEmail.Text, Match.Email)</code></td></tr>
+<tr><td><code>Find</code></td><td>Position of text</td><td><code>Find("@", txtEmail.Text)</code></td></tr>
+<tr><td><code>DateAdd</code> / <code>DateDiff</code></td><td>Date arithmetic</td><td><code>DateDiff(Today(), DueDate, TimeUnit.Days)</code></td></tr>
+<tr><td><code>Today</code> / <code>Now</code> / <code>DateValue</code> / <code>Date</code></td><td>Dates</td><td><code>Date(2026, 12, 31)</code></td></tr>
+<tr><td><code>ParseJSON</code> / <code>JSON</code></td><td>Read or write JSON</td><td><code>Text(ParseJSON(varJson).name)</code></td></tr>
+</tbody>
+</table>
+</div>
+
+<h3 id="fx-logic">Logic</h3>
+<div class="table-wrap">
+<table>
+<thead><tr><th>Function</th><th>Use</th><th>Example</th></tr></thead>
+<tbody>
+<tr><td><code>If</code></td><td>Branch</td><td><code>If(Qty &gt; 10, "Bulk", "Single")</code></td></tr>
+<tr><td><code>Switch</code></td><td>Match one value</td><td><code>Switch(Status, "New", Color.Blue, "Closed", Color.Gray, Color.Black)</code></td></tr>
+<tr><td><code>And</code> / <code>Or</code> / <code>Not</code> (<code>&amp;&amp;</code>, <code>||</code>, <code>!</code>)</td><td>Combine conditions</td><td><code>IsBlank(a) || IsBlank(b)</code></td></tr>
+<tr><td><code>IsBlank</code> / <code>IsEmpty</code></td><td>Blank value or empty table</td><td><code>IsEmpty(colCart)</code></td></tr>
+<tr><td><code>Coalesce</code></td><td>First non-blank value</td><td><code>Coalesce(txtNick.Text, User().FullName)</code></td></tr>
+<tr><td><code>Blank</code></td><td>A blank value</td><td><code>Patch(Cases, ThisItem, {DueDate: Blank()})</code></td></tr>
+<tr><td><code>With</code></td><td>Named local values in one formula</td><td><code>With({t: Today()}, DateAdd(t, 7))</code></td></tr>
+<tr><td><code>Named formulas</code> (<code>App.Formulas</code>)</td><td>Declarative app-wide values</td><td><code>IsAdmin = User().Email in colAdmins.Email;</code></td></tr>
+</tbody>
+</table>
+</div>
+
+<h3 id="fx-tables">Tables</h3>
+<div class="table-wrap">
+<table>
+<thead><tr><th>Function</th><th>Use</th><th>Example</th></tr></thead>
+<tbody>
+<tr><td><code>Sort</code> / <code>SortByColumns</code></td><td>Order rows</td><td><code>SortByColumns(Cases, "createdon", SortOrder.Descending)</code></td></tr>
+<tr><td><code>First</code> / <code>Last</code> / <code>FirstN</code> / <code>LastN</code> / <code>Index</code></td><td>Pick rows</td><td><code>First(Sort(Cases, 'Created On', SortOrder.Descending))</code></td></tr>
+<tr><td><code>CountRows</code> / <code>CountIf</code> / <code>CountA</code></td><td>Count</td><td><code>CountIf(Cases, Status = 'Status (Cases)'.Active)</code></td></tr>
+<tr><td><code>Sum</code> / <code>Average</code> / <code>Max</code> / <code>Min</code></td><td>Aggregate</td><td><code>Sum(colCart, Qty * Price)</code></td></tr>
+<tr><td><code>AddColumns</code> / <code>DropColumns</code> / <code>ShowColumns</code> / <code>RenameColumns</code></td><td>Shape a table</td><td><code>AddColumns(colCart, Total, Qty * Price)</code></td></tr>
+<tr><td><code>GroupBy</code> / <code>Ungroup</code></td><td>Group rows</td><td><code>GroupBy(colCases, Status, Items)</code></td></tr>
+<tr><td><code>Distinct</code></td><td>Unique values</td><td><code>Distinct(Cases, Category)</code></td></tr>
+<tr><td><code>ForAll</code></td><td>Evaluate per row, returns a table</td><td><code>ForAll(colCart As c, {Id: c.Id, Qty: 0})</code></td></tr>
+<tr><td><code>Sequence</code></td><td>Table of numbers</td><td><code>Sequence(7, 0)</code></td></tr>
+<tr><td><code>Table</code></td><td>Inline table</td><td><code>Table({Name: "A"}, {Name: "B"})</code></td></tr>
+<tr><td><code>Shuffle</code></td><td>Random order</td><td><code>Shuffle(colQuestions)</code></td></tr>
+</tbody>
+</table>
+</div>
+
+<h3 id="fx-navigation">Navigation and app</h3>
+<div class="table-wrap">
+<table>
+<thead><tr><th>Function</th><th>Use</th><th>Example</th></tr></thead>
+<tbody>
+<tr><td><code>Navigate</code></td><td>Go to a screen, optionally with context</td><td><code>Navigate(scrDetail, ScreenTransition.Fade, {locId: ThisItem.ID})</code></td></tr>
+<tr><td><code>Back</code></td><td>Previous screen</td><td><code>Back()</code></td></tr>
+<tr><td><code>Launch</code></td><td>Open a URL or app</td><td><code>Launch("https://contoso.com", {}, LaunchTarget.New)</code></td></tr>
+<tr><td><code>Param</code></td><td>Read a URL parameter when the app starts</td><td><code>Param("caseId")</code></td></tr>
+<tr><td><code>Exit</code></td><td>Close the app</td><td><code>Exit()</code></td></tr>
+<tr><td><code>Select</code></td><td>Run another control's OnSelect</td><td><code>Select(btnSave)</code></td></tr>
+<tr><td><code>SetFocus</code></td><td>Move focus</td><td><code>SetFocus(txtTitle)</code></td></tr>
+<tr><td><code>Reset</code></td><td>Reset a control to its default</td><td><code>Reset(txtSearch)</code></td></tr>
+<tr><td><code>Notify</code></td><td>Banner message</td><td><code>Notify("Saved", NotificationType.Success)</code></td></tr>
+<tr><td><code>App.StartScreen</code></td><td>First screen (instead of Navigate in OnStart)</td><td><code>If(IsBlank(Param("caseId")), scrHome, scrDetail)</code></td></tr>
+</tbody>
+</table>
+</div>
+
+<h3 id="fx-errors">Error handling</h3>
+<div class="table-wrap">
+<table>
+<thead><tr><th>Function</th><th>Use</th><th>Example</th></tr></thead>
+<tbody>
+<tr><td><code>IfError</code></td><td>Catch errors and return a fallback</td><td><code>IfError(Patch(...), Notify(FirstError.Message, NotificationType.Error))</code></td></tr>
+<tr><td><code>IsError</code> / <code>IsBlankOrError</code></td><td>Test for an error</td><td><code>IsError(Value(txtQty.Text))</code></td></tr>
+<tr><td><code>Error</code></td><td>Raise a custom error</td><td><code>Error({Kind: ErrorKind.Validation, Message: "Qty must be positive"})</code></td></tr>
+<tr><td><code>Errors</code></td><td>Last errors for a data source</td><td><code>First(Errors(Cases)).Message</code></td></tr>
+<tr><td><code>App.OnError</code></td><td>Central handler for unhandled errors</td><td><code>Trace(FirstError.Message, TraceSeverity.Error)</code></td></tr>
+<tr><td><code>Trace</code></td><td>Log to Monitor and Application Insights</td><td><code>Trace("Saved case", TraceSeverity.Information, {id: varId})</code></td></tr>
+</tbody>
+</table>
+</div>
+</section>
+
+<section id="delegation">
+<h2>Delegation quick table</h2>
+<p>Default data row limit for non-delegable queries is 500, configurable up to 10,000 (Settings, General, Data row limit). Set it to 1 while testing to expose non-delegable formulas.</p>
+<div class="table-wrap">
+<table>
+<thead><tr><th>Function or operator</th><th>Dataverse</th><th>SharePoint</th><th>Notes</th></tr></thead>
+<tbody>
+<tr><td><code>Filter</code>, <code>LookUp</code></td><td>Yes</td><td>Yes</td><td>The formula inside must also be delegable</td></tr>
+<tr><td><code>=</code></td><td>Yes (number, text, choice, date, GUID)</td><td>Yes (number, text, Yes/No, date, complex)</td><td>SharePoint ID column: only <code>=</code></td></tr>
+<tr><td><code>&lt;&gt;</code></td><td>Yes</td><td>Number, date and complex only (not text, not ID)</td><td></td></tr>
+<tr><td><code>&lt;</code> <code>&lt;=</code> <code>&gt;</code> <code>&gt;=</code></td><td>Number, text, date (not choice)</td><td>Number, date and complex (not text, not ID)</td><td></td></tr>
+<tr><td><code>And</code> / <code>Or</code></td><td>Yes</td><td>Yes</td><td></td></tr>
+<tr><td><code>Not</code></td><td>Yes</td><td>No</td><td></td></tr>
+<tr><td><code>StartsWith</code></td><td>Yes (text)</td><td>Yes (text)</td><td>Preferred over Search on SharePoint</td></tr>
+<tr><td><code>Search</code></td><td>Yes (text columns)</td><td>No</td><td></td></tr>
+<tr><td><code>in</code> (membership)</td><td>Yes (base table columns)</td><td>Not documented as delegable</td><td>Not on related-table columns</td></tr>
+<tr><td><code>IsBlank(col)</code></td><td>Yes (not choice)</td><td>No; use <code>col = Blank()</code></td><td></td></tr>
+<tr><td><code>Sort</code> / <code>SortByColumns</code></td><td>Yes (not GUID)</td><td>Yes (not complex columns)</td><td>Sort on a single column name</td></tr>
+<tr><td><code>Sum</code>, <code>Min</code>, <code>Max</code>, <code>Average</code></td><td>Yes, numbers, up to 50,000 rows</td><td>No</td><td>Not on views in Dataverse</td></tr>
+<tr><td><code>CountRows</code></td><td>Yes (cached value)</td><td>No</td><td>Use <code>CountIf(Table, true)</code> for an exact count under 50,000</td></tr>
+<tr><td><code>UpdateIf</code> / <code>RemoveIf</code></td><td>Simulated locally up to row limit</td><td>Simulated locally up to row limit</td><td></td></tr>
+<tr><td><code>FirstN</code>, <code>Last</code>, <code>LastN</code>, <code>Choices</code>, <code>Concat</code>, <code>Collect</code>, <code>ClearCollect</code>, <code>GroupBy</code>, <code>Ungroup</code></td><td>Never</td><td>Never</td><td></td></tr>
+<tr><td><code>Len</code>, <code>Trim</code>, <code>Text()</code>, arithmetic on a column inside Filter</td><td>No</td><td>No</td><td>Pre-compute in a column instead</td></tr>
+</tbody>
+</table>
+</div>
+</section>
+
+<section id="automate-expressions">
+<h2>Power Automate expressions</h2>
+<div class="table-wrap">
+<table>
+<thead><tr><th>Expression</th><th>Returns</th><th>Example</th></tr></thead>
+<tbody>
+<tr><td><code>triggerOutputs()</code> / <code>triggerBody()</code></td><td>Trigger data</td><td><code>triggerOutputs()?['body/title']</code></td></tr>
+<tr><td><code>body('Action')</code> / <code>outputs('Action')</code></td><td>An action's output</td><td><code>body('Get_row')?['name']</code></td></tr>
+<tr><td><code>items('Loop')</code> / <code>item()</code></td><td>Current loop item</td><td><code>items('Apply_to_each')?['email']</code></td></tr>
+<tr><td><code>variables('name')</code></td><td>Variable value</td><td><code>variables('Total')</code></td></tr>
+<tr><td><code>parameters('name')</code></td><td>Environment variable in a solution flow</td><td><code>parameters('Support Mailbox (contoso_SupportMailbox)')</code></td></tr>
+<tr><td><code>concat</code></td><td>Join text</td><td><code>concat('CASE-', triggerBody()?['number'])</code></td></tr>
+<tr><td><code>coalesce</code></td><td>First non-null</td><td><code>coalesce(triggerBody()?['phone'], 'n/a')</code></td></tr>
+<tr><td><code>if</code> / <code>equals</code> / <code>and</code> / <code>or</code> / <code>not</code></td><td>Logic</td><td><code>if(equals(item()?['statuscode'], 1), 'Open', 'Closed')</code></td></tr>
+<tr><td><code>empty</code> / <code>length</code></td><td>Test or count</td><td><code>empty(body('List_rows')?['value'])</code></td></tr>
+<tr><td><code>first</code> / <code>last</code></td><td>First or last item</td><td><code>first(body('List_rows')?['value'])?['accountid']</code></td></tr>
+<tr><td><code>split</code> / <code>join</code></td><td>Text to array and back</td><td><code>join(split('a;b', ';'), ', ')</code></td></tr>
+<tr><td><code>replace</code> / <code>toLower</code> / <code>toUpper</code> / <code>trim</code></td><td>Text clean-up</td><td><code>toLower(trim(triggerBody()?['email']))</code></td></tr>
+<tr><td><code>substring</code> / <code>indexOf</code></td><td>Part of text</td><td><code>substring('CASE-0042', 5, 4)</code></td></tr>
+<tr><td><code>contains</code> / <code>startsWith</code> / <code>endsWith</code></td><td>Tests on text or arrays</td><td><code>contains(triggerBody()?['subject'], 'urgent')</code></td></tr>
+<tr><td><code>int</code> / <code>float</code> / <code>string</code> / <code>bool</code></td><td>Type conversion</td><td><code>int(triggerBody()?['qty'])</code></td></tr>
+<tr><td><code>json</code> / <code>xml</code></td><td>Parse text</td><td><code>json(body('HTTP'))?['data']</code></td></tr>
+<tr><td><code>base64</code> / <code>base64ToString</code></td><td>Encoding</td><td><code>base64ToString(body('Get_file')?['$content'])</code></td></tr>
+<tr><td><code>utcNow</code> / <code>formatDateTime</code></td><td>Current time and formatting</td><td><code>formatDateTime(utcNow(), 'yyyy-MM-dd')</code></td></tr>
+<tr><td><code>addDays</code> / <code>addHours</code> / <code>addMinutes</code></td><td>Date arithmetic</td><td><code>addDays(utcNow(), -30)</code></td></tr>
+<tr><td><code>convertTimeZone</code></td><td>Time zone conversion</td><td><code>convertTimeZone(utcNow(), 'UTC', 'India Standard Time')</code></td></tr>
+<tr><td><code>startOfDay</code> / <code>dayOfWeek</code></td><td>Date parts</td><td><code>dayOfWeek(utcNow())</code></td></tr>
+<tr><td><code>createArray</code> / <code>union</code> / <code>intersection</code></td><td>Array helpers</td><td><code>union(variables('a'), variables('b'))</code></td></tr>
+<tr><td><code>guid</code></td><td>New GUID</td><td><code>guid()</code></td></tr>
+<tr><td><code>result('Scope')</code></td><td>Results of actions in a scope (for Catch)</td><td><code>result('Try')</code></td></tr>
+<tr><td><code>workflow()</code></td><td>Run metadata (for links to the run)</td><td><code>workflow()?['run']?['name']</code></td></tr>
+</tbody>
+</table>
+</div>
+<h3 id="odata-in-flows">OData filters in Dataverse "List rows"</h3>
+<pre><code class="language-plaintext" data-lang="OData">statecode eq 0 and prioritycode eq 1
+createdon ge 2026-12-01T00:00:00Z
+contains(name, 'contoso')
+_parentcustomerid_value eq 00000000-0000-0000-0000-000000000001
+Microsoft.Dynamics.CRM.LastXDays(PropertyName='createdon',PropertyValue=7)</code></pre>
+<h3 id="trigger-conditions">Trigger condition examples</h3>
+<pre><code class="language-plaintext" data-lang="Expression">@equals(triggerOutputs()?['body/statuscode'], 1)
+@not(equals(triggerOutputs()?['body/_modifiedby_value'], 'GUID-OF-SERVICE-ACCOUNT'))
+@greater(length(coalesce(triggerOutputs()?['body/description'], '')), 0)</code></pre>
+</section>
+
+<section id="pac-cli">
+<h2>PAC CLI commands</h2>
+<p>Install through the Power Platform Tools extension for VS Code, as a .NET tool, or with the Windows MSI. Run <code>pac help</code> or <code>pac &lt;group&gt; help</code> to see options for your version. Many command groups now exist (39 at the time of writing, 17 of them preview); the most used are below.</p>
+
+<h3 id="pac-auth">auth and env</h3>
+<div class="table-wrap">
+<table>
+<thead><tr><th>Command</th><th>What it does</th></tr></thead>
+<tbody>
+<tr><td><code>pac auth create --environment "https://contosodev.crm.dynamics.com"</code></td><td>Create an auth profile (interactive sign-in)</td></tr>
+<tr><td><code>pac auth create --name ci --applicationId &lt;id&gt; --clientSecret &lt;secret&gt; --tenant &lt;tenantId&gt;</code></td><td>Service principal profile</td></tr>
+<tr><td><code>pac auth create --deviceCode</code> / <code>--managedIdentity</code> / <code>--githubFederated</code> / <code>--azureDevOpsFederated</code></td><td>Other sign-in options</td></tr>
+<tr><td><code>pac auth list</code> / <code>pac auth select --index 2</code> / <code>pac auth who</code></td><td>List, switch and show the active profile</td></tr>
+<tr><td><code>pac auth update --index 1 --environment &lt;url&gt;</code> / <code>pac auth delete --index 2</code> / <code>pac auth clear</code></td><td>Change or remove profiles</td></tr>
+<tr><td><code>pac env list</code> / <code>pac env select --environment &lt;id-or-url&gt;</code> / <code>pac env who</code></td><td>List, select and show the current environment (formerly <code>pac org</code>)</td></tr>
+<tr><td><code>pac env fetch --xml "&lt;fetch&gt;...&lt;/fetch&gt;"</code></td><td>Run a FetchXML query</td></tr>
+<tr><td><code>pac env list-settings</code> / <code>pac env update-settings --name &lt;n&gt; --value &lt;v&gt;</code></td><td>Read and update organization settings</td></tr>
+</tbody>
+</table>
+</div>
+
+<h3 id="pac-solution">solution</h3>
+<div class="table-wrap">
+<table>
+<thead><tr><th>Command</th><th>What it does</th></tr></thead>
+<tbody>
+<tr><td><code>pac solution init --publisher-name Contoso --publisher-prefix contoso</code></td><td>New solution project (cdsproj)</td></tr>
+<tr><td><code>pac solution add-reference --path ../MyPcf</code></td><td>Add a PCF or plug-in project to the solution project</td></tr>
+<tr><td><code>pac solution list</code></td><td>Solutions in the environment</td></tr>
+<tr><td><code>pac solution export --name ContosoHelpdesk --path ./out/s.zip --managed --overwrite</code></td><td>Export (omit <code>--managed</code> for unmanaged)</td></tr>
+<tr><td><code>pac solution import --path ./out/s.zip --settings-file test.json --async --activate-plugins</code></td><td>Import with deployment settings</td></tr>
+<tr><td><code>pac solution import --path s.zip --import-as-holding</code> then <code>pac solution upgrade --solution-name ContosoHelpdesk</code></td><td>Staged upgrade (also <code>--stage-and-upgrade</code>)</td></tr>
+<tr><td><code>pac solution unpack --zipfile s.zip --folder ./src --packagetype Both --allowDelete</code></td><td>Unpack for source control (SolutionPackager)</td></tr>
+<tr><td><code>pac solution pack --zipfile s.zip --folder ./src --packagetype Managed</code></td><td>Pack from source</td></tr>
+<tr><td><code>pac solution clone --name ContosoHelpdesk</code> / <code>pac solution sync</code></td><td>Create a project from an environment solution and keep it in sync</td></tr>
+<tr><td><code>pac solution create-settings --solution-zip s.zip --settings-file settings.json</code></td><td>Generate a deployment settings file</td></tr>
+<tr><td><code>pac solution check --path s.zip --outputDirectory ./checker</code></td><td>Run solution checker</td></tr>
+<tr><td><code>pac solution version --buildversion 5</code> / <code>pac solution online-version</code></td><td>Set version locally or in the environment</td></tr>
+<tr><td><code>pac solution publish</code> / <code>pac solution delete</code></td><td>Publish all customizations, delete a solution</td></tr>
+</tbody>
+</table>
+</div>
+
+<h3 id="pac-pcf-plugin">pcf, plugin, modelbuilder</h3>
+<div class="table-wrap">
+<table>
+<thead><tr><th>Command</th><th>What it does</th></tr></thead>
+<tbody>
+<tr><td><code>pac pcf init --namespace Contoso --name Rating --template field --framework react --run-npm-install</code></td><td>New PCF project (<code>--template dataset</code> for grids)</td></tr>
+<tr><td><code>pac pcf push --publisher-prefix contoso</code></td><td>Quick deploy to the current environment (dev only); <code>--incremental</code> pushes only changed files</td></tr>
+<tr><td><code>pac pcf version --strategy manifest</code></td><td>Bump control patch versions (<code>gittags</code>, <code>filetracking</code> also available)</td></tr>
+<tr><td><code>pac plugin init --author "Contoso"</code></td><td>New plug-in class library project (plug-in package)</td></tr>
+<tr><td><code>pac plugin push --pluginId &lt;guid&gt; --type Nuget</code></td><td>Update a registered plug-in package or assembly</td></tr>
+<tr><td><code>pac modelbuilder build --outdirectory ./Model --entitynamesfilter "account;contoso_case" --namespace Contoso.Model --serviceContextName OrgContext --emitfieldsclasses</code></td><td>Generate early-bound classes</td></tr>
+<tr><td><code>pac modelbuilder build --outdirectory ./Model --settingsTemplateFile ./Model/builderSettings.json</code></td><td>Regenerate from saved settings (save them first with <code>--writesettingsTemplateFile</code>)</td></tr>
+</tbody>
+</table>
+</div>
+
+<h3 id="pac-pages">pages, pipeline, admin, tool</h3>
+<div class="table-wrap">
+<table>
+<thead><tr><th>Command</th><th>What it does</th></tr></thead>
+<tbody>
+<tr><td><code>pac pages list</code></td><td>Power Pages sites in the environment (<code>pac pages</code> replaced <code>pac powerpages</code> and <code>pac paportal</code>)</td></tr>
+<tr><td><code>pac pages download --path ./site --webSiteId &lt;guid&gt; --modelVersion Enhanced --overwrite</code></td><td>Download site content</td></tr>
+<tr><td><code>pac pages upload --path ./site/contoso-portal --deploymentProfile test</code></td><td>Upload site content with a deployment profile</td></tr>
+<tr><td><code>pac pages upload-code-site --rootPath ./spa</code></td><td>Upload a compiled single-page app (code site)</td></tr>
+<tr><td><code>pac pages migrate-datamodel</code> / <code>pac pages bootstrap-migrate --path ./site</code></td><td>Migrate to the enhanced data model or Bootstrap 5</td></tr>
+<tr><td><code>pac pipeline list</code> / <code>pac pipeline deploy --solutionName S --stageId &lt;id&gt; --currentVersion 1.0.0.0 --newVersion 1.1.0.0 --wait</code></td><td>Run Power Platform pipelines</td></tr>
+<tr><td><code>pac admin list</code></td><td>Environments in the tenant</td></tr>
+<tr><td><code>pac admin create --type Sandbox --name "Contoso Test" --region unitedstates</code></td><td>Create an environment (Trial, Sandbox, Production, Developer, Teams, SubscriptionBasedTrial)</td></tr>
+<tr><td><code>pac admin backup --label "before release"</code> / <code>pac admin list-backups</code></td><td>Manual backup</td></tr>
+<tr><td><code>pac admin restore --selected-backup latest --source-env &lt;id&gt; --target-env &lt;id&gt;</code></td><td>Restore a backup into a target environment</td></tr>
+<tr><td><code>pac admin copy --type MinimalCopy --source-env &lt;id&gt; --target-env &lt;id&gt;</code></td><td>Copy an environment (<code>FullCopy</code> includes data)</td></tr>
+<tr><td><code>pac admin reset</code> / <code>pac admin delete</code></td><td>Reset or delete an environment</td></tr>
+<tr><td><code>pac admin assign-user --user &lt;upn&gt; --role "System Customizer"</code></td><td>Add a user with a role</td></tr>
+<tr><td><code>pac admin create-service-principal</code></td><td>Create an Entra app and its application user in the environment</td></tr>
+<tr><td><code>pac tool prt</code></td><td>Launch the Plug-in Registration Tool</td></tr>
+<tr><td><code>pac tool cmt</code></td><td>Launch the Configuration Migration Tool</td></tr>
+<tr><td><code>pac tool pd</code></td><td>Launch Package Deployer</td></tr>
+<tr><td><code>pac tool maker</code> / <code>pac tool admin</code> / <code>pac tool list</code></td><td>Open the maker portal or admin center for the current environment, list tools</td></tr>
+</tbody>
+</table>
+</div>
+<div class="callout note"><strong>Note</strong><p>The <code>pac tool</code> commands are only available in the .NET Full Framework (Windows) build of PAC CLI. <code>pac data</code> and <code>pac package</code> are other useful groups for data migration and Package Deployer packages.</p></div>
+</section>
+
+<section id="client-api">
+<h2>Client API quick reference</h2>
+
+<h3 id="formcontext">formContext</h3>
+<div class="table-wrap">
+<table>
+<thead><tr><th>Call</th><th>Purpose</th></tr></thead>
+<tbody>
+<tr><td><code>executionContext.getFormContext()</code></td><td>Get the form context (never use <code>Xrm.Page</code>)</td></tr>
+<tr><td><code>formContext.getAttribute("name").getValue()</code> / <code>.setValue(v)</code></td><td>Read or set a column value</td></tr>
+<tr><td><code>.setRequiredLevel("required" | "recommended" | "none")</code></td><td>Requirement level</td></tr>
+<tr><td><code>.addOnChange(fn)</code> / <code>.fireOnChange()</code></td><td>Change handlers</td></tr>
+<tr><td><code>.setSubmitMode("always" | "never" | "dirty")</code></td><td>Control what is saved</td></tr>
+<tr><td><code>formContext.getControl("name").setVisible(false)</code> / <code>.setDisabled(true)</code></td><td>Show, hide, lock a control</td></tr>
+<tr><td><code>control.setNotification(msg, id)</code> / <code>control.clearNotification(id)</code></td><td>Field-level message</td></tr>
+<tr><td><code>control.addPreSearch(fn)</code> / <code>control.addCustomFilter(fetchFilter, table)</code></td><td>Filter a lookup</td></tr>
+<tr><td><code>formContext.ui.setFormNotification(msg, "INFO" | "WARNING" | "ERROR", id)</code></td><td>Form banner</td></tr>
+<tr><td><code>formContext.ui.tabs.get("tabName").setVisible(false)</code> / <code>.setDisplayState("collapsed")</code></td><td>Tabs</td></tr>
+<tr><td><code>formContext.ui.getFormType()</code></td><td>1 Create, 2 Update, 3 Read only, 4 Disabled, 6 Bulk edit</td></tr>
+<tr><td><code>formContext.data.entity.getId()</code> / <code>.getEntityName()</code></td><td>Current row</td></tr>
+<tr><td><code>formContext.data.save()</code> / <code>formContext.data.refresh(save)</code></td><td>Save or refresh (return promises)</td></tr>
+<tr><td><code>formContext.data.entity.addOnPostSave(fn)</code></td><td>Run after save</td></tr>
+<tr><td><code>executionContext.getEventArgs().preventDefault()</code> / <code>.getSaveMode()</code></td><td>Cancel a save in OnSave</td></tr>
+<tr><td><code>formContext.data.process.getActiveStage()</code> / <code>.moveNext()</code></td><td>Business process flow</td></tr>
+</tbody>
+</table>
+</div>
+
+<h3 id="xrm-webapi">Xrm.WebApi</h3>
+<pre><code class="language-javascript" data-lang="JavaScript">// Create
+const res = await Xrm.WebApi.createRecord("contoso_case", {
+  contoso_title: "Printer offline",
+  "contoso_accountid@odata.bind": "/accounts(" + accountId + ")"
+});
+// Retrieve one
+const acc = await Xrm.WebApi.retrieveRecord("account", accountId, "?$select=name,revenue&amp;$expand=primarycontactid($select=fullname)");
+// Retrieve many (FetchXML also accepted: "?fetchXml=" + encodeURIComponent(fetch))
+const list = await Xrm.WebApi.retrieveMultipleRecords("contoso_case", "?$select=contoso_title&amp;$filter=statecode eq 0&amp;$top=50");
+// Update and delete
+await Xrm.WebApi.updateRecord("contoso_case", res.id, { prioritycode: 1 });
+await Xrm.WebApi.deleteRecord("contoso_case", res.id);
+// Custom API or other messages
+const r = await Xrm.WebApi.online.execute(request); // request has getMetadata()</code></pre>
+
+<h3 id="xrm-navigation">Xrm.Navigation and Xrm.Utility</h3>
+<div class="table-wrap">
+<table>
+<thead><tr><th>Call</th><th>Purpose</th></tr></thead>
+<tbody>
+<tr><td><code>Xrm.Navigation.navigateTo({pageType: "custom", name: "contoso_mypage_abc12"}, {target: 2, width: {value: 50, unit: "%"}})</code></td><td>Open a custom page as a dialog</td></tr>
+<tr><td><code>Xrm.Navigation.navigateTo({pageType: "entityrecord", entityName: "account", entityId: id})</code></td><td>Open a record</td></tr>
+<tr><td><code>Xrm.Navigation.openForm({entityName: "contoso_case", useQuickCreateForm: true})</code></td><td>Open a form or quick create</td></tr>
+<tr><td><code>Xrm.Navigation.openAlertDialog({text: "Done"})</code></td><td>Alert</td></tr>
+<tr><td><code>Xrm.Navigation.openConfirmDialog({title: "Delete?", text: "Are you sure?"})</code></td><td>Confirm; result has <code>confirmed</code></td></tr>
+<tr><td><code>Xrm.Navigation.openErrorDialog({message: "Failed"})</code></td><td>Error dialog</td></tr>
+<tr><td><code>Xrm.Navigation.openUrl(url)</code> / <code>openWebResource(name)</code> / <code>openFile(file)</code></td><td>Open URL, web resource, file</td></tr>
+<tr><td><code>Xrm.Utility.getGlobalContext()</code></td><td>User settings, client URL, organization info</td></tr>
+<tr><td><code>Xrm.Utility.showProgressIndicator("Working...")</code> / <code>closeProgressIndicator()</code></td><td>Busy overlay</td></tr>
+<tr><td><code>Xrm.Utility.lookupObjects(options)</code></td><td>Open the lookup dialog from code</td></tr>
+<tr><td><code>Xrm.Utility.getEntityMetadata("account", ["name"])</code></td><td>Table and column metadata</td></tr>
+</tbody>
+</table>
+</div>
+</section>
+
+<section id="plugin-reference">
+<h2>Plug-in pipeline and context quick reference</h2>
+
+<h3 id="pipeline-stages">Stages</h3>
+<div class="table-wrap">
+<table>
+<thead><tr><th>Stage</th><th>Number</th><th>In transaction</th><th>Typical use</th></tr></thead>
+<tbody>
+<tr><td>PreValidation</td><td>10</td><td>No for the top-level operation (yes when nested)</td><td>Validate and cancel early; runs before security checks</td></tr>
+<tr><td>PreOperation</td><td>20</td><td>Yes</td><td>Change Target values before save</td></tr>
+<tr><td>MainOperation</td><td>30</td><td>Yes</td><td>Microsoft only, except Custom APIs and virtual table data providers</td></tr>
+<tr><td>PostOperation (sync)</td><td>40</td><td>Yes</td><td>Work needing the new ID; related rows</td></tr>
+<tr><td>PostOperation (async)</td><td>40</td><td>No</td><td>Non-urgent work through the asynchronous service</td></tr>
+</tbody>
+</table>
+</div>
+
+<h3 id="images-table">Images availability</h3>
+<div class="table-wrap">
+<table>
+<thead><tr><th>Message</th><th>Pre-image</th><th>Post-image</th><th>Target type</th></tr></thead>
+<tbody>
+<tr><td>Create</td><td>No (row did not exist)</td><td>PostOperation only</td><td>Entity</td></tr>
+<tr><td>Update</td><td>Yes (all stages)</td><td>PostOperation only</td><td>Entity (changed columns only)</td></tr>
+<tr><td>Delete</td><td>Yes</td><td>No (row is gone)</td><td>EntityReference</td></tr>
+<tr><td>Assign, SetState, Merge, Route, Send, DeliverIncoming, DeliverPromote</td><td>Supported</td><td>PostOperation only</td><td>See message reference</td></tr>
+</tbody>
+</table>
+</div>
+
+<h3 id="context-props">Key execution context properties</h3>
+<div class="table-wrap">
+<table>
+<thead><tr><th>Property</th><th>Meaning</th></tr></thead>
+<tbody>
+<tr><td><code>MessageName</code>, <code>PrimaryEntityName</code>, <code>PrimaryEntityId</code></td><td>What is happening to which row</td></tr>
+<tr><td><code>Stage</code>, <code>Mode</code> (0 sync, 1 async)</td><td>Where and how the step runs</td></tr>
+<tr><td><code>InputParameters</code></td><td>Request parameters, for example <code>Target</code>; writable in PreValidation and PreOperation</td></tr>
+<tr><td><code>OutputParameters</code></td><td>Response; available in PostOperation (set them in a Custom API main operation)</td></tr>
+<tr><td><code>PreEntityImages</code>, <code>PostEntityImages</code></td><td>Snapshots by alias</td></tr>
+<tr><td><code>SharedVariables</code>, <code>ParentContext</code></td><td>Pass data between steps; parent operation context</td></tr>
+<tr><td><code>UserId</code>, <code>InitiatingUserId</code></td><td>User the plug-in runs as; user who started the operation</td></tr>
+<tr><td><code>Depth</code></td><td>Call depth; max 8 within one hour by default (do not build logic on it)</td></tr>
+<tr><td><code>CorrelationId</code>, <code>OrganizationId</code>, <code>BusinessUnitId</code></td><td>Tracing and tenant information</td></tr>
+<tr><td><code>IsInTransaction</code></td><td>Whether the step runs in the database transaction</td></tr>
+</tbody>
+</table>
+</div>
+
+<h3 id="plugin-skeleton">Skeleton</h3>
+<pre><code class="language-csharp" data-lang="C#">public sealed class ContosoPlugin : IPlugin
+{
+    public void Execute(IServiceProvider sp)
+    {
+        var ctx = (IPluginExecutionContext)sp.GetService(typeof(IPluginExecutionContext));
+        var trace = (ITracingService)sp.GetService(typeof(ITracingService));
+        var svc = ((IOrganizationServiceFactory)sp.GetService(typeof(IOrganizationServiceFactory)))
+                  .CreateOrganizationService(ctx.UserId);
+        try
+        {
+            if (!(ctx.InputParameters.TryGetValue("Target", out var t) &amp;&amp; t is Entity target)) return;
+            // logic here
+        }
+        catch (InvalidPluginExecutionException) { throw; }
+        catch (Exception ex)
+        {
+            trace.Trace(ex.ToString());
+            throw new InvalidPluginExecutionException("Something went wrong saving this row.", ex);
+        }
+    }
+}</code></pre>
+<h3 id="bypass">Bypassing custom logic for bulk loads</h3>
+<pre><code class="language-csharp" data-lang="C#">var req = new UpdateRequest { Target = row };
+req.Parameters.Add("BypassBusinessLogicExecution", "CustomSync,CustomAsync"); // needs prvBypassCustomBusinessLogic
+svc.Execute(req);</code></pre>
+<p>Web API header: <code>MSCRM.BypassBusinessLogicExecution: CustomSync,CustomAsync</code>. This bypasses custom plug-ins and classic workflows but not Power Automate flows; use <code>MSCRM.SuppressCallbackRegistrationExpanderJob: true</code> to skip flow triggers during bulk operations.</p>
+</section>
+
+<section id="fetchxml">
+<h2>FetchXML snippets</h2>
+
+<h3 id="fetch-operators">Common condition operators</h3>
+<div class="table-wrap">
+<table>
+<thead><tr><th>Operator</th><th>Example</th></tr></thead>
+<tbody>
+<tr><td><code>eq</code>, <code>ne</code>, <code>gt</code>, <code>ge</code>, <code>lt</code>, <code>le</code></td><td><code>&lt;condition attribute="prioritycode" operator="eq" value="1" /&gt;</code></td></tr>
+<tr><td><code>like</code>, <code>not-like</code>, <code>begins-with</code>, <code>ends-with</code></td><td><code>&lt;condition attribute="name" operator="begins-with" value="Con" /&gt;</code></td></tr>
+<tr><td><code>in</code>, <code>not-in</code></td><td><code>&lt;condition attribute="statuscode" operator="in"&gt;&lt;value&gt;1&lt;/value&gt;&lt;value&gt;2&lt;/value&gt;&lt;/condition&gt;</code></td></tr>
+<tr><td><code>null</code>, <code>not-null</code></td><td><code>&lt;condition attribute="contoso_duedate" operator="null" /&gt;</code></td></tr>
+<tr><td><code>between</code></td><td><code>&lt;condition attribute="revenue" operator="between"&gt;&lt;value&gt;1000&lt;/value&gt;&lt;value&gt;5000&lt;/value&gt;&lt;/condition&gt;</code></td></tr>
+<tr><td><code>today</code>, <code>yesterday</code>, <code>this-month</code>, <code>last-month</code>, <code>last-x-days</code>, <code>next-x-days</code></td><td><code>&lt;condition attribute="createdon" operator="last-x-days" value="7" /&gt;</code></td></tr>
+<tr><td><code>eq-userid</code>, <code>eq-useroruserteams</code>, <code>eq-businessid</code></td><td><code>&lt;condition attribute="ownerid" operator="eq-userid" /&gt;</code></td></tr>
+<tr><td><code>under</code>, <code>above</code> (hierarchies)</td><td><code>&lt;condition attribute="accountid" operator="under" value="{guid}" /&gt;</code></td></tr>
+<tr><td><code>contain-values</code> (choices column)</td><td><code>&lt;condition attribute="contoso_tags" operator="contain-values"&gt;&lt;value&gt;1&lt;/value&gt;&lt;/condition&gt;</code></td></tr>
+</tbody>
+</table>
+</div>
+
+<h3 id="fetch-link">link-entity (joins)</h3>
+<pre><code class="language-xml" data-lang="XML">&lt;fetch top="50"&gt;
+  &lt;entity name="contoso_case"&gt;
+    &lt;attribute name="contoso_title" /&gt;
+    &lt;order attribute="createdon" descending="true" /&gt;
+    &lt;filter&gt;
+      &lt;condition attribute="statecode" operator="eq" value="0" /&gt;
+    &lt;/filter&gt;
+    &lt;link-entity name="account" from="accountid" to="contoso_accountid" link-type="inner" alias="acc"&gt;
+      &lt;attribute name="name" /&gt;
+      &lt;filter&gt;
+        &lt;condition attribute="contoso_tier" operator="eq" value="2" /&gt;
+      &lt;/filter&gt;
+    &lt;/link-entity&gt;
+  &lt;/entity&gt;
+&lt;/fetch&gt;</code></pre>
+<p><code>link-type</code> is usually <code>inner</code> or <code>outer</code>; <code>any</code>, <code>not any</code>, <code>all</code> and <code>not all</code> are used inside a <code>filter</code> to test related rows without returning them, and <code>exists</code>, <code>in</code> and <code>matchfirstrowusingcrossapply</code> are faster variants of <code>inner</code> when you do not need duplicate parent rows. Use <code>outer</code> plus a <code>null</code> condition on the linked key to find rows without children.</p>
+
+<h3 id="fetch-aggregate">Aggregate</h3>
+<pre><code class="language-xml" data-lang="XML">&lt;fetch aggregate="true"&gt;
+  &lt;entity name="contoso_case"&gt;
+    &lt;attribute name="contoso_caseid" alias="total" aggregate="count" /&gt;
+    &lt;attribute name="prioritycode" alias="priority" groupby="true" /&gt;
+    &lt;attribute name="createdon" alias="month" groupby="true" dategrouping="month" /&gt;
+    &lt;order alias="month" /&gt;
+  &lt;/entity&gt;
+&lt;/fetch&gt;</code></pre>
+<p>Functions: <code>count</code>, <code>countcolumn</code> (with optional <code>distinct="true"</code>), <code>sum</code>, <code>avg</code>, <code>min</code>, <code>max</code>. Limit: 50,000 rows per aggregate query (error <code>AggregateQueryRecordLimit exceeded</code>); split by date ranges if needed.</p>
+
+<h3 id="fetch-paging">Paging</h3>
+<pre><code class="language-xml" data-lang="XML">&lt;fetch count="5000" page="2" paging-cookie="(cookie from previous response, XML-encoded)"&gt;
+  &lt;entity name="contoso_case"&gt;
+    &lt;attribute name="contoso_title" /&gt;
+    &lt;order attribute="contoso_caseid" /&gt;
+  &lt;/entity&gt;
+&lt;/fetch&gt;</code></pre>
+<p>Maximum page size is 5,000 rows (500 for elastic tables). Always order by a unique column for stable paging, and do not combine <code>top</code> with paging. Without a paging cookie, simple paging is limited to 50,000 rows.</p>
+</section>
+
+<section id="web-api">
+<h2>Web API OData snippets</h2>
+<pre><code class="language-plaintext" data-lang="HTTP">GET  [org]/api/data/v9.2/WhoAmI
+GET  [org]/api/data/v9.2/accounts?$select=name,revenue&amp;$filter=statecode eq 0 and contains(name,'contoso')&amp;$orderby=name&amp;$top=10
+GET  [org]/api/data/v9.2/accounts(00000000-0000-0000-0000-000000000001)?$select=name&amp;$expand=primarycontactid($select=fullname),contact_customer_accounts($select=fullname;$top=5)
+GET  [org]/api/data/v9.2/contoso_cases?$select=contoso_title,_contoso_accountid_value&amp;$count=true
+GET  [org]/api/data/v9.2/contoso_cases?$apply=groupby((prioritycode),aggregate($count as total))
+GET  [org]/api/data/v9.2/contoso_cases?fetchXml=%3Cfetch%3E...%3C%2Ffetch%3E
+GET  [org]/api/data/v9.2/accounts?$filter=Microsoft.Dynamics.CRM.LastXDays(PropertyName='createdon',PropertyValue=30)
+
+POST [org]/api/data/v9.2/contoso_cases
+     { "contoso_title": "New", "contoso_accountid@odata.bind": "/accounts(00000000-0000-0000-0000-000000000001)" }
+PATCH [org]/api/data/v9.2/contoso_cases(guid)          { "prioritycode": 1 }
+PATCH [org]/api/data/v9.2/accounts(contoso_erpnumber='C-1001')   (upsert by alternate key)
+DELETE [org]/api/data/v9.2/contoso_cases(guid)
+POST [org]/api/data/v9.2/contoso_CalculateSla           (unbound Custom API action)
+POST [org]/api/data/v9.2/$batch                         (up to 1,000 requests per batch)</code></pre>
+
+<h3 id="web-api-headers">Useful headers</h3>
+<div class="table-wrap">
+<table>
+<thead><tr><th>Header</th><th>Purpose</th></tr></thead>
+<tbody>
+<tr><td><code>Prefer: odata.include-annotations="OData.Community.Display.V1.FormattedValue"</code></td><td>Return labels for choices, lookups and dates</td></tr>
+<tr><td><code>Prefer: odata.maxpagesize=500</code></td><td>Page size; follow <code>@odata.nextLink</code></td></tr>
+<tr><td><code>Prefer: return=representation</code></td><td>Return the created or updated row</td></tr>
+<tr><td><code>Prefer: odata.continue-on-error</code></td><td>Keep processing a <code>$batch</code> after a failure</td></tr>
+<tr><td><code>If-Match: *</code> / <code>If-Match: &lt;etag&gt;</code></td><td>Prevent create on PATCH / optimistic concurrency</td></tr>
+<tr><td><code>If-None-Match: *</code></td><td>Prevent update on upsert (create only)</td></tr>
+<tr><td><code>CallerObjectId: &lt;Entra object id&gt;</code></td><td>Impersonate a user (needs privilege)</td></tr>
+<tr><td><code>MSCRM.SolutionUniqueName: ContosoHelpdesk</code></td><td>Add created components to a solution</td></tr>
+<tr><td><code>MSCRM.SuppressDuplicateDetection: false</code></td><td>Turn on duplicate detection for the request</td></tr>
+<tr><td><code>MSCRM.BypassBusinessLogicExecution: CustomSync,CustomAsync</code></td><td>Skip custom plug-ins and workflows</td></tr>
+<tr><td><code>Consistency: Strong</code></td><td>Bypass caches for metadata and permissions</td></tr>
+</tbody>
+</table>
+</div>
+<p>Supported query options: <code>$select</code>, <code>$filter</code>, <code>$orderby</code>, <code>$top</code>, <code>$expand</code>, <code>$apply</code>, <code>$count</code>. Not supported: <code>$skip</code>, <code>$search</code>, <code>$format</code>. GET URLs are limited to 32 KB; use <code>$batch</code> for longer queries. Nested <code>$expand</code> is not supported on N:N relationships.</p>
+</section>
+
+<section id="pcf-reference">
+<h2>PCF manifest and lifecycle quick reference</h2>
+
+<h3 id="pcf-lifecycle">Lifecycle</h3>
+<div class="table-wrap">
+<table>
+<thead><tr><th>Method</th><th>When</th><th>Do</th></tr></thead>
+<tbody>
+<tr><td><code>init(context, notifyOutputChanged, state, container)</code></td><td>Once, when the control loads</td><td>Store callbacks, create root elements, start remote calls. Dataset values are not ready yet. React (virtual) controls get no container.</td></tr>
+<tr><td><code>updateView(context)</code></td><td>Every time the property bag changes</td><td>Render. In virtual controls, return a <code>React.ReactElement</code>.</td></tr>
+<tr><td><code>getOutputs()</code></td><td>After you call <code>notifyOutputChanged()</code></td><td>Return values for <code>bound</code> and <code>output</code> properties.</td></tr>
+<tr><td><code>destroy()</code></td><td>When removed</td><td>Remove listeners, timers, unmount React.</td></tr>
+</tbody>
+</table>
+</div>
+
+<h3 id="pcf-manifest">Manifest skeleton</h3>
+<pre><code class="language-xml" data-lang="XML">&lt;?xml version="1.0" encoding="utf-8" ?&gt;
+&lt;manifest&gt;
+  &lt;control namespace="Contoso" constructor="CaseKanban" version="1.0.3"
+           display-name-key="CaseKanban_Display" description-key="CaseKanban_Desc"
+           control-type="virtual"&gt;
+    &lt;data-set name="cases" display-name-key="Cases"&gt;
+      &lt;property-set name="status" display-name-key="Status column" of-type="OptionSet" usage="bound" required="true" /&gt;
+    &lt;/data-set&gt;
+    &lt;property name="title" display-name-key="Board title" of-type="SingleLine.Text" usage="input" required="false" /&gt;
+    &lt;resources&gt;
+      &lt;code path="index.ts" order="1" /&gt;
+      &lt;platform-library name="React" version="16.14.0" /&gt;
+      &lt;platform-library name="Fluent" version="9.46.2" /&gt;
+      &lt;css path="css/CaseKanban.css" order="1" /&gt;
+      &lt;resx path="strings/CaseKanban.1033.resx" version="1.0.0" /&gt;
+    &lt;/resources&gt;
+    &lt;feature-usage&gt;
+      &lt;uses-feature name="WebAPI" required="true" /&gt;
+    &lt;/feature-usage&gt;
+  &lt;/control&gt;
+&lt;/manifest&gt;</code></pre>
+
+<div class="table-wrap">
+<table>
+<thead><tr><th>Element or attribute</th><th>Notes</th></tr></thead>
+<tbody>
+<tr><td><code>control-type</code></td><td><code>standard</code> (renders into a div) or <code>virtual</code> (React with platform libraries; announced GA in Dec 2024, though some reference pages still say preview)</td></tr>
+<tr><td><code>property usage</code></td><td><code>bound</code> (column, read and write), <code>input</code> (configuration), <code>output</code> (exposed to host)</td></tr>
+<tr><td><code>of-type</code> examples</td><td><code>SingleLine.Text</code>, <code>Multiple</code>, <code>Whole.None</code>, <code>Decimal</code>, <code>Currency</code>, <code>DateAndTime.DateOnly</code>, <code>TwoOptions</code>, <code>OptionSet</code>, <code>Lookup.Simple</code></td></tr>
+<tr><td><code>type-group</code> + <code>of-type-group</code></td><td>Let one property accept several types</td></tr>
+<tr><td><code>platform-library</code></td><td>React 16.14.0 declared; Fluent 8 (8.29.0 or 8.121.1) or Fluent 9 (9.4.0 to 9.46.2), not both</td></tr>
+<tr><td><code>uses-feature</code></td><td><code>WebAPI</code>, <code>Utility</code>, device features such as <code>device.captureImage</code> (the name used in the docs); <code>required</code> true or false</td></tr>
+<tr><td><code>external-service-usage</code></td><td>Declares external calls; makes the control premium</td></tr>
+<tr><td><code>dependency</code> / <code>platform-action</code></td><td>Share libraries between controls and load them on demand</td></tr>
+</tbody>
+</table>
+</div>
+
+<h3 id="pcf-context">Useful context members</h3>
+<div class="table-wrap">
+<table>
+<thead><tr><th>Member</th><th>Use</th></tr></thead>
+<tbody>
+<tr><td><code>context.parameters.&lt;name&gt;.raw</code> / <code>.formatted</code></td><td>Property value</td></tr>
+<tr><td><code>context.parameters.&lt;dataset&gt;</code></td><td><code>sortedRecordIds</code>, <code>records</code>, <code>columns</code>, <code>paging</code>, <code>sorting</code>, <code>filtering</code>, <code>refresh()</code>, <code>openDatasetItem()</code></td></tr>
+<tr><td><code>context.webAPI</code></td><td>CRUD and <code>retrieveMultipleRecords</code> against Dataverse</td></tr>
+<tr><td><code>context.navigation</code></td><td><code>openForm</code>, <code>openUrl</code>, <code>openAlertDialog</code></td></tr>
+<tr><td><code>context.mode</code></td><td><code>isControlDisabled</code>, <code>isVisible</code>, <code>allocatedWidth</code>, <code>trackContainerResize()</code></td></tr>
+<tr><td><code>context.resources.getString(key)</code></td><td>Localized strings</td></tr>
+<tr><td><code>context.formatting</code>, <code>context.userSettings</code>, <code>context.utils</code>, <code>context.device</code></td><td>Formatting, user locale, metadata helpers, device features</td></tr>
+</tbody>
+</table>
+</div>
+
+<h3 id="pcf-commands">Build and deploy</h3>
+<pre><code class="language-bash" data-lang="Bash">pac pcf init --namespace Contoso --name CaseKanban --template dataset --framework react --run-npm-install
+npm start watch                      # test harness
+npm run build                        # build bundle
+pac pcf push --publisher-prefix contoso   # dev only
+# ALM:
+pac solution init --publisher-name Contoso --publisher-prefix contoso
+pac solution add-reference --path ../CaseKanban
+dotnet build -c Release</code></pre>
+</section>
+
+<section id="limits">
+<h2>Dataverse and platform limits quick table</h2>
+<div class="table-wrap">
+<table>
+<thead><tr><th>Limit</th><th>Value</th><th>Notes</th></tr></thead>
+<tbody>
+<tr><td>Service protection: requests</td><td>6,000 per user per web server per 5-minute sliding window</td><td>HTTP 429 with Retry-After</td></tr>
+<tr><td>Service protection: execution time</td><td>20 minutes (1,200 seconds) per 5-minute window</td><td></td></tr>
+<tr><td>Service protection: concurrent requests</td><td>52 or higher</td><td>Error returned immediately</td></tr>
+<tr><td>Message operation timeout (incl. sync plug-ins)</td><td>2 minutes</td><td>Microsoft advises keeping a plug-in under 2 seconds</td></tr>
+<tr><td>Plug-in and workflow depth</td><td>8 within 1 hour (defaults)</td><td>Treated as an infinite loop</td></tr>
+<tr><td>Plug-in assembly size</td><td>16 MB per assembly</td><td>Use plug-in packages for dependencies</td></tr>
+<tr><td>FetchXML / Web API page size</td><td>5,000 rows (500 for elastic tables)</td><td></td></tr>
+<tr><td>Simple paging without cookie</td><td>50,000 rows</td><td>Use paging cookies</td></tr>
+<tr><td>Aggregate query rows</td><td>50,000</td><td>Error 8004E023</td></tr>
+<tr><td>ExecuteMultiple batch size</td><td>1,000 requests (typical)</td><td>Fault returns the actual MaxBatchSize</td></tr>
+<tr><td>Web API <code>$batch</code></td><td>1,000 requests</td><td>Batches cannot be nested</td></tr>
+<tr><td>Web API GET URL length</td><td>32 KB</td><td>64 KB for a GET inside <code>$batch</code></td></tr>
+<tr><td>Text / Text area column</td><td>4,000 characters</td><td></td></tr>
+<tr><td>Multiline text column</td><td>1,048,576 characters</td><td></td></tr>
+<tr><td>File column</td><td>Up to 10 GB (MaxSizeInKB); client controls limited to 128 MB</td><td>Default when created in the designer is 32 MB</td></tr>
+<tr><td>Image column</td><td>Up to 30 MB</td><td>Thumbnail 144 x 144</td></tr>
+<tr><td>Attachments and notes</td><td>Up to 128 MB (MaxUploadFileSize)</td><td></td></tr>
+<tr><td>Canvas app data row limit</td><td>500 default, up to 10,000</td><td>For non-delegable queries</td></tr>
+<tr><td>Canvas delegated aggregates (Dataverse)</td><td>50,000 rows</td><td></td></tr>
+<tr><td>Flow run duration and history</td><td>30 days</td><td></td></tr>
+<tr><td>Flow actions per workflow</td><td>500</td><td>Use child flows</td></tr>
+<tr><td>Apply to each</td><td>100,000 items (5,000 low profile); concurrency 1 to 50</td><td></td></tr>
+<tr><td>Do until</td><td>60 iterations default, 5,000 max</td><td></td></tr>
+<tr><td>Flow HTTP synchronous timeout</td><td>120 seconds</td><td>Async pattern for longer</td></tr>
+<tr><td>Trigger concurrency</td><td>1 to 100 (default 25 when on)</td><td>Cannot be turned off again once on</td></tr>
+<tr><td>Flows owned per user</td><td>600</td><td>Use solutions for more</td></tr>
+<tr><td>SharePoint list view threshold</td><td>5,000 items per query without an index</td><td>Index filtered columns</td></tr>
+</tbody>
+</table>
+</div>
+<div class="callout warn"><strong>Watch out</strong><p>Microsoft notes that service protection values are defaults that can change and vary by environment. Code should always read <code>Retry-After</code> rather than hard-coding the numbers.</p></div>
+</section>
+
+<section id="tools">
+<h2>Tools and shortcuts</h2>
+
+<h3 id="community-tools">Community and Microsoft tools</h3>
+<div class="table-wrap">
+<table>
+<thead><tr><th>Tool</th><th>What it is for</th></tr></thead>
+<tbody>
+<tr><td>XrmToolBox: FetchXML Builder</td><td>Build and test FetchXML, convert to OData and C# QueryExpression</td></tr>
+<tr><td>XrmToolBox: Plugin Trace Viewer</td><td>Search and filter plug-in trace logs</td></tr>
+<tr><td>XrmToolBox: Early Bound Generator V2</td><td>UI over <code>pac modelbuilder build</code></td></tr>
+<tr><td>XrmToolBox: SQL 4 CDS</td><td>Query and update Dataverse with SQL syntax</td></tr>
+<tr><td>XrmToolBox: Attribute Manager, Metadata Browser, Export to Excel, User Settings Utility, Dataverse Custom API Manager, PCF Builder</td><td>Column changes, metadata, exports, bulk user settings, Custom API editing, PCF projects</td></tr>
+<tr><td>Ribbon Workbench</td><td>Classic command bar (ribbon) customization, enable and display rules</td></tr>
+<tr><td>Power Platform ToolBox</td><td>Cross-platform toolbox with FetchXML Studio, ERD Generator, PCF Builder, Metadata Browser</td></tr>
+<tr><td>Level up for Dynamics 365/Power Apps</td><td>Browser extension: show schema names, god mode for testing, quick navigation</td></tr>
+<tr><td>Dataverse DevTools (VS Code)</td><td>Connect to environments, generate TypeScript types, scaffold projects</td></tr>
+<tr><td>Plug-in Registration Tool (<code>pac tool prt</code>)</td><td>Register assemblies, packages, steps, images, service endpoints, webhooks; plug-in profiler</td></tr>
+<tr><td>Configuration Migration Tool (<code>pac tool cmt</code>)</td><td>Move configuration data with GUIDs</td></tr>
+<tr><td>Package Deployer (<code>pac tool pd</code>)</td><td>Deploy packages of solutions and data</td></tr>
+<tr><td>Monitor (Power Apps)</td><td>Trace canvas and model-driven app sessions</td></tr>
+<tr><td>Solution checker</td><td>Static analysis of solutions</td></tr>
+</tbody>
+</table>
+</div>
+<div class="callout note"><strong>Note</strong><p>Community tools are not supported by Microsoft. Use them with an account that has only the access you need, and never on production with write operations you have not tested.</p></div>
+
+<h3 id="shortcuts">Handy shortcuts</h3>
+<div class="table-wrap">
+<table>
+<thead><tr><th>Where</th><th>Shortcut</th><th>Effect</th></tr></thead>
+<tbody>
+<tr><td>Power Apps Studio</td><td><code>F5</code></td><td>Preview the app</td></tr>
+<tr><td>Power Apps Studio</td><td>Hold <code>Alt</code></td><td>Interact with controls (click buttons, type) without leaving edit mode</td></tr>
+<tr><td>Power Apps Studio</td><td><code>Ctrl+Z</code> / <code>Ctrl+Y</code></td><td>Undo and redo</td></tr>
+<tr><td>Browser dev tools</td><td><code>F12</code></td><td>Network and console for client scripts and PCF debugging</td></tr>
+</tbody>
+</table>
+</div>
+</section>
+
+<section id="glossary">
+<h2>Glossary (old name to new name where relevant)</h2>
+<div class="table-wrap">
+<table>
+<thead><tr><th>Term</th><th>Old name</th><th>Meaning</th></tr></thead>
+<tbody>
+<tr><td>Microsoft Dataverse</td><td>Common Data Service (CDS), XRM</td><td>The data platform under Power Platform and Dynamics 365</td></tr>
+<tr><td>Table</td><td>Entity</td><td>A set of rows with columns; SDK still uses <code>Entity</code></td></tr>
+<tr><td>Column</td><td>Field, attribute</td><td>A property of a table</td></tr>
+<tr><td>Row</td><td>Record</td><td>One item in a table</td></tr>
+<tr><td>Choice / Choices</td><td>Option set / multi-select option set, picklist</td><td>A list of allowed values</td></tr>
+<tr><td>Yes/No</td><td>Two options, Boolean</td><td>Boolean column</td></tr>
+<tr><td>Power Pages</td><td>Power Apps portals, Dynamics 365 portals, ADX Studio</td><td>External websites on Dataverse</td></tr>
+<tr><td>Copilot Studio</td><td>Power Virtual Agents</td><td>Platform for building agents</td></tr>
+<tr><td>Agent</td><td>Bot, chatbot, copilot</td><td>A conversational or autonomous AI assistant</td></tr>
+<tr><td>Tools (in Copilot Studio)</td><td>Actions, plugins (AI)</td><td>Connectors, flows, APIs an agent can call</td></tr>
+<tr><td>Microsoft Entra ID</td><td>Azure Active Directory (Azure AD)</td><td>Identity platform</td></tr>
+<tr><td>Microsoft Entra External ID</td><td>Azure AD B2C (for new customers)</td><td>Customer identity for external sites</td></tr>
+<tr><td>Power Platform admin center</td><td>Dynamics 365 admin center, PowerApps admin center</td><td>Central admin portal</td></tr>
+<tr><td>Data policy</td><td>DLP policy</td><td>Rules on which connectors can be used together</td></tr>
+<tr><td>Power Automate cloud flow</td><td>Microsoft Flow</td><td>Cloud automation</td></tr>
+<tr><td>Desktop flow</td><td>UI flow, Softomotive WinAutomation</td><td>RPA automation</td></tr>
+<tr><td>Classic workflow</td><td>Workflow, process</td><td>Legacy Dataverse background or real-time workflow</td></tr>
+<tr><td>Custom API</td><td>(replaces many custom process actions)</td><td>Developer-defined Dataverse message</td></tr>
+<tr><td>Custom process action</td><td>Action</td><td>No-code custom message from the classic designer</td></tr>
+<tr><td>Business events</td><td></td><td>Events published from Dataverse that subscribers can react to</td></tr>
+<tr><td>PAC CLI</td><td>Power Apps CLI</td><td>Microsoft Power Platform CLI, <code>pac</code></td></tr>
+<tr><td><code>pac env</code></td><td><code>pac org</code></td><td>Environment commands</td></tr>
+<tr><td><code>pac pages</code></td><td><code>pac paportal</code>, <code>pac powerpages</code></td><td>Power Pages commands</td></tr>
+<tr><td>Power Apps component framework (PCF)</td><td>Custom controls framework</td><td>Code components in TypeScript</td></tr>
+<tr><td>Virtual control</td><td>React control</td><td>PCF control using platform React and Fluent</td></tr>
+<tr><td>Web resource</td><td></td><td>JavaScript, HTML, CSS or image file stored in Dataverse</td></tr>
+<tr><td>Plug-in package</td><td>(replaces ILMerge)</td><td>NuGet package with plug-in and dependent assemblies</td></tr>
+<tr><td>Plug-in Registration Tool (PRT)</td><td></td><td>Registers plug-ins, steps, images, endpoints</td></tr>
+<tr><td>Service endpoint</td><td></td><td>Registration that posts context to Azure Service Bus or Event Hubs</td></tr>
+<tr><td>Webhook</td><td></td><td>Registration that posts context to an HTTP endpoint</td></tr>
+<tr><td>Virtual table</td><td>Virtual entity</td><td>Table backed by external data</td></tr>
+<tr><td>Elastic table</td><td></td><td>Table stored in Azure Cosmos DB for high volume</td></tr>
+<tr><td>Formula column</td><td></td><td>Power Fx calculated column evaluated at retrieve time</td></tr>
+<tr><td>Rollup column</td><td>Rollup field</td><td>Aggregate of related rows, recalculated by a job</td></tr>
+<tr><td>Alternate key</td><td></td><td>Unique key other than the GUID, used for upsert</td></tr>
+<tr><td>Business unit</td><td></td><td>Security container in the org hierarchy</td></tr>
+<tr><td>Security role</td><td></td><td>Set of privileges with access levels</td></tr>
+<tr><td>Column security profile</td><td>Field security profile</td><td>Grants access to secured columns</td></tr>
+<tr><td>Microsoft Entra group team</td><td>Azure AD group team</td><td>Dataverse team linked to an Entra group</td></tr>
+<tr><td>Application user</td><td>Non-interactive user, S2S user</td><td>Dataverse user for an Entra app</td></tr>
+<tr><td>Managed Environment</td><td></td><td>Environment with premium governance features</td></tr>
+<tr><td>Pipelines in Power Platform</td><td></td><td>In-product deployment pipelines</td></tr>
+<tr><td>Environment variable</td><td></td><td>Per-environment configuration in solutions</td></tr>
+<tr><td>Connection reference</td><td></td><td>Solution pointer to a connection</td></tr>
+<tr><td>Deployment settings file</td><td></td><td>JSON with environment variable and connection values for import</td></tr>
+<tr><td>Solution checker</td><td>Power Apps checker</td><td>Static analysis of solutions</td></tr>
+<tr><td>Basic form / Multistep form</td><td>Entity form / Web form (advanced form)</td><td>Power Pages forms</td></tr>
+<tr><td>List (Power Pages)</td><td>Entity list</td><td>Power Pages list of rows</td></tr>
+<tr><td>Table permissions</td><td>Entity permissions</td><td>Power Pages row access rules</td></tr>
+<tr><td>Enhanced data model</td><td>(standard model used <code>adx_</code> tables)</td><td>New Power Pages configuration storage</td></tr>
+<tr><td>Command designer</td><td>Ribbon</td><td>Modern command bar customization</td></tr>
+<tr><td>Custom page</td><td></td><td>Canvas page inside a model-driven app</td></tr>
+<tr><td>Delegation</td><td></td><td>Pushing query processing to the data source</td></tr>
+<tr><td>Named formula</td><td></td><td>Declarative app-level formula in <code>App.Formulas</code></td></tr>
+<tr><td>CoE Starter Kit</td><td></td><td>Governance toolkit; no longer actively maintained, replaced by admin center Inventory, Usage, Monitor and Actions</td></tr>
+<tr><td>Generative orchestration</td><td></td><td>Agent chooses topics, tools and knowledge with a language model</td></tr>
+<tr><td>Agent flow</td><td></td><td>Flow built for and called from Copilot Studio agents</td></tr>
+</tbody>
+</table>
+</div>
+</section>
+
+<section id="references">
+<h2>References</h2>
+<ul class="refs">
+<li><a href="https://learn.microsoft.com/en-us/power-platform/developer/cli/reference/" target="_blank" rel="noopener">Microsoft Power Platform CLI command groups</a></li>
+<li><a href="https://learn.microsoft.com/en-us/power-platform/developer/cli/reference/auth" target="_blank" rel="noopener">pac auth</a></li>
+<li><a href="https://learn.microsoft.com/en-us/power-platform/developer/cli/reference/env" target="_blank" rel="noopener">pac env</a></li>
+<li><a href="https://learn.microsoft.com/en-us/power-platform/developer/cli/reference/solution" target="_blank" rel="noopener">pac solution</a></li>
+<li><a href="https://learn.microsoft.com/en-us/power-platform/developer/cli/reference/pcf" target="_blank" rel="noopener">pac pcf</a></li>
+<li><a href="https://learn.microsoft.com/en-us/power-platform/developer/cli/reference/plugin" target="_blank" rel="noopener">pac plugin</a></li>
+<li><a href="https://learn.microsoft.com/en-us/power-platform/developer/cli/reference/pages" target="_blank" rel="noopener">pac pages</a></li>
+<li><a href="https://learn.microsoft.com/en-us/power-platform/developer/cli/reference/modelbuilder" target="_blank" rel="noopener">pac modelbuilder</a></li>
+<li><a href="https://learn.microsoft.com/en-us/power-platform/developer/cli/reference/admin" target="_blank" rel="noopener">pac admin</a></li>
+<li><a href="https://learn.microsoft.com/en-us/power-platform/developer/cli/reference/tool" target="_blank" rel="noopener">pac tool</a></li>
+<li><a href="https://learn.microsoft.com/en-us/power-platform/developer/cli/reference/pipeline" target="_blank" rel="noopener">pac pipeline</a></li>
+<li><a href="https://learn.microsoft.com/en-us/power-apps/maker/canvas-apps/delegation-overview" target="_blank" rel="noopener">Understand delegation in a canvas app</a></li>
+<li><a href="https://learn.microsoft.com/en-us/power-apps/maker/canvas-apps/connections/connection-common-data-service" target="_blank" rel="noopener">Dataverse connector delegation (canvas apps)</a></li>
+<li><a href="https://learn.microsoft.com/en-us/power-apps/maker/canvas-apps/connections/connection-sharepoint-online" target="_blank" rel="noopener">SharePoint connector delegation (canvas apps)</a></li>
+<li><a href="https://learn.microsoft.com/en-us/power-platform/power-fx/formula-reference-canvas-apps" target="_blank" rel="noopener">Power Fx formula reference for canvas apps</a></li>
+<li><a href="https://learn.microsoft.com/en-us/power-automate/limits-and-config" target="_blank" rel="noopener">Power Automate limits and configuration</a></li>
+<li><a href="https://learn.microsoft.com/en-us/power-apps/developer/model-driven-apps/clientapi/reference/xrm-navigation" target="_blank" rel="noopener">Xrm.Navigation</a></li>
+<li><a href="https://learn.microsoft.com/en-us/power-apps/developer/model-driven-apps/clientapi/reference/xrm-webapi/retrievemultiplerecords" target="_blank" rel="noopener">Xrm.WebApi.retrieveMultipleRecords</a></li>
+<li><a href="https://learn.microsoft.com/en-us/power-apps/developer/data-platform/register-plug-in" target="_blank" rel="noopener">Register a plug-in</a></li>
+<li><a href="https://learn.microsoft.com/en-us/dotnet/api/microsoft.xrm.sdk.ipluginexecutioncontext.stage?view=dataverse-sdk-latest" target="_blank" rel="noopener">IPluginExecutionContext.Stage</a></li>
+<li><a href="https://learn.microsoft.com/en-us/power-apps/developer/data-platform/understand-the-data-context" target="_blank" rel="noopener">Understand the execution context</a></li>
+<li><a href="https://learn.microsoft.com/en-us/power-apps/developer/data-platform/bypass-custom-business-logic" target="_blank" rel="noopener">Bypass custom Dataverse logic</a></li>
+<li><a href="https://learn.microsoft.com/en-us/power-apps/developer/data-platform/fetchxml/reference/link-entity" target="_blank" rel="noopener">FetchXML link-entity element</a></li>
+<li><a href="https://learn.microsoft.com/en-us/power-apps/developer/data-platform/fetchxml/aggregate-data" target="_blank" rel="noopener">Aggregate data using FetchXML</a></li>
+<li><a href="https://learn.microsoft.com/en-us/power-apps/developer/data-platform/fetchxml/page-results" target="_blank" rel="noopener">Page results using FetchXML</a></li>
+<li><a href="https://learn.microsoft.com/en-us/power-apps/developer/data-platform/webapi/query/overview" target="_blank" rel="noopener">Use OData to query data</a></li>
+<li><a href="https://learn.microsoft.com/en-us/power-apps/developer/data-platform/webapi/execute-batch-operations-using-web-api" target="_blank" rel="noopener">Execute batch operations using the Web API</a></li>
+<li><a href="https://learn.microsoft.com/en-us/power-apps/developer/data-platform/webapi/compose-http-requests-handle-errors" target="_blank" rel="noopener">Compose HTTP requests and handle errors (headers)</a></li>
+<li><a href="https://learn.microsoft.com/en-us/power-apps/developer/component-framework/manifest-schema-reference/" target="_blank" rel="noopener">PCF manifest schema reference</a></li>
+<li><a href="https://learn.microsoft.com/en-us/power-apps/developer/component-framework/manifest-schema-reference/uses-feature" target="_blank" rel="noopener">PCF uses-feature element</a></li>
+<li><a href="https://learn.microsoft.com/en-us/power-apps/developer/component-framework/react-controls-platform-libraries" target="_blank" rel="noopener">React controls and platform libraries</a></li>
+<li><a href="https://learn.microsoft.com/en-us/power-apps/developer/data-platform/api-limits" target="_blank" rel="noopener">Service protection API limits</a></li>
+<li><a href="https://learn.microsoft.com/en-us/power-apps/developer/data-platform/analyze-performance" target="_blank" rel="noopener">Analyze plug-in performance</a></li>
+<li><a href="https://learn.microsoft.com/en-us/power-apps/developer/data-platform/build-and-package" target="_blank" rel="noopener">Build and package plug-in code</a></li>
+<li><a href="https://learn.microsoft.com/en-us/power-apps/maker/data-platform/types-of-fields" target="_blank" rel="noopener">Column data types in Dataverse</a></li>
+<li><a href="https://learn.microsoft.com/en-us/power-apps/developer/data-platform/files-images-overview" target="_blank" rel="noopener">Files and images overview</a></li>
+<li><a href="https://learn.microsoft.com/en-us/power-apps/developer/data-platform/org-service/execute-multiple-requests" target="_blank" rel="noopener">Execute multiple requests</a></li>
+<li><a href="https://learn.microsoft.com/en-us/power-apps/developer/data-platform/community-tools" target="_blank" rel="noopener">Community tools for Dataverse</a></li>
+</ul>
+</section>
+
+</div>
+<div class="finish reveal"><p>Finished this module?</p><button class="btn primary done-btn" data-slug="cheatsheets"><span class="done-label">Mark as complete</span></button></div>
+<div class="pager"><a class="pager-prev" href="projects.html"><small>Previous</small><span>Hands-on Projects</span></a><span></span></div>
+</article>
+<aside class="toc" aria-label="On this page"><div class="toc-inner"><div class="toc-title">On this page</div><a class="toc-h2" href="#overview">Overview</a><a class="toc-h2" href="#power-fx">Power Fx functions</a><a class="toc-h3" href="#fx-data">Data (read and write)</a><a class="toc-h3" href="#fx-text">Text</a><a class="toc-h3" href="#fx-logic">Logic</a><a class="toc-h3" href="#fx-tables">Tables</a><a class="toc-h3" href="#fx-navigation">Navigation and app</a><a class="toc-h3" href="#fx-errors">Error handling</a><a class="toc-h2" href="#delegation">Delegation quick table</a><a class="toc-h2" href="#automate-expressions">Power Automate expressions</a><a class="toc-h3" href="#odata-in-flows">OData filters in Dataverse &quot;List rows&quot;</a><a class="toc-h3" href="#trigger-conditions">Trigger condition examples</a><a class="toc-h2" href="#pac-cli">PAC CLI commands</a><a class="toc-h3" href="#pac-auth">auth and env</a><a class="toc-h3" href="#pac-solution">solution</a><a class="toc-h3" href="#pac-pcf-plugin">pcf, plugin, modelbuilder</a><a class="toc-h3" href="#pac-pages">pages, pipeline, admin, tool</a><a class="toc-h2" href="#client-api">Client API quick reference</a><a class="toc-h3" href="#formcontext">formContext</a><a class="toc-h3" href="#xrm-webapi">Xrm.WebApi</a><a class="toc-h3" href="#xrm-navigation">Xrm.Navigation and Xrm.Utility</a><a class="toc-h2" href="#plugin-reference">Plug-in pipeline and context quick reference</a><a class="toc-h3" href="#pipeline-stages">Stages</a><a class="toc-h3" href="#images-table">Images availability</a><a class="toc-h3" href="#context-props">Key execution context properties</a><a class="toc-h3" href="#plugin-skeleton">Skeleton</a><a class="toc-h3" href="#bypass">Bypassing custom logic for bulk loads</a><a class="toc-h2" href="#fetchxml">FetchXML snippets</a><a class="toc-h3" href="#fetch-operators">Common condition operators</a><a class="toc-h3" href="#fetch-link">link-entity (joins)</a><a class="toc-h3" href="#fetch-aggregate">Aggregate</a><a class="toc-h3" href="#fetch-paging">Paging</a><a class="toc-h2" href="#web-api">Web API OData snippets</a><a class="toc-h3" href="#web-api-headers">Useful headers</a><a class="toc-h2" href="#pcf-reference">PCF manifest and lifecycle quick reference</a><a class="toc-h3" href="#pcf-lifecycle">Lifecycle</a><a class="toc-h3" href="#pcf-manifest">Manifest skeleton</a><a class="toc-h3" href="#pcf-context">Useful context members</a><a class="toc-h3" href="#pcf-commands">Build and deploy</a><a class="toc-h2" href="#limits">Dataverse and platform limits quick table</a><a class="toc-h2" href="#tools">Tools and shortcuts</a><a class="toc-h3" href="#community-tools">Community and Microsoft tools</a><a class="toc-h3" href="#shortcuts">Handy shortcuts</a><a class="toc-h2" href="#glossary">Glossary (old name to new name where relevant)</a><a class="toc-h2" href="#references">References</a></div></aside>
+</main>
+</div>
+<script src="../assets/js/search-index.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/powershell.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/csharp.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/typescript.min.js"></script>
+<script src="../assets/js/app.js"></script>
+</body>
+</html>

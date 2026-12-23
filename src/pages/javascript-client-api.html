@@ -1,0 +1,1552 @@
+<!--meta {"title": "JavaScript and Client API", "summary": "Form scripting for model-driven apps end to end: web resources, executionContext and formContext, attributes, controls, tabs, notifications, events, async OnLoad and OnSave, Xrm.WebApi, Xrm.Navigation, Xrm.Utility, Xrm.App side panes, grids, command scripts, TypeScript, debugging, testing and supportability.", "level": "Advanced", "minutes": 180} -->
+
+<section id="overview">
+<h2>Overview</h2>
+<p>The <strong>Client API</strong> is the JavaScript object model that model-driven apps expose to your scripts. With it you react to form events, read and change column values, show and hide controls, filter lookups, call the Dataverse Web API, open forms, dialogs and side panes, and run logic from command bar buttons. Scripts are stored as <strong>JavaScript web resources</strong> and registered on forms, fields, grids and commands.</p>
+<p>Client scripting is still one of the most common developer tasks on Power Platform projects, even with business rules, Power Fx commands and PCF controls available. It runs in the user's browser, so it is perfect for <em>user experience</em> logic: guiding the user, validating as they type, hiding irrelevant fields, pre-filling values. It is <strong>not</strong> a security or data-integrity layer: anything enforced only in JavaScript can be bypassed by the API, imports, flows or a user with developer tools. Server rules belong in plugins, Custom APIs or Entity-scope business rules.</p>
+<p>We continue the <strong>Contoso Helpdesk</strong> scenario from the Customization page: a <code>cth_ticket</code> table with Customer, Category, Priority, Escalation reason, SLA due and a Ticket Note child table.</p>
+
+<h3 id="what-you-will-learn">What you will learn</h3>
+<ul>
+<li>How script web resources load and how to register handlers with the execution context.</li>
+<li>executionContext and formContext, and why <code>Xrm.Page</code> is deprecated.</li>
+<li>Attributes, controls, tabs, sections and notifications in depth.</li>
+<li>OnLoad, OnSave, OnChange, PreSearch, TabStateChange and PostSave events, save event arguments and async handlers.</li>
+<li><code>Xrm.WebApi</code> CRUD, OData and FetchXML queries, paging, and calling actions and Custom APIs with <code>execute</code>.</li>
+<li><code>Xrm.Navigation</code>, <code>Xrm.Utility</code>, <code>Xrm.App</code> side panes and global notifications, <code>Xrm.Device</code>.</li>
+<li>Grid and subgrid scripting, lookup filtering patterns, user and role checks, command bar functions.</li>
+<li>TypeScript with <code>@types/xrm</code>, namespaces, optional bundling, debugging, unit testing with Jest and <code>xrm-mock</code>, performance and supportability rules.</li>
+</ul>
+
+<h3 id="prerequisites">Prerequisites</h3>
+<ul>
+<li>JavaScript fundamentals including promises and <code>async</code>/<code>await</code>.</li>
+<li>The Customization Deep Dive page (forms, form libraries, events, solutions).</li>
+<li>A development environment where you can create web resources. For the TypeScript lab: Node.js LTS and VS Code.</li>
+</ul>
+</section>
+
+<section id="script-web-resources">
+<h2>Script web resources and registering handlers</h2>
+
+<h3 id="how-scripts-load">How a form script is loaded</h3>
+<p>A form has a list of <strong>form libraries</strong> (JavaScript web resources). When the form opens, the app downloads the libraries (cached by version), evaluates them, and then calls the <strong>event handlers</strong> you registered: a function name in a library, called for a specific event. Libraries are evaluated in the order listed, so a shared helper library should come before libraries that use it. The script runs in the app's own window context, not as a module, so whatever your file puts on the global object is visible to the form.</p>
+<div class="mermaid">
+flowchart LR
+  A["User opens Ticket form"] --&gt; B["App loads form metadata"]
+  B --&gt; C["Download form libraries (cached)"]
+  C --&gt; D["Business rules run"]
+  D --&gt; E["OnLoad handlers run in order"]
+  E --&gt; F["User edits fields: OnChange handlers"]
+  F --&gt; G["User saves: OnSave handlers"]
+  G --&gt; H["Record saved: PostSave handlers, form reloads data"]
+</div>
+
+<h3 id="create-web-resource">Create the web resource</h3>
+<ol class="steps">
+<li><strong>Write the file</strong> locally, for example <code>ticket.form.js</code>.</li>
+<li><strong>In your solution</strong> select New, More, Web resource. Display name "Ticket form script", name <code>cth_/scripts/ticket.form.js</code> (the publisher prefix is added automatically), type <em>JavaScript (JS)</em>, upload the file, Save, Publish.</li>
+<li><strong>Add it to the form</strong>: open the Ticket main form in the form designer, open <strong>Form libraries</strong> in the left pane, Add library, select the web resource.</li>
+<li><strong>Register handlers</strong>: select the form (for OnLoad and OnSave) or a field (for OnChange), open the <strong>Events</strong> tab in the properties pane, add an event handler: choose the event, the library, type the function name such as <code>Contoso.Ticket.Form.onLoad</code>, keep <strong>Enabled</strong> ticked and tick <strong>Pass execution context as first parameter</strong>. Optionally add comma-separated parameters.</li>
+<li><strong>Save and publish</strong> the form.</li>
+</ol>
+<div class="callout tip"><strong>Tip</strong><p>Always tick "Pass execution context as first parameter". Without it your function gets no context and you would be tempted to use the deprecated <code>Xrm.Page</code>. Functions you attach in code (with <code>addOnChange</code>, <code>addOnSave</code>, <code>addPreSearch</code> and so on) always receive the execution context automatically.</p></div>
+
+<h3 id="namespaces">Namespaces and the module pattern</h3>
+<p>Because all libraries share one global scope, never declare top-level functions like <code>function onLoad()</code>: another library can overwrite them. Put everything under a unique namespace.</p>
+<pre><code class="language-javascript" data-lang="JavaScript">// cth_/scripts/ticket.form.js
+var Contoso = window.Contoso || {};
+Contoso.Ticket = Contoso.Ticket || {};
+
+Contoso.Ticket.Form = (function () {
+  "use strict";
+
+  const PRIORITY = { Low: 100000000, Normal: 100000001, High: 100000002, Critical: 100000003 };
+
+  function onLoad(executionContext) {
+    const formContext = executionContext.getFormContext();
+    toggleEscalation(formContext);
+    formContext.getAttribute("cth_priority").addOnChange(onPriorityChange);
+  }
+
+  function onPriorityChange(executionContext) {
+    toggleEscalation(executionContext.getFormContext());
+  }
+
+  function toggleEscalation(formContext) {
+    const priority = formContext.getAttribute("cth_priority").getValue();
+    const isCritical = priority === PRIORITY.Critical;
+    formContext.getControl("cth_escalationreason").setVisible(isCritical);
+    formContext.getAttribute("cth_escalationreason").setRequiredLevel(isCritical ? "required" : "none");
+  }
+
+  // Public surface: only what forms and commands call
+  return { onLoad: onLoad, onPriorityChange: onPriorityChange };
+})();</code></pre>
+<p>The handler name you register is <code>Contoso.Ticket.Form.onLoad</code>. Private helpers like <code>toggleEscalation</code> are hidden inside the closure.</p>
+</section>
+
+<section id="execution-context">
+<h2>executionContext and formContext</h2>
+<p>When an event fires, the app creates an <strong>execution context</strong> object for that event and passes it to each handler. From it you get the <strong>form context</strong>, which is your entry point to everything on the form.</p>
+<div class="table-wrap"><table>
+<thead><tr><th>executionContext method</th><th>Returns</th></tr></thead>
+<tbody>
+<tr><td><code>getFormContext()</code></td><td>The formContext of the form or of the editable grid row where the event happened.</td></tr>
+<tr><td><code>getEventSource()</code></td><td>The object that raised the event: the attribute for OnChange, the control for PreSearch, the formContext.data.entity for OnSave, the tab for TabStateChange.</td></tr>
+<tr><td><code>getEventArgs()</code></td><td>Event arguments, for example save event args with <code>preventDefault()</code> and <code>getSaveMode()</code>, or load event args with <code>getDataLoadState()</code>.</td></tr>
+<tr><td><code>getDepth()</code></td><td>The position of this handler in the execution pipeline.</td></tr>
+<tr><td><code>setSharedVariable(key, value)</code> / <code>getSharedVariable(key)</code></td><td>Pass data between handlers of the same event.</td></tr>
+</tbody></table></div>
+
+<h3 id="xrm-page-deprecated">Why Xrm.Page is deprecated</h3>
+<p>Older code used the global <code>Xrm.Page</code> object (<code>Xrm.Page.getAttribute("name")</code>). It is deprecated since version 9.0 of the platform. Reasons:</p>
+<ul>
+<li>A page can host more than one form context at once: the main form, a quick create form opened on top, a form inside a form component control, an editable grid row, a side pane form. A single global <code>Xrm.Page</code> cannot know which one you mean.</li>
+<li>Code that receives its context explicitly is easier to test and reuse.</li>
+</ul>
+<p>The replacements are: <code>executionContext.getFormContext()</code> in event handlers, the <code>PrimaryControl</code> parameter in command functions, and <code>Xrm.Utility.getGlobalContext()</code> instead of <code>Xrm.Page.context</code>. Solution checker flags <code>Xrm.Page</code> use with the rule "use client context".</p>
+<pre><code class="language-javascript" data-lang="JavaScript">// Deprecated: do not write new code like this
+function onLoadOld() {
+  var name = Xrm.Page.getAttribute("cth_title").getValue();
+  var userId = Xrm.Page.context.getUserId();
+}
+
+// Supported
+function onLoad(executionContext) {
+  const formContext = executionContext.getFormContext();
+  const title = formContext.getAttribute("cth_title").getValue();
+  const userId = Xrm.Utility.getGlobalContext().userSettings.userId;
+}</code></pre>
+<div class="callout warn"><strong>Watch out</strong><p>Do not store formContext in a global variable and use it later from another form or after navigation. Pass it as a parameter. If you must keep it in a closure (for example in a PreSearch handler you add in OnLoad), keep it scoped to that form's lifetime.</p></div>
+</section>
+
+<section id="form-context">
+<h2>The formContext object model</h2>
+<p>formContext has two main branches: <code>data</code> (the data of the form) and <code>ui</code> (the user interface). There are also shortcuts <code>getAttribute()</code> and <code>getControl()</code>.</p>
+<div class="mermaid">
+flowchart TB
+  FC["formContext"] --&gt; D["data"]
+  FC --&gt; UI["ui"]
+  D --&gt; E["entity: getId, getEntityName, getIsDirty, save, attributes"]
+  D --&gt; P["process: business process flow"]
+  D --&gt; R["refresh, save, isValid"]
+  UI --&gt; C["controls"]
+  UI --&gt; T["tabs and sections"]
+  UI --&gt; N["setFormNotification, clearFormNotification"]
+  UI --&gt; F["getFormType, formSelector, close, refreshRibbon"]
+  UI --&gt; QF["quickForms"]
+</div>
+
+<h3 id="data-entity">formContext.data.entity</h3>
+<pre><code class="language-javascript" data-lang="JavaScript">const entity = formContext.data.entity;
+const id = entity.getId();                // "{GUID}" with braces, empty string on create
+const cleanId = id.replace(/[{}]/g, "");  // GUID without braces for Web API
+const table = entity.getEntityName();     // "cth_ticket"
+const name = entity.getPrimaryAttributeValue();
+const dirty = entity.getIsDirty();        // unsaved changes?
+const ref = entity.getEntityReference();  // { entityType, id, name }
+const dataXml = entity.getDataXml();      // what would be sent on save (debug only)
+entity.attributes.forEach(function (a) { console.log(a.getName(), a.getValue()); });</code></pre>
+
+<h3 id="form-type">Form type</h3>
+<p><code>formContext.ui.getFormType()</code> returns a number: 0 Undefined, 1 Create, 2 Update, 3 Read Only, 4 Disabled, 6 Bulk Edit. Use it to run logic only on create, or to skip logic on read-only forms.</p>
+<pre><code class="language-javascript" data-lang="JavaScript">const FORM_TYPE = { Create: 1, Update: 2, ReadOnly: 3, Disabled: 4, BulkEdit: 6 };
+if (formContext.ui.getFormType() === FORM_TYPE.Create) {
+  formContext.getAttribute("cth_priority").setValue(100000001); // default Normal on create
+}</code></pre>
+
+<h3 id="data-methods">Saving and refreshing from code</h3>
+<pre><code class="language-javascript" data-lang="JavaScript">// Save and wait (returns a promise)
+await formContext.data.save();                       // Save
+// saveMode only tells OnSave handlers why the save happened (values as in getSaveMode);
+// it does not close the form. To "save and close", save and then close:
+await formContext.data.save({ saveMode: 2 });
+formContext.ui.close();
+// formContext.data.entity.save("saveandclose") still exists but is deprecated
+
+// Refresh form data from the server; true = save first
+await formContext.data.refresh(false);
+
+// Is the data valid (required fields filled etc.)?
+const valid = formContext.data.isValid();</code></pre>
+</section>
+
+<section id="attributes">
+<h2>Attributes: reading and writing column values</h2>
+<p>An <strong>attribute</strong> is the data of a column on the form. Get it with <code>formContext.getAttribute("logicalname")</code>. It returns <code>null</code> if the column is not on the form, so always guard.</p>
+<div class="table-wrap"><table>
+<thead><tr><th>Method</th><th>What it does</th></tr></thead>
+<tbody>
+<tr><td><code>getValue()</code> / <code>setValue(v)</code></td><td>Read or write the value. <code>setValue</code> does not fire OnChange automatically.</td></tr>
+<tr><td><code>getRequiredLevel()</code> / <code>setRequiredLevel(level)</code></td><td><code>"none"</code>, <code>"recommended"</code> or <code>"required"</code>.</td></tr>
+<tr><td><code>getSubmitMode()</code> / <code>setSubmitMode(mode)</code></td><td><code>"always"</code> (always sent on save), <code>"never"</code> (never sent), <code>"dirty"</code> (sent only if changed; default).</td></tr>
+<tr><td><code>addOnChange(fn)</code> / <code>removeOnChange(fn)</code></td><td>Attach or detach an OnChange handler in code.</td></tr>
+<tr><td><code>fireOnChange()</code></td><td>Run the attribute's OnChange handlers now (use after <code>setValue</code> when dependent logic must run).</td></tr>
+<tr><td><code>getIsDirty()</code></td><td>Whether the value changed since load or last save.</td></tr>
+<tr><td><code>getAttributeType()</code> / <code>getFormat()</code></td><td>For example <code>"optionset"</code>, <code>"lookup"</code>, <code>"datetime"</code>; format <code>"date"</code>, <code>"email"</code>.</td></tr>
+<tr><td><code>getOptions()</code>, <code>getOption(value)</code>, <code>getText()</code>, <code>getSelectedOption()</code></td><td>Choice columns: all options, one option, the selected label.</td></tr>
+<tr><td><code>getMaxLength()</code>, <code>getMin()</code>, <code>getMax()</code>, <code>getPrecision()</code></td><td>Metadata for text and number columns.</td></tr>
+<tr><td><code>controls</code></td><td>The collection of controls bound to this attribute (the same column can appear several times).</td></tr>
+</tbody></table></div>
+
+<h3 id="value-formats">Value formats by column type</h3>
+<pre><code class="language-javascript" data-lang="JavaScript">// Text, multiline, whole number, decimal, currency, Yes/No
+formContext.getAttribute("cth_title").setValue("Printer not working");
+formContext.getAttribute("cth_estimatedhours").setValue(2.5);
+formContext.getAttribute("cth_isvip").setValue(true);
+
+// Choice: integer value (never compare labels; they are translated)
+formContext.getAttribute("cth_priority").setValue(100000002);
+const label = formContext.getAttribute("cth_priority").getText(); // "High" in the user's language
+
+// Choices (multi-select): array of integers
+formContext.getAttribute("cth_channels").setValue([100000000, 100000002]);
+
+// Date and time: a JavaScript Date (interpreted in the user's time zone for User Local columns)
+formContext.getAttribute("cth_resolvedon").setValue(new Date());
+
+// Lookup: array with one object { id, name, entityType }
+formContext.getAttribute("cth_categoryid").setValue([{
+  id: "{6F9619FF-8B86-D011-B42D-00C04FC964FF}",
+  name: "Hardware",
+  entityType: "cth_category"
+}]);
+const cat = formContext.getAttribute("cth_categoryid").getValue(); // null or [ { id, name, entityType } ]
+const catId = cat ? cat[0].id.replace(/[{}]/g, "") : null;
+
+// Customer lookup can be account or contact
+const customer = formContext.getAttribute("cth_customerid").getValue();
+if (customer &amp;&amp; customer[0].entityType === "account") { /* account specific logic */ }
+
+// Clear a value
+formContext.getAttribute("cth_escalationreason").setValue(null);</code></pre>
+<div class="callout warn"><strong>Watch out</strong><p>If you set a value on a read-only (disabled) field by script and find that it is not sent on save, call <code>setSubmitMode("always")</code> on that attribute so it is always submitted. Also remember <code>setValue</code> never triggers OnChange; call <code>fireOnChange()</code> if you need the dependent logic.</p></div>
+
+<h3 id="safe-access">Defensive access helper</h3>
+<pre><code class="language-javascript" data-lang="JavaScript">// Returns the attribute or null, with a console warning to help makers who removed a field
+function attr(formContext, name) {
+  const a = formContext.getAttribute(name);
+  if (!a) { console.warn("Contoso: attribute not on form: " + name); }
+  return a;
+}
+const desc = attr(formContext, "cth_description");
+if (desc) { desc.setRequiredLevel("recommended"); }</code></pre>
+</section>
+
+<section id="controls">
+<h2>Controls: visibility, state, labels, lookups and notifications</h2>
+<p>A <strong>control</strong> is the UI element for a column (or a subgrid, web resource, iFrame, quick view, timeline). Get one with <code>formContext.getControl("name")</code>. When a column appears twice, the second control is named <code>name1</code>; to affect all, loop over <code>attribute.controls</code>.</p>
+<div class="table-wrap"><table>
+<thead><tr><th>Method</th><th>What it does</th></tr></thead>
+<tbody>
+<tr><td><code>setVisible(bool)</code> / <code>getVisible()</code></td><td>Show or hide the control.</td></tr>
+<tr><td><code>setDisabled(bool)</code> / <code>getDisabled()</code></td><td>Lock or unlock (read-only).</td></tr>
+<tr><td><code>setLabel(text)</code> / <code>getLabel()</code></td><td>Change the label at run time.</td></tr>
+<tr><td><code>setFocus()</code></td><td>Move focus to the control.</td></tr>
+<tr><td><code>setNotification(message, uniqueId)</code></td><td>Show an error message under the control. While it is set, the form cannot be saved.</td></tr>
+<tr><td><code>clearNotification(uniqueId)</code></td><td>Remove it.</td></tr>
+<tr><td><code>addNotification(notification)</code></td><td>Rich notification: <code>ERROR</code> or <code>RECOMMENDATION</code> with actions the user can click.</td></tr>
+<tr><td><code>addPreSearch(fn)</code> / <code>removePreSearch(fn)</code></td><td>Lookup only: run a function just before the lookup searches.</td></tr>
+<tr><td><code>addCustomFilter(fetchXmlFilter, entityLogicalName)</code></td><td>Lookup only, inside a PreSearch handler: add a FetchXML filter.</td></tr>
+<tr><td><code>addCustomView(viewId, entityName, viewDisplayName, fetchXml, layoutXml, isDefault)</code></td><td>Lookup only: add a custom view to the lookup dialog.</td></tr>
+<tr><td><code>getAttribute()</code>, <code>getControlType()</code>, <code>getName()</code>, <code>getParent()</code></td><td>Navigate the object model.</td></tr>
+<tr><td><code>removeOption(value)</code>, <code>addOption(option, index)</code>, <code>clearOptions()</code></td><td>Choice controls: change the options the user can pick (does not change metadata).</td></tr>
+</tbody></table></div>
+
+<pre><code class="language-javascript" data-lang="JavaScript">// Hide every instance of a column (header and body)
+function setVisibleAll(formContext, columnName, visible) {
+  const a = formContext.getAttribute(columnName);
+  if (!a) { return; }
+  a.controls.forEach(function (c) { c.setVisible(visible); });
+}
+
+// Lock fields after the ticket is resolved
+function lockIfResolved(formContext) {
+  const resolved = formContext.getAttribute("statecode").getValue() === 1;
+  ["cth_title", "cth_categoryid", "cth_priority"].forEach(function (n) {
+    const c = formContext.getControl(n);
+    if (c) { c.setDisabled(resolved); }
+  });
+}
+
+// Hide the "Low" option for VIP customers
+function restrictPriority(formContext, isVip) {
+  const c = formContext.getControl("cth_priority");
+  if (c &amp;&amp; isVip) { c.removeOption(100000000); }
+}</code></pre>
+</section>
+
+<section id="tabs-sections">
+<h2>Tabs and sections</h2>
+<pre><code class="language-javascript" data-lang="JavaScript">const tabs = formContext.ui.tabs;
+const engineerTab = tabs.get("tab_engineer");           // tab name, set in the form designer
+engineerTab.setVisible(true);
+engineerTab.setDisplayState("expanded");                // or "collapsed"
+engineerTab.setFocus();                                 // select the tab
+engineerTab.setLabel("Engineer visit");
+
+const visitSection = engineerTab.sections.get("section_visit");
+visitSection.setVisible(false);
+
+// React when a tab is opened (TabStateChange), for lazy loading heavy logic
+engineerTab.addTabStateChange(function (executionContext) {
+  const tab = executionContext.getEventSource();
+  if (tab.getDisplayState() === "expanded") {
+    // load data only when the user actually opens the tab
+  }
+});
+
+// Loop over all sections on all tabs
+tabs.forEach(function (tab) {
+  tab.sections.forEach(function (section) {
+    console.log(tab.getName(), section.getName(), section.getVisible());
+  });
+});</code></pre>
+<div class="callout tip"><strong>Tip</strong><p>Give every tab and section a meaningful <strong>Name</strong> in the form designer (not the label). Scripts use the name; labels change with language and with business requests.</p></div>
+</section>
+
+<section id="notifications">
+<h2>Notifications: form, control and global</h2>
+<h3 id="form-notifications">Form notifications</h3>
+<p><code>formContext.ui.setFormNotification(message, level, uniqueId)</code> shows a bar at the top of the form. Levels are <code>"ERROR"</code>, <code>"WARNING"</code> and <code>"INFO"</code>. It stays until you call <code>clearFormNotification(uniqueId)</code>. Form notifications do not block save.</p>
+<pre><code class="language-javascript" data-lang="JavaScript">formContext.ui.setFormNotification("This customer has 3 other open tickets.", "INFO", "openTickets");
+formContext.ui.setFormNotification("SLA breached.", "ERROR", "sla");
+formContext.ui.clearFormNotification("openTickets");</code></pre>
+
+<h3 id="control-notifications">Control notifications</h3>
+<pre><code class="language-javascript" data-lang="JavaScript">// Simple error under the field; blocks save while present
+const email = formContext.getControl("cth_contactemail");
+email.setNotification("Use the customer's company email address.", "emailDomain");
+email.clearNotification("emailDomain");
+
+// Recommendation with an action the user can apply
+const titleControl = formContext.getControl("cth_title");
+titleControl.addNotification({
+  messages: ["Add the product name"],
+  notificationLevel: "RECOMMENDATION",
+  uniqueId: "titleHint",
+  actions: [{
+    message: "Prefix the title with the selected product?",
+    actions: [function () {
+      const t = formContext.getAttribute("cth_title");
+      t.setValue("[Printer] " + (t.getValue() || ""));
+      titleControl.clearNotification("titleHint");
+    }]
+  }]
+});</code></pre>
+
+<h3 id="global-notifications">Global (app-level) notifications</h3>
+<p><code>Xrm.App.addGlobalNotification</code> shows a message bar across the top of the app, visible on every page until cleared. <code>type</code> must currently be <code>2</code>; <code>level</code> is 1 Success, 2 Error, 3 Warning, 4 Information. It returns a promise with an ID for <code>Xrm.App.clearGlobalNotification(id)</code>.</p>
+<pre><code class="language-javascript" data-lang="JavaScript">const id = await Xrm.App.addGlobalNotification({
+  type: 2,
+  level: 3,                       // warning
+  message: "Scheduled maintenance tonight at 22:00.",
+  showCloseButton: true,
+  action: {
+    actionLabel: "Details",
+    eventHandler: function () { Xrm.Navigation.openUrl("https://contoso.example/maintenance"); }
+  }
+});
+// later
+await Xrm.App.clearGlobalNotification(id);</code></pre>
+</section>
+
+<section id="events">
+<h2>Form and control events</h2>
+<div class="table-wrap"><table>
+<thead><tr><th>Event</th><th>When it fires</th><th>Register</th><th>Typical use</th></tr></thead>
+<tbody>
+<tr><td>Form OnLoad</td><td>The form opens, and again after the record is saved and data is reloaded (for example after the first save of a new row).</td><td>Form designer, or <code>formContext.ui.addOnLoad</code></td><td>Initial visibility, defaults on create, attach OnChange and PreSearch handlers.</td></tr>
+<tr><td>Form data OnLoad</td><td>Form data loads or is refreshed (<code>formContext.data.addOnLoad</code>).</td><td>Code</td><td>Logic that must run after <code>data.refresh()</code>.</td></tr>
+<tr><td>Form Loaded</td><td>Form has fully loaded (<code>formContext.ui.addLoaded</code>).</td><td>Code</td><td>Logic that should run once per load after everything is rendered.</td></tr>
+<tr><td>OnSave</td><td>Before the save is sent to the server (user Save, Save and Close, auto save, <code>data.save()</code>, deactivate, assign and others).</td><td>Form designer or <code>formContext.data.entity.addOnSave</code></td><td>Validation that can cancel the save; set values that must be saved.</td></tr>
+<tr><td>PostSave</td><td>After the save completes, successfully or not.</td><td><code>formContext.data.entity.addOnPostSave</code></td><td>Show a message, refresh a subgrid, open a related form.</td></tr>
+<tr><td>Column OnChange</td><td>A value changes and the field loses focus; or <code>fireOnChange()</code> is called. Not fired by <code>setValue</code>.</td><td>Form designer or <code>attribute.addOnChange</code></td><td>Dependent field logic.</td></tr>
+<tr><td>Lookup PreSearch</td><td>Just before a lookup shows results.</td><td>Code only: <code>control.addPreSearch</code></td><td>Filter lookup results.</td></tr>
+<tr><td>TabStateChange</td><td>A tab is expanded or collapsed.</td><td>Form designer or <code>tab.addTabStateChange</code></td><td>Lazy-load data for a tab.</td></tr>
+<tr><td>Subgrid OnLoad</td><td>A read-only subgrid loads or refreshes (including sorting).</td><td><code>gridControl.addOnLoad</code></td><td>Recalculate totals on the parent after related rows change.</td></tr>
+<tr><td>Grid OnRecordSelect, OnChange, OnSave</td><td>Editable grid row selected, cell changed, row saved.</td><td>Events tab of the grid</td><td>Lock cells per row, validate inline edits.</td></tr>
+<tr><td>Process OnStageChange, OnStageSelected, OnProcessStatusChange</td><td>BPF stage moves, user selects a stage, process status changes.</td><td><code>formContext.data.process.addOnStageChange</code> etc.</td><td>Show sections per stage, validate before moving.</td></tr>
+<tr><td>IFRAME and web resource OnReadyStateComplete</td><td>Content of an iFrame finished loading.</td><td>Form designer</td><td>Pass context into embedded pages.</td></tr>
+</tbody></table></div>
+<p>Up to 50 handlers can be registered per event. They run in the order shown in the Events tab.</p>
+<div class="callout tip"><strong>Tip</strong><p>Do not register the same function in the designer and in code; it runs twice. A common pattern is to register only <code>onLoad</code> in the designer and attach everything else (OnChange, PreSearch, OnSave, PostSave) in code from <code>onLoad</code>, guarded so it attaches only once per form load.</p></div>
+
+<h3 id="load-event-args">OnLoad event arguments</h3>
+<p>In OnLoad, <code>executionContext.getEventArgs().getDataLoadState()</code> tells you why the form loaded: 1 initial load, 2 save, 3 refresh. Use it to avoid re-running heavy initialization after every save.</p>
+<pre><code class="language-javascript" data-lang="JavaScript">function onLoad(executionContext) {
+  const formContext = executionContext.getFormContext();
+  const state = executionContext.getEventArgs().getDataLoadState(); // 1 = initial, 2 = save, 3 = refresh
+  if (state === 1) {
+    attachHandlers(formContext);     // only once per form open
+  }
+  applyVisibility(formContext);      // every time
+}</code></pre>
+</section>
+
+<section id="save-event">
+<h2>The save event in depth</h2>
+<p>In an OnSave handler, <code>executionContext.getEventArgs()</code> returns the <strong>save event arguments</strong>:</p>
+<ul>
+<li><code>preventDefault()</code>: cancel this save. Other handlers still run.</li>
+<li><code>isDefaultPrevented()</code>: whether a previous handler cancelled it.</li>
+<li><code>getSaveMode()</code>: why the save happened (see table).</li>
+<li><code>preventDefaultOnError()</code>: cancel the save only if an error occurs in this handler.</li>
+<li><code>disableAsyncTimeout()</code>: for async handlers, remove the 10-second timeout (call before any await).</li>
+</ul>
+<div class="table-wrap"><table>
+<thead><tr><th>getSaveMode()</th><th>Meaning</th><th>Applies to</th></tr></thead>
+<tbody>
+<tr><td>1</td><td>Save</td><td>All</td></tr>
+<tr><td>2</td><td>Save and Close</td><td>All</td></tr>
+<tr><td>5</td><td>Deactivate</td><td>All</td></tr>
+<tr><td>6</td><td>Reactivate</td><td>All</td></tr>
+<tr><td>7</td><td>Send</td><td>Email</td></tr>
+<tr><td>15</td><td>Disqualify</td><td>Lead</td></tr>
+<tr><td>16</td><td>Qualify</td><td>Lead</td></tr>
+<tr><td>47</td><td>Assign</td><td>User or team owned tables</td></tr>
+<tr><td>58</td><td>Save as Completed</td><td>Activities</td></tr>
+<tr><td>59</td><td>Save and New</td><td>All</td></tr>
+<tr><td>70</td><td>Auto Save</td><td>All</td></tr>
+</tbody></table></div>
+<pre><code class="language-javascript" data-lang="JavaScript">Contoso.Ticket.Form.onSave = function (executionContext) {
+  const formContext = executionContext.getFormContext();
+  const args = executionContext.getEventArgs();
+
+  // Do not run heavy validation on auto save; just block auto save for new rows
+  if (args.getSaveMode() === 70 &amp;&amp; formContext.ui.getFormType() === 1) {
+    args.preventDefault();
+    return;
+  }
+
+  const priority = formContext.getAttribute("cth_priority").getValue();
+  const reason = formContext.getAttribute("cth_escalationreason").getValue();
+  if (priority === 100000003 &amp;&amp; !reason) {
+    args.preventDefault();
+    formContext.ui.setFormNotification("Enter an escalation reason for critical tickets.", "ERROR", "escReason");
+    formContext.getControl("cth_escalationreason").setFocus();
+    return;
+  }
+  formContext.ui.clearFormNotification("escReason");
+};</code></pre>
+<div class="callout warn"><strong>Watch out</strong><p>Never call <code>formContext.data.save()</code> from inside OnSave; it loops. If you need to save from a handler for another event, call it once and await it. If you call <code>data.save</code> in an OnSave-related flow to replace the user's save, call <code>preventDefault</code> on the original save.</p></div>
+</section>
+
+<section id="async-handlers">
+<h2>Async OnLoad and OnSave handlers</h2>
+<p>Often you must call the Web API before deciding whether to allow a save (for example "is there already an open ticket for this customer and category?"). Classic synchronous handlers cannot wait for a promise: the save would continue before the answer arrives. <strong>Async handlers</strong> fix this.</p>
+<ul>
+<li>A handler becomes async simply by <strong>returning a promise</strong> (or being an <code>async</code> function).</li>
+<li>For OnSave the platform waits for each returned promise before saving; for OnLoad the form waits before finishing the load.</li>
+<li>Each promise has a <strong>10-second timeout</strong>, applied per promise (five promises could wait up to 50 seconds in total). A rejected or timed-out promise behaves like a script error; the save continues unless you prevent it.</li>
+<li>The event waits for <strong>one promise per handler</strong>. If you need several, wrap them with <code>Promise.all()</code>.</li>
+<li>You must <strong>enable</strong> them per app: in the app designer select Settings, Features, and turn on <strong>Async onload handler</strong> and/or <strong>Async onsave handler</strong>, then save and publish the app.</li>
+<li><code>preventDefault()</code> must be called <strong>synchronously</strong>, before the first await. If it is called, the platform still waits for the promises to settle, but does not save.</li>
+<li>Use <code>disableAsyncTimeout()</code> when a handler waits for user input (a confirm dialog) longer than 10 seconds; call it before any await.</li>
+</ul>
+<p>The simplest use of an async OnSave handler is to <strong>finish work before the save</strong>: the platform waits for your promise, then saves what is on the form.</p>
+<pre><code class="language-javascript" data-lang="JavaScript">// Async OnSave: copy the customer's tier onto the ticket before it is saved.
+// Requires "Async onsave handler" enabled in the app settings.
+Contoso.Ticket.Form.onSaveCopyTier = async function (executionContext) {
+  const formContext = executionContext.getFormContext();
+  const customer = formContext.getAttribute("cth_customerid").getValue();
+  if (!customer || customer[0].entityType !== "account") { return; }
+  const id = customer[0].id.replace(/[{}]/g, "");
+  const account = await Xrm.WebApi.retrieveRecord("account", id, "?$select=cth_tier");
+  formContext.getAttribute("cth_customertier").setValue(account.cth_tier);
+  // When this promise resolves, the platform continues the save with the new value
+};</code></pre>
+<p>Validation is harder. Because <code>preventDefault</code> must be called synchronously, you cannot await a Web API call and <em>then</em> decide to cancel. The reliable pattern is: <strong>cancel, check, then save again</strong>. Always call <code>preventDefault()</code> synchronously on the user's save, run the async check, and if it passes call <code>formContext.data.save()</code> yourself, with a flag so the second OnSave skips the check.</p>
+<pre><code class="language-javascript" data-lang="JavaScript">// Cancel, check, re-save
+Contoso.Ticket.Save = (function () {
+  let bypassOnce = false;
+
+  async function onSave(executionContext) {
+    const formContext = executionContext.getFormContext();
+    const args = executionContext.getEventArgs();
+    if (bypassOnce) { bypassOnce = false; return; }   // our own re-save
+    if (formContext.ui.getFormType() !== 1) { return; }
+
+    args.preventDefault();                            // synchronous, before any await
+    const ok = await Contoso.Ticket.Rules.isNotDuplicate(formContext);
+    if (!ok) {
+      formContext.ui.setFormNotification("Duplicate open ticket found.", "ERROR", "dup");
+      return;
+    }
+    formContext.ui.clearFormNotification("dup");
+    bypassOnce = true;
+    await formContext.data.save();                    // re-save; handler returns early
+  }
+  return { onSave: onSave };
+})();</code></pre>
+<div class="callout note"><strong>Note</strong><p>The re-save pattern works without the async setting too (you just fire-and-forget the check), but enabling the async OnSave setting is still recommended so the platform waits and the user sees a consistent saving state. Remember the save mode: if the user pressed Save and Close, close the form yourself after your re-save succeeds.</p></div>
+
+<h3 id="async-onload">Async OnLoad example</h3>
+<pre><code class="language-javascript" data-lang="JavaScript">// Requires "Async onload handler" enabled. The form waits (max 10 s per promise).
+Contoso.Ticket.Form.onLoadAsync = function (executionContext) {
+  const formContext = executionContext.getFormContext();
+  return Promise.all([
+    Contoso.Ticket.Rules.loadCustomerTier(formContext),
+    Contoso.Ticket.Rules.loadOpenTicketCount(formContext)
+  ]);
+};</code></pre>
+</section>
+
+<section id="webapi">
+<h2>Xrm.WebApi: working with data</h2>
+<p><code>Xrm.WebApi</code> wraps the Dataverse Web API with promise-based methods. It uses the user's identity and privileges; there is no elevation. In mobile offline mode the same calls are routed to the offline store (with limitations), so prefer <code>Xrm.WebApi</code> over raw <code>fetch</code> calls when your app may run offline. <code>Xrm.WebApi.online</code> exposes online-only methods such as <code>execute</code> and <code>executeMultiple</code>.</p>
+
+<h3 id="webapi-retrieve">retrieveRecord</h3>
+<pre><code class="language-javascript" data-lang="JavaScript">// Retrieve one account with selected columns and an expanded primary contact
+const accountId = "6f9619ff-8b86-d011-b42d-00c04fc964ff";
+const account = await Xrm.WebApi.retrieveRecord(
+  "account",
+  accountId,
+  "?$select=name,telephone1,cth_tier&amp;$expand=primarycontactid($select=fullname,emailaddress1)"
+);
+console.log(account.name, account.primarycontactid &amp;&amp; account.primarycontactid.fullname);
+
+// Formatted values (labels of choices, names of lookups) come back as annotations
+const tierLabel = account["cth_tier@OData.Community.Display.V1.FormattedValue"];</code></pre>
+<div class="callout tip"><strong>Tip</strong><p>Always use <code>$select</code>. Retrieving all columns is slow, wastes bandwidth and can fail on tables with many columns. Lookup values are returned as <code>_columnname_value</code> with annotations for the name and the target table.</p></div>
+
+<h3 id="webapi-retrieve-multiple">retrieveMultipleRecords with OData</h3>
+<pre><code class="language-javascript" data-lang="JavaScript">// Active tickets for a customer, newest first
+const customerId = "a1b2c3d4-0000-0000-0000-000000000001";
+const query = "?$select=cth_ticketnumber,cth_title,cth_priority,createdon" +
+  "&amp;$filter=statecode eq 0 and _cth_customerid_value eq " + customerId +
+  "&amp;$orderby=createdon desc";
+const page = await Xrm.WebApi.retrieveMultipleRecords("cth_ticket", query, 50); // max 50 per page
+page.entities.forEach(function (t) {
+  console.log(t.cth_ticketnumber, t["cth_priority@OData.Community.Display.V1.FormattedValue"]);
+});
+if (page.nextLink) {
+  // pass the query part of nextLink as options, with the same maxPageSize, without re-encoding
+}</code></pre>
+<p>The default and maximum page size is 5,000 rows for standard tables (500 for elastic tables). When more rows exist, the result has a <code>nextLink</code>. Encode special characters in OData query strings that come from user input (for example with <code>encodeURIComponent</code> on the value), but do not re-encode a <code>nextLink</code>.</p>
+
+<h3 id="webapi-fetchxml">retrieveMultipleRecords with FetchXML</h3>
+<pre><code class="language-javascript" data-lang="JavaScript">// FetchXML: pass "?fetchXml=" + the XML. Do not URI-encode FetchXML for this method.
+const fetchXml = [
+  "&lt;fetch top='10'&gt;",
+  "  &lt;entity name='cth_ticket'&gt;",
+  "    &lt;attribute name='cth_ticketnumber' /&gt;",
+  "    &lt;attribute name='cth_title' /&gt;",
+  "    &lt;filter&gt;",
+  "      &lt;condition attribute='statecode' operator='eq' value='0' /&gt;",
+  "      &lt;condition attribute='ownerid' operator='eq-userid' /&gt;",
+  "    &lt;/filter&gt;",
+  "    &lt;link-entity name='cth_category' from='cth_categoryid' to='cth_categoryid' alias='cat'&gt;",
+  "      &lt;attribute name='cth_name' /&gt;",
+  "    &lt;/link-entity&gt;",
+  "  &lt;/entity&gt;",
+  "&lt;/fetch&gt;"
+].join("");
+const res = await Xrm.WebApi.retrieveMultipleRecords("cth_ticket", "?fetchXml=" + fetchXml);
+res.entities.forEach(function (r) { console.log(r.cth_ticketnumber, r["cat.cth_name"]); });</code></pre>
+<p>For FetchXML paging, <code>Xrm.WebApi.online.retrieveMultipleRecords</code> returns <code>fetchXmlPagingCookie</code>, which you put back into the fetch element's <code>paging-cookie</code> attribute with an incremented <code>page</code>.</p>
+
+<h3 id="webapi-create">createRecord, updateRecord, deleteRecord</h3>
+<pre><code class="language-javascript" data-lang="JavaScript">// Create a ticket note related to the current ticket.
+// Lookups are set with @odata.bind using the NAVIGATION PROPERTY name (usually the lookup's schema name, case-sensitive)
+// and the entity SET name (plural logical name) of the target.
+const ticketId = formContext.data.entity.getId().replace(/[{}]/g, "");
+const created = await Xrm.WebApi.createRecord("cth_ticketnote", {
+  cth_subject: "Called customer",
+  cth_body: "Customer will restart the printer and call back.",
+  "cth_TicketId@odata.bind": "/cth_tickets(" + ticketId + ")"
+});
+console.log("New note id", created.id);     // { entityType, id }
+
+// Update: only send what changes
+await Xrm.WebApi.updateRecord("cth_ticket", ticketId, {
+  cth_priority: 100000002,
+  "cth_CategoryId@odata.bind": "/cth_categories(" + "b0b0b0b0-0000-0000-0000-000000000001" + ")"
+});
+
+// Delete
+await Xrm.WebApi.deleteRecord("cth_ticketnote", created.id);</code></pre>
+<div class="callout warn"><strong>Watch out</strong><p>The two names in <code>@odata.bind</code> trip everyone up. The left side is the <strong>navigation property</strong> name, which for custom lookups is the lookup's <em>schema name</em> (for example <code>cth_TicketId</code>, case matters), not the logical name. The right side uses the target table's <strong>entity set name</strong> (for example <code>cth_tickets</code>). Check both in the table's metadata or in the Web API <code>$metadata</code> document.</p></div>
+
+<h3 id="webapi-errors">Error handling</h3>
+<pre><code class="language-javascript" data-lang="JavaScript">try {
+  await Xrm.WebApi.updateRecord("cth_ticket", ticketId, { cth_priority: 999 });
+} catch (e) {
+  // e.message is a user-readable message; e.errorCode is a number (for example a privilege or validation error)
+  console.error(e.errorCode, e.message);
+  await Xrm.Navigation.openErrorDialog({ message: "Could not update the ticket.", details: e.message });
+}</code></pre>
+
+<h3 id="webapi-execute">execute: actions, functions and Custom APIs</h3>
+<p><code>Xrm.WebApi.online.execute(request)</code> runs any Web API action, function or CRUD message. The request is an object with your parameters as properties and a <code>getMetadata()</code> function on its <strong>prototype</strong> that describes the operation:</p>
+<ul>
+<li><code>boundParameter</code>: <code>null</code> for unbound operations, <code>"entity"</code> for operations bound to a table (then the request has an <code>entity</code> property with <code>entityType</code> and <code>id</code>), <code>undefined</code> for CRUD.</li>
+<li><code>operationType</code>: 0 action, 1 function, 2 CRUD.</li>
+<li><code>operationName</code>: the unique name, for example <code>cth_EscalateTicket</code>.</li>
+<li><code>parameterTypes</code>: for each parameter its <code>typeName</code> (for example <code>Edm.String</code>, <code>Edm.Int32</code>, <code>Edm.Boolean</code>, <code>mscrm.cth_ticket</code>) and <code>structuralProperty</code> (0 unknown, 1 primitive, 2 complex, 3 enumeration, 4 collection, 5 entity type).</li>
+</ul>
+<pre><code class="language-javascript" data-lang="JavaScript">// Calling a bound Custom API "cth_EscalateTicket" on cth_ticket
+// Input: Reason (String). Output: NewPriority (Integer), Message (String)
+Contoso.Api = Contoso.Api || {};
+Contoso.Api.EscalateTicketRequest = function (ticketId, reason) {
+  this.entity = { entityType: "cth_ticket", id: ticketId };  // bound parameter
+  this.Reason = reason;
+};
+Contoso.Api.EscalateTicketRequest.prototype.getMetadata = function () {
+  return {
+    boundParameter: "entity",
+    parameterTypes: {
+      entity: { typeName: "mscrm.cth_ticket", structuralProperty: 5 },
+      Reason: { typeName: "Edm.String", structuralProperty: 1 }
+    },
+    operationType: 0,               // action
+    operationName: "cth_EscalateTicket"
+  };
+};
+
+async function escalate(formContext) {
+  const id = formContext.data.entity.getId().replace(/[{}]/g, "");
+  const request = new Contoso.Api.EscalateTicketRequest(id, "Customer is VIP");
+  Xrm.Utility.showProgressIndicator("Escalating...");
+  try {
+    const response = await Xrm.WebApi.online.execute(request);
+    if (!response.ok) { throw new Error(response.statusText); }
+    const output = await response.json();         // { NewPriority, Message, ... }
+    formContext.ui.setFormNotification(output.Message, "INFO", "esc");
+    await formContext.data.refresh(false);
+  } catch (e) {
+    Xrm.Navigation.openErrorDialog({ message: e.message });
+  } finally {
+    Xrm.Utility.closeProgressIndicator();
+  }
+}</code></pre>
+<pre><code class="language-javascript" data-lang="JavaScript">// Unbound function example: WhoAmI (operationType 1, no parameters)
+Contoso.Api.WhoAmIRequest = function () {};
+Contoso.Api.WhoAmIRequest.prototype.getMetadata = function () {
+  return { boundParameter: null, parameterTypes: {}, operationType: 1, operationName: "WhoAmI" };
+};
+const r = await Xrm.WebApi.online.execute(new Contoso.Api.WhoAmIRequest());
+const body = await r.json();   // { BusinessUnitId, UserId, OrganizationId }</code></pre>
+<div class="callout note"><strong>Note</strong><p>Put <code>getMetadata</code> on the request's prototype, as Microsoft's documentation instructs. Check <code>response.ok</code>, and call <code>response.json()</code> only when the operation returns a body (actions with no output parameters return none).</p></div>
+
+<h3 id="webapi-execute-multiple">executeMultiple and change sets</h3>
+<p><code>Xrm.WebApi.online.executeMultiple(requests)</code> sends a batch. Pass an array of requests; an inner array is a <strong>change set</strong>, executed as one transaction (all succeed or all fail).</p>
+<pre><code class="language-javascript" data-lang="JavaScript">// Build CRUD requests with operationType 2 (constructor + prototype, as in the docs)
+Contoso.Api.CreateRequest = function (entityName, payload) {
+  this.etn = entityName;
+  this.payload = payload;
+};
+Contoso.Api.CreateRequest.prototype.getMetadata = function () {
+  return { boundParameter: undefined, operationType: 2, operationName: "Create" };
+};
+function createRequest(entityName, payload) { return new Contoso.Api.CreateRequest(entityName, payload); }
+const notes = [
+  createRequest("cth_ticketnote", { cth_subject: "Note 1", "cth_TicketId@odata.bind": "/cth_tickets(" + ticketId + ")" }),
+  createRequest("cth_ticketnote", { cth_subject: "Note 2", "cth_TicketId@odata.bind": "/cth_tickets(" + ticketId + ")" })
+];
+// Inner array = one change set (transaction)
+const responses = await Xrm.WebApi.online.executeMultiple([notes]);</code></pre>
+</section>
+
+<section id="navigation">
+<h2>Xrm.Navigation: forms, pages and dialogs</h2>
+
+<h3 id="open-form">openForm</h3>
+<pre><code class="language-javascript" data-lang="JavaScript">// Open an existing ticket
+Xrm.Navigation.openForm({ entityName: "cth_ticket", entityId: ticketId });
+
+// Open a new ticket in quick create with defaults, related to the current account
+const result = await Xrm.Navigation.openForm(
+  {
+    entityName: "cth_ticket",
+    useQuickCreateForm: true,
+    createFromEntity: { entityType: "account", id: accountId, name: "Fabrikam" }  // applies relationship mappings
+  },
+  { cth_title: "New ticket for Fabrikam", cth_priority: 100000001 }               // form parameters (defaults)
+);
+if (result &amp;&amp; result.savedEntityReference) {
+  console.log("Created", result.savedEntityReference[0].id);
+}
+
+// Open a specific form in a new window
+Xrm.Navigation.openForm({ entityName: "cth_ticket", entityId: ticketId, formId: "00000000-0000-0000-0000-000000000000", openInNewWindow: true });</code></pre>
+
+<h3 id="navigate-to">navigateTo: custom pages, records, lists, dialogs</h3>
+<p><code>Xrm.Navigation.navigateTo(pageInput, navigationOptions)</code> is the modern way to open pages. <code>pageInput.pageType</code> can be <code>entitylist</code>, <code>entityrecord</code>, <code>dashboard</code>, <code>webresource</code>, <code>custom</code> (a custom page) or <code>generative</code> (a generative page). <code>navigationOptions.target</code> is 1 for inline, 2 for a dialog; for dialogs <code>position</code> 1 is centered and 2 is a side dialog on the far side, with optional <code>width</code>, <code>height</code> (number in px or <code>{ value, unit }</code>) and <code>title</code>. Entity lists can open only inline.</p>
+<pre><code class="language-javascript" data-lang="JavaScript">// Custom page as a centered dialog with record context
+await Xrm.Navigation.navigateTo(
+  { pageType: "custom", name: "cth_escalationpage_8a1b2", entityName: "cth_ticket", recordId: ticketId },
+  { target: 2, position: 1, width: { value: 50, unit: "%" }, title: "Escalate ticket" }
+);
+// The promise resolves when the dialog closes; refresh to see changes the page made
+await formContext.data.refresh(false);
+
+// Same page as a side dialog 500px wide
+Xrm.Navigation.navigateTo(
+  { pageType: "custom", name: "cth_escalationpage_8a1b2", recordId: ticketId },
+  { target: 2, position: 2, width: { value: 500, unit: "px" }, title: "Escalate" }
+);
+
+// Open a record form in a dialog; in create mode the result has savedEntityReference
+const r = await Xrm.Navigation.navigateTo(
+  { pageType: "entityrecord", entityName: "cth_ticketnote", data: { cth_subject: "Follow-up" } },
+  { target: 2, position: 1, width: 700, height: 600 }
+);
+
+// Navigate inline to a view
+Xrm.Navigation.navigateTo({ pageType: "entitylist", entityName: "cth_ticket", viewId: "00000000-0000-0000-0000-000000000000" });</code></pre>
+<p>Inside the custom page, read the parameters with <code>Param("recordId")</code> and <code>Param("entityName")</code>, typically in <code>App.OnStart</code>:</p>
+<pre><code class="language-plaintext" data-lang="Power Fx">Set(
+    TicketRecord,
+    If(
+        IsBlank(Param("recordId")),
+        First(Tickets),
+        LookUp(Tickets, Ticket = GUID(Param("recordId")))
+    )
+)</code></pre>
+<p>Use the custom page's logical name (with the generated suffix), which you find in the solution. <code>recordId</code> must be a GUID because it goes into the URL.</p>
+
+<h3 id="dialogs">Alert, confirm and error dialogs</h3>
+<pre><code class="language-javascript" data-lang="JavaScript">await Xrm.Navigation.openAlertDialog(
+  { title: "SLA", text: "This ticket breaches its SLA in 30 minutes.", confirmButtonLabel: "OK" },
+  { height: 200, width: 450 }
+);
+
+const answer = await Xrm.Navigation.openConfirmDialog(
+  { title: "Close ticket", subtitle: "TCK-01042", text: "Close this ticket as resolved?",
+    confirmButtonLabel: "Close ticket", cancelButtonLabel: "Keep open" }
+);
+if (answer.confirmed) { /* proceed */ }
+
+await Xrm.Navigation.openErrorDialog({ message: "The escalation service is unavailable.", details: "HTTP 503" });
+
+// Other helpers
+Xrm.Navigation.openUrl("https://contoso.example/kb/printer", { height: 600, width: 800 });
+Xrm.Navigation.openWebResource("cth_/pages/help.html", { height: 500, width: 700 }, "ticket=" + ticketId);</code></pre>
+</section>
+
+<section id="utility">
+<h2>Xrm.Utility: context, progress, lookups and metadata</h2>
+
+<h3 id="global-context">getGlobalContext</h3>
+<pre><code class="language-javascript" data-lang="JavaScript">const ctx = Xrm.Utility.getGlobalContext();
+const clientUrl = ctx.getClientUrl();          // https://contoso.crm.dynamics.com (no trailing slash)
+const version = ctx.getVersion();              // platform version string
+const user = ctx.userSettings;
+console.log(user.userId, user.userName, user.languageId, user.getTimeZoneOffsetMinutes());
+const org = ctx.organizationSettings;
+console.log(org.uniqueName, org.languageId, org.baseCurrencyId);
+const app = await ctx.getCurrentAppProperties(); // { appId, displayName, uniqueName, url, webResourceId, ... }</code></pre>
+<p>Use <code>getClientUrl()</code> whenever you build URLs; never hardcode environment URLs because the same script runs in development, test and production.</p>
+
+<h3 id="progress">Progress indicator</h3>
+<pre><code class="language-javascript" data-lang="JavaScript">Xrm.Utility.showProgressIndicator("Checking entitlements...");
+try {
+  await doWork();
+} finally {
+  Xrm.Utility.closeProgressIndicator();   // always close it, even on error
+}</code></pre>
+
+<h3 id="lookup-objects">lookupObjects: a lookup dialog from code</h3>
+<p><code>Xrm.Utility.lookupObjects(lookupOptions)</code> opens the standard lookup dialog and returns the selected rows as an array of <code>{ entityType, id, name }</code>. Options include <code>entityTypes</code> (required), <code>defaultEntityType</code>, <code>defaultViewId</code>, <code>viewIds</code> (system views only), <code>allowMultiSelect</code>, <code>searchText</code>, <code>disableMru</code> and <code>filters</code> (array of <code>{ filterXml, entityLogicalName }</code>). Cancelling is not an error; you get an empty array.</p>
+<pre><code class="language-javascript" data-lang="JavaScript">// Let the agent pick several products to link to the ticket (N:N associate afterwards)
+const picked = await Xrm.Utility.lookupObjects({
+  entityTypes: ["cth_product"],
+  defaultEntityType: "cth_product",
+  allowMultiSelect: true,
+  filters: [{
+    entityLogicalName: "cth_product",
+    filterXml: "&lt;filter type='and'&gt;&lt;condition attribute='statecode' operator='eq' value='0' /&gt;&lt;/filter&gt;"
+  }]
+});
+picked.forEach(function (p) { console.log(p.id, p.name); });</code></pre>
+
+<h3 id="utility-other">Other useful Xrm.Utility methods</h3>
+<ul>
+<li><code>getEntityMetadata(entityName, attributes)</code>: table and column metadata (display names, option sets) without a separate Web API call.</li>
+<li><code>getResourceString(webResourceName, key)</code>: read a localized string from a RESX web resource.</li>
+<li><code>getAllowedStatusTransitions(entityName, stateCode)</code>: status reasons allowed by status reason transitions.</li>
+<li><code>refreshParentGrid(lookupOptions)</code>: refresh the grid that opened a quick create form.</li>
+</ul>
+<pre><code class="language-javascript" data-lang="JavaScript">const md = await Xrm.Utility.getEntityMetadata("cth_ticket", ["cth_priority"]);
+console.log(md.DisplayName, md.Attributes);   // inspect the returned attribute metadata (labels, options)
+const msg = Xrm.Utility.getResourceString("cth_/strings/ticket.1033.resx", "EscalationRequired");</code></pre>
+</section>
+
+<section id="xrm-app">
+<h2>Xrm.App: side panes and global notifications</h2>
+<p><code>Xrm.App.sidePanes</code> lets you open one or more panes on the right side of the app that stay open while the user navigates. Each pane can show an entity list, a record form, a web resource or a custom page. Panes work in web browsers (not in the native mobile players) and must look good at a minimum width of 300 px. The older <code>Xrm.Panel.loadPanel</code> is being replaced by <code>createPane</code>.</p>
+<pre><code class="language-javascript" data-lang="JavaScript">// Open (or reuse) a "Customer 360" side pane with a custom page
+Contoso.Panes = {
+  openCustomer360: async function (formContext) {
+    const customer = formContext.getAttribute("cth_customerid").getValue();
+    if (!customer) { return; }
+    const paneId = "cth_customer360";
+    let pane = Xrm.App.sidePanes.getPane(paneId);
+    if (!pane) {
+      pane = await Xrm.App.sidePanes.createPane({
+        title: "Customer 360",
+        paneId: paneId,
+        canClose: true,
+        width: 400,
+        imageSrc: "WebResources/cth_/icons/customer360.svg"
+      });
+    }
+    await pane.navigate({
+      pageType: "custom",
+      name: "cth_customer360_4f2a1",            // custom page logical name
+      entityName: customer[0].entityType,
+      recordId: customer[0].id.replace(/[{}]/g, "")
+    });
+    Xrm.App.sidePanes.state = 1;               // make sure the pane area is expanded
+  }
+};
+
+// Other pane operations
+Xrm.App.sidePanes.state = 0;                        // 0 collapse, 1 expand
+const current = Xrm.App.sidePanes.getSelectedPane();
+current.width = 500;
+current.badge = 3;                                  // show a count badge on the pane tab
+Xrm.App.sidePanes.getPane("cth_customer360").close();</code></pre>
+<p>Pane options include <code>title</code>, <code>paneId</code>, <code>canClose</code>, <code>imageSrc</code>, <code>hideHeader</code>, <code>isSelected</code>, <code>width</code>, <code>hidden</code>, <code>alwaysRender</code> (keeps the pane mounted when hidden; uses more memory) and <code>keepBadgeOnSelect</code>. Global notifications (<code>addGlobalNotification</code>, <code>clearGlobalNotification</code>) were covered in the notifications section.</p>
+</section>
+
+<section id="xrm-device">
+<h2>Xrm.Device: native capabilities</h2>
+<p><code>Xrm.Device</code> gives access to device features, mainly for the Power Apps and Dynamics 365 mobile apps: <code>captureImage</code>, <code>captureAudio</code>, <code>captureVideo</code>, <code>getBarcodeValue</code>, <code>getCurrentPosition</code> and <code>pickFile</code>. Check each method's supported clients before relying on it in a browser.</p>
+<pre><code class="language-javascript" data-lang="JavaScript">// Field engineer scans the asset barcode into the ticket
+Contoso.Ticket.Device = {
+  scanAsset: async function (primaryControl) {
+    const formContext = primaryControl;
+    try {
+      const code = await Xrm.Device.getBarcodeValue();
+      formContext.getAttribute("cth_assettag").setValue(code);
+    } catch (e) {
+      Xrm.Navigation.openAlertDialog({ text: "Barcode scanning is not available on this device." });
+    }
+  },
+  stampLocation: async function (primaryControl) {
+    const pos = await Xrm.Device.getCurrentPosition();
+    primaryControl.getAttribute("cth_visitlatitude").setValue(pos.coords.latitude);
+    primaryControl.getAttribute("cth_visitlongitude").setValue(pos.coords.longitude);
+  }
+};</code></pre>
+</section>
+
+<section id="grids">
+<h2>Grid and subgrid scripting</h2>
+<p>Subgrids on a form are <strong>grid controls</strong>. The object hierarchy is GridControl, then Grid, then GridRow, then GridRowData, then GridEntity (and for editable grids GridAttribute and GridCell).</p>
+<pre><code class="language-javascript" data-lang="JavaScript">// Subgrid control named "subgrid_notes" in the form designer
+const notesGrid = formContext.getControl("subgrid_notes");
+if (notesGrid) {
+  notesGrid.refresh();                                  // reload rows
+  const grid = notesGrid.getGrid();
+  const total = grid.getTotalRecordCount();             // count (may be -1 if unknown)
+  grid.getRows().forEach(function (row) {
+    const entity = row.getData().getEntity();
+    console.log(entity.getId(), entity.getPrimaryAttributeValue());
+  });
+  const selected = grid.getSelectedRows();              // rows the user ticked
+  console.log(notesGrid.getEntityName(), selected.getLength());
+
+  // Run logic each time the subgrid loads or refreshes (for example after a note is added)
+  notesGrid.addOnLoad(function () {
+    const count = notesGrid.getGrid().getTotalRecordCount();
+    formContext.ui.setFormNotification(count + " notes on this ticket", "INFO", "noteCount");
+  });
+}</code></pre>
+<div class="callout warn"><strong>Watch out</strong><p>Subgrids load asynchronously and after OnLoad. In OnLoad the subgrid control may exist but contain no rows yet. Use <code>addOnLoad</code> on the grid control instead of reading rows directly in form OnLoad.</p></div>
+
+<h3 id="editable-grid-events">Editable grid events (Power Apps grid control)</h3>
+<p>When the Power Apps grid control is enabled on a view or subgrid (with editing on), an <strong>Events</strong> tab appears where you add libraries and handlers for <strong>OnRecordSelect</strong> (a single row selected), <strong>OnChange</strong> (a cell changed and lost focus) and <strong>OnSave</strong> (before row changes are sent). In those handlers, <code>executionContext.getFormContext()</code> returns a context for the <strong>row</strong>, so <code>getAttribute</code> and <code>getControl</code> work on that row's cells.</p>
+<pre><code class="language-javascript" data-lang="JavaScript">// Lock the Priority cell for resolved rows when the agent selects a row in an editable grid
+Contoso.Ticket.Grid = {
+  onRecordSelect: function (executionContext) {
+    const row = executionContext.getFormContext();          // the selected row
+    const entity = row.data.entity;
+    const isResolved = entity.attributes.get("statecode").getValue() === 1;
+    const priority = entity.attributes.get("cth_priority");
+    if (priority) {
+      priority.controls.forEach(function (c) { c.setDisabled(isResolved); });
+    }
+  }
+};</code></pre>
+<p>Only columns included in the view are available in the row context. Microsoft notes that when the grid is read-only at table level but editable for some views, events might not fire uniformly, so configure editing consistently.</p>
+</section>
+
+<section id="lookup-filtering">
+<h2>Lookup filtering patterns</h2>
+<p>Filtering lookups is one of the most requested form features. The tools, from simplest to most powerful:</p>
+<ol class="steps">
+<li><strong>Related records filtering (no code)</strong>: in the form designer, on the lookup field properties, enable "Filter by related rows" so, for example, Contact only shows contacts of the selected Account. Use this first.</li>
+<li><strong>Choose the lookup's default view and views available</strong> in the field properties (no code).</li>
+<li><strong>addPreSearch + addCustomFilter</strong> (code): add a FetchXML <code>filter</code> element just before searching. The filter is combined with the view's own filter.</li>
+<li><strong>addCustomView</strong> (code): give the lookup dialog a completely custom view with your FetchXML and layout, for cases where a filter is not enough (for example a link-entity join).</li>
+</ol>
+<pre><code class="language-javascript" data-lang="JavaScript">// Category lookup shows only categories for the ticket's product line, and only active ones
+Contoso.Ticket.Lookups = (function () {
+  let filterHandler = null;
+
+  function onLoad(executionContext) {
+    const formContext = executionContext.getFormContext();
+    const control = formContext.getControl("cth_categoryid");
+    if (!control) { return; }
+    // keep a reference so we can remove it later and avoid adding it twice
+    filterHandler = function () { addCategoryFilter(formContext); };
+    control.addPreSearch(filterHandler);
+  }
+
+  function addCategoryFilter(formContext) {
+    const line = formContext.getAttribute("cth_productline").getValue(); // choice value
+    let fetchFilter = "&lt;filter type='and'&gt;&lt;condition attribute='statecode' operator='eq' value='0' /&gt;";
+    if (line !== null) {
+      fetchFilter += "&lt;condition attribute='cth_productline' operator='eq' value='" + line + "' /&gt;";
+    }
+    fetchFilter += "&lt;/filter&gt;";
+    formContext.getControl("cth_categoryid").addCustomFilter(fetchFilter, "cth_category");
+  }
+
+  function onProductLineChange(executionContext) {
+    // clear an existing category that no longer matches
+    executionContext.getFormContext().getAttribute("cth_categoryid").setValue(null);
+  }
+
+  return { onLoad: onLoad, onProductLineChange: onProductLineChange };
+})();</code></pre>
+<div class="callout tip"><strong>Tip</strong><p>For a filter that depends on a related row (for example "contacts whose parent account has tier Gold"), use a link-entity inside a custom view, or pre-compute a column you can filter on. <code>addCustomFilter</code> accepts only a <code>filter</code> element, not <code>link-entity</code>. On a polymorphic lookup (Customer), pass the second parameter to apply the filter only to one table type.</p></div>
+<pre><code class="language-javascript" data-lang="JavaScript">// addCustomView: lookup shows contacts of Gold accounts through a join
+function setGoldContactsView(formContext) {
+  const viewId = "{8A1C0D7E-0000-0000-0000-00000000A001}";   // any new GUID
+  const fetchXml =
+    "&lt;fetch&gt;&lt;entity name='contact'&gt;" +
+    "&lt;attribute name='fullname' /&gt;&lt;attribute name='emailaddress1' /&gt;&lt;attribute name='contactid' /&gt;" +
+    "&lt;link-entity name='account' from='accountid' to='parentcustomerid' alias='a'&gt;" +
+    "&lt;filter&gt;&lt;condition attribute='cth_tier' operator='eq' value='100000002' /&gt;&lt;/filter&gt;" +
+    "&lt;/link-entity&gt;&lt;/entity&gt;&lt;/fetch&gt;";
+  const layoutXml =
+    "&lt;grid name='resultset' object='2' jump='fullname' select='1' icon='1' preview='1'&gt;" +
+    "&lt;row name='result' id='contactid'&gt;&lt;cell name='fullname' width='200' /&gt;&lt;cell name='emailaddress1' width='200' /&gt;&lt;/row&gt;&lt;/grid&gt;";
+  formContext.getControl("cth_contactid").addCustomView(viewId, "contact", "Gold customer contacts", fetchXml, layoutXml, true);
+}</code></pre>
+</section>
+
+<section id="user-roles">
+<h2>User and role checks</h2>
+<p><code>Xrm.Utility.getGlobalContext().userSettings.roles</code> is a collection of <code>{ id, name }</code> for the user's security roles, including roles from the user's teams. The old <code>securityRoles</code> (array of GUIDs) is deprecated. For privilege-based checks, <code>userSettings.securityRolePrivileges</code> and <code>getSecurityRolePrivilegesInfo()</code> are available.</p>
+<pre><code class="language-javascript" data-lang="JavaScript">function userHasRole(roleNames) {
+  const roles = Xrm.Utility.getGlobalContext().userSettings.roles;
+  let found = false;
+  roles.forEach(function (r) {
+    if (roleNames.indexOf(r.name) !== -1) { found = true; }
+  });
+  return found;
+}
+
+// Show the internal cost section only for managers (UX only; column security protects the data)
+if (!userHasRole(["Helpdesk Manager", "System Administrator"])) {
+  formContext.ui.tabs.get("tab_general").sections.get("section_cost").setVisible(false);
+}</code></pre>
+<div class="callout warn"><strong>Watch out</strong><p>Role names are not unique across business units and can be renamed or translated; comparing role IDs is not portable either, because each business unit has its own copy of a role with a different ID. Name checks are acceptable for UX tweaks. For anything that matters, enforce with security roles, column security or server logic, and prefer checking a privilege or a team membership.</p></div>
+</section>
+
+<section id="command-scripts">
+<h2>JavaScript for command bar buttons</h2>
+<p>Command functions are called from the modern command designer (Action: Run JavaScript) or from classic RibbonDiffXml. They do not receive an execution context; instead you pass <strong>CRM parameters</strong>:</p>
+<div class="table-wrap"><table>
+<thead><tr><th>Parameter</th><th>What you receive</th></tr></thead>
+<tbody>
+<tr><td>PrimaryControl</td><td>On a form: the form context. On a grid: the grid context.</td></tr>
+<tr><td>SelectedControl</td><td>The grid or subgrid control the command belongs to.</td></tr>
+<tr><td>SelectedControlSelectedItemIds</td><td>Array of GUIDs of the selected rows.</td></tr>
+<tr><td>SelectedControlSelectedItemReferences</td><td>Array of references (id, name, type) of selected rows.</td></tr>
+<tr><td>SelectedControlSelectedItemCount</td><td>Number of selected rows.</td></tr>
+<tr><td>PrimaryEntityTypeName, FirstPrimaryItemId, PrimaryItemIds</td><td>Table name and IDs of the main record(s).</td></tr>
+<tr><td>SelectedEntityTypeName</td><td>Table name of the selected rows.</td></tr>
+<tr><td>OrgName, UserLcid, OrgLcid</td><td>Environment and language information.</td></tr>
+</tbody></table></div>
+<pre><code class="language-javascript" data-lang="JavaScript">Contoso.TicketCommands = Contoso.TicketCommands || {};
+
+// Grid command: parameters SelectedControlSelectedItemIds, SelectedControl
+Contoso.TicketCommands.bulkAssignToMe = async function (selectedIds, selectedControl) {
+  const userId = Xrm.Utility.getGlobalContext().userSettings.userId.replace(/[{}]/g, "");
+  Xrm.Utility.showProgressIndicator("Assigning " + selectedIds.length + " tickets...");
+  try {
+    for (const id of selectedIds) {
+      await Xrm.WebApi.updateRecord("cth_ticket", id.replace(/[{}]/g, ""), {
+        "ownerid@odata.bind": "/systemusers(" + userId + ")"
+      });
+    }
+  } finally {
+    Xrm.Utility.closeProgressIndicator();
+    selectedControl.refresh();           // refresh the grid
+  }
+};
+
+// Classic enable rule (CustomRule): return a boolean or a promise of a boolean
+Contoso.TicketCommands.canEscalate = function (primaryControl) {
+  const formContext = primaryControl;
+  const priority = formContext.getAttribute("cth_priority").getValue();
+  return priority !== 100000003 &amp;&amp; formContext.ui.getFormType() !== 1;
+};
+
+// Force the command bar to re-evaluate rules after a value change
+Contoso.Ticket.Form.onPriorityChangeRefreshRibbon = function (executionContext) {
+  executionContext.getFormContext().ui.refreshRibbon();
+};</code></pre>
+<div class="callout tip"><strong>Tip</strong><p>Assigning many rows one by one is slow; for more than a handful of rows use <code>executeMultiple</code>, a Custom API, or a flow. And for visibility logic in new commands prefer the Power Fx Visible formula over a JavaScript enable rule.</p></div>
+</section>
+
+<section id="bpf-scripting">
+<h2>Business process flow scripting</h2>
+<pre><code class="language-javascript" data-lang="JavaScript">const process = formContext.data.process;
+const stage = process.getActiveStage();
+console.log(stage.getName(), stage.getId(), stage.getCategory().getValue());
+
+// React to stage moves
+process.addOnStageChange(function (executionContext) {
+  const fc = executionContext.getFormContext();
+  const name = fc.data.process.getActiveStage().getName();
+  fc.ui.tabs.get("tab_engineer").setVisible(name === "Engineer visit");
+});
+
+// Block moving forward with a custom check (OnPreStageChange, Unified Interface)
+process.addOnPreStageChange(function (executionContext) {
+  const fc = executionContext.getFormContext();
+  const args = executionContext.getEventArgs();
+  if (args.getDirection() === "Next" &amp;&amp; !fc.getAttribute("cth_rootcause").getValue()) {
+    args.preventDefault();
+    fc.ui.setFormNotification("Enter a root cause before moving on.", "WARNING", "bpfRoot");
+  }
+});
+
+// Move programmatically and control the BPF UI
+process.moveNext(function (result) {   // result is a status string such as "success"
+  console.log("moveNext:", result);
+});
+formContext.ui.process.setDisplayState("collapsed");
+formContext.ui.process.setVisible(true);</code></pre>
+</section>
+
+<section id="typescript">
+<h2>TypeScript setup with @types/xrm</h2>
+<p>TypeScript gives you IntelliSense for the whole Client API and catches typos like <code>openalertDialog</code> before they reach users. The community-maintained type definitions are published on npm as <code>@types/xrm</code> (from DefinitelyTyped).</p>
+<ol class="steps">
+<li><strong>Create a project folder</strong> and run <code>npm init -y</code>.</li>
+<li><strong>Install dev dependencies</strong>: <code>npm install --save-dev typescript @types/xrm</code>.</li>
+<li><strong>Add tsconfig.json</strong> (below). Target ES2017 or later so <code>async</code>/<code>await</code> compiles natively.</li>
+<li><strong>Write code in src/</strong>, compile with <code>npx tsc</code>, upload the output from <code>dist/</code> as the web resource.</li>
+</ol>
+<pre><code class="language-json" data-lang="tsconfig.json">{
+  "compilerOptions": {
+    "target": "ES2017",
+    "lib": ["ES2017", "DOM"],
+    "module": "none",
+    "outDir": "dist",
+    "rootDir": "src",
+    "strict": true,
+    "sourceMap": true,
+    "types": ["xrm"]
+  },
+  "include": ["src/**/*.ts"]
+}</code></pre>
+<p>With <code>"module": "none"</code>, TypeScript emits plain scripts, which is what a form library needs. Use a <code>namespace</code> so that the compiled code creates one global object:</p>
+<pre><code class="language-typescript" data-lang="TypeScript">// src/ticket.form.ts
+namespace Contoso.Ticket {
+  const PRIORITY_CRITICAL = 100000003;
+
+  export function onLoad(executionContext: Xrm.Events.EventContext): void {
+    const formContext = executionContext.getFormContext();
+    const priority = formContext.getAttribute&lt;Xrm.Attributes.OptionSetAttribute&gt;("cth_priority");
+    priority?.addOnChange(onPriorityChange);
+    toggleEscalation(formContext);
+  }
+
+  export function onPriorityChange(executionContext: Xrm.Events.EventContext): void {
+    toggleEscalation(executionContext.getFormContext());
+  }
+
+  function toggleEscalation(formContext: Xrm.FormContext): void {
+    const priority = formContext.getAttribute&lt;Xrm.Attributes.OptionSetAttribute&gt;("cth_priority");
+    const reasonAttr = formContext.getAttribute&lt;Xrm.Attributes.StringAttribute&gt;("cth_escalationreason");
+    const reasonCtl = formContext.getControl&lt;Xrm.Controls.StringControl&gt;("cth_escalationreason");
+    if (!priority || !reasonAttr || !reasonCtl) { return; }
+    const critical = priority.getValue() === PRIORITY_CRITICAL;
+    reasonCtl.setVisible(critical);
+    reasonAttr.setRequiredLevel(critical ? "required" : "none");
+  }
+}</code></pre>
+<p>The handler name to register is <code>Contoso.Ticket.onLoad</code>. Generic overloads such as <code>getAttribute&lt;Xrm.Attributes.OptionSetAttribute&gt;</code> give typed methods; event context types live under <code>Xrm.Events</code>. Exact type names can change between versions of <code>@types/xrm</code>, so let IntelliSense guide you.</p>
+<div class="callout note"><strong>Note</strong><p>Several community tools generate early-bound TypeScript definitions from your environment's metadata (so <code>getAttribute("cth_priority")</code> is typed automatically). They are optional; the generic <code>@types/xrm</code> plus constants for your choice values is enough for most projects.</p></div>
+</section>
+
+<section id="bundling">
+<h2>Bundling (optional)</h2>
+<p>When your code grows into several files, or you want to use npm libraries, a bundler produces one file per form library. Two rules apply whatever tool you use: the output must be a <strong>classic script</strong> (not an ES module, because form libraries are not loaded with <code>type="module"</code>), and it must expose your handlers on a <strong>global</strong> namespace.</p>
+<pre><code class="language-bash" data-lang="Bash"># esbuild: bundle src/ticket/index.ts into an IIFE that assigns exports to a global "ContosoTicket"
+npx esbuild src/ticket/index.ts --bundle --format=iife --global-name=ContosoTicket \
+  --target=es2017 --sourcemap --outfile=dist/cth_ticket.form.js</code></pre>
+<pre><code class="language-javascript" data-lang="webpack.config.js">// webpack: library of type "var" (global variable) named ContosoTicket
+module.exports = {
+  mode: "production",
+  entry: "./src/ticket/index.ts",
+  devtool: "source-map",
+  module: { rules: [{ test: /\.ts$/, use: "ts-loader", exclude: /node_modules/ }] },
+  resolve: { extensions: [".ts", ".js"] },
+  output: {
+    filename: "cth_ticket.form.js",
+    path: __dirname + "/dist",
+    library: { name: "ContosoTicket", type: "var" }
+  }
+};</code></pre>
+<p>Register handlers as <code>ContosoTicket.onLoad</code>. Keep bundles small: every kilobyte is downloaded by every user (then cached). Do not bundle large libraries such as jQuery or moment into form scripts; the platform APIs and modern JavaScript cover almost everything.</p>
+</section>
+
+<section id="debugging">
+<h2>Debugging client scripts</h2>
+<ol class="steps">
+<li><strong>Read the error dialog.</strong> When a handler throws, the script error dialog's <em>Show details</em> gives the event name, function name, web resource, solution and publisher. Many errors are simple typos in function names registered on the form.</li>
+<li><strong>Browser developer tools.</strong> Press F12, use <kbd>Ctrl</kbd>+<kbd>P</kbd> (Open file) in the Sources tool and type your web resource name to find it, set breakpoints, step through. Libraries may not appear in the source tree, so search by name. Use <code>debugger;</code> statements temporarily.</li>
+<li><strong>Monitor.</strong> Power Apps Monitor for model-driven apps shows form events, custom script errors, network calls and timings (the FormEvents operation lists handler and library indexes).</li>
+<li><strong>URL flags to isolate problems.</strong> Append to the form URL (current session only): <code>&amp;flags=DisableFormHandlers=true</code> (all OnLoad, OnSave, OnChange, TabStateChange handlers and business rules), <code>&amp;flags=DisableFormLibraries=true</code> (do not load libraries), <code>&amp;flags=DisableWebResourceControls=true</code>, <code>&amp;flags=DisableBusinessProcessFlow=true</code>, <code>&amp;flags=DisableFormCommandbar=true</code>. Granular forms like <code>DisableFormHandlers=onload_2</code> target one handler.</li>
+<li><strong>Edit without republishing.</strong> Microsoft documents using <strong>Local Overrides</strong> in Microsoft Edge DevTools: choose an overrides folder in Sources, Overrides; in Application, Service Workers, tick "Bypass for network" (required for model-driven apps); in Network, right-click your web resource and choose Override content; edit and refresh. Remember to copy changes back and publish. The older approach of using <strong>Fiddler AutoResponder</strong> to serve a local file in place of the web resource still works for many teams, but needs HTTPS decryption and a proxy.</li>
+<li><strong>Source maps.</strong> If you compile TypeScript or bundle, generate source maps. With local overrides or a local proxy you can serve the map file next to the script and debug the original TypeScript.</li>
+<li><strong>Mobile.</strong> Enable "remote debugging for model-driven apps" in the mobile app and use <code>edge://inspect</code> or <code>chrome://inspect</code> (Android) or Safari's Develop menu (iOS).</li>
+</ol>
+<pre><code class="language-plaintext" data-lang="URL">https://contoso.crm.dynamics.com/main.aspx?appid=...&amp;pagetype=entityrecord&amp;etn=cth_ticket&amp;id=...&amp;flags=DisableFormHandlers=true,DisableWebResourceControls=true</code></pre>
+</section>
+
+<section id="supportability">
+<h2>Performance and supportability rules</h2>
+<p>Microsoft supports only the documented Client API. Anything else can break with any weekly update.</p>
+<h3 id="unsupported">Unsupported, do not do</h3>
+<ul>
+<li><strong>DOM manipulation</strong>: <code>document.getElementById</code>, querying form HTML, injecting elements or CSS into the form, <code>parent.document</code> access. Control IDs and markup change without notice. Solution checker rules "avoid DOM form" and "avoid DOM form event" flag this.</li>
+<li><strong>Relying on jQuery being present</strong> on the form. The platform's internal jQuery is not for you, and the old <code>/_static/_common/scripts/jquery-2.1.1.min.js</code> path was removed in October 2023. If an HTML web resource needs a library, include your own copy.</li>
+<li><strong>Undocumented objects and methods</strong>: anything starting with an underscore, internal <code>Mscrm</code> objects, <code>Xrm.Internal</code>, or methods found by browsing in the console.</li>
+<li><strong>Xrm.Page</strong> and other deprecated methods in new code.</li>
+<li><strong>Synchronous XMLHttpRequest</strong>: it freezes the browser. Use promises.</li>
+<li><strong>Storing formContext globally</strong> and using it across forms.</li>
+</ul>
+<h3 id="performance">Performance</h3>
+<ul>
+<li>Keep OnLoad fast. Do only what the first view needs; defer the rest to TabStateChange or user actions.</li>
+<li>Minimise Web API calls; always <code>$select</code>; combine queries with <code>$expand</code> or FetchXML link-entity; cache reference data for the life of the form.</li>
+<li>Run independent calls in parallel with <code>Promise.all</code>.</li>
+<li>Avoid loading big shared libraries on every form.</li>
+<li>Use <code>getDataLoadState()</code> to avoid re-running initialization after each save.</li>
+<li>Prefer business rules and Power Fx where they are enough; prefer PCF for complex UI rather than many scripts fighting the form.</li>
+<li>Run <strong>solution checker</strong> (and optionally the ESLint plugin for Power Apps, <code>@microsoft/eslint-plugin-power-apps</code>) to catch deprecated and unsupported patterns early.</li>
+</ul>
+</section>
+
+<section id="testing">
+<h2>Unit testing client scripts</h2>
+<p>Form logic is ordinary JavaScript once the Xrm object is faked. <strong>Jest</strong> is a common test runner. Structure code so that most logic is in <strong>pure functions</strong> that take values and return decisions; those need no fake Xrm at all. Then test the thin form layer with a fake formContext. The example below uses ES module <code>import</code>/<code>export</code>, which assumes you bundle the code for the form (see Bundling); with plain <code>"module": "none"</code> namespaces you would load the compiled script into the test instead.</p>
+<pre><code class="language-bash" data-lang="Bash">npm install --save-dev jest ts-jest @types/jest
+npx ts-jest config:init</code></pre>
+<pre><code class="language-typescript" data-lang="TypeScript">// src/rules.ts: pure logic, exported for tests and bundled for the form
+export const PRIORITY_CRITICAL = 100000003;
+export function isEscalationRequired(priority: number | null): boolean {
+  return priority === PRIORITY_CRITICAL;
+}
+
+// src/form.ts: thin form layer
+import { isEscalationRequired } from "./rules";
+export function applyEscalation(formContext: Xrm.FormContext): void {
+  const p = formContext.getAttribute&lt;Xrm.Attributes.OptionSetAttribute&gt;("cth_priority");
+  const r = formContext.getAttribute&lt;Xrm.Attributes.StringAttribute&gt;("cth_escalationreason");
+  const c = formContext.getControl&lt;Xrm.Controls.StringControl&gt;("cth_escalationreason");
+  if (!p || !r || !c) { return; }
+  const required = isEscalationRequired(p.getValue());
+  c.setVisible(required);
+  r.setRequiredLevel(required ? "required" : "none");
+}</code></pre>
+<pre><code class="language-typescript" data-lang="TypeScript">// test/form.test.ts
+import { isEscalationRequired } from "../src/rules";
+import { applyEscalation } from "../src/form";
+
+test("critical needs escalation", () =&gt; {
+  expect(isEscalationRequired(100000003)).toBe(true);
+  expect(isEscalationRequired(100000001)).toBe(false);
+  expect(isEscalationRequired(null)).toBe(false);
+});
+
+test("form layer shows and requires the reason for critical tickets", () =&gt; {
+  const setVisible = jest.fn();
+  const setRequiredLevel = jest.fn();
+  const fakeForm: any = {
+    getAttribute: (name: string) =&gt;
+      name === "cth_priority" ? { getValue: () =&gt; 100000003 }
+                              : { setRequiredLevel },
+    getControl: () =&gt; ({ setVisible })
+  };
+  applyEscalation(fakeForm as Xrm.FormContext);
+  expect(setVisible).toHaveBeenCalledWith(true);
+  expect(setRequiredLevel).toHaveBeenCalledWith("required");
+});</code></pre>
+<p>For bigger forms, hand-written fakes become tedious. <strong>xrm-mock</strong> (npm package <code>xrm-mock</code>, a fake implementation of the Client API written in TypeScript against <code>@types/xrm</code>) builds a fake global <code>Xrm</code> with a generator. Its README shows the basic flow:</p>
+<pre><code class="language-typescript" data-lang="TypeScript">// npm install --save-dev xrm-mock
+import { XrmMockGenerator } from "xrm-mock";
+
+beforeEach(() =&gt; {
+  XrmMockGenerator.initialise();                                   // creates a global Xrm
+  XrmMockGenerator.Attribute.createString("cth_title", "Printer broken");
+  XrmMockGenerator.Attribute.createBool("cth_isvip", true);
+});
+
+test("attributes are available on the fake form", () =&gt; {
+  // the README's own example reads through Xrm.Page, which xrm-mock fakes for convenience
+  expect(Xrm.Page.getAttribute("cth_isvip").getValue()).toBe(true);
+});</code></pre>
+<p>The generator also has helpers for other column types (dates, numbers, option sets, lookups) and for building an event context; their exact signatures differ between versions, so check the version you install. Mock <code>Xrm.WebApi</code> methods with <code>jest.fn()</code> returning resolved or rejected promises to test success and failure paths.</p>
+</section>
+
+<section id="worked-examples">
+<h2>Worked examples</h2>
+<p>Five complete, realistic scripts for the Contoso Helpdesk. Each is written in plain JavaScript under the <code>Contoso</code> namespace so it can be pasted into a web resource as-is.</p>
+
+<h3 id="example-prefix">Example 1: a prefix generated on create (autonumber-like)</h3>
+<p>Requirement: when an agent creates a ticket, prefill the Title with a prefix based on the category, for example <code>[HW] </code> for hardware. (For real unique numbers use an autonumber column; client-side numbering is never safe because two users can create rows at the same time.)</p>
+<pre><code class="language-javascript" data-lang="JavaScript">var Contoso = window.Contoso || {};
+Contoso.Examples = Contoso.Examples || {};
+
+Contoso.Examples.TitlePrefix = (function () {
+  const cache = {};   // categoryId -&gt; prefix, for the life of the form
+
+  async function getPrefix(categoryId) {
+    if (cache[categoryId] !== undefined) { return cache[categoryId]; }
+    const cat = await Xrm.WebApi.retrieveRecord("cth_category", categoryId, "?$select=cth_code");
+    cache[categoryId] = cat.cth_code ? "[" + cat.cth_code + "] " : "";
+    return cache[categoryId];
+  }
+
+  async function onCategoryChange(executionContext) {
+    const formContext = executionContext.getFormContext();
+    if (formContext.ui.getFormType() !== 1) { return; }          // only on create
+    const category = formContext.getAttribute("cth_categoryid").getValue();
+    const title = formContext.getAttribute("cth_title");
+    if (!category) { return; }
+    const prefix = await getPrefix(category[0].id.replace(/[{}]/g, ""));
+    const current = (title.getValue() || "").replace(/^\[[A-Z0-9]+\]\s/, ""); // strip an old prefix
+    title.setValue(prefix + current);
+  }
+
+  return { onCategoryChange: onCategoryChange };
+})();</code></pre>
+
+<h3 id="example-visibility">Example 2: conditional visibility and requirement</h3>
+<pre><code class="language-javascript" data-lang="JavaScript">Contoso.Examples.Visibility = (function () {
+  const PRIORITY_CRITICAL = 100000003;
+
+  function apply(formContext) {
+    const priority = formContext.getAttribute("cth_priority");
+    const needsVisit = formContext.getAttribute("cth_needsvisit");
+    const isCritical = priority &amp;&amp; priority.getValue() === PRIORITY_CRITICAL;
+    const visit = needsVisit &amp;&amp; needsVisit.getValue() === true;
+
+    // field level
+    const reasonCtl = formContext.getControl("cth_escalationreason");
+    if (reasonCtl) {
+      reasonCtl.setVisible(isCritical);
+      formContext.getAttribute("cth_escalationreason").setRequiredLevel(isCritical ? "required" : "none");
+      if (!isCritical) { formContext.getAttribute("cth_escalationreason").setValue(null); }
+    }
+    // tab level
+    const tab = formContext.ui.tabs.get("tab_engineer");
+    if (tab) { tab.setVisible(visit); }
+  }
+
+  function onLoad(executionContext) {
+    const formContext = executionContext.getFormContext();
+    ["cth_priority", "cth_needsvisit"].forEach(function (n) {
+      const a = formContext.getAttribute(n);
+      if (a) { a.addOnChange(function (ctx) { apply(ctx.getFormContext()); }); }
+    });
+    apply(formContext);
+  }
+
+  return { onLoad: onLoad };
+})();</code></pre>
+
+<h3 id="example-lookup-filter">Example 3: filter Contact by the selected Account</h3>
+<pre><code class="language-javascript" data-lang="JavaScript">Contoso.Examples.ContactFilter = (function () {
+  function onLoad(executionContext) {
+    const formContext = executionContext.getFormContext();
+    const contactCtl = formContext.getControl("cth_contactid");
+    if (!contactCtl) { return; }
+    contactCtl.addPreSearch(function () {
+      const customer = formContext.getAttribute("cth_customerid").getValue();
+      if (!customer || customer[0].entityType !== "account") { return; }
+      const accountId = customer[0].id.replace(/[{}]/g, "");
+      const filter = "&lt;filter type='and'&gt;" +
+        "&lt;condition attribute='parentcustomerid' operator='eq' value='" + accountId + "' /&gt;" +
+        "&lt;condition attribute='statecode' operator='eq' value='0' /&gt;" +
+        "&lt;/filter&gt;";
+      contactCtl.addCustomFilter(filter, "contact");
+    });
+    const customerAttr = formContext.getAttribute("cth_customerid");
+    customerAttr.addOnChange(function () {
+      // the old contact probably belongs to another account
+      formContext.getAttribute("cth_contactid").setValue(null);
+    });
+  }
+  return { onLoad: onLoad };
+})();</code></pre>
+
+<h3 id="example-custom-api">Example 4: call a Custom API and show the result</h3>
+<pre><code class="language-javascript" data-lang="JavaScript">// Unbound Custom API cth_GetEntitlement(CustomerId: Guid) returns RemainingHours (Decimal), IsValid (Boolean)
+Contoso.Examples.Entitlement = (function () {
+  function Request(customerId) { this.CustomerId = customerId; }   // GUID string without braces
+  Request.prototype.getMetadata = function () {
+    return {
+      boundParameter: null,
+      parameterTypes: { CustomerId: { typeName: "Edm.Guid", structuralProperty: 1 } },
+      operationType: 0,
+      operationName: "cth_GetEntitlement"
+    };
+  };
+
+  async function check(formContext) {
+    const customer = formContext.getAttribute("cth_customerid").getValue();
+    if (!customer) { return; }
+    const id = customer[0].id.replace(/[{}]/g, "");
+    try {
+      const response = await Xrm.WebApi.online.execute(new Request(id));
+      const out = await response.json();
+      if (out.IsValid) {
+        formContext.ui.setFormNotification("Entitlement OK: " + out.RemainingHours + " hours left.", "INFO", "ent");
+      } else {
+        formContext.ui.setFormNotification("No valid entitlement for this customer.", "WARNING", "ent");
+      }
+    } catch (e) {
+      formContext.ui.setFormNotification("Entitlement check failed: " + e.message, "ERROR", "ent");
+    }
+  }
+
+  function onCustomerChange(executionContext) { check(executionContext.getFormContext()); }
+  return { onCustomerChange: onCustomerChange, check: check };
+})();</code></pre>
+<div class="callout note"><strong>Note</strong><p>Primitive parameters (Edm.String, Edm.Guid, Edm.Int32, Edm.Decimal, Edm.Boolean) are passed as plain values. Entity-typed or entity reference parameters need an object shaped like the Web API expects; try the call once in the browser console while you build it, and see the Custom APIs page for parameter types.</p></div>
+
+<h3 id="example-validation">Example 5: validation on save with a dialog</h3>
+<pre><code class="language-javascript" data-lang="JavaScript">// Ask for confirmation before resolving a ticket that has no notes.
+// Uses the cancel, check, re-save pattern. Enable "Async onsave handler" in app settings.
+Contoso.Examples.ResolveCheck = (function () {
+  let bypass = false;
+
+  async function onSave(executionContext) {
+    const formContext = executionContext.getFormContext();
+    const args = executionContext.getEventArgs();
+    if (bypass) { bypass = false; return; }
+
+    const resolving = formContext.getAttribute("cth_resolvedon").getIsDirty() &amp;&amp;
+                      formContext.getAttribute("cth_resolvedon").getValue() !== null;
+    if (!resolving) { return; }
+
+    args.preventDefault();                 // synchronous, before any await
+    args.disableAsyncTimeout();            // we wait for the user, may exceed 10 seconds
+
+    const id = formContext.data.entity.getId().replace(/[{}]/g, "");
+    const notes = await Xrm.WebApi.retrieveMultipleRecords("cth_ticketnote",
+      "?$select=cth_ticketnoteid&amp;$top=1&amp;$filter=_cth_ticketid_value eq " + id);
+
+    if (notes.entities.length === 0) {
+      const answer = await Xrm.Navigation.openConfirmDialog({
+        title: "No notes",
+        text: "This ticket has no notes. Resolve it anyway?",
+        confirmButtonLabel: "Resolve", cancelButtonLabel: "Cancel"
+      });
+      if (!answer.confirmed) { return; }
+    }
+    const closeAfter = args.getSaveMode() === 2;
+    bypass = true;
+    await formContext.data.save();
+    if (closeAfter) { formContext.ui.close(); }
+  }
+  return { onSave: onSave };
+})();</code></pre>
+</section>
+
+<section id="lab">
+<h2>Lab 1: Field logic script in TypeScript</h2>
+<div class="lab">
+<div class="lab-head"><span class="badge">Lab</span><h4>Ticket form logic in TypeScript with types, build and debugging</h4><span class="time">75 min</span></div>
+<p><strong>Goal:</strong> Build a typed form script that shows and requires Escalation reason for critical tickets, filters Contact by Account, warns about other open tickets for the same customer, and blocks saving a critical ticket without a reason. Deploy it, register it and debug it.</p>
+<ol class="steps">
+<li><strong>Set up the project.</strong> Create a folder <code>helpdesk-scripts</code>, run <code>npm init -y</code> and <code>npm install --save-dev typescript @types/xrm</code>. Add the <code>tsconfig.json</code> from the TypeScript section (module none, outDir dist, sourceMap true).</li>
+<li><strong>Write src/ticket.form.ts</strong> with a <code>namespace Contoso.Ticket</code> exporting <code>onLoad</code> and <code>onSave</code>. In <code>onLoad</code>: read <code>getDataLoadState()</code>; on initial load attach OnChange to <code>cth_priority</code> and <code>cth_customerid</code>, and a PreSearch to <code>cth_contactid</code>; call <code>applyEscalation</code>.</li>
+<li><strong>Add the open tickets warning.</strong> Write an <code>async</code> function that, when Customer has a value, calls <code>Xrm.WebApi.retrieveMultipleRecords("cth_ticket", "?$select=cth_ticketid&amp;$filter=statecode eq 0 and _cth_customerid_value eq ID and cth_ticketid ne CURRENT")</code> (build the string with the real IDs) and shows an INFO form notification with the count. Call it from OnLoad and from Customer OnChange; do not block the form while it runs.</li>
+<li><strong>Add OnSave validation.</strong> If Priority is Critical and Escalation reason is empty, call <code>preventDefault()</code>, set a control notification on Escalation reason and focus it. Clear the notification otherwise. (This one is synchronous; no async setting needed.)</li>
+<li><strong>Compile.</strong> Run <code>npx tsc</code>. Fix any type errors; notice how TypeScript catches wrong method names.</li>
+<li><strong>Deploy.</strong> In your Contoso Helpdesk solution create a web resource <code>cth_/scripts/ticket.form.js</code> of type JavaScript and upload <code>dist/ticket.form.js</code>. Save and publish.</li>
+<li><strong>Register.</strong> On the Ticket - Agent main form add the library, then add OnLoad handler <code>Contoso.Ticket.onLoad</code> and OnSave handler <code>Contoso.Ticket.onSave</code>, both with "Pass execution context as first parameter". Add column dependencies for cth_priority, cth_escalationreason, cth_customerid and cth_contactid. Save and publish.</li>
+<li><strong>Test.</strong> Create a ticket, set Priority to Critical, try to save without a reason, choose an account and open the Contact lookup.</li>
+<li><strong>Debug.</strong> Open DevTools, press Ctrl+P, type <code>ticket.form</code>, set a breakpoint in <code>applyEscalation</code> and change Priority. Then set up an Edge Local Override for the web resource, change a notification text locally, refresh and confirm the change appears without publishing.</li>
+<li><strong>Isolate.</strong> Append <code>&amp;flags=DisableFormHandlers=true</code> to the form URL and confirm your logic no longer runs.</li>
+</ol>
+<p><strong>Check your work:</strong> critical tickets cannot be saved without a reason and the field is visible only when critical; the Contact lookup shows only contacts of the chosen account; the open tickets notification shows the correct count and does not appear for a customer with no other tickets; solution checker reports no use of <code>Xrm.Page</code> or DOM access.</p>
+</div>
+</section>
+
+<section id="lab-2">
+<h2>Lab 2: Side pane with a custom page</h2>
+<div class="lab">
+<div class="lab-head"><span class="badge">Lab</span><h4>Customer 360 side pane opened from a command button</h4><span class="time">60 min</span></div>
+<p><strong>Goal:</strong> Build a custom page that shows a customer's open tickets and key details, and open it in a side pane from a Ticket form command, passing the customer's record ID.</p>
+<ol class="steps">
+<li><strong>Create the custom page.</strong> In your solution: New, App, Page. Name it "Customer 360". Add the Tickets and Accounts tables as data sources.</li>
+<li><strong>Read the parameter.</strong> In <code>App.OnStart</code>:
+<pre><code class="language-plaintext" data-lang="Power Fx">Set(
+    CustomerAccount,
+    If(IsBlank(Param("recordId")), Blank(), LookUp(Accounts, Account = GUID(Param("recordId"))))
+)</code></pre>
+Run OnStart from the App menu to test.</li>
+<li><strong>Design for 300 to 400 px.</strong> Add a header label with <code>CustomerAccount.'Account Name'</code>, labels for phone and tier, and a vertical gallery with <code>Filter(Tickets, Customer = CustomerAccount, Status = 'Status (Tickets)'.Active)</code> (use the names IntelliSense offers for the customer and status columns). Use responsive containers.</li>
+<li><strong>Publish the page</strong> and add it to the Contoso Helpdesk app (in the app designer, Add page, Custom page, existing), so it is part of the app module. Note its logical name (with the generated suffix) from the solution.</li>
+<li><strong>Write the pane script</strong> <code>cth_/scripts/panes.js</code> using the <code>Contoso.Panes.openCustomer360(formContext)</code> code from the Xrm.App section, with a command entry point:
+<pre><code class="language-javascript" data-lang="JavaScript">Contoso.Panes.command = function (primaryControl) {
+  return Contoso.Panes.openCustomer360(primaryControl);
+};</code></pre></li>
+<li><strong>Add the command.</strong> In the command designer for the Ticket main form, add "Customer 360" with Action Run JavaScript, library <code>cth_/scripts/panes.js</code>, function <code>Contoso.Panes.command</code>, parameter PrimaryControl. Visible: <code>!IsBlank(Self.Selected.Item.Customer)</code> (adjust to your column's display name).</li>
+<li><strong>Optional: open automatically.</strong> Call <code>openCustomer360</code> from the form OnLoad when Customer has a value, so the pane is always in context. Make sure you reuse the pane by <code>paneId</code> instead of creating a new one each time.</li>
+<li><strong>Add a badge.</strong> After navigation, set <code>pane.badge</code> to the number of open tickets returned by a quick <code>retrieveMultipleRecords</code> count query.</li>
+<li><strong>Publish</strong> everything and test.</li>
+</ol>
+<p><strong>Check your work:</strong> opening a ticket and pressing Customer 360 opens a pane titled Customer 360 showing the right account and its open tickets; pressing it again on another ticket reuses the same pane and shows the new customer; closing and reopening works; the pane looks fine at 300 px; nothing breaks for a ticket with a contact (not account) customer.</p>
+</div>
+</section>
+
+<section id="best-practices">
+<h2>Best practices and common mistakes</h2>
+<h3 id="do">Do</h3>
+<ul>
+<li>Use <code>executionContext.getFormContext()</code>, tick "Pass execution context", and pass formContext down to helpers.</li>
+<li>Put all code in a unique namespace; expose only handlers.</li>
+<li>Guard every <code>getAttribute</code> and <code>getControl</code> for null; makers remove fields.</li>
+<li>Declare column dependencies on the form for fields your script needs.</li>
+<li>Compare choice values as integers, keep them in named constants.</li>
+<li>Use <code>$select</code>, <code>Promise.all</code> and caching; keep OnLoad light.</li>
+<li>Use async handlers (enabled in app settings) and the cancel, check, re-save pattern for async validation.</li>
+<li>Use <code>Xrm.Navigation</code> dialogs instead of <code>alert()</code> and <code>confirm()</code>.</li>
+<li>Write in TypeScript with <code>@types/xrm</code>, generate source maps, keep logic testable in pure functions.</li>
+<li>Run solution checker before every export.</li>
+<li>Put real rules on the server (plugin, Custom API, Entity-scope business rule); use script for UX.</li>
+</ul>
+<h3 id="dont">Don't</h3>
+<ul>
+<li>Don't use <code>Xrm.Page</code>, <code>Xrm.Page.context</code>, <code>userSettings.securityRoles</code> or other deprecated APIs in new code.</li>
+<li>Don't touch the DOM or rely on platform jQuery.</li>
+<li>Don't use synchronous XMLHttpRequest or long loops in OnLoad.</li>
+<li>Don't call <code>formContext.data.save()</code> inside an OnSave handler without a bypass flag.</li>
+<li>Don't compare choice labels or hardcode environment URLs, GUIDs of views or forms that differ between environments (or document them as configuration).</li>
+<li>Don't register the same handler twice (designer and code).</li>
+<li>Don't treat hidden fields or role checks in JavaScript as security.</li>
+<li>Don't build big HTML web resources for UI; use PCF controls or custom pages.</li>
+</ul>
+<div class="callout warn"><strong>Watch out</strong><p>The most common production bug in form scripts is a null reference after a maker removes a field from the form or creates a new form without it. Null guards and form dependencies prevent it.</p></div>
+</section>
+
+<section id="interview">
+<h2>Interview questions</h2>
+
+<details class="qa"><summary><span class="lvl b">Basic</span> What is the difference between executionContext and formContext?</summary><div><p>The execution context is created for each event and passed to the handler; it gives the event source, event arguments (such as save event args), depth and shared variables. The form context, obtained with <code>executionContext.getFormContext()</code>, is the object model of the form or grid row: data (entity, attributes, process) and ui (controls, tabs, notifications, form type).</p></div></details>
+
+<details class="qa"><summary><span class="lvl b">Basic</span> Why is Xrm.Page deprecated and what replaces it?</summary><div><p>A page can host several form contexts at once (main form, quick create, form component, editable grid row, side pane), so one global object cannot be correct. Use <code>executionContext.getFormContext()</code> in event handlers, the PrimaryControl parameter in command functions, and <code>Xrm.Utility.getGlobalContext()</code> instead of <code>Xrm.Page.context</code>.</p></div></details>
+
+<details class="qa"><summary><span class="lvl b">Basic</span> How do you register a JavaScript function on a form's OnLoad event?</summary><div><p>Create a JavaScript web resource in the solution, add it as a form library in the form designer, add an event handler on the form's OnLoad event choosing the library and the full function name including the namespace, tick "Pass execution context as first parameter", then save and publish.</p></div></details>
+
+<details class="qa"><summary><span class="lvl b">Basic</span> Does setValue trigger the OnChange event?</summary><div><p>No. <code>setValue</code> changes the value but does not run OnChange handlers. Call <code>attribute.fireOnChange()</code> if dependent logic should run.</p></div></details>
+
+<details class="qa"><summary><span class="lvl b">Basic</span> How do you set a lookup value in JavaScript?</summary><div><p>Pass an array with one object: <code>setValue([{ id: "{GUID}", name: "Display name", entityType: "logicalname" }])</code>. <code>getValue()</code> returns the same shape or null. For the Web API, use <code>"NavigationProperty@odata.bind": "/entitysetname(GUID)"</code>.</p></div></details>
+
+<details class="qa"><summary><span class="lvl b">Basic</span> What are the levels of form notifications and control notifications?</summary><div><p><code>setFormNotification</code> supports ERROR, WARNING and INFO and does not block save. <code>control.setNotification(message, id)</code> shows an error on the field and blocks save while present. <code>control.addNotification</code> supports ERROR and RECOMMENDATION with actions. <code>Xrm.App.addGlobalNotification</code> shows an app-wide bar with levels 1 success, 2 error, 3 warning, 4 information.</p></div></details>
+
+<details class="qa"><summary><span class="lvl i">Intermediate</span> How do you cancel a save, and how do you know why the save happened?</summary><div><p>In the OnSave handler call <code>executionContext.getEventArgs().preventDefault()</code>. <code>getSaveMode()</code> returns the reason: 1 Save, 2 Save and Close, 5 Deactivate, 6 Reactivate, 47 Assign, 58 Save as Completed, 59 Save and New, 70 Auto Save, plus table-specific values like 7 Send for email and 15 or 16 for lead qualification.</p></div></details>
+
+<details class="qa"><summary><span class="lvl i">Intermediate</span> Explain async OnLoad and OnSave handlers.</summary><div><p>If a handler returns a promise, the platform waits for it before finishing the load or performing the save. Each promise has a 10-second timeout (per promise); multiple promises should be combined with <code>Promise.all</code>. They must be enabled per app in the app designer under Settings, Features (Async onload handler, Async onsave handler). <code>preventDefault</code> must be called synchronously before awaiting, and <code>disableAsyncTimeout</code> removes the timeout when waiting for user input.</p></div></details>
+
+<details class="qa"><summary><span class="lvl i">Intermediate</span> How do you filter a lookup with JavaScript?</summary><div><p>In OnLoad, call <code>control.addPreSearch(handler)</code>; in the handler call <code>control.addCustomFilter(fetchXmlFilter, entityLogicalName)</code> with a FetchXML <code>filter</code> element. The filter is combined with the lookup view's filter. For joins use <code>addCustomView</code> with full FetchXML and LayoutXML. First consider no-code related records filtering in the form designer.</p></div></details>
+
+<details class="qa"><summary><span class="lvl i">Intermediate</span> What is the difference between retrieveMultipleRecords with OData and with FetchXML?</summary><div><p>OData uses query options like <code>$select</code>, <code>$filter</code>, <code>$expand</code>, <code>$orderby</code> and should be encoded; paging uses <code>nextLink</code>. FetchXML is passed as <code>?fetchXml=</code> plus the XML, without encoding, and supports link-entity joins, aggregates and operators like <code>eq-userid</code>; paging uses the paging cookie from <code>Xrm.WebApi.online</code>. Page size defaults to the maximum of 5,000 for standard tables.</p></div></details>
+
+<details class="qa"><summary><span class="lvl i">Intermediate</span> How do you call a Custom API from JavaScript?</summary><div><p>Create a request constructor with the parameters as properties (and an <code>entity</code> property for bound APIs), add <code>getMetadata</code> on its prototype returning boundParameter (null or "entity"), parameterTypes with typeName and structuralProperty, operationType 0 for an action or 1 for a function, and operationName. Call <code>Xrm.WebApi.online.execute(request)</code>, check <code>response.ok</code> and read output parameters with <code>response.json()</code>.</p></div></details>
+
+<details class="qa"><summary><span class="lvl i">Intermediate</span> How do you open a custom page as a side dialog and pass a record ID?</summary><div><p>Use <code>Xrm.Navigation.navigateTo({ pageType: "custom", name: "logicalname", entityName, recordId }, { target: 2, position: 2, width: { value: 500, unit: "px" }, title })</code>. In the custom page, read <code>Param("recordId")</code> in App.OnStart and look up the record. The promise resolves when the dialog closes, so refresh the form afterwards.</p></div></details>
+
+<details class="qa"><summary><span class="lvl i">Intermediate</span> How do you pass the form context to a command bar function?</summary><div><p>Add the PrimaryControl parameter to the command (in the modern command designer or as a CrmParameter in RibbonDiffXml). On a form it is the form context; on a grid it is the grid context. Grid commands typically also pass SelectedControlSelectedItemIds and SelectedControl.</p></div></details>
+
+<details class="qa"><summary><span class="lvl a">Advanced</span> How do you implement an async validation on save that may cancel the save?</summary><div><p>Because <code>preventDefault</code> must be synchronous, use the cancel, check, re-save pattern: call <code>preventDefault</code> immediately, run the async check (Web API or a dialog, with <code>disableAsyncTimeout</code> if waiting for the user), and if it passes set a bypass flag and call <code>formContext.data.save()</code>; the second OnSave sees the flag and returns. Honour the original save mode, for example close the form after a Save and Close. Enable the Async onsave handler setting.</p></div></details>
+
+<details class="qa"><summary><span class="lvl a">Advanced</span> How do you script editable grids?</summary><div><p>Enable the Power Apps grid control with editing on the view or subgrid, then use its Events tab to add a library and handlers for OnRecordSelect, OnChange and OnSave. In these handlers <code>getFormContext()</code> returns the row context, so you can lock cells or validate per row. Only columns in the view are available. Subgrid OnLoad (via <code>gridControl.addOnLoad</code>) fires when a read-only subgrid refreshes.</p></div></details>
+
+<details class="qa"><summary><span class="lvl a">Advanced</span> What is unsupported in client scripting and why does it matter?</summary><div><p>DOM access and manipulation, relying on platform jQuery, undocumented internal objects, deprecated methods like Xrm.Page, synchronous XHR. The platform updates frequently; markup and internals change without notice, so unsupported code breaks and Microsoft support will not help. Solution checker and the Power Apps ESLint plugin flag many of these patterns.</p></div></details>
+
+<details class="qa"><summary><span class="lvl a">Advanced</span> How do you set up TypeScript for web resources?</summary><div><p>Install <code>typescript</code> and <code>@types/xrm</code>, use a tsconfig with a modern target, <code>module: none</code> and source maps, write code in a <code>namespace</code> so the output is a classic script with one global, compile and upload the JS. For multi-file projects bundle with esbuild (<code>--format=iife --global-name</code>) or webpack (library type var). Register handlers by the namespaced name.</p></div></details>
+
+<details class="qa"><summary><span class="lvl a">Advanced</span> How do you debug a script without publishing each change?</summary><div><p>Use Edge DevTools Local Overrides (documented by Microsoft): set an overrides folder, bypass service workers for network, override the web resource content from the Network tool, edit and refresh. Teams also use Fiddler AutoResponder to map the web resource URL to a local file. Combine with source maps for TypeScript. For isolating issues, use the form URL flags such as DisableFormHandlers and Monitor's FormEvents.</p></div></details>
+
+<details class="qa"><summary><span class="lvl s">Scenario</span> A script works on the main form but throws "Cannot read properties of null" on another form. What do you do?</summary><div><p>The other form lacks a field the script uses, so <code>getAttribute</code> returns null. Add null guards around every attribute and control access, declare column dependencies on the forms that use the library, and consider separate small libraries per form rather than one library with assumptions. Reproduce by opening that form with DevTools and checking which field is missing.</p></div></details>
+
+<details class="qa"><summary><span class="lvl s">Scenario</span> Users say the ticket form freezes for 3 seconds on open after a new release. How do you investigate?</summary><div><p>Open Monitor and the Network tab and look at OnLoad timings and calls. Typical causes: synchronous XHR, many sequential Web API calls (fix with <code>Promise.all</code> or one FetchXML), retrieving all columns (add <code>$select</code>), heavy libraries loaded on the form, or logic for hidden tabs running in OnLoad (move it to TabStateChange). Test with <code>&amp;flags=DisableFormHandlers=true</code> to confirm scripts are the cause, then disable handlers one by one with the indexed flags.</p></div></details>
+
+<details class="qa"><summary><span class="lvl s">Scenario</span> The business wants a "credit limit" check that must never be bypassed. Would you do it in JavaScript?</summary><div><p>Not only in JavaScript. Client script improves the experience (an early warning on the form), but imports, flows, integrations and the API do not run form scripts. The enforcement belongs in a synchronous plugin on create and update (pre-validation or pre-operation) or in a Custom API that encapsulates the operation. The form script can call the same Custom API to show the result early.</p></div></details>
+
+<details class="qa"><summary><span class="lvl s">Scenario</span> A command button should only appear when exactly one selected ticket is Critical. How would you build it today?</summary><div><p>In the modern command designer on the main grid, use a Power Fx Visible formula such as <code>CountRows(Self.Selected.AllItems) = 1 And Self.Selected.Item.Priority = 'Priority (Tickets)'.Critical</code>, and an OnSelect formula or a JavaScript action with SelectedControlSelectedItemIds if it must call a Custom API or open a custom page. In a legacy ribbon you would use a SelectionCountRule plus a CustomRule enable rule, but new work should use Power Fx visibility.</p></div></details>
+</section>
+
+<section id="takeaways">
+<h2>Key takeaways</h2>
+<ul>
+<li>Register handlers with "Pass execution context", get formContext from it, and never use Xrm.Page in new code.</li>
+<li>Know the attribute and control APIs: getValue, setValue, setRequiredLevel, setSubmitMode, addOnChange, fireOnChange, setVisible, setDisabled, setNotification, addPreSearch, addCustomFilter.</li>
+<li>OnSave can be cancelled with preventDefault, getSaveMode tells you why it is saving, and async handlers (enabled per app, 10 seconds per promise) let you await work.</li>
+<li>Xrm.WebApi covers CRUD, OData and FetchXML queries; execute and executeMultiple call actions, functions and Custom APIs via getMetadata.</li>
+<li>Xrm.Navigation.navigateTo opens custom pages inline, as centered dialogs or side dialogs; Xrm.App.sidePanes keeps persistent panes.</li>
+<li>Command functions receive PrimaryControl and selection parameters instead of an execution context.</li>
+<li>Write TypeScript with @types/xrm, bundle when needed, debug with DevTools, Monitor and URL flags, and test logic with Jest.</li>
+<li>Stay supported: no DOM, no platform jQuery, no undocumented APIs; enforce real rules on the server.</li>
+</ul>
+</section>
+
+<section id="references">
+<h2>References</h2>
+<ul class="refs">
+<li><a href="https://learn.microsoft.com/power-apps/developer/model-driven-apps/clientapi/clientapi-xrm" target="_blank" rel="noopener">Client API Xrm object</a></li>
+<li><a href="https://learn.microsoft.com/power-apps/developer/model-driven-apps/clientapi/clientapi-form-context" target="_blank" rel="noopener">Client API form context</a></li>
+<li><a href="https://learn.microsoft.com/en-us/powerapps/developer/model-driven-apps/clientapi/clientapi-execution-context" target="_blank" rel="noopener">Client API execution context</a></li>
+<li><a href="https://learn.microsoft.com/en-ie/power-apps/developer/model-driven-apps/clientapi/events-forms-grids" target="_blank" rel="noopener">Events in forms and grids in model-driven apps</a></li>
+<li><a href="https://learn.microsoft.com/en-us/power-apps/developer/model-driven-apps/clientapi/reference/events/form-onload" target="_blank" rel="noopener">Form OnLoad event</a></li>
+<li><a href="https://learn.microsoft.com/power-apps/developer/model-driven-apps/clientapi/reference/events/form-onsave" target="_blank" rel="noopener">Form OnSave event</a></li>
+<li><a href="https://learn.microsoft.com/en-us/power-apps/developer/model-driven-apps/clientapi/reference/save-event-arguments/getsavemode" target="_blank" rel="noopener">getSaveMode</a></li>
+<li><a href="https://learn.microsoft.com/en-us/powerapps/developer/model-driven-apps/clientapi/reference/save-event-arguments/disableasynctimeout" target="_blank" rel="noopener">disableAsyncTimeout</a></li>
+<li><a href="https://learn.microsoft.com/en-us/power-apps/developer/model-driven-apps/clientapi/reference/formcontext-data-entity/addonpostsave" target="_blank" rel="noopener">addOnPostSave</a></li>
+<li><a href="https://learn.microsoft.com/fi-fi/powerapps/developer/model-driven-apps/clientapi/reference/formcontext-data/save" target="_blank" rel="noopener">formContext.data.save</a></li>
+<li><a href="https://learn.microsoft.com/en-us/power-apps/developer/model-driven-apps/clientapi/reference/formcontext-ui/setformnotification" target="_blank" rel="noopener">setFormNotification</a></li>
+<li><a href="https://learn.microsoft.com/en-au/power-apps/developer/model-driven-apps/clientapi/reference/controls/addnotification" target="_blank" rel="noopener">addNotification</a></li>
+<li><a href="https://learn.microsoft.com/en-gb/power-apps/developer/model-driven-apps/clientapi/reference/controls/addcustomfilter" target="_blank" rel="noopener">addCustomFilter</a></li>
+<li><a href="https://learn.microsoft.com/power-apps/developer/model-driven-apps/clientapi/reference/xrm-webapi/retrievemultiplerecords" target="_blank" rel="noopener">Xrm.WebApi.retrieveMultipleRecords</a></li>
+<li><a href="https://learn.microsoft.com/en-us/power-apps/developer/model-driven-apps/clientapi/reference/xrm-webapi/online/execute" target="_blank" rel="noopener">Xrm.WebApi.online.execute</a></li>
+<li><a href="https://learn.microsoft.com/en-my/%20power-apps/developer/model-driven-apps/clientapi/reference/xrm-navigation/navigateto" target="_blank" rel="noopener">Xrm.Navigation.navigateTo</a></li>
+<li><a href="https://learn.microsoft.com/en-my/%20power-apps/developer/model-driven-apps/clientapi/navigate-to-custom-page-examples" target="_blank" rel="noopener">Navigating to a custom page using client API</a></li>
+<li><a href="https://learn.microsoft.com/power-apps/developer/model-driven-apps/clientapi/reference/xrm-utility/lookupobjects" target="_blank" rel="noopener">Xrm.Utility.lookupObjects</a></li>
+<li><a href="https://learn.microsoft.com/en-us/powerapps/developer/model-driven-apps/clientapi/reference/xrm-utility/getglobalcontext/usersettings" target="_blank" rel="noopener">getGlobalContext.userSettings</a></li>
+<li><a href="https://learn.microsoft.com/en-sg/power-apps/developer/model-driven-apps/clientapi/create-app-side-panes" target="_blank" rel="noopener">Create app side panes using client API</a></li>
+<li><a href="https://learn.microsoft.com/en-gb/power-apps/developer/model-driven-apps/clientapi/reference/xrm-app/xrm-app-sidepanes/createpane" target="_blank" rel="noopener">createPane</a></li>
+<li><a href="https://learn.microsoft.com/en-au/power-apps/developer/model-driven-apps/clientapi/reference/xrm-app/addglobalnotification" target="_blank" rel="noopener">addGlobalNotification</a></li>
+<li><a href="https://learn.microsoft.com/en-us/power-apps/developer/model-driven-apps/clientapi/reference/xrm-device" target="_blank" rel="noopener">Xrm.Device</a></li>
+<li><a href="https://learn.microsoft.com/en-gb/power-apps/developer/model-driven-apps/clientapi/reference/grids" target="_blank" rel="noopener">Grids and subgrids in model-driven apps</a></li>
+<li><a href="https://learn.microsoft.com/en-gb/power-apps/developer/model-driven-apps/clientapi/reference/events/grid-onrecordselect" target="_blank" rel="noopener">Grid OnRecordSelect event</a></li>
+<li><a href="https://learn.microsoft.com/en-my/%20power-apps/developer/model-driven-apps/pass-data-page-parameter-ribbon-actions" target="_blank" rel="noopener">Pass data from a page as a parameter to ribbon actions</a></li>
+<li><a href="https://learn.microsoft.com/en-gb/power-apps/maker/model-driven-apps/commanding-use-powerfx" target="_blank" rel="noopener">Use Power Fx with commands</a></li>
+<li><a href="https://learn.microsoft.com/en-us/power-apps/developer/model-driven-apps/web-resources" target="_blank" rel="noopener">Web resources in model-driven apps</a></li>
+<li><a href="https://learn.microsoft.com/power-apps/developer/model-driven-apps/clientapi/debug-javascript-code" target="_blank" rel="noopener">Debug JavaScript code for model-driven apps</a></li>
+<li><a href="https://learn.microsoft.com/power-apps/developer/model-driven-apps/streamline-javascript-development-fiddler-autoresponder" target="_blank" rel="noopener">Script web resource development (local overrides)</a></li>
+<li><a href="https://learn.microsoft.com/power-apps/developer/model-driven-apps/troubleshoot-forms" target="_blank" rel="noopener">Troubleshoot form issues in model-driven apps</a></li>
+<li><a href="https://learn.microsoft.com/powerapps/maker/data-platform/powerapps-checker/rules/web/use-client-context" target="_blank" rel="noopener">Solution checker rule: use client context</a></li>
+<li><a href="https://learn.microsoft.com/power-apps/maker/data-platform/powerapps-checker/rules/web/avoid-dom-form" target="_blank" rel="noopener">Solution checker rule: avoid DOM form</a></li>
+<li><a href="https://www.npmjs.com/package/%40microsoft/eslint-plugin-power-apps" target="_blank" rel="noopener">@microsoft/eslint-plugin-power-apps (npm)</a></li>
+<li><a href="https://npmjs.com/package/@types/xrm" target="_blank" rel="noopener">@types/xrm (npm)</a></li>
+<li><a href="https://npmjs.com/package/xrm-mock" target="_blank" rel="noopener">xrm-mock (npm)</a></li>
+</ul>
+</section>

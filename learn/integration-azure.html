@@ -1,0 +1,750 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Integration &amp; Azure · Power Platform Path</title>
+<meta name="description" content="Connect Power Platform and Dataverse to Azure and other systems: integration patterns, Azure Functions, webhooks, Service Bus, Event Hubs and Event Grid, API Management, virtual tables, Fabric and Synapse Link, the Web API from external apps, Microsoft Graph, dual-write and on-premises data.">
+<script>(function(){try{var t=localStorage.getItem('ppp-theme');if(!t){t=matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'}document.documentElement.dataset.theme=t}catch(e){}})();</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github.min.css" id="hl-light">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css" id="hl-dark" disabled>
+<link rel="stylesheet" href="../assets/css/style.css">
+</head>
+<body class="" data-prefix="../" data-page="integration-azure">
+<div class="read-progress" id="readProgress"></div>
+<header class="topbar">
+  <button class="icon-btn menu-btn" id="menuBtn" aria-label="Open menu"><span></span><span></span><span></span></button>
+  <a class="brand" href="../index.html"><span class="logo" aria-hidden="true"><i></i><i></i><i></i><i></i></span>Power Platform Path</a>
+  <div class="search">
+    <input id="searchInput" type="search" placeholder="Search topics… ( / )" autocomplete="off" aria-label="Search">
+    <div class="search-results" id="searchResults" role="listbox"></div>
+  </div>
+  <a class="top-link" href="../roadmap.html">Roadmap</a>
+  <a class="top-link" href="../learn/interview.html">Interview</a>
+  <button class="icon-btn" id="themeBtn" aria-label="Toggle dark mode"><span class="sun">☀</span><span class="moon">☾</span></button>
+</header>
+<div class="shell">
+<nav class="sidebar" id="sidebar" aria-label="Course modules">
+<a class="side-link side-top" href="../roadmap.html">Roadmap &amp; progress</a>
+<div class="side-stage"><div class="side-stage-title">Stage 1 · Foundations</div>
+<a class="side-link" data-slug="intro" href="../learn/intro.html"><span class="tick" aria-hidden="true"></span><span class="side-text">What is Power Platform</span></a>
+<a class="side-link" data-slug="environments-admin" href="../learn/environments-admin.html"><span class="tick" aria-hidden="true"></span><span class="side-text">Environments &amp; Admin Center</span></a>
+<a class="side-link" data-slug="dataverse-basics" href="../learn/dataverse-basics.html"><span class="tick" aria-hidden="true"></span><span class="side-text">Dataverse Fundamentals</span></a>
+<a class="side-link" data-slug="canvas-apps" href="../learn/canvas-apps.html"><span class="tick" aria-hidden="true"></span><span class="side-text">Canvas Apps &amp; Power Fx</span></a>
+<a class="side-link" data-slug="model-driven-apps" href="../learn/model-driven-apps.html"><span class="tick" aria-hidden="true"></span><span class="side-text">Model-Driven Apps</span></a>
+<a class="side-link" data-slug="power-automate" href="../learn/power-automate.html"><span class="tick" aria-hidden="true"></span><span class="side-text">Power Automate</span></a>
+<a class="side-link" data-slug="power-bi" href="../learn/power-bi.html"><span class="tick" aria-hidden="true"></span><span class="side-text">Power BI for Makers</span></a>
+</div>
+<div class="side-stage"><div class="side-stage-title">Stage 2 · Building real solutions</div>
+<a class="side-link" data-slug="customization" href="../learn/customization.html"><span class="tick" aria-hidden="true"></span><span class="side-text">Customization Deep Dive</span><span class="deep-dot" title="Deep dive"></span></a>
+<a class="side-link" data-slug="javascript-client-api" href="../learn/javascript-client-api.html"><span class="tick" aria-hidden="true"></span><span class="side-text">JavaScript &amp; Client API</span><span class="deep-dot" title="Deep dive"></span></a>
+<a class="side-link" data-slug="dataverse-deep-dive" href="../learn/dataverse-deep-dive.html"><span class="tick" aria-hidden="true"></span><span class="side-text">Dataverse End to End</span><span class="deep-dot" title="Deep dive"></span></a>
+<a class="side-link" data-slug="dataverse-apis" href="../learn/dataverse-apis.html"><span class="tick" aria-hidden="true"></span><span class="side-text">Dataverse APIs, FetchXML &amp; SDK</span><span class="deep-dot" title="Deep dive"></span></a>
+<a class="side-link" data-slug="sharepoint-integration" href="../learn/sharepoint-integration.html"><span class="tick" aria-hidden="true"></span><span class="side-text">SharePoint End to End</span><span class="deep-dot" title="Deep dive"></span></a>
+<a class="side-link" data-slug="connectors" href="../learn/connectors.html"><span class="tick" aria-hidden="true"></span><span class="side-text">Connectors &amp; Custom Connectors</span></a>
+<a class="side-link" data-slug="power-pages" href="../learn/power-pages.html"><span class="tick" aria-hidden="true"></span><span class="side-text">Power Pages</span></a>
+<a class="side-link" data-slug="copilot-ai" href="../learn/copilot-ai.html"><span class="tick" aria-hidden="true"></span><span class="side-text">Copilot Studio &amp; AI Builder</span></a>
+</div>
+<div class="side-stage"><div class="side-stage-title">Stage 3 · Pro developer</div>
+<a class="side-link" data-slug="plugins" href="../learn/plugins.html"><span class="tick" aria-hidden="true"></span><span class="side-text">Plugins (C#) Deep Dive</span><span class="deep-dot" title="Deep dive"></span></a>
+<a class="side-link" data-slug="custom-apis" href="../learn/custom-apis.html"><span class="tick" aria-hidden="true"></span><span class="side-text">Custom APIs, Webhooks &amp; Events</span></a>
+<a class="side-link" data-slug="pcf" href="../learn/pcf.html"><span class="tick" aria-hidden="true"></span><span class="side-text">PCF Controls Deep Dive</span><span class="deep-dot" title="Deep dive"></span></a>
+<a class="side-link" data-slug="alm" href="../learn/alm.html"><span class="tick" aria-hidden="true"></span><span class="side-text">Solutions &amp; ALM</span></a>
+<a class="side-link active" data-slug="integration-azure" href="../learn/integration-azure.html"><span class="tick" aria-hidden="true"></span><span class="side-text">Integration &amp; Azure</span></a>
+<a class="side-link" data-slug="security-governance" href="../learn/security-governance.html"><span class="tick" aria-hidden="true"></span><span class="side-text">Security &amp; Governance</span></a>
+<a class="side-link" data-slug="performance-best-practices" href="../learn/performance-best-practices.html"><span class="tick" aria-hidden="true"></span><span class="side-text">Performance, Testing &amp; Troubleshooting</span></a>
+</div>
+<div class="side-stage"><div class="side-stage-title">Practice &amp; reference</div>
+<a class="side-link" data-slug="interview" href="../learn/interview.html"><span class="tick" aria-hidden="true"></span><span class="side-text">Interview Question Bank</span></a>
+<a class="side-link" data-slug="projects" href="../learn/projects.html"><span class="tick" aria-hidden="true"></span><span class="side-text">Hands-on Projects</span></a>
+<a class="side-link" data-slug="cheatsheets" href="../learn/cheatsheets.html"><span class="tick" aria-hidden="true"></span><span class="side-text">Cheat Sheets</span></a>
+</div>
+</nav>
+<div class="scrim" id="scrim"></div>
+<main class="content" id="content">
+<article class="article">
+<div class="crumbs"><a href="../roadmap.html">Stage 3 · Pro developer</a></div>
+<header class="article-head reveal">
+  <div class="pills"><span class="pill lvl-advanced">Advanced</span><span class="pill">150 min read</span><span class="pill">~6 h with labs</span></div>
+  <h1>Integration &amp; Azure</h1>
+  <p class="lead">Connect Power Platform and Dataverse to Azure and other systems: integration patterns, Azure Functions, webhooks, Service Bus, Event Hubs and Event Grid, API Management, virtual tables, Fabric and Synapse Link, the Web API from external apps, Microsoft Graph, dual-write and on-premises data.</p>
+  <div class="head-actions"><button class="btn done-btn" data-slug="integration-azure"><span class="done-label">Mark as complete</span></button></div>
+</header>
+<div class="prose">
+
+
+<section id="overview">
+  <h2>Overview</h2>
+  <p>Real business solutions rarely live inside one system. Orders come from an e-commerce site, prices from an ERP, shipping quotes from a carrier API, and analytics run in a data lake. This page teaches how to connect Dataverse and Power Platform to Azure and everything else, and, just as important, how to choose the right pattern so integrations stay reliable when volumes grow and systems go down.</p>
+  <p>The running scenario is <strong>Contoso Orders</strong>: orders are captured in a model-driven app on Dataverse, each new order needs a shipping quote from an external carrier API, finance wants the data in Microsoft Fabric, and a few legacy tables still live in on-premises SQL Server.</p>
+  <p><strong>What you will learn</strong></p>
+  <ul>
+    <li>Integration patterns: synchronous vs asynchronous, push vs pull, and when each fails.</li>
+    <li>Identities for integration: application users, client secrets, certificates and managed identities.</li>
+    <li>Azure Functions that call Dataverse with <code>ServiceClient</code>, and Functions that receive Dataverse webhooks.</li>
+    <li>Service Bus, Event Hubs and Event Grid patterns; Logic Apps versus Power Automate; API Management in front of custom connectors.</li>
+    <li>Virtual tables (connector providers and custom providers), Link to Microsoft Fabric and Azure Synapse Link.</li>
+    <li>The Dataverse Web API from SPAs and server apps, Microsoft Graph, dual-write and the on-premises data gateway.</li>
+  </ul>
+  <p><strong>Prerequisites:</strong> Dataverse plug-ins (C#), the Dataverse Web API basics, an Azure subscription where you can create resources, and the Plug-in Registration tool (installed with PAC CLI using <code>pac tool prt</code>).</p>
+</section>
+
+<section id="patterns">
+  <h2>Integration patterns</h2>
+  <p>Every integration is a combination of a few basic choices. Name them explicitly in your design documents; most integration failures come from an implicit choice nobody discussed.</p>
+  <h3 id="sync-async">Synchronous vs asynchronous</h3>
+  <p><strong>Synchronous</strong>: the caller waits for the answer. A synchronous plug-in that calls a carrier API blocks the user's save until the API replies. It is simple and gives an immediate result, but it couples the user experience to the slowest, least reliable system in the chain. Dataverse also requires a message operation, including all its synchronous and asynchronous plug-ins, to finish within 2 minutes.</p>
+  <p><strong>Asynchronous</strong>: the caller hands off the work and continues. The order saves instantly; a message goes to a queue; a worker gets the quote later and writes it back. It needs more parts (queue, worker, status column, retries) but survives outages and spikes.</p>
+  <h3 id="push-pull">Push vs pull</h3>
+  <p><strong>Push</strong>: the source sends data when it changes (webhooks, Service Bus messages, Power Automate triggers). Low latency, but the receiver must be available or the sender must retry. <strong>Pull</strong>: the consumer asks for changes on a schedule (change tracking, delta queries, scheduled flows). Simple and firewall-friendly, but higher latency and wasted calls when nothing changed.</p>
+  <div class="table-wrap">
+  <table>
+    <thead><tr><th>Pattern</th><th>Example</th><th>Strength</th><th>Weakness</th></tr></thead>
+    <tbody>
+      <tr><td>Synchronous request-reply</td><td>Plug-in calls credit-check API on save</td><td>Immediate validation</td><td>Coupled availability, 2-minute ceiling</td></tr>
+      <tr><td>Fire-and-forget event</td><td>Webhook notifies a Function of a new order</td><td>Low latency, simple</td><td>Receiver must be up; limited retries</td></tr>
+      <tr><td>Queued messaging</td><td>Service Bus queue between Dataverse and worker</td><td>Durable, retries, dead-letter</td><td>More components, eventual consistency</td></tr>
+      <tr><td>Publish-subscribe</td><td>Service Bus topic with subscribers for finance and logistics</td><td>Many consumers, decoupled</td><td>Schema versioning discipline needed</td></tr>
+      <tr><td>Event streaming</td><td>Event Hubs for high-volume telemetry</td><td>Very high throughput, replay</td><td>Not a work queue; consumers manage offsets</td></tr>
+      <tr><td>Scheduled pull / batch</td><td>Nightly flow imports price list</td><td>Simple, predictable load</td><td>Stale data between runs</td></tr>
+      <tr><td>Data virtualisation</td><td>Virtual table over SQL Server</td><td>No copy, always current</td><td>Depends on source performance and availability</td></tr>
+      <tr><td>Replication for analytics</td><td>Link to Microsoft Fabric</td><td>No ETL, analytics at scale</td><td>Read-only copy with latency</td></tr>
+    </tbody>
+  </table>
+  </div>
+  <div class="mermaid">
+flowchart LR
+  subgraph Dataverse
+    P["Plug-ins"]
+    W["Webhooks"]
+    SE["Service endpoints"]
+    VT["Virtual tables"]
+    API["Web API"]
+  end
+  SE --> SB["Service Bus or Event Hubs"]
+  W --> FN["Azure Function"]
+  SB --> FN
+  FN --> API
+  VT --> SQL["SQL, SharePoint, other sources"]
+  Dataverse --> FAB["Fabric or Synapse Link"]
+  PA["Power Automate and Logic Apps"] --> API
+  </div>
+  <h3 id="reliability">Reliability rules that apply to every pattern</h3>
+  <ul>
+    <li><strong>Idempotency:</strong> every receiver must handle the same message twice. Use alternate keys and upsert, or store the last processed message ID.</li>
+    <li><strong>Correlation:</strong> pass a correlation ID from source to sink and log it everywhere.</li>
+    <li><strong>Backpressure:</strong> respect Dataverse service protection limits (6,000 requests, 20 minutes of execution time and 52 concurrent requests per user per 5-minute window) and the <code>Retry-After</code> header.</li>
+    <li><strong>Poison messages:</strong> after N failures, stop retrying, move the message aside (dead-letter) and alert someone.</li>
+    <li><strong>Visibility:</strong> a status column on the business row ("Quote pending", "Quote failed") is worth more than any log, because users can see it.</li>
+  </ul>
+</section>
+
+<section id="identities">
+  <h2>Identities for integration</h2>
+  <p>Anything outside Dataverse that calls Dataverse needs an identity. For unattended integrations that identity is an <strong>application user</strong>: a Dataverse user record linked to a Microsoft Entra application (app registration or managed identity). It gets security roles like any user, does not need a licence, and is subject to the same service protection limits.</p>
+  <div class="table-wrap">
+  <table>
+    <thead><tr><th>Credential</th><th>Where it fits</th><th>Notes</th></tr></thead>
+    <tbody>
+      <tr><td>Client secret</td><td>Quick starts, tools, non-Azure hosts</td><td>Expires; must be stored in Key Vault and rotated</td></tr>
+      <tr><td>Certificate</td><td>Server apps outside Azure, stronger than secrets</td><td>Rotate before expiry; protect the private key</td></tr>
+      <tr><td>Managed identity</td><td>Azure Functions, App Service, Logic Apps, VMs calling Dataverse</td><td>No secret to manage; preferred inside Azure</td></tr>
+      <tr><td>Federated credential (workload identity)</td><td>GitHub Actions, Azure DevOps, Kubernetes</td><td>No secret; trust is configured in Entra ID</td></tr>
+      <tr><td>Delegated user token</td><td>SPAs and apps acting on behalf of a signed-in user</td><td>User's own security roles apply</td></tr>
+    </tbody>
+  </table>
+  </div>
+  <p>The opposite direction also exists. <strong>Power Platform managed identity for Dataverse plug-ins</strong> lets a plug-in get a token for an Azure resource (for example Key Vault) through <code>IManagedIdentityService.AcquireToken(scopes)</code> without storing credentials. Setup involves a signed plug-in assembly or package, an Entra app registration or user-assigned managed identity with a federated identity credential, and a <code>managedidentity</code> record in Dataverse bound to the assembly. Microsoft recommends version 2 of the federated credential format for new and existing plug-ins.</p>
+  <div class="callout tip"><strong>Tip</strong><p>Create one application user per integration, with a custom security role that grants only the tables and privileges that integration needs. When something misbehaves, the audit log tells you exactly which integration did it, and you can disable one without breaking the others.</p></div>
+</section>
+
+<section id="azure-functions">
+  <h2>Azure Functions with Dataverse</h2>
+  <p>Azure Functions is the workhorse of Dataverse integration: small pieces of server-side code that run on a trigger (HTTP, queue message, timer) and scale automatically. Use the <strong>isolated worker model</strong>; support for the in-process model ended on 10 November 2026, and Microsoft recommends targeting .NET 10 for isolated apps.</p>
+  <h3 id="serviceclient">Calling Dataverse with ServiceClient</h3>
+  <p>The <code>Microsoft.PowerPlatform.Dataverse.Client</code> package provides <code>ServiceClient</code>, the modern replacement for <code>CrmServiceClient</code>. It implements <code>IOrganizationService</code> (and async versions), so the same <code>Entity</code>, <code>QueryExpression</code> and request classes you use in plug-ins work here. ("Entity" is the SDK's old name for a table row.)</p>
+  <p><strong>Option 1: client secret (connection string).</strong> Simple, works anywhere, but you must store and rotate the secret.</p>
+  <pre><code class="language-csharp" data-lang="C#">// Store the whole string in Key Vault and reference it from app settings.
+string connectionString =
+    "AuthType=ClientSecret;" +
+    "Url=https://contoso.crm.dynamics.com;" +
+    "ClientId=00000000-0000-0000-0000-000000000000;" +
+    "ClientSecret=" + Environment.GetEnvironmentVariable("DataverseClientSecret");
+
+using var client = new ServiceClient(connectionString);
+if (!client.IsReady)
+{
+    throw new InvalidOperationException(client.LastError);
+}</code></pre>
+  <p><strong>Option 2: managed identity (recommended in Azure).</strong> Use the constructor that takes a token provider function. <code>ServiceClient</code> calls the function whenever it needs a token, passing the instance URI; you return an access token from <code>Azure.Identity</code>.</p>
+  <pre><code class="language-csharp" data-lang="C#">// Program.cs - isolated worker, register one ServiceClient for the app
+using Azure.Core;
+using Azure.Identity;
+using Microsoft.Azure.Functions.Worker;
+using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Hosting;
+using Microsoft.PowerPlatform.Dataverse.Client;
+
+var host = new HostBuilder()
+    .ConfigureFunctionsWorkerDefaults()
+    .ConfigureServices(services =&gt;
+    {
+        services.AddHttpClient();
+        services.AddSingleton(sp =&gt;
+        {
+            var url = new Uri(Environment.GetEnvironmentVariable("DataverseUrl")!);
+            var credential = new DefaultAzureCredential(); // managed identity in Azure, your login locally
+
+            return new ServiceClient(
+                url,
+                async (string instanceUri) =&gt;
+                {
+                    string scope = new Uri(instanceUri).GetLeftPart(UriPartial.Authority) + "/.default";
+                    AccessToken token = await credential.GetTokenAsync(
+                        new TokenRequestContext(new[] { scope }));
+                    return token.Token;
+                },
+                useUniqueInstance: true);
+        });
+    })
+    .Build();
+
+host.Run();</code></pre>
+  <p>Then create an application user in the environment for the managed identity's application (client) ID and give it a least-privilege security role. Reuse the singleton client; for heavy parallel work, use <code>ServiceClient.Clone()</code> per worker and keep concurrency well below 52.</p>
+  <div class="callout warn"><strong>Watch out</strong><p>Do not create a new <code>ServiceClient</code> per function invocation. Each new client authenticates and opens connections, which adds latency and can exhaust sockets under load.</p></div>
+  <h3 id="function-webhook">Azure Function as a webhook receiver</h3>
+  <p>A Dataverse <strong>webhook</strong> posts the event context as JSON to an HTTPS endpoint. An HTTP-triggered Function is the natural receiver. The <em>WebhookKey</em> authentication option sends the key as a <code>code</code> query string value, which is exactly how Function keys work, so a Function with <code>AuthorizationLevel.Function</code> validates the call for you.</p>
+  <pre><code class="language-csharp" data-lang="C#">using System.Net;
+using System.Text.Json;
+using Azure.Messaging.ServiceBus;
+using Microsoft.Azure.Functions.Worker;
+using Microsoft.Azure.Functions.Worker.Http;
+using Microsoft.Extensions.Logging;
+
+public class OrderWebhook(ServiceBusSender sender, ILogger&lt;OrderWebhook&gt; log)
+{
+    [Function("OrderWebhook")]
+    public async Task&lt;HttpResponseData&gt; Run(
+        [HttpTrigger(AuthorizationLevel.Function, "post")] HttpRequestData req)
+    {
+        string body = await new StreamReader(req.Body).ReadToEndAsync();
+        using JsonDocument doc = JsonDocument.Parse(body);
+
+        string message = doc.RootElement.GetProperty("MessageName").GetString()!;
+        string table   = doc.RootElement.GetProperty("PrimaryEntityName").GetString()!;
+        Guid rowId     = doc.RootElement.GetProperty("PrimaryEntityId").GetGuid();
+        req.Headers.TryGetValues("x-ms-correlation-request-id", out var correlation);
+
+        log.LogInformation("{Message} on {Table} {Id}", message, table, rowId);
+
+        // Do not do slow work here: hand off to a queue and return quickly.
+        await sender.SendMessageAsync(new ServiceBusMessage(rowId.ToString())
+        {
+            CorrelationId = correlation?.FirstOrDefault(),
+            MessageId = $"{table}-{rowId}-{message}" // helps duplicate detection
+        });
+
+        return req.CreateResponse(HttpStatusCode.OK);
+    }
+}</code></pre>
+  <p>Return a 2xx status within 60 seconds. Dataverse ignores the response body and only looks at the status code; it retries once for 502, 503 and 504.</p>
+</section>
+
+<section id="webhooks">
+  <h2>Dataverse webhooks in detail</h2>
+  <p>Webhooks are registered with the Plug-in Registration tool (<em>Register New Web Hook</em>), and then you register steps against them just like plug-in steps (message, table, stage, sync or async, filtering columns, images).</p>
+  <div class="table-wrap">
+  <table>
+    <thead><tr><th>Aspect</th><th>Behaviour</th></tr></thead>
+    <tbody>
+      <tr><td>Authentication</td><td>HttpHeader (key-value pairs sent as headers), WebhookKey (key in the query string), HttpQueryString (values in the query string)</td></tr>
+      <tr><td>Execution</td><td>Synchronous (failure rolls back the operation and the user sees "Endpoint unavailable") or asynchronous (failure recorded in the System Job)</td></tr>
+      <tr><td>Timeout</td><td>60 seconds; non-2xx is a failure</td></tr>
+      <tr><td>Retries</td><td>One extra attempt only for 502, 503 and 504</td></tr>
+      <tr><td>Payload</td><td>JSON serialisation of <code>RemoteExecutionContext</code> (MessageName, PrimaryEntityName, PrimaryEntityId, InputParameters, images, and so on)</td></tr>
+      <tr><td>Size</td><td>Over 256 KB, the header <code>x-ms-dynamics-msg-size-exceeded</code> is added and InputParameters, images and ParentContext are removed</td></tr>
+      <tr><td>Headers</td><td><code>x-ms-dynamics-organization</code>, <code>x-ms-dynamics-entity-name</code>, <code>x-ms-dynamics-request-name</code>, <code>x-ms-correlation-request-id</code></td></tr>
+    </tbody>
+  </table>
+  </div>
+  <p>Use webhooks when the receiver is a reliable HTTP service and you can live with limited retries. When you need guaranteed delivery and buffering, put Service Bus in the middle.</p>
+</section>
+
+<section id="service-bus">
+  <h2>Azure Service Bus and Event Hubs</h2>
+  <p>Dataverse can post the execution context of an event straight to Azure Service Bus or Event Hubs through a <strong>service endpoint</strong>. Posting is done by the asynchronous service: each post is a System Job you can monitor, and failures retry with increasing intervals.</p>
+  <h3 id="contracts">Service endpoint contracts</h3>
+  <div class="table-wrap">
+  <table>
+    <thead><tr><th>Contract</th><th>Behaviour</th><th>Use for</th></tr></thead>
+    <tbody>
+      <tr><td>Queue</td><td>Durable queue; listener does not need to be online</td><td>Work items processed by one worker type</td></tr>
+      <tr><td>Topic</td><td>Like a queue but with multiple subscriptions</td><td>Several systems react to the same event</td></tr>
+      <tr><td>One-way</td><td>Relay; needs an active listener</td><td>Legacy relay listeners</td></tr>
+      <tr><td>Two-way / REST</td><td>Relay; listener can return a string to the caller</td><td>Legacy request-reply through relay</td></tr>
+      <tr><td>Event Hubs</td><td>Posts to an event hub</td><td>High-volume streaming and analytics</td></tr>
+    </tbody>
+  </table>
+  </div>
+  <p>Message formats are .NET binary (default), XML or JSON. Choose <strong>JSON</strong> so non-.NET consumers can read it. Authorisation uses a Service Bus Shared Access Signature (SAS) policy; create a policy with <em>Send</em> rights only. If the payload exceeds 192 KB, Dataverse removes ParentContext, InputParameters and images and adds a <code>MessageMaxSizeExceeded</code> property; if it is still too large, the message is not sent.</p>
+  <h3 id="oob-vs-custom">Out-of-box step vs Azure-aware plug-in</h3>
+  <p>The simplest option registers an <strong>asynchronous step directly on the service endpoint</strong>: no code, every matching event is posted. When you need to decide in code whether to post (for example only orders over a threshold, or only when a status changes), write an <strong>Azure-aware plug-in</strong> that calls <code>IServiceEndpointNotificationService</code>.</p>
+  <pre><code class="language-csharp" data-lang="C#">using System;
+using Microsoft.Xrm.Sdk;
+
+// Register on contoso_order Create, PostOperation, Asynchronous.
+// Unsecure configuration = the ServiceEndpointId GUID from the Plug-in Registration tool.
+public class PostOrderToServiceBus : IPlugin
+{
+    private readonly Guid _serviceEndpointId;
+
+    public PostOrderToServiceBus(string unsecureConfig, string secureConfig)
+    {
+        if (!Guid.TryParse(unsecureConfig, out _serviceEndpointId))
+            throw new InvalidPluginExecutionException("Configure the service endpoint ID.");
+    }
+
+    public void Execute(IServiceProvider serviceProvider)
+    {
+        var context = (IPluginExecutionContext)serviceProvider.GetService(typeof(IPluginExecutionContext));
+        var tracing = (ITracingService)serviceProvider.GetService(typeof(ITracingService));
+        var notify  = (IServiceEndpointNotificationService)
+                      serviceProvider.GetService(typeof(IServiceEndpointNotificationService));
+
+        if (context.Depth &gt; 1) return; // ignore updates caused by our own integration
+
+        var target = (Entity)context.InputParameters["Target"];
+        if (!target.Contains("contoso_postcode"))
+        {
+            tracing.Trace("No postcode, nothing to quote.");
+            return;
+        }
+
+        string response = notify.Execute(
+            new EntityReference("serviceendpoint", _serviceEndpointId), context);
+
+        tracing.Trace("Posted order {0} to Service Bus. Response: {1}", target.Id, response);
+    }
+}</code></pre>
+  <h3 id="event-hubs">Event Hubs</h3>
+  <p>Event Hubs is a streaming platform, not a work queue. Use it when many events per second must feed analytics or many independent readers (for example Stream Analytics or Fabric real-time intelligence). Consumers track their own position and can replay. For "do this job once per order", use a Service Bus queue.</p>
+</section>
+
+<section id="event-grid">
+  <h2>Event Grid patterns</h2>
+  <p>Azure Event Grid is a push-based event routing service: publishers send small events ("something happened") and Event Grid delivers them to subscribers (Functions, webhooks, queues, Logic Apps) with filtering and retries. It is excellent for fan-out of lightweight notifications.</p>
+  <p>The Dataverse Azure integration documentation lists Service Bus and Event Hubs as service endpoint targets (plus webhooks); it does not describe a native Event Grid contract. Common ways to use Event Grid with Dataverse are:</p>
+  <ul>
+    <li><strong>Relay:</strong> a webhook or Service Bus message reaches a Function, which publishes a CloudEvent to an Event Grid custom topic for other subscribers.</li>
+    <li><strong>Inbound:</strong> Azure resources (Blob Storage, Key Vault, your own topics) publish events, and a Power Automate flow subscribes using the Azure Event Grid connector trigger, or a Function subscribes and writes to Dataverse.</li>
+  </ul>
+  <div class="table-wrap">
+  <table>
+    <thead><tr><th>Service</th><th>Model</th><th>Best for</th></tr></thead>
+    <tbody>
+      <tr><td>Service Bus</td><td>Brokered messages (queues, topics), transactions, sessions, dead-letter</td><td>Business work items that must not be lost</td></tr>
+      <tr><td>Event Grid</td><td>Push event routing with filters</td><td>Reacting to state changes, fan-out notifications</td></tr>
+      <tr><td>Event Hubs</td><td>Partitioned event stream with retention</td><td>Telemetry and high-volume analytics</td></tr>
+    </tbody>
+  </table>
+  </div>
+</section>
+
+<section id="logic-apps">
+  <h2>Logic Apps vs Power Automate</h2>
+  <p>Logic Apps and Power Automate cloud flows share the same workflow engine and many connectors. The difference is who owns them and how they are governed.</p>
+  <div class="table-wrap">
+  <table>
+    <thead><tr><th>Aspect</th><th>Power Automate cloud flows</th><th>Azure Logic Apps</th></tr></thead>
+    <tbody>
+      <tr><td>Audience</td><td>Makers and business teams</td><td>Integration and pro developers</td></tr>
+      <tr><td>Lives in</td><td>Power Platform environment, solutions</td><td>Azure subscription and resource group</td></tr>
+      <tr><td>ALM</td><td>Solutions, pipelines, connection references</td><td>ARM or Bicep templates, Azure DevOps or GitHub</td></tr>
+      <tr><td>Licensing</td><td>Per-user or per-flow (process) licences, request limits</td><td>Azure consumption or Standard plan pricing</td></tr>
+      <tr><td>Networking</td><td>Power Platform virtual network support in Managed Environments</td><td>Full Azure networking (VNet integration, private endpoints) on Standard</td></tr>
+      <tr><td>Governance</td><td>Data policies, Managed Environments</td><td>Azure Policy, RBAC</td></tr>
+      <tr><td>Monitoring</td><td>Run history, admin analytics</td><td>Azure Monitor, Log Analytics</td></tr>
+    </tbody>
+  </table>
+  </div>
+  <p>A good rule: user-facing or department automation lives in Power Automate; system-to-system enterprise integration owned by the integration team lives in Logic Apps or Functions, close to the other Azure integration services.</p>
+</section>
+
+<section id="apim">
+  <h2>API Management in front of custom connectors</h2>
+  <p>When makers need your organisation's APIs, publish them through <strong>Azure API Management (APIM)</strong> and expose APIM to Power Platform as a custom connector. APIM gives you one front door with policies for authentication, rate limiting, transformation and logging, while the custom connector gives makers a friendly, governed experience.</p>
+  <div class="mermaid">
+flowchart LR
+  APP["Canvas app, flow or agent"] --> CC["Custom connector"]
+  CC --> APIM["API Management: auth, rate limit, logging"]
+  APIM --> F["Azure Function"]
+  APIM --> LEG["Legacy API"]
+  </div>
+  <ol class="steps">
+    <li><strong>Import the API into APIM</strong> from OpenAPI, a Function app or App Service.</li>
+    <li><strong>Add policies</strong>: validate Entra ID tokens (<code>validate-jwt</code>), set rate limits per subscription, and call the backend with APIM's managed identity so backends never see client secrets.</li>
+    <li><strong>Export to Power Platform.</strong> In the Azure portal, open APIM, under APIs select <strong>Power Platform</strong>, then <strong>Create a connector</strong>. Choose the API, the target environment and a display name, and optionally a subscription key parameter or OAuth 2.0 settings. The connector appears under custom connectors in that environment.</li>
+    <li><strong>Configure CORS</strong> in APIM if you want to test from the connector's test console.</li>
+    <li><strong>Govern it</strong>: classify the connector's host URL in data policies (tenant-level URL patterns) and add the connector to a solution for ALM.</li>
+  </ol>
+</section>
+
+<section id="virtual-tables">
+  <h2>Virtual tables</h2>
+  <p>A <strong>virtual table</strong> looks like a normal Dataverse table to apps, flows and the Web API, but its rows live in an external system and are fetched on demand. No data is copied. By default virtual tables support create, read, update and delete unless the source forbids an operation.</p>
+  <h3 id="virtual-connector-provider">Virtual tables using connectors</h3>
+  <p>The maker experience (<strong>New &gt; Table &gt; Virtual table</strong> inside a solution) uses the virtual connector provider. Supported sources include SQL Server, SharePoint, Snowflake, PostgreSQL and Azure Databricks, with Microsoft Fabric, Salesforce and Oracle Database in preview. Excel uses a separate, older process.</p>
+  <ul>
+    <li>The connection's credentials are used for all access to the virtual table, so use an account with the right permissions.</li>
+    <li>The primary field must be a string; Dataverse picks the primary key.</li>
+    <li>Environment variables (to point at a different server or site per environment) currently work only with SharePoint and SQL connectors, and must be configured when you create the table.</li>
+    <li>Ship the virtual table with its connection reference (and environment variable) in a managed solution.</li>
+    <li>On-premises SQL Server works through the on-premises data gateway.</li>
+  </ul>
+  <h3 id="custom-provider">Custom virtual table provider</h3>
+  <p>When no connector fits (a proprietary REST API, for example), write a <strong>custom data provider</strong>: plug-ins registered for the <code>Retrieve</code> and <code>RetrieveMultiple</code> messages (and optionally <code>Create</code>, <code>Update</code>, <code>Delete</code>), grouped as a data provider in the Plug-in Registration tool. You then create a data source and the virtual table that uses it.</p>
+  <pre><code class="language-csharp" data-lang="C#">using System;
+using Microsoft.Xrm.Sdk;
+using Microsoft.Xrm.Sdk.Query;
+
+public class CarrierRateRetrieveMultiple : IPlugin
+{
+    public void Execute(IServiceProvider serviceProvider)
+    {
+        var context = (IPluginExecutionContext)serviceProvider.GetService(typeof(IPluginExecutionContext));
+        var query = context.InputParameters["Query"] as QueryExpression;
+
+        // Translate the QueryExpression (filters, paging) into a call to the external API.
+        var rates = CarrierApi.GetRates(query); // your HTTP client code
+
+        var results = new EntityCollection { EntityName = "contoso_carrierrate" };
+        foreach (var rate in rates)
+        {
+            var row = new Entity("contoso_carrierrate", rate.Id); // virtual table keys are GUIDs
+            row["contoso_name"] = rate.ServiceName;
+            row["contoso_price"] = new Money(rate.Price);
+            results.Entities.Add(row);
+        }
+
+        context.OutputParameters["BusinessEntityCollection"] = results;
+    }
+}</code></pre>
+  <p>The <code>Retrieve</code> plug-in returns a single row in <code>OutputParameters["BusinessEntity"]</code>. Because keys must be GUIDs, derive a stable GUID from the external key if the source does not have one.</p>
+  <div class="callout warn"><strong>Watch out</strong><p>Every view, lookup and form load on a virtual table calls the source. A slow API makes the app slow, and a down API breaks the form. Virtual tables also have limitations compared with native tables (for example around auditing, offline and some relationship types), so check the known limitations page before promising features.</p></div>
+</section>
+
+<section id="analytics-export">
+  <h2>Fabric and Synapse Link for analytics</h2>
+  <p>Do not run reporting queries with heavy volume against the transactional Web API. Replicate Dataverse data to an analytics store instead.</p>
+  <div class="table-wrap">
+  <table>
+    <thead><tr><th>Option</th><th>How it works</th><th>Choose when</th></tr></thead>
+    <tbody>
+      <tr><td>Link to Microsoft Fabric</td><td>Dataverse maintains a Delta Parquet replica of selected tables in Dataverse-managed storage and creates a Fabric lakehouse with shortcuts to it. No ETL, no copy into your storage.</td><td>You use Power BI or Fabric. Microsoft says it gives the most benefit with the least integration effort.</td></tr>
+      <tr><td>Azure Synapse Link for Dataverse</td><td>Continuously exports selected tables to your own Azure Data Lake Storage Gen2 account (Delta Parquet or CSV), optionally with a Synapse workspace.</td><td>You need the data in your own storage, use non-Microsoft tools, or need incremental export files.</td></tr>
+    </tbody>
+  </table>
+  </div>
+  <p>Facts worth knowing for design reviews:</p>
+  <ul>
+    <li>Both services remain supported; Microsoft states it is not retiring Synapse Link.</li>
+    <li>Fabric link storage counts toward Dataverse database capacity, so select only the tables you need.</li>
+    <li>After the initial sync, Fabric link changes typically appear within about an hour. Low-latency sync is available for near-real-time needs.</li>
+    <li>Existing Synapse Link profiles can be linked to Fabric only if they use Parquet/Delta format.</li>
+    <li>Finance and operations apps: the legacy Export to Data Lake add-in stops exporting on 30 November 2026 with no extensions; the recommended path is Link to Microsoft Fabric.</li>
+  </ul>
+</section>
+
+<section id="web-api-external">
+  <h2>The Dataverse Web API from external apps</h2>
+  <p>The Web API is an OData v4 REST endpoint at <code>https://&lt;org&gt;.crm.dynamics.com/api/data/v9.2/</code>. Any language can use it once it has an OAuth access token for the environment.</p>
+  <h3 id="spa">Single-page application with MSAL</h3>
+  <p>Register a single-page application in Entra ID with a redirect URI, add the delegated <em>Dynamics CRM user_impersonation</em> permission, and use MSAL.js (authorization code flow with PKCE). The user's own security roles apply. Dataverse supports CORS for OAuth-authenticated calls.</p>
+  <pre><code class="language-javascript" data-lang="JavaScript">import { PublicClientApplication } from "@azure/msal-browser";
+
+const orgUrl = "https://contoso.crm.dynamics.com";
+const scopes = [orgUrl + "/user_impersonation"];
+
+const msal = new PublicClientApplication({
+  auth: {
+    clientId: "00000000-0000-0000-0000-000000000000",
+    authority: "https://login.microsoftonline.com/&lt;tenant-id&gt;",
+    redirectUri: window.location.origin
+  }
+});
+
+export async function getOpenOrders() {
+  await msal.initialize();
+  const login = await msal.loginPopup({ scopes });
+  const token = await msal.acquireTokenSilent({ account: login.account, scopes });
+
+  const response = await fetch(
+    orgUrl + "/api/data/v9.2/contoso_orders?$select=contoso_name,contoso_total&amp;$filter=statecode eq 0&amp;$top=20",
+    {
+      headers: {
+        Authorization: "Bearer " + token.accessToken,
+        Accept: "application/json",
+        "OData-MaxVersion": "4.0",
+        "OData-Version": "4.0",
+        Prefer: "odata.include-annotations=\"OData.Community.Display.V1.FormattedValue\""
+      }
+    });
+
+  if (response.status === 429) {
+    throw new Error("Busy, retry after " + response.headers.get("Retry-After") + " seconds");
+  }
+  return (await response.json()).value;
+}</code></pre>
+  <h3 id="server-apps">Server applications</h3>
+  <p>Back-end services use the client credentials flow (secret, certificate or managed identity) and an application user. In .NET, prefer <code>ServiceClient</code>; in other languages, call the Web API directly with an MSAL confidential client. Use <code>$select</code> always, page with <code>@odata.nextLink</code>, use <code>$batch</code> or the bulk messages (<code>CreateMultiple</code>, <code>UpdateMultiple</code>, <code>UpsertMultiple</code>) for volume, and honour <code>Retry-After</code> on 429 responses.</p>
+</section>
+
+<section id="graph">
+  <h2>Microsoft Graph from Power Platform</h2>
+  <p>Microsoft Graph is the API for Microsoft 365: users, groups, mail, calendars, Teams, SharePoint and more. Options from Power Platform, from simplest to most flexible:</p>
+  <ul>
+    <li><strong>Prebuilt connectors</strong> (Office 365 Users, Office 365 Outlook, Microsoft Teams, SharePoint). They wrap Graph and are the first choice.</li>
+    <li><strong>HTTP with Microsoft Entra ID</strong> connector for Graph endpoints no connector covers, using delegated permissions of the connection's user. It supports endpoint filtering in data policies.</li>
+    <li><strong>Custom connector</strong> over Graph with your own app registration and OAuth 2.0, for a curated set of operations.</li>
+    <li><strong>Server-side code</strong> (Function or plug-in) with an application identity and application permissions, for unattended work. Application permissions such as <code>User.Read.All</code> or <code>Mail.Send</code> are powerful and need admin consent; scope mail and Teams access with the controls Graph provides.</li>
+  </ul>
+  <div class="callout warn"><strong>Watch out</strong><p>An app registration with broad Graph application permissions is one of the most dangerous objects in a tenant. Grant the minimum, review consents regularly, and never reuse a Dataverse integration app for Graph.</p></div>
+</section>
+
+<section id="dual-write">
+  <h2>Dual-write for finance and operations apps</h2>
+  <p><strong>Dual-write</strong> is Microsoft's out-of-the-box, near-real-time, bidirectional synchronisation between Dynamics 365 finance and operations apps and Dataverse. Mappings (for example customers, vendors, products) are defined as table maps, and writes in one system are reflected in the other. Use dual-write when both systems need a physical copy of master data for their own processes. Use <strong>virtual tables for finance and operations</strong> when Power Platform only needs to read or occasionally write finance and operations data without copying it. Dual-write has its own setup, initial sync and troubleshooting process, so treat it as a project of its own.</p>
+</section>
+
+<section id="gateway">
+  <h2>On-premises integration</h2>
+  <p>The <strong>on-premises data gateway</strong> is a Windows service installed inside your network that makes outbound connections to Azure, so Power Apps, Power Automate, Power BI and virtual tables can reach on-premises SQL Server, file shares, SharePoint Server and other sources without inbound firewall rules.</p>
+  <ul>
+    <li>Install gateways as a <strong>cluster</strong> of at least two machines for high availability.</li>
+    <li>Use a dedicated service account and keep the gateway updated.</li>
+    <li>Gateways serve connectors. Plug-ins run in the Dataverse sandbox and cannot use a gateway; for plug-in-initiated on-premises work, post to Service Bus and run a listener inside the network (a pull pattern), or expose an API through APIM.</li>
+    <li>Desktop flows (RPA) can automate on-premises applications that have no API.</li>
+  </ul>
+</section>
+
+<section id="choosing">
+  <h2>Choosing a pattern</h2>
+  <div class="table-wrap">
+  <table>
+    <thead><tr><th>Requirement</th><th>Recommended approach</th></tr></thead>
+    <tbody>
+      <tr><td>Validate data against another system before save</td><td>Synchronous plug-in with a short timeout, or a custom API; keep it fast</td></tr>
+      <tr><td>React to a change, low volume, maker-owned</td><td>Power Automate Dataverse trigger with filters</td></tr>
+      <tr><td>React to a change, guaranteed processing, high volume</td><td>Service endpoint or Azure-aware plug-in to a Service Bus queue, Function worker</td></tr>
+      <tr><td>Notify many independent systems</td><td>Service Bus topic, or relay to Event Grid</td></tr>
+      <tr><td>Stream large event volumes to analytics</td><td>Event Hubs service endpoint</td></tr>
+      <tr><td>Show external data in apps without copying</td><td>Virtual table (connector provider or custom provider)</td></tr>
+      <tr><td>Analytics and Power BI over Dataverse</td><td>Link to Microsoft Fabric (or Synapse Link to your own lake)</td></tr>
+      <tr><td>External web or mobile app reading and writing Dataverse</td><td>Web API with MSAL; application user for server apps</td></tr>
+      <tr><td>Expose internal APIs to makers safely</td><td>API Management plus custom connector</td></tr>
+      <tr><td>Finance and operations master data in both systems</td><td>Dual-write</td></tr>
+      <tr><td>On-premises data for apps and flows</td><td>On-premises data gateway</td></tr>
+    </tbody>
+  </table>
+  </div>
+</section>
+
+<section id="lab">
+  <h2>Lab: async plug-in to Service Bus to Azure Function and back</h2>
+  <div class="lab">
+    <div class="lab-head"><span class="badge">Lab</span><h4>Get shipping quotes for new orders asynchronously</h4><span class="time">120 min</span></div>
+    <p><strong>Goal:</strong> When an order is created in Dataverse, an asynchronous Azure-aware plug-in posts it to a Service Bus queue. An Azure Function picks up the message, calls an external carrier API, and writes the quote back to the order using a managed identity. Failures end up in the dead-letter queue and the order shows a failed status.</p>
+    <div class="mermaid">
+sequenceDiagram
+  participant U as User
+  participant DV as Dataverse
+  participant SB as Service Bus queue
+  participant FN as Azure Function
+  participant API as Carrier API
+  U->>DV: Create order
+  DV-->>U: Saved instantly
+  DV->>SB: Async plug-in posts context
+  SB->>FN: Trigger with message
+  FN->>API: Request quote
+  API-->>FN: Price
+  FN->>DV: Update order with quote
+    </div>
+    <ol class="steps">
+      <li><strong>Create the table.</strong> In a solution, add <em>Order</em> (<code>contoso_order</code>) with Postcode (text), Weight kg (decimal), Shipping Quote (currency), Shipping Status (choice: Pending, Quoted, Failed) and Quote Error (text).</li>
+      <li><strong>Create Service Bus.</strong> Create a Standard namespace and a queue <code>orders-out</code> with dead-lettering on message expiration enabled. Add a shared access policy on the queue named <code>dataverse-send</code> with <em>Send</em> only and copy its connection string.</li>
+      <li><strong>Register the service endpoint.</strong> In the Plug-in Registration tool choose <em>Register New Service Endpoint</em>, paste the connection string, set Designation Type to Queue and Message Format to JSON. Save and copy the ServiceEndpointId.</li>
+      <li><strong>Register the plug-in.</strong> Build <code>PostOrderToServiceBus</code> from the <a href="#oob-vs-custom">Service Bus section</a>, register the assembly, and add a step: message Create, table <code>contoso_order</code>, stage PostOperation, mode <strong>Asynchronous</strong>, unsecure configuration set to the ServiceEndpointId. (Shortcut: register the step directly on the service endpoint with no code.)</li>
+      <li><strong>Create the Function app.</strong> .NET isolated worker. Turn on the system-assigned managed identity. Grant it the <em>Azure Service Bus Data Receiver</em> role on the namespace. App settings: <code>DataverseUrl</code>, <code>ServiceBus__fullyQualifiedNamespace</code> (for example <code>contoso-int.servicebus.windows.net</code>) and <code>CarrierApiUrl</code>.</li>
+      <li><strong>Create the application user.</strong> In the Power Platform admin center, open the environment, go to Settings &gt; Users + permissions &gt; Application users, add the managed identity's application (client) ID, and assign a custom role with read and write on Order only.</li>
+      <li><strong>Write the worker.</strong> Register <code>ServiceClient</code> with the managed identity token provider from <a href="#serviceclient">the Functions section</a>, then add the function below.</li>
+    </ol>
+    <pre><code class="language-csharp" data-lang="C#">using System.Net.Http.Json;
+using System.Text.Json;
+using Azure.Messaging.ServiceBus;
+using Microsoft.Azure.Functions.Worker;
+using Microsoft.Extensions.Logging;
+using Microsoft.PowerPlatform.Dataverse.Client;
+using Microsoft.Xrm.Sdk;
+using Microsoft.Xrm.Sdk.Query;
+
+public class QuoteOrder(ServiceClient dataverse, IHttpClientFactory httpFactory, ILogger&lt;QuoteOrder&gt; log)
+{
+    private const int StatusQuoted = 100000001; // use the option values from your table
+    private const int StatusFailed = 100000002;
+
+    [Function("QuoteOrder")]
+    public async Task Run(
+        [ServiceBusTrigger("orders-out", Connection = "ServiceBus", AutoCompleteMessages = false)]
+        ServiceBusReceivedMessage message,
+        ServiceBusMessageActions actions)
+    {
+        using JsonDocument doc = JsonDocument.Parse(message.Body.ToString());
+        Guid orderId = doc.RootElement.GetProperty("PrimaryEntityId").GetGuid();
+
+        try
+        {
+            Entity order = await dataverse.RetrieveAsync("contoso_order", orderId,
+                new ColumnSet("contoso_postcode", "contoso_weightkg", "contoso_shippingstatus"));
+
+            // Idempotency: skip if already quoted (the message may be delivered twice).
+            if (order.GetAttributeValue&lt;OptionSetValue&gt;("contoso_shippingstatus")?.Value == StatusQuoted)
+            {
+                await actions.CompleteMessageAsync(message);
+                return;
+            }
+
+            var http = httpFactory.CreateClient();
+            http.Timeout = TimeSpan.FromSeconds(20);
+            var quote = await http.GetFromJsonAsync&lt;CarrierQuote&gt;(
+                $"{Environment.GetEnvironmentVariable("CarrierApiUrl")}?postcode=" +
+                Uri.EscapeDataString(order.GetAttributeValue&lt;string&gt;("contoso_postcode")) +
+                $"&amp;weight={order.GetAttributeValue&lt;decimal&gt;("contoso_weightkg")}");
+
+            await dataverse.UpdateAsync(new Entity("contoso_order", orderId)
+            {
+                ["contoso_shippingquote"] = new Money(quote!.Price),
+                ["contoso_shippingstatus"] = new OptionSetValue(StatusQuoted),
+                ["contoso_quoteerror"] = null
+            });
+
+            await actions.CompleteMessageAsync(message);
+        }
+        catch (Exception ex) when (message.DeliveryCount &gt;= 5)
+        {
+            log.LogError(ex, "Giving up on order {OrderId}", orderId);
+            await dataverse.UpdateAsync(new Entity("contoso_order", orderId)
+            {
+                ["contoso_shippingstatus"] = new OptionSetValue(StatusFailed),
+                ["contoso_quoteerror"] = ex.Message.Length &gt; 200 ? ex.Message[..200] : ex.Message
+            });
+            await actions.DeadLetterMessageAsync(message, deadLetterReason: "QuoteFailed");
+        }
+        // Any other exception: let it bubble up so Service Bus redelivers the message.
+    }
+
+    private record CarrierQuote(decimal Price, string Service);
+}</code></pre>
+    <ol class="steps" start="8">
+      <li><strong>Deploy and test.</strong> Create an order with a postcode and weight. Check, in order: the System Job for the plug-in (Succeeded), the queue's message count, the Function's logs in Application Insights, and the order row (Shipping Status Quoted, quote filled).</li>
+      <li><strong>Test failure.</strong> Set <code>CarrierApiUrl</code> to a URL that returns 500. Create another order. After five deliveries the order shows Failed with an error, and the message is in the dead-letter queue. Fix the URL and resubmit the dead-lettered message with Service Bus Explorer.</li>
+    </ol>
+    <p><strong>Check your work:</strong> Saving an order is instant regardless of the carrier API; quotes appear within seconds; a duplicate delivery does not double-update; failures are visible on the row and in the dead-letter queue; no secrets exist anywhere except the Service Bus send policy used by Dataverse.</p>
+  </div>
+</section>
+
+<section id="best-practices">
+  <h2>Best practices</h2>
+  <h3 id="do">Do</h3>
+  <ul>
+    <li>Default to asynchronous integration; use synchronous calls only when the user must see the result before saving.</li>
+    <li>Use managed identities inside Azure and one least-privilege application user per integration.</li>
+    <li>Make every consumer idempotent and pass a correlation ID end to end.</li>
+    <li>Put a status column on business rows so users and support can see integration state.</li>
+    <li>Use Service Bus for work that must not be lost; dead-letter and alert on poison messages.</li>
+    <li>Use bulk messages and <code>$select</code>, and respect <code>Retry-After</code>.</li>
+    <li>Front internal APIs with API Management before exposing them as custom connectors.</li>
+    <li>Replicate to Fabric or Synapse for analytics instead of reporting on the Web API.</li>
+  </ul>
+  <h3 id="dont">Don't</h3>
+  <ul>
+    <li>Don't call slow external APIs from synchronous plug-ins; the 2-minute limit includes everything in the operation.</li>
+    <li>Don't create a new <code>ServiceClient</code> per request or share one application user across all integrations.</li>
+    <li>Don't put Service Bus or client secrets in plug-in code or unsecure configuration.</li>
+    <li>Don't use Event Hubs as a work queue or Event Grid for large payloads.</li>
+    <li>Don't build a virtual table over an API that cannot answer in a second or two.</li>
+    <li>Don't grant broad Microsoft Graph application permissions "just in case".</li>
+  </ul>
+</section>
+
+<section id="interview">
+  <h2>Interview questions</h2>
+  <details class="qa"><summary><span class="lvl b">Basic</span> What is an application user in Dataverse?</summary><div><p>A Dataverse user linked to a Microsoft Entra application (app registration or managed identity) used by unattended integrations. It gets security roles, needs no licence, and is subject to service protection limits like other users.</p></div></details>
+  <details class="qa"><summary><span class="lvl b">Basic</span> What is the difference between a webhook and a Service Bus service endpoint?</summary><div><p>A webhook posts the event context as JSON over HTTPS to any web service, synchronously or asynchronously, with a 60-second timeout and minimal retries. A Service Bus endpoint posts to a queue or topic, asynchronously only, with durable buffering, so the consumer can be offline and messages are not lost.</p></div></details>
+  <details class="qa"><summary><span class="lvl b">Basic</span> What is a virtual table?</summary><div><p>A Dataverse table whose rows live in an external system and are retrieved on demand through a data provider, so apps and flows can use the data without copying it.</p></div></details>
+  <details class="qa"><summary><span class="lvl i">Intermediate</span> How do you connect an Azure Function to Dataverse without secrets?</summary><div><p>Enable a managed identity on the Function app, create an application user for its application ID with a least-privilege role, and construct <code>ServiceClient</code> with the token provider overload, returning a token from <code>DefaultAzureCredential</code> for the scope <code>https://org.crm.dynamics.com/.default</code>.</p></div></details>
+  <details class="qa"><summary><span class="lvl i">Intermediate</span> When would you write an Azure-aware plug-in instead of registering a step on the service endpoint?</summary><div><p>When you need logic to decide whether to post (thresholds, status transitions, data checks) or to enrich the context first. The plug-in calls <code>IServiceEndpointNotificationService.Execute</code> with the endpoint reference and the context. If every event should be posted, the no-code step is simpler.</p></div></details>
+  <details class="qa"><summary><span class="lvl i">Intermediate</span> Compare Service Bus, Event Grid and Event Hubs.</summary><div><p>Service Bus is a message broker for business work items with queues, topics, transactions and dead-lettering. Event Grid routes lightweight events from publishers to subscribers with filtering. Event Hubs is a partitioned, high-throughput stream with retention and replay for telemetry and analytics.</p></div></details>
+  <details class="qa"><summary><span class="lvl i">Intermediate</span> Logic Apps or Power Automate for a system-to-system integration owned by the integration team?</summary><div><p>Usually Logic Apps (or Functions): they live in Azure with Azure networking, ARM or Bicep deployment, Azure Monitor and consumption pricing, next to the other integration services. Power Automate fits maker-owned and department automation governed by data policies and solutions.</p></div></details>
+  <details class="qa"><summary><span class="lvl i">Intermediate</span> What is the difference between Link to Microsoft Fabric and Azure Synapse Link for Dataverse?</summary><div><p>Fabric link keeps a Delta Parquet replica in Dataverse-managed storage and exposes it to Fabric through lakehouse shortcuts, with no ETL; storage counts against Dataverse capacity. Synapse Link exports continuously to your own Data Lake Storage account. Both are supported; choose Fabric for Power BI and Fabric workloads and Synapse Link when you need data in your own storage.</p></div></details>
+  <details class="qa"><summary><span class="lvl a">Advanced</span> How do you build a custom virtual table provider?</summary><div><p>Write plug-ins for Retrieve and RetrieveMultiple (and Create, Update, Delete if needed) that translate the query into calls to the external source and return rows in <code>OutputParameters["BusinessEntity"]</code> or <code>["BusinessEntityCollection"]</code>. Register them as a data provider in the Plug-in Registration tool, create a data source, then create the virtual table. Keys must be GUIDs, and performance depends entirely on the source.</p></div></details>
+  <details class="qa"><summary><span class="lvl a">Advanced</span> How do you make a queue consumer safe against duplicate and failed messages?</summary><div><p>Make processing idempotent (check current state, use upsert with alternate keys, or record processed message IDs), complete messages only after success, let transient failures redeliver, and after a maximum delivery count mark the business row as failed and dead-letter the message with a reason, with alerting on the dead-letter queue.</p></div></details>
+  <details class="qa"><summary><span class="lvl a">Advanced</span> Why can't a plug-in call an on-premises API, and what do you do instead?</summary><div><p>Plug-ins run in the Dataverse sandbox in Microsoft's cloud with outbound internet access only; they cannot use the on-premises data gateway. Instead, post a message to Service Bus and have a listener inside the network pull it, or publish the on-premises API through API Management or another secure gateway.</p></div></details>
+  <details class="qa"><summary><span class="lvl s">Scenario</span> Users complain saving an order takes 20 seconds because a plug-in calls a pricing API. What do you change?</summary><div><p>Decide whether the price is needed before save. If not, move the call to an asynchronous pattern (async plug-in or service endpoint to Service Bus, worker Function writes back, status column shows progress). If it is needed, keep it synchronous but add a short timeout, cache prices, call a faster aggregated endpoint, and show a friendly error, then measure with the plug-in trace log and Application Insights.</p></div></details>
+  <details class="qa"><summary><span class="lvl s">Scenario</span> Finance wants hourly Power BI reports over 30 million Dataverse rows. What do you propose?</summary><div><p>Link to Microsoft Fabric for the needed tables only, build the semantic model on the lakehouse or SQL analytics endpoint, and refresh from there. Do not query the Web API or Dataverse connector directly at that volume. Account for Dataverse capacity used by the replica and the typical sync latency.</p></div></details>
+  <details class="qa"><summary><span class="lvl s">Scenario</span> A partner wants makers to use your internal REST APIs in flows. How do you expose them?</summary><div><p>Publish the APIs through API Management with token validation, rate limits and backend managed identity, export them to the environment as a custom connector, put the connector in a solution, and classify its host URL as Business in tenant data policies. Monitor usage in APIM analytics.</p></div></details>
+</section>
+
+<section id="takeaways">
+  <h2>Key takeaways</h2>
+  <ul>
+    <li>Choose synchronous vs asynchronous and push vs pull deliberately; default to asynchronous for external calls.</li>
+    <li>Integrations authenticate as application users; prefer managed identities in Azure and least-privilege roles.</li>
+    <li>Azure Functions (isolated worker) plus <code>ServiceClient</code> are the standard building blocks.</li>
+    <li>Webhooks are simple HTTP pushes; Service Bus adds durability; Event Hubs streams; Event Grid routes events.</li>
+    <li>API Management plus custom connectors is the safe way to give makers your APIs.</li>
+    <li>Virtual tables show external data without copying; Fabric and Synapse Link handle analytics.</li>
+    <li>Design for idempotency, retries, dead-lettering, correlation and visible status from day one.</li>
+  </ul>
+</section>
+
+<section id="references">
+  <h2>References</h2>
+  <ul class="refs">
+    <li><a href="https://learn.microsoft.com/en-us/power-apps/developer/data-platform/azure-integration" target="_blank" rel="noopener">Azure integration with Dataverse</a></li>
+    <li><a href="https://learn.microsoft.com/power-apps/developer/data-platform/use-webhooks" target="_blank" rel="noopener">Use webhooks to create external handlers</a></li>
+    <li><a href="https://learn.microsoft.com/en-gb/power-apps/developer/data-platform/register-web-hook" target="_blank" rel="noopener">Register a webhook</a></li>
+    <li><a href="https://learn.microsoft.com/en-us/powerapps/developer/data-platform/business-events" target="_blank" rel="noopener">Dataverse business events</a></li>
+    <li><a href="https://learn.microsoft.com/en-au/power-apps/developer/data-platform/walkthrough-register-azure-aware-plug-in-using-plug-in-registration-tool" target="_blank" rel="noopener">Tutorial: Register an Azure-aware plug-in</a></li>
+    <li><a href="https://learn.microsoft.com/en-us/dotnet/api/microsoft.powerplatform.dataverse.client.serviceclient.-ctor" target="_blank" rel="noopener">ServiceClient constructors</a></li>
+    <li><a href="https://learn.microsoft.com/en-in/power-platform/admin/set-up-managed-identity" target="_blank" rel="noopener">Set up Power Platform managed identity for plug-ins</a></li>
+    <li><a href="https://learn.microsoft.com/en-us/azure/azure-functions/migrate-dotnet-to-isolated-model" target="_blank" rel="noopener">Migrate .NET apps to the isolated worker model</a></li>
+    <li><a href="https://learn.microsoft.com/azure/api-management/export-api-power-platform" target="_blank" rel="noopener">Export APIs from API Management to Power Platform</a></li>
+    <li><a href="https://learn.microsoft.com/power-apps/maker/data-platform/create-virtual-tables-using-connectors" target="_blank" rel="noopener">Create virtual tables using the virtual connector provider</a></li>
+    <li><a href="https://learn.microsoft.com/en-us/power-apps/maker/data-platform/fabric-link-faq" target="_blank" rel="noopener">Link to Microsoft Fabric FAQ</a></li>
+    <li><a href="https://learn.microsoft.com/power-apps/maker/data-platform/azure-synapse-link-view-in-fabric" target="_blank" rel="noopener">Link your Dataverse environment to Microsoft Fabric</a></li>
+    <li><a href="https://learn.microsoft.com/en-us/power-apps/maker/data-platform/azure-synapse-link-transition-faq" target="_blank" rel="noopener">Azure Synapse Link transition FAQ</a></li>
+    <li><a href="https://learn.microsoft.com/en-us/powerapps/developer/data-platform/oauth-cross-origin-resource-sharing-connect-single-page-application" target="_blank" rel="noopener">Use OAuth with CORS to connect a single-page application</a></li>
+    <li><a href="https://learn.microsoft.com/power-apps/developer/data-platform/api-limits" target="_blank" rel="noopener">Service protection API limits</a></li>
+    <li><a href="https://learn.microsoft.com/en-in/dynamics365/fin-ops-core/dev-itpro/data-entities/dual-write/dual-write-overview" target="_blank" rel="noopener">Dual-write overview</a></li>
+    <li><a href="https://learn.microsoft.com/connectors/azureeventgrid" target="_blank" rel="noopener">Azure Event Grid connector</a></li>
+  </ul>
+</section>
+
+</div>
+<div class="finish reveal"><p>Finished this module?</p><button class="btn primary done-btn" data-slug="integration-azure"><span class="done-label">Mark as complete</span></button></div>
+<div class="pager"><a class="pager-prev" href="alm.html"><small>Previous</small><span>Solutions &amp; ALM</span></a><a class="pager-next" href="security-governance.html"><small>Next</small><span>Security &amp; Governance</span></a></div>
+</article>
+<aside class="toc" aria-label="On this page"><div class="toc-inner"><div class="toc-title">On this page</div><a class="toc-h2" href="#overview">Overview</a><a class="toc-h2" href="#patterns">Integration patterns</a><a class="toc-h3" href="#sync-async">Synchronous vs asynchronous</a><a class="toc-h3" href="#push-pull">Push vs pull</a><a class="toc-h3" href="#reliability">Reliability rules that apply to every pattern</a><a class="toc-h2" href="#identities">Identities for integration</a><a class="toc-h2" href="#azure-functions">Azure Functions with Dataverse</a><a class="toc-h3" href="#serviceclient">Calling Dataverse with ServiceClient</a><a class="toc-h3" href="#function-webhook">Azure Function as a webhook receiver</a><a class="toc-h2" href="#webhooks">Dataverse webhooks in detail</a><a class="toc-h2" href="#service-bus">Azure Service Bus and Event Hubs</a><a class="toc-h3" href="#contracts">Service endpoint contracts</a><a class="toc-h3" href="#oob-vs-custom">Out-of-box step vs Azure-aware plug-in</a><a class="toc-h3" href="#event-hubs">Event Hubs</a><a class="toc-h2" href="#event-grid">Event Grid patterns</a><a class="toc-h2" href="#logic-apps">Logic Apps vs Power Automate</a><a class="toc-h2" href="#apim">API Management in front of custom connectors</a><a class="toc-h2" href="#virtual-tables">Virtual tables</a><a class="toc-h3" href="#virtual-connector-provider">Virtual tables using connectors</a><a class="toc-h3" href="#custom-provider">Custom virtual table provider</a><a class="toc-h2" href="#analytics-export">Fabric and Synapse Link for analytics</a><a class="toc-h2" href="#web-api-external">The Dataverse Web API from external apps</a><a class="toc-h3" href="#spa">Single-page application with MSAL</a><a class="toc-h3" href="#server-apps">Server applications</a><a class="toc-h2" href="#graph">Microsoft Graph from Power Platform</a><a class="toc-h2" href="#dual-write">Dual-write for finance and operations apps</a><a class="toc-h2" href="#gateway">On-premises integration</a><a class="toc-h2" href="#choosing">Choosing a pattern</a><a class="toc-h2" href="#lab">Lab: async plug-in to Service Bus to Azure Function and back</a><a class="toc-h2" href="#best-practices">Best practices</a><a class="toc-h3" href="#do">Do</a><a class="toc-h3" href="#dont">Don&#x27;t</a><a class="toc-h2" href="#interview">Interview questions</a><a class="toc-h2" href="#takeaways">Key takeaways</a><a class="toc-h2" href="#references">References</a></div></aside>
+</main>
+</div>
+<script src="../assets/js/search-index.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/powershell.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/csharp.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/typescript.min.js"></script>
+<script src="../assets/js/app.js"></script>
+</body>
+</html>

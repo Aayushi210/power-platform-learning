@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Learn Power Platform · Power Platform Path</title>
+<meta name="description" content="A complete Power Platform course from beginner to advanced.">
+<script>(function(){try{var t=localStorage.getItem('ppp-theme');if(!t){t=matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'}document.documentElement.dataset.theme=t}catch(e){}})();</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github.min.css" id="hl-light">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css" id="hl-dark" disabled>
+<link rel="stylesheet" href="assets/css/style.css">
+</head>
+<body class="is-home" data-prefix="" data-page="home">
+<div class="read-progress" id="readProgress"></div>
+<header class="topbar">
+  <button class="icon-btn menu-btn" id="menuBtn" aria-label="Open menu"><span></span><span></span><span></span></button>
+  <a class="brand" href="index.html"><span class="logo" aria-hidden="true"><i></i><i></i><i></i><i></i></span>Power Platform Path</a>
+  <div class="search">
+    <input id="searchInput" type="search" placeholder="Search topics… ( / )" autocomplete="off" aria-label="Search">
+    <div class="search-results" id="searchResults" role="listbox"></div>
+  </div>
+  <a class="top-link" href="roadmap.html">Roadmap</a>
+  <a class="top-link" href="learn/interview.html">Interview</a>
+  <button class="icon-btn" id="themeBtn" aria-label="Toggle dark mode"><span class="sun">☀</span><span class="moon">☾</span></button>
+</header>
+<div class="shell">
+<nav class="sidebar" id="sidebar" aria-label="Course modules">
+<a class="side-link side-top" href="roadmap.html">Roadmap &amp; progress</a>
+<div class="side-stage"><div class="side-stage-title">Stage 1 · Foundations</div>
+<a class="side-link" data-slug="intro" href="learn/intro.html"><span class="tick" aria-hidden="true"></span><span class="side-text">What is Power Platform</span></a>
+<a class="side-link" data-slug="environments-admin" href="learn/environments-admin.html"><span class="tick" aria-hidden="true"></span><span class="side-text">Environments &amp; Admin Center</span></a>
+<a class="side-link" data-slug="dataverse-basics" href="learn/dataverse-basics.html"><span class="tick" aria-hidden="true"></span><span class="side-text">Dataverse Fundamentals</span></a>
+<a class="side-link" data-slug="canvas-apps" href="learn/canvas-apps.html"><span class="tick" aria-hidden="true"></span><span class="side-text">Canvas Apps &amp; Power Fx</span></a>
+<a class="side-link" data-slug="model-driven-apps" href="learn/model-driven-apps.html"><span class="tick" aria-hidden="true"></span><span class="side-text">Model-Driven Apps</span></a>
+<a class="side-link" data-slug="power-automate" href="learn/power-automate.html"><span class="tick" aria-hidden="true"></span><span class="side-text">Power Automate</span></a>
+<a class="side-link" data-slug="power-bi" href="learn/power-bi.html"><span class="tick" aria-hidden="true"></span><span class="side-text">Power BI for Makers</span></a>
+</div>
+<div class="side-stage"><div class="side-stage-title">Stage 2 · Building real solutions</div>
+<a class="side-link" data-slug="customization" href="learn/customization.html"><span class="tick" aria-hidden="true"></span><span class="side-text">Customization Deep Dive</span><span class="deep-dot" title="Deep dive"></span></a>
+<a class="side-link" data-slug="javascript-client-api" href="learn/javascript-client-api.html"><span class="tick" aria-hidden="true"></span><span class="side-text">JavaScript &amp; Client API</span><span class="deep-dot" title="Deep dive"></span></a>
+<a class="side-link" data-slug="dataverse-deep-dive" href="learn/dataverse-deep-dive.html"><span class="tick" aria-hidden="true"></span><span class="side-text">Dataverse End to End</span><span class="deep-dot" title="Deep dive"></span></a>
+<a class="side-link" data-slug="dataverse-apis" href="learn/dataverse-apis.html"><span class="tick" aria-hidden="true"></span><span class="side-text">Dataverse APIs, FetchXML &amp; SDK</span><span class="deep-dot" title="Deep dive"></span></a>
+<a class="side-link" data-slug="sharepoint-integration" href="learn/sharepoint-integration.html"><span class="tick" aria-hidden="true"></span><span class="side-text">SharePoint End to End</span><span class="deep-dot" title="Deep dive"></span></a>
+<a class="side-link" data-slug="connectors" href="learn/connectors.html"><span class="tick" aria-hidden="true"></span><span class="side-text">Connectors &amp; Custom Connectors</span></a>
+<a class="side-link" data-slug="power-pages" href="learn/power-pages.html"><span class="tick" aria-hidden="true"></span><span class="side-text">Power Pages</span></a>
+<a class="side-link" data-slug="copilot-ai" href="learn/copilot-ai.html"><span class="tick" aria-hidden="true"></span><span class="side-text">Copilot Studio &amp; AI Builder</span></a>
+</div>
+<div class="side-stage"><div class="side-stage-title">Stage 3 · Pro developer</div>
+<a class="side-link" data-slug="plugins" href="learn/plugins.html"><span class="tick" aria-hidden="true"></span><span class="side-text">Plugins (C#) Deep Dive</span><span class="deep-dot" title="Deep dive"></span></a>
+<a class="side-link" data-slug="custom-apis" href="learn/custom-apis.html"><span class="tick" aria-hidden="true"></span><span class="side-text">Custom APIs, Webhooks &amp; Events</span></a>
+<a class="side-link" data-slug="pcf" href="learn/pcf.html"><span class="tick" aria-hidden="true"></span><span class="side-text">PCF Controls Deep Dive</span><span class="deep-dot" title="Deep dive"></span></a>
+<a class="side-link" data-slug="alm" href="learn/alm.html"><span class="tick" aria-hidden="true"></span><span class="side-text">Solutions &amp; ALM</span></a>
+<a class="side-link" data-slug="integration-azure" href="learn/integration-azure.html"><span class="tick" aria-hidden="true"></span><span class="side-text">Integration &amp; Azure</span></a>
+<a class="side-link" data-slug="security-governance" href="learn/security-governance.html"><span class="tick" aria-hidden="true"></span><span class="side-text">Security &amp; Governance</span></a>
+<a class="side-link" data-slug="performance-best-practices" href="learn/performance-best-practices.html"><span class="tick" aria-hidden="true"></span><span class="side-text">Performance, Testing &amp; Troubleshooting</span></a>
+</div>
+<div class="side-stage"><div class="side-stage-title">Practice &amp; reference</div>
+<a class="side-link" data-slug="interview" href="learn/interview.html"><span class="tick" aria-hidden="true"></span><span class="side-text">Interview Question Bank</span></a>
+<a class="side-link" data-slug="projects" href="learn/projects.html"><span class="tick" aria-hidden="true"></span><span class="side-text">Hands-on Projects</span></a>
+<a class="side-link" data-slug="cheatsheets" href="learn/cheatsheets.html"><span class="tick" aria-hidden="true"></span><span class="side-text">Cheat Sheets</span></a>
+</div>
+</nav>
+<div class="scrim" id="scrim"></div>
+<main class="content home" id="content">
+<section class="hero">
+  <div class="hero-glow" aria-hidden="true"></div>
+  <p class="eyebrow reveal">Beginner to advanced · Free · Updated 2026.12</p>
+  <h1 class="reveal">Power Platform,<br><span class="grad">from first app to pro developer.</span></h1>
+  <p class="hero-sub reveal">A complete, hands-on path through Power Apps, Power Automate, Dataverse, SharePoint, Power Pages and Copilot Studio, with deep dives on plugins, customization and PCF controls.</p>
+  <div class="hero-cta reveal"><a class="btn primary big" href="learn/intro.html" id="startBtn">Start learning</a><a class="btn big" href="roadmap.html">See the roadmap</a></div>
+  <div class="stats reveal">
+    <div><b>25</b><span>modules</span></div>
+    <div><b>191+</b><span>hours of learning</span></div>
+    <div><b>224k</b><span>words of notes</span></div>
+    <div><b id="homePct">0%</b><span>your progress</span></div>
+  </div>
+</section>
+<section class="home-section">
+  <h2 class="reveal">The deep dives</h2>
+  <p class="section-sub reveal">The topics that separate makers from Power Platform developers, explained end to end with code.</p>
+  <div class="features"><a class="feature reveal" href="learn/plugins.html"><h3>Plugins</h3><p>Event pipeline, stages, images, registration, debugging and unit tests in C#.</p><span class="arrow">Explore →</span></a><a class="feature reveal" href="learn/pcf.html"><h3>PCF controls</h3><p>Field and dataset controls, the lifecycle, React virtual controls, packaging and deployment.</p><span class="arrow">Explore →</span></a><a class="feature reveal" href="learn/customization.html"><h3>Customization</h3><p>Forms, views, business rules, BPFs, command bar and the modern app designer.</p><span class="arrow">Explore →</span></a><a class="feature reveal" href="learn/dataverse-deep-dive.html"><h3>Dataverse</h3><p>Data modeling, relationships, the full security model, auditing and limits.</p><span class="arrow">Explore →</span></a><a class="feature reveal" href="learn/sharepoint-integration.html"><h3>SharePoint</h3><p>Lists as data, Power Automate, list forms, and document management with Dataverse.</p><span class="arrow">Explore →</span></a><a class="feature reveal" href="learn/javascript-client-api.html"><h3>Client API</h3><p>formContext, Xrm.WebApi, events and TypeScript web resources.</p><span class="arrow">Explore →</span></a></div>
+</section>
+<section class="home-section">
+  <h2 class="reveal">Your path</h2>
+  <p class="section-sub reveal">Follow the stages in order, or jump to what you need. Progress is saved in this browser.</p>
+  <div class="stages"><div class="stage-card reveal" style="--d:0ms">
+<div class="stage-num">1</div>
+<span class="pill lvl-beginner">Beginner</span>
+<h3>Foundations</h3>
+<p>Learn what Power Platform is, how environments work, and build your first canvas app, model-driven app, flow and report.</p>
+<ul><li><a href="learn/intro.html" data-slug="intro"><span class="tick"></span>What is Power Platform</a></li><li><a href="learn/environments-admin.html" data-slug="environments-admin"><span class="tick"></span>Environments &amp; Admin Center</a></li><li><a href="learn/dataverse-basics.html" data-slug="dataverse-basics"><span class="tick"></span>Dataverse Fundamentals</a></li><li><a href="learn/canvas-apps.html" data-slug="canvas-apps"><span class="tick"></span>Canvas Apps &amp; Power Fx</a></li><li><a href="learn/model-driven-apps.html" data-slug="model-driven-apps"><span class="tick"></span>Model-Driven Apps</a></li><li><a href="learn/power-automate.html" data-slug="power-automate"><span class="tick"></span>Power Automate</a></li><li><a href="learn/power-bi.html" data-slug="power-bi"><span class="tick"></span>Power BI for Makers</a></li></ul></div><div class="stage-card reveal" style="--d:80ms">
+<div class="stage-num">2</div>
+<span class="pill lvl-intermediate">Intermediate</span>
+<h3>Building real solutions</h3>
+<p>Go deep on customization, client scripting, the Dataverse security model and APIs, SharePoint, connectors, Power Pages and Copilot Studio.</p>
+<ul><li><a href="learn/customization.html" data-slug="customization"><span class="tick"></span>Customization Deep Dive</a></li><li><a href="learn/javascript-client-api.html" data-slug="javascript-client-api"><span class="tick"></span>JavaScript &amp; Client API</a></li><li><a href="learn/dataverse-deep-dive.html" data-slug="dataverse-deep-dive"><span class="tick"></span>Dataverse End to End</a></li><li><a href="learn/dataverse-apis.html" data-slug="dataverse-apis"><span class="tick"></span>Dataverse APIs, FetchXML &amp; SDK</a></li><li><a href="learn/sharepoint-integration.html" data-slug="sharepoint-integration"><span class="tick"></span>SharePoint End to End</a></li><li><a href="learn/connectors.html" data-slug="connectors"><span class="tick"></span>Connectors &amp; Custom Connectors</a></li><li><a href="learn/power-pages.html" data-slug="power-pages"><span class="tick"></span>Power Pages</a></li><li><a href="learn/copilot-ai.html" data-slug="copilot-ai"><span class="tick"></span>Copilot Studio &amp; AI Builder</a></li></ul></div><div class="stage-card reveal" style="--d:160ms">
+<div class="stage-num">3</div>
+<span class="pill lvl-advanced">Advanced</span>
+<h3>Pro developer</h3>
+<p>Write plugins and Custom APIs, build PCF controls, ship with ALM pipelines, integrate with Azure, and govern the platform.</p>
+<ul><li><a href="learn/plugins.html" data-slug="plugins"><span class="tick"></span>Plugins (C#) Deep Dive</a></li><li><a href="learn/custom-apis.html" data-slug="custom-apis"><span class="tick"></span>Custom APIs, Webhooks &amp; Events</a></li><li><a href="learn/pcf.html" data-slug="pcf"><span class="tick"></span>PCF Controls Deep Dive</a></li><li><a href="learn/alm.html" data-slug="alm"><span class="tick"></span>Solutions &amp; ALM</a></li><li><a href="learn/integration-azure.html" data-slug="integration-azure"><span class="tick"></span>Integration &amp; Azure</a></li><li><a href="learn/security-governance.html" data-slug="security-governance"><span class="tick"></span>Security &amp; Governance</a></li><li><a href="learn/performance-best-practices.html" data-slug="performance-best-practices"><span class="tick"></span>Performance, Testing &amp; Troubleshooting</a></li></ul></div><div class="stage-card reveal" style="--d:240ms">
+<div class="stage-num">+</div>
+<span class="pill lvl-all">All levels</span>
+<h3>Practice &amp; reference</h3>
+<p>Interview questions, capstone projects and cheat sheets to lock it all in.</p>
+<ul><li><a href="learn/interview.html" data-slug="interview"><span class="tick"></span>Interview Question Bank</a></li><li><a href="learn/projects.html" data-slug="projects"><span class="tick"></span>Hands-on Projects</a></li><li><a href="learn/cheatsheets.html" data-slug="cheatsheets"><span class="tick"></span>Cheat Sheets</a></li></ul></div></div>
+</section>
+<section class="home-section how">
+  <h2 class="reveal">How each module works</h2>
+  <div class="how-grid">
+    <div class="reveal"><h4>Concepts</h4><p>Why it exists and how it works, with diagrams.</p></div>
+    <div class="reveal"><h4>Code</h4><p>Real C#, JavaScript, TypeScript, Power Fx and PAC CLI samples.</p></div>
+    <div class="reveal"><h4>Labs</h4><p>Step-by-step exercises you can do in a free Developer environment.</p></div>
+    <div class="reveal"><h4>Interview prep</h4><p>Questions with model answers, from basic to scenario based.</p></div>
+  </div>
+</section>
+<footer class="footer">Built for self-study. Not affiliated with Microsoft. Always check <a href="https://learn.microsoft.com/power-platform/" target="_blank" rel="noopener">Microsoft Learn</a> for the latest changes.</footer>
+</main>
+</div>
+<script src="assets/js/search-index.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/powershell.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/csharp.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/typescript.min.js"></script>
+<script src="assets/js/app.js"></script>
+</body>
+</html>

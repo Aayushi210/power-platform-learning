@@ -1,0 +1,610 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Performance, Testing &amp; Troubleshooting · Power Platform Path</title>
+<meta name="description" content="Make canvas apps, model-driven apps, Dataverse and Power Automate fast; test apps, plug-ins and PCF controls; and diagnose production problems with Live monitor, the plug-in trace log, browser tools, run history and checkers, with a table of common errors and a production support checklist.">
+<script>(function(){try{var t=localStorage.getItem('ppp-theme');if(!t){t=matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'}document.documentElement.dataset.theme=t}catch(e){}})();</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github.min.css" id="hl-light">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css" id="hl-dark" disabled>
+<link rel="stylesheet" href="../assets/css/style.css">
+</head>
+<body class="" data-prefix="../" data-page="performance-best-practices">
+<div class="read-progress" id="readProgress"></div>
+<header class="topbar">
+  <button class="icon-btn menu-btn" id="menuBtn" aria-label="Open menu"><span></span><span></span><span></span></button>
+  <a class="brand" href="../index.html"><span class="logo" aria-hidden="true"><i></i><i></i><i></i><i></i></span>Power Platform Path</a>
+  <div class="search">
+    <input id="searchInput" type="search" placeholder="Search topics… ( / )" autocomplete="off" aria-label="Search">
+    <div class="search-results" id="searchResults" role="listbox"></div>
+  </div>
+  <a class="top-link" href="../roadmap.html">Roadmap</a>
+  <a class="top-link" href="../learn/interview.html">Interview</a>
+  <button class="icon-btn" id="themeBtn" aria-label="Toggle dark mode"><span class="sun">☀</span><span class="moon">☾</span></button>
+</header>
+<div class="shell">
+<nav class="sidebar" id="sidebar" aria-label="Course modules">
+<a class="side-link side-top" href="../roadmap.html">Roadmap &amp; progress</a>
+<div class="side-stage"><div class="side-stage-title">Stage 1 · Foundations</div>
+<a class="side-link" data-slug="intro" href="../learn/intro.html"><span class="tick" aria-hidden="true"></span><span class="side-text">What is Power Platform</span></a>
+<a class="side-link" data-slug="environments-admin" href="../learn/environments-admin.html"><span class="tick" aria-hidden="true"></span><span class="side-text">Environments &amp; Admin Center</span></a>
+<a class="side-link" data-slug="dataverse-basics" href="../learn/dataverse-basics.html"><span class="tick" aria-hidden="true"></span><span class="side-text">Dataverse Fundamentals</span></a>
+<a class="side-link" data-slug="canvas-apps" href="../learn/canvas-apps.html"><span class="tick" aria-hidden="true"></span><span class="side-text">Canvas Apps &amp; Power Fx</span></a>
+<a class="side-link" data-slug="model-driven-apps" href="../learn/model-driven-apps.html"><span class="tick" aria-hidden="true"></span><span class="side-text">Model-Driven Apps</span></a>
+<a class="side-link" data-slug="power-automate" href="../learn/power-automate.html"><span class="tick" aria-hidden="true"></span><span class="side-text">Power Automate</span></a>
+<a class="side-link" data-slug="power-bi" href="../learn/power-bi.html"><span class="tick" aria-hidden="true"></span><span class="side-text">Power BI for Makers</span></a>
+</div>
+<div class="side-stage"><div class="side-stage-title">Stage 2 · Building real solutions</div>
+<a class="side-link" data-slug="customization" href="../learn/customization.html"><span class="tick" aria-hidden="true"></span><span class="side-text">Customization Deep Dive</span><span class="deep-dot" title="Deep dive"></span></a>
+<a class="side-link" data-slug="javascript-client-api" href="../learn/javascript-client-api.html"><span class="tick" aria-hidden="true"></span><span class="side-text">JavaScript &amp; Client API</span><span class="deep-dot" title="Deep dive"></span></a>
+<a class="side-link" data-slug="dataverse-deep-dive" href="../learn/dataverse-deep-dive.html"><span class="tick" aria-hidden="true"></span><span class="side-text">Dataverse End to End</span><span class="deep-dot" title="Deep dive"></span></a>
+<a class="side-link" data-slug="dataverse-apis" href="../learn/dataverse-apis.html"><span class="tick" aria-hidden="true"></span><span class="side-text">Dataverse APIs, FetchXML &amp; SDK</span><span class="deep-dot" title="Deep dive"></span></a>
+<a class="side-link" data-slug="sharepoint-integration" href="../learn/sharepoint-integration.html"><span class="tick" aria-hidden="true"></span><span class="side-text">SharePoint End to End</span><span class="deep-dot" title="Deep dive"></span></a>
+<a class="side-link" data-slug="connectors" href="../learn/connectors.html"><span class="tick" aria-hidden="true"></span><span class="side-text">Connectors &amp; Custom Connectors</span></a>
+<a class="side-link" data-slug="power-pages" href="../learn/power-pages.html"><span class="tick" aria-hidden="true"></span><span class="side-text">Power Pages</span></a>
+<a class="side-link" data-slug="copilot-ai" href="../learn/copilot-ai.html"><span class="tick" aria-hidden="true"></span><span class="side-text">Copilot Studio &amp; AI Builder</span></a>
+</div>
+<div class="side-stage"><div class="side-stage-title">Stage 3 · Pro developer</div>
+<a class="side-link" data-slug="plugins" href="../learn/plugins.html"><span class="tick" aria-hidden="true"></span><span class="side-text">Plugins (C#) Deep Dive</span><span class="deep-dot" title="Deep dive"></span></a>
+<a class="side-link" data-slug="custom-apis" href="../learn/custom-apis.html"><span class="tick" aria-hidden="true"></span><span class="side-text">Custom APIs, Webhooks &amp; Events</span></a>
+<a class="side-link" data-slug="pcf" href="../learn/pcf.html"><span class="tick" aria-hidden="true"></span><span class="side-text">PCF Controls Deep Dive</span><span class="deep-dot" title="Deep dive"></span></a>
+<a class="side-link" data-slug="alm" href="../learn/alm.html"><span class="tick" aria-hidden="true"></span><span class="side-text">Solutions &amp; ALM</span></a>
+<a class="side-link" data-slug="integration-azure" href="../learn/integration-azure.html"><span class="tick" aria-hidden="true"></span><span class="side-text">Integration &amp; Azure</span></a>
+<a class="side-link" data-slug="security-governance" href="../learn/security-governance.html"><span class="tick" aria-hidden="true"></span><span class="side-text">Security &amp; Governance</span></a>
+<a class="side-link active" data-slug="performance-best-practices" href="../learn/performance-best-practices.html"><span class="tick" aria-hidden="true"></span><span class="side-text">Performance, Testing &amp; Troubleshooting</span></a>
+</div>
+<div class="side-stage"><div class="side-stage-title">Practice &amp; reference</div>
+<a class="side-link" data-slug="interview" href="../learn/interview.html"><span class="tick" aria-hidden="true"></span><span class="side-text">Interview Question Bank</span></a>
+<a class="side-link" data-slug="projects" href="../learn/projects.html"><span class="tick" aria-hidden="true"></span><span class="side-text">Hands-on Projects</span></a>
+<a class="side-link" data-slug="cheatsheets" href="../learn/cheatsheets.html"><span class="tick" aria-hidden="true"></span><span class="side-text">Cheat Sheets</span></a>
+</div>
+</nav>
+<div class="scrim" id="scrim"></div>
+<main class="content" id="content">
+<article class="article">
+<div class="crumbs"><a href="../roadmap.html">Stage 3 · Pro developer</a></div>
+<header class="article-head reveal">
+  <div class="pills"><span class="pill lvl-advanced">Advanced</span><span class="pill">140 min read</span><span class="pill">~5 h with labs</span></div>
+  <h1>Performance, Testing &amp; Troubleshooting</h1>
+  <p class="lead">Make canvas apps, model-driven apps, Dataverse and Power Automate fast; test apps, plug-ins and PCF controls; and diagnose production problems with Live monitor, the plug-in trace log, browser tools, run history and checkers, with a table of common errors and a production support checklist.</p>
+  <div class="head-actions"><button class="btn done-btn" data-slug="performance-best-practices"><span class="done-label">Mark as complete</span></button></div>
+</header>
+<div class="prose">
+
+
+<section id="overview">
+  <h2>Overview</h2>
+  <p>Most Power Platform performance problems are not platform problems. They are design problems: loading 20,000 rows into a collection at start-up, a form whose first tab has six subgrids, a plug-in that retrieves every column, a flow that loops over 5,000 items one at a time. The good news is that design problems have design fixes. This page teaches how to find the slow part quickly, how to fix it in each technology, how to test so it stays fixed, and how to support a solution in production.</p>
+  <p>The running scenario is the <strong>Contoso Helpdesk</strong> solution: a canvas app for employees to log and track tickets, a model-driven app for support agents, Dataverse tables with plug-ins, and Power Automate flows for notifications.</p>
+  <p><strong>What you will learn</strong></p>
+  <ul>
+    <li>A repeatable method for performance work: measure, locate, fix, re-measure.</li>
+    <li>Canvas app performance: delegation, <code>App.Formulas</code>, <code>Concurrent</code>, collections, controls and media.</li>
+    <li>Model-driven app performance: form design, async handlers, Web API usage and quick find.</li>
+    <li>Dataverse performance: query design, plug-in design, bulk APIs and service protection limits.</li>
+    <li>Power Automate performance: trigger filters, concurrency and limits.</li>
+    <li>Testing: Test Studio, Playwright, plug-in and PCF unit tests, and the current status of Test Engine.</li>
+    <li>A troubleshooting toolkit, a common errors table and a production support checklist.</li>
+  </ul>
+  <p><strong>Prerequisites:</strong> You have built canvas and model-driven apps, written a basic plug-in and created cloud flows.</p>
+</section>
+
+<section id="method">
+  <h2>A method for performance work</h2>
+  <p>Guessing is the enemy. Before changing anything, measure, and find out which of the three places the time goes:</p>
+  <div class="mermaid">
+flowchart LR
+  C["Client: browser, device, formulas, rendering"] --> N["Network: number and size of requests"]
+  N --> S["Server: Dataverse queries, plug-ins, connectors"]
+  S --> N
+  N --> C
+  </div>
+  <ol class="steps">
+    <li><strong>Define the target.</strong> "Home screen shows open tickets in under 3 seconds on a laptop on the office network."</li>
+    <li><strong>Measure the baseline</strong> with Live monitor or browser developer tools, three times, and write the numbers down.</li>
+    <li><strong>Locate</strong> the biggest cost: many small requests, a few huge ones, long server time, or a busy client.</li>
+    <li><strong>Fix one thing</strong>, then re-measure. Keep a before-and-after table.</li>
+    <li><strong>Prevent regression</strong> with a checklist in code review and, where possible, an automated test.</li>
+  </ol>
+  <div class="callout tip"><strong>Tip</strong><p>Test with realistic data volumes. An app that is fast with 50 test rows can be broken with 50,000 production rows, both because of speed and because non-delegable formulas silently return incomplete results.</p></div>
+</section>
+
+<section id="canvas-performance">
+  <h2>Canvas app performance</h2>
+  <h3 id="delegation">Delegation</h3>
+  <p><strong>Delegation</strong> means Power Apps sends the filter, sort or search to the data source so the server does the work and returns only matching rows. When a formula cannot be delegated, Power Apps downloads only the first rows (the <strong>data row limit</strong>, 500 by default, configurable up to 10,000 under Settings &gt; General) and processes them locally. Rows beyond the limit are silently ignored, so the result can be wrong, not just slow.</p>
+  <ul>
+    <li>Delegable data sources include Dataverse, SharePoint, SQL Server and Salesforce, each with its own list of delegable functions and operators.</li>
+    <li>A yellow triangle and a blue wavy underline mark a delegation warning. Treat every warning as a bug for large tables.</li>
+    <li>Functions such as <code>FirstN</code>, <code>Last</code>, <code>LastN</code>, <code>GroupBy</code>, <code>Concat</code> and <code>Collect</code> are not delegated, and inside <code>Filter</code> or <code>LookUp</code> functions like <code>Left</code>, <code>Mid</code>, <code>Len</code>, <code>Upper</code> and <code>Lower</code> break delegation.</li>
+    <li>While testing, set the data row limit to <strong>1</strong>: any non-delegated formula then returns one row, which makes problems obvious.</li>
+  </ul>
+  <pre><code class="language-plaintext" data-lang="Power Fx">// Not delegable: Left() inside Filter. Only the first 500 rows are checked.
+Filter('Helpdesk Tickets', Left(Title, 3) = "VPN")
+
+// Delegable to Dataverse: StartsWith is supported
+Filter('Helpdesk Tickets', StartsWith(Title, "VPN"))
+
+// Push work to the server with a view-like filter, sort and column choice
+SortByColumns(
+    Filter('Helpdesk Tickets', 'Requester Email' = User().Email),
+    "createdon", SortOrder.Descending
+)</code></pre>
+  <h3 id="formulas">From App.OnStart to App.Formulas</h3>
+  <p><code>App.OnStart</code> runs everything before the first screen appears, so a heavy OnStart means a slow launch. <strong>Named formulas</strong> in <code>App.Formulas</code> are evaluated just in time, when something needs them, and stay up to date automatically.</p>
+  <pre><code class="language-plaintext" data-lang="Power Fx">// App.Formulas (named formulas: no Set, no ClearCollect, evaluated on demand)
+CurrentUserEmail = User().Email;
+MyOpenTickets = Filter('Helpdesk Tickets', 'Requester Email' = CurrentUserEmail);
+Theme = {
+    Primary: ColorValue("#0F6CBD"),
+    Danger:  ColorValue("#C50F1F"),
+    Radius:  6
+};
+
+// If you still need collections at start, load them in parallel
+Concurrent(
+    ClearCollect(colCategories, Categories),
+    ClearCollect(colPriorities, Priorities),
+    Set(varSettings, LookUp('App Settings', Name = "Helpdesk"))
+)</code></pre>
+  <p><code>Concurrent</code> gives modest gains; many parallel calls to the same source can cause throttling, so use it for a few independent loads, not as a habit.</p>
+  <h3 id="collections">Collections and data loading</h3>
+  <ul>
+    <li><strong>Do not copy large tables into collections.</strong> A gallery bound directly to a delegable query pages automatically; a collection must finish loading before anything shows.</li>
+    <li><strong>Keep explicit column selection on</strong> so only the columns you use are retrieved. If you build collections, use <code>ShowColumns</code> to keep them narrow.</li>
+    <li><strong>Avoid per-row lookups in galleries.</strong> A <code>LookUp</code> in each gallery row is one request per row (the N+1 problem). In Dataverse use the relationship directly (<code>ThisItem.Account.'Account Name'</code>), which is retrieved with the rows.</li>
+    <li><strong>Limit flow calls</strong> to load data: each Power Automate call from an app costs roughly 0.6 seconds before it does any work.</li>
+    <li>Use <code>With()</code> to calculate a value once inside a formula instead of repeating the same <code>LookUp</code>.</li>
+  </ul>
+  <h3 id="screens-controls">Screens, controls and media</h3>
+  <ul>
+    <li>Make the first screen light (a welcome or home screen without large galleries). If you use <code>App.StartScreen</code>, keep the first logical screen blank, because it is initialised with the app.</li>
+    <li>Fewer controls render faster. Replace stacks of labels with one label and a formula, and avoid nested galleries for large lists.</li>
+    <li>Keep <strong>Enhanced performance for hidden controls</strong> on (default for apps created since December 2022) so invisible controls are not rendered.</li>
+    <li>Minimise cross-screen references; they force other screens to load.</li>
+    <li>Compress images, prefer SVG for icons, delete unused media, and split very large apps into smaller ones that pass context through parameters.</li>
+  </ul>
+  <div class="callout note"><strong>Note</strong><p>Use <strong>App checker</strong> in Power Apps Studio for formula errors, performance and accessibility rules, and <strong>Live monitor</strong> to see every request with its duration and size. The lab at the end of this page walks through both.</p></div>
+</section>
+
+<section id="model-driven-performance">
+  <h2>Model-driven app performance</h2>
+  <h3 id="forms">Form design</h3>
+  <p>When a form opens, the first expanded tab is rendered and every control on it initialises, including data retrieval. Controls on other tabs initialise only when the tab is opened. That gives a simple rule: <strong>keep the default tab light</strong>.</p>
+  <ul>
+    <li>Data-driven controls (subgrids, quick view forms, the timeline, the assistant) cost the most. Keep only the ones agents use on every record on the first tab; move the rest to secondary tabs.</li>
+    <li>Lookups, iframes and web resources also cost; apply the same placement strategy.</li>
+    <li>Put the most-used fields at the top of the default tab.</li>
+    <li>Use fewer, simpler views with only the columns users need.</li>
+  </ul>
+  <h3 id="scripts">Client scripts</h3>
+  <p>Never block the user interface. Use <code>Xrm.WebApi</code> (asynchronous) with <code>$select</code>, return a Promise from OnLoad or OnSave so the platform can wait for it (async handlers are enabled in app settings), and show a progress indicator for long work in other events.</p>
+  <pre><code class="language-javascript" data-lang="JavaScript">// Good: asynchronous OnLoad that returns a Promise and asks for two columns only
+async function onLoad(executionContext) {
+  const formContext = executionContext.getFormContext();
+  const customer = formContext.getAttribute("parentcustomerid")?.getValue();
+  if (!customer || customer.length === 0) return;
+
+  const id = customer[0].id.replace(/[{}]/g, "");
+  const account = await Xrm.WebApi.retrieveRecord(
+    "account", id, "?$select=creditonhold,creditlimit");
+
+  if (account.creditonhold) {
+    formContext.ui.setFormNotification("Customer is on credit hold.", "WARNING", "credit-hold");
+  }
+}
+
+// Bad: synchronous XMLHttpRequest freezes the browser until the server answers
+// var req = new XMLHttpRequest();
+// req.open("GET", url, false);   // false = synchronous. Never do this.
+
+// Cache data that rarely changes for the browser session
+async function getSupportSettings() {
+  const cached = sessionStorage.getItem("contoso.supportSettings");
+  if (cached) return JSON.parse(cached);
+  const result = await Xrm.WebApi.retrieveMultipleRecords(
+    "contoso_setting", "?$select=contoso_name,contoso_value&amp;$filter=contoso_group eq 'Support'");
+  sessionStorage.setItem("contoso.supportSettings", JSON.stringify(result.entities));
+  return result.entities;
+}</code></pre>
+  <p>Other script habits: read user roles from <code>Xrm.Utility.getGlobalContext().userSettings.roles</code> instead of querying them, load libraries only on forms that need them, remove <code>console.log</code> from production code, clean up timers and listeners, and avoid <code>refreshRibbon</code> in OnLoad or enable rules. Solution checker flags several of these (for example the <code>web-use-async</code> and <code>web-avoid-ui-refreshribbon</code> rules).</p>
+  <h3 id="quick-find">Quick find and search</h3>
+  <p>Quick find searches the columns defined as <em>Find columns</em> in the table's Quick Find view. Every find column adds work to the query, so keep the list short and on columns users actually search (ticket number, title, email). Searching with a leading wildcard is far slower than a "begins with" search. For broad, relevance-ranked search across tables, turn on Dataverse search (note it has its own rate limit of one request per second per user through the API).</p>
+</section>
+
+<section id="dataverse-performance">
+  <h2>Dataverse performance</h2>
+  <h3 id="queries">Query design</h3>
+  <ul>
+    <li><strong>Select only the columns you need.</strong> Never use <code>new ColumnSet(true)</code> or omit <code>$select</code> in production code. Solution checker has a rule (<code>il-specify-column</code>) for this.</li>
+    <li><strong>Filter on selective, indexed columns</strong> (primary keys, lookups, alternate keys, status) and avoid leading wildcards (<code>like '%vpn'</code>).</li>
+    <li><strong>Page large results</strong> (<code>@odata.nextLink</code> or paging cookies) and use aggregate queries instead of retrieving rows to count them.</li>
+    <li><strong>Avoid huge OR lists and deep link-entity chains.</strong> Split the query or denormalise a column.</li>
+    <li>Dataverse manages SQL indexes for you; alternate keys create indexes, and Quick Find columns influence indexing. If a specific query is still slow at scale, raise a support case with the query rather than adding more columns to it.</li>
+  </ul>
+  <pre><code class="language-xml" data-lang="FetchXML">&lt;fetch top="50"&gt;
+  &lt;entity name="contoso_helpdeskticket"&gt;
+    &lt;attribute name="contoso_name" /&gt;
+    &lt;attribute name="contoso_ticketnumber" /&gt;
+    &lt;attribute name="createdon" /&gt;
+    &lt;filter&gt;
+      &lt;condition attribute="statecode" operator="eq" value="0" /&gt;
+      &lt;condition attribute="contoso_ticketnumber" operator="begins-with" value="HD-0012" /&gt;
+    &lt;/filter&gt;
+    &lt;order attribute="createdon" descending="true" /&gt;
+  &lt;/entity&gt;
+&lt;/fetch&gt;</code></pre>
+  <h3 id="plugin-performance">Plug-in design</h3>
+  <p>A Dataverse message operation must complete within <strong>2 minutes</strong>, and that includes the operation itself and all registered plug-ins. Microsoft recommends keeping each plug-in under <strong>2 seconds</strong> and considering asynchronous registration first.</p>
+  <ul>
+    <li>Register update steps with <strong>filtering attributes</strong> so the plug-in runs only when relevant columns change.</li>
+    <li>Use <strong>pre and post images</strong> instead of retrieving the row again.</li>
+    <li>Check <code>context.Depth</code> to avoid infinite loops when your plug-in updates the same table.</li>
+    <li>Move slow or external work to asynchronous steps or out of Dataverse (Service Bus and Azure Functions).</li>
+    <li>Do not run parallel threads inside a plug-in, and do not swallow exceptions from data operations (it breaks the transaction).</li>
+    <li>Watch the <strong>plug-in analytics dashboard</strong> in the admin center (Analytics &gt; Dataverse &gt; Plug-ins) for average execution time and failures. The old <code>PluginTypeStatistic</code> table is no longer supported.</li>
+  </ul>
+  <h3 id="bulk">Bulk APIs</h3>
+  <p>For data loads and integrations, use the bulk operation messages <code>CreateMultiple</code>, <code>UpdateMultiple</code> and <code>UpsertMultiple</code> (and <code>DeleteMultiple</code> for elastic tables only). On standard tables each request runs as one transaction, so performance improves as you add records per request. Start with 100 to 1,000 records per request and make it configurable. If you have plug-ins, register them on the <code>*Multiple</code> messages so they run once per request with the whole collection.</p>
+  <pre><code class="language-csharp" data-lang="C#">// Create many tickets in one request (all rows must be the same table)
+var entities = new EntityCollection(rowsToCreate) { EntityName = "contoso_helpdeskticket" };
+var response = (CreateMultipleResponse)service.Execute(new CreateMultipleRequest { Targets = entities });
+Guid[] ids = response.Ids;</code></pre>
+  <h3 id="limits">Service protection limits</h3>
+  <div class="table-wrap">
+  <table>
+    <thead><tr><th>Measure (per user, per web server, sliding 5 minutes)</th><th>Limit</th><th>Error code</th></tr></thead>
+    <tbody>
+      <tr><td>Number of requests</td><td>6,000</td><td><code>-2147015902</code> (<code>0x80072322</code>)</td></tr>
+      <tr><td>Combined execution time</td><td>20 minutes (1,200 seconds)</td><td><code>-2147015903</code> (<code>0x80072321</code>)</td></tr>
+      <tr><td>Concurrent requests</td><td>52</td><td><code>-2147015898</code> (<code>0x80072326</code>)</td></tr>
+    </tbody>
+  </table>
+  </div>
+  <p>The Web API returns HTTP <strong>429</strong> with a <code>Retry-After</code> header; the SDK throws an <code>OrganizationServiceFault</code> with a Retry-After value. <code>ServiceClient</code> retries automatically. Plug-ins do not count toward the request limit, but their execution time is added to the request that triggered them. Application users have the same limits as other users, so spreading load across a few application users is a legitimate pattern for large integrations. Batching (<code>ExecuteMultiple</code> allows up to 1,000 requests) does not bypass entitlement limits.</p>
+  <pre><code class="language-csharp" data-lang="C#">// Web API: honour Retry-After instead of retrying immediately
+for (int attempt = 1; attempt &lt;= 5; attempt++)
+{
+    using var request = BuildRequest(); // HttpRequestMessage cannot be sent twice
+    using var response = await http.SendAsync(request);
+    if ((int)response.StatusCode != 429) { response.EnsureSuccessStatusCode(); break; }
+
+    TimeSpan wait = response.Headers.RetryAfter?.Delta ?? TimeSpan.FromSeconds(10 * attempt);
+    await Task.Delay(wait);
+}</code></pre>
+</section>
+
+<section id="flow-performance">
+  <h2>Power Automate performance</h2>
+  <h3 id="triggers">Trigger less, trigger smarter</h3>
+  <p>The cheapest run is the one that never starts. Use the Dataverse trigger's <strong>Select columns</strong> (only fire when these columns change) and <strong>Filter rows</strong> (OData filter) settings, and add <strong>trigger conditions</strong> in the trigger's settings for other connectors.</p>
+  <pre><code class="language-plaintext" data-lang="Flow settings">Dataverse trigger: When a row is added, modified or deleted
+  Change type:    Modified
+  Table name:     Helpdesk Tickets
+  Select columns: contoso_priority,statuscode
+  Filter rows:    contoso_priority eq 100000002 and statecode eq 0
+
+Trigger condition (SharePoint "When an item is created or modified"):
+  @equals(triggerOutputs()?['body/Status/Value'], 'Submitted')</code></pre>
+  <h3 id="loops">Avoid slow loops</h3>
+  <ul>
+    <li>Use <strong>Select</strong>, <strong>Filter array</strong> and expressions to transform arrays in one action instead of an <em>Apply to each</em> with variables.</li>
+    <li>When you must loop, turn on <strong>concurrency</strong> for <em>Apply to each</em> (default 1, up to 50) if iterations are independent. Do not use concurrency with variables you append to.</li>
+    <li>Use the Dataverse <em>List rows</em> filter, select and row count options instead of retrieving everything and filtering in the flow.</li>
+    <li>Use child flows for reuse and to keep flows under the 500 actions limit.</li>
+    <li>Prefer one batched operation (for example a changeset request in the Dataverse connector) over many single updates when the connector supports it.</li>
+  </ul>
+  <h3 id="flow-limits">Limits that shape design</h3>
+  <div class="table-wrap">
+  <table>
+    <thead><tr><th>Limit</th><th>Value</th></tr></thead>
+    <tbody>
+      <tr><td>Run duration</td><td>30 days</td></tr>
+      <tr><td>Apply to each items</td><td>5,000 (Low profile), 100,000 (others)</td></tr>
+      <tr><td>Apply to each concurrency</td><td>Default 1, configurable 1 to 50</td></tr>
+      <tr><td>Trigger concurrency</td><td>Off by default (unlimited); when on, 1 to 100, default 25; cannot be turned off again without re-adding the trigger</td></tr>
+      <tr><td>Do until iterations</td><td>Default 60, maximum 5,000</td></tr>
+      <tr><td>Outbound synchronous request timeout</td><td>120 seconds</td></tr>
+      <tr><td>Actions per flow / nesting depth</td><td>500 / 8</td></tr>
+      <tr><td>Process licence</td><td>250,000 actions per 24 hours per licence, stackable up to 10 on one flow</td></tr>
+      <tr><td>Burst</td><td>100,000 actions in 5 minutes</td></tr>
+    </tbody>
+  </table>
+  </div>
+  <p>A flow that stays over its limits for 14 consecutive days is turned off automatically. Connector-specific throttling shows up as 429 responses in run history; the default retry policy handles short bursts, but sustained 429s mean you need a different design.</p>
+</section>
+
+<section id="testing">
+  <h2>Testing</h2>
+  <p>Test at the right level. Unit tests are fast and cheap, so put most logic where it can be unit tested (plug-in classes, PCF utilities, custom APIs). Use a smaller number of UI tests for the critical user journeys.</p>
+  <div class="mermaid">
+flowchart TD
+  U["Many unit tests: plug-in logic, PCF functions"] --> I["Some integration tests: plug-ins against a test environment, flows, APIs"]
+  I --> E["Few end-to-end UI tests: critical journeys in canvas and model-driven apps"]
+  </div>
+  <h3 id="test-studio">Power Apps Test Studio</h3>
+  <p><strong>Test Studio</strong> is built into canvas apps. You record or write test cases as Power Fx steps (<code>Select</code>, <code>SetProperty</code>, <code>Assert</code>), group them into test suites that run in sequence and share state, and run them in the browser or from a pipeline. Known limitations include components, code components, nested galleries, media controls and person-type columns, and it does not work with the experimental Git version control feature.</p>
+  <pre><code class="language-plaintext" data-lang="Power Fx">// Test case: submitting a ticket shows a confirmation
+SetProperty(txtTitle.Text, "VPN drops every hour");
+SetProperty(ddCategory.Selected, {Value: "Network"});
+Select(btnSubmit);
+Assert(lblConfirmation.Visible = true, "Confirmation should be visible after submit")</code></pre>
+  <h3 id="test-engine">Test Engine and Playwright</h3>
+  <div class="callout warn"><strong>Watch out</strong><p><strong>Power Apps Test Engine</strong> (YAML test plans with Power Fx, run with <code>pac test run</code>) was <strong>deprecated in April 2026</strong>. Microsoft no longer maintains its documentation or repository. Do not start new projects on it.</p></div>
+  <p>Microsoft's replacement guidance is the <strong>Power Platform Playwright samples</strong>: an open-source TypeScript framework built on Playwright with page objects for canvas apps, model-driven apps, custom pages and generative pages, authentication helpers using saved storage state, and CI support for GitHub Actions and Azure Pipelines. For model-driven apps, Microsoft's Dynamics 365 implementation guidance also documents setting up test automation with Playwright. The older Selenium-based EasyRepro framework is not where current guidance points.</p>
+  <pre><code class="language-typescript" data-lang="TypeScript">// tests/create-ticket.spec.ts - plain Playwright; record real selectors with: npx playwright codegen
+import { test, expect } from "@playwright/test";
+
+test.use({ storageState: "auth/agent-user.json" }); // signed-in session saved once, reused
+
+test("support agent can create a ticket", async ({ page }) =&gt; {
+  await page.goto(process.env.HELPDESK_APP_URL!);
+  await page.getByRole("menuitem", { name: "New" }).click();
+  await page.getByLabel("Title").fill("Printer on floor 3 offline");
+  await page.getByRole("menuitem", { name: "Save" }).click();
+  await expect(page.getByText("Printer on floor 3 offline")).toBeVisible();
+});</code></pre>
+  <h3 id="plugin-tests">Unit testing plug-ins</h3>
+  <p>Make plug-ins testable by keeping <code>Execute</code> thin: read the context, call a plain C# class that holds the business logic, write the result. Then test the logic class directly, and test the plug-in by mocking the services it asks for. Libraries such as FakeXrmEasy simulate an in-memory organisation service; check the licence of the version you choose.</p>
+  <pre><code class="language-csharp" data-lang="C#">using Microsoft.Xrm.Sdk;
+using Moq;
+using Xunit;
+
+public class SetTicketSlaTests
+{
+    [Fact]
+    public void High_priority_ticket_gets_four_hour_sla()
+    {
+        var target = new Entity("contoso_helpdeskticket")
+        {
+            ["contoso_priority"] = new OptionSetValue(100000002) // High
+        };
+
+        var context = new Mock&lt;IPluginExecutionContext&gt;();
+        context.Setup(c =&gt; c.MessageName).Returns("Create");
+        context.Setup(c =&gt; c.Stage).Returns(20); // PreOperation
+        context.Setup(c =&gt; c.Depth).Returns(1);
+        context.Setup(c =&gt; c.InputParameters).Returns(new ParameterCollection { { "Target", target } });
+
+        var provider = new Mock&lt;IServiceProvider&gt;();
+        provider.Setup(p =&gt; p.GetService(typeof(IPluginExecutionContext))).Returns(context.Object);
+        provider.Setup(p =&gt; p.GetService(typeof(ITracingService))).Returns(new Mock&lt;ITracingService&gt;().Object);
+        provider.Setup(p =&gt; p.GetService(typeof(IOrganizationServiceFactory)))
+                .Returns(new Mock&lt;IOrganizationServiceFactory&gt;().Object);
+
+        new SetTicketSla().Execute(provider.Object);
+
+        Assert.Equal(4, target.GetAttributeValue&lt;int&gt;("contoso_slahours"));
+    }
+}</code></pre>
+  <h3 id="pcf-tests">Unit testing PCF controls</h3>
+  <p>PCF controls are TypeScript, so use Jest. Put formatting and validation logic in pure functions and test them directly; for the control class, create a minimal mock of the <code>ComponentFramework.Context</code> object with only the parameters your control reads.</p>
+  <pre><code class="language-typescript" data-lang="TypeScript">// TicketBadge/utils.ts
+export function formatTicketNumber(seq: number): string {
+  return "HD-" + seq.toString().padStart(6, "0");
+}
+
+// TicketBadge/__tests__/utils.test.ts
+import { formatTicketNumber } from "../utils";
+
+describe("formatTicketNumber", () =&gt; {
+  it("pads to six digits", () =&gt; {
+    expect(formatTicketNumber(42)).toBe("HD-000042");
+  });
+  it("keeps long numbers intact", () =&gt; {
+    expect(formatTicketNumber(1234567)).toBe("HD-1234567");
+  });
+});</code></pre>
+  <p>Agents have their own testing tool: Copilot Studio <strong>Agent Evaluation</strong> runs a regression set of questions after each change (covered on the Copilot Studio page).</p>
+</section>
+
+<section id="troubleshooting-toolkit">
+  <h2>The troubleshooting toolkit</h2>
+  <div class="table-wrap">
+  <table>
+    <thead><tr><th>Tool</th><th>Use it for</th><th>How to open</th></tr></thead>
+    <tbody>
+      <tr><td>Live monitor</td><td>Stream of events from a canvas or model-driven app session: requests, durations, sizes, formulas, errors; can monitor another user's session collaboratively</td><td>Canvas: Power Apps Studio, Advanced tools, Open live monitor. Model-driven: add <code>&amp;monitor=true</code> to the app URL or use the Monitor command</td></tr>
+      <tr><td>Plug-in trace log</td><td>Output of <code>ITracingService.Trace</code> and exceptions from plug-ins and custom workflow activities</td><td>Turn on <em>Enable logging to plug-in trace log</em> (Exception or All) in System Settings, Customization tab, or from the Plug-in Registration tool; view Plug-in Trace Logs</td></tr>
+      <tr><td>Plug-in Registration tool profiler</td><td>Capture a plug-in execution and replay it in the Visual Studio debugger</td><td><code>pac tool prt</code>, Install Profiler</td></tr>
+      <tr><td>Browser developer tools (Network tab)</td><td>See every request, its status code, timing and payload; filter on <code>api/data</code></td><td>F12 in Edge or Chrome</td></tr>
+      <tr><td>Flow run history</td><td>Inputs and outputs of each action, failures, durations; resubmit failed runs</td><td>Flow details page, Run history</td></tr>
+      <tr><td>Solution checker</td><td>Static analysis of plug-ins, web resources and solution components against best-practice rules</td><td>Solutions, select a solution, Solution checker, Run</td></tr>
+      <tr><td>App checker and flow checker</td><td>Formula errors, performance, accessibility (apps); errors and warnings (flows)</td><td>Toolbar in Power Apps Studio and the flow designer</td></tr>
+      <tr><td>Plug-in analytics and admin analytics</td><td>Trends of plug-in execution time and failures, API calls, app and flow usage</td><td>Power Platform admin center, Analytics</td></tr>
+      <tr><td>Application Insights</td><td>Telemetry from apps, plug-ins (ILogger), agents and Azure components in one place</td><td>Configure export (Managed Environments) and query with KQL</td></tr>
+    </tbody>
+  </table>
+  </div>
+  <pre><code class="language-csharp" data-lang="C#">public void Execute(IServiceProvider serviceProvider)
+{
+    var tracing = (ITracingService)serviceProvider.GetService(typeof(ITracingService));
+    var context = (IPluginExecutionContext)serviceProvider.GetService(typeof(IPluginExecutionContext));
+
+    tracing.Trace("Start {0} {1} depth {2} correlation {3}",
+        context.MessageName, context.PrimaryEntityName, context.Depth, context.CorrelationId);
+    try
+    {
+        // ... business logic ...
+        tracing.Trace("Finished OK");
+    }
+    catch (Exception ex)
+    {
+        tracing.Trace("Failed: {0}", ex);
+        throw new InvalidPluginExecutionException("Could not calculate the SLA. Contact IT support.", ex);
+    }
+}</code></pre>
+  <p>Plug-in trace log facts: each record's message block holds up to 10 KB (oldest lines are dropped first), records older than 24 hours are deleted daily by a bulk delete job, and only System Administrators can read the message block. Logging consumes storage, so turn it to <em>All</em> only while investigating.</p>
+</section>
+
+<section id="common-errors">
+  <h2>Common errors and how to fix them</h2>
+  <div class="table-wrap">
+  <table>
+    <thead><tr><th>Symptom or error</th><th>Likely cause</th><th>Fix</th></tr></thead>
+    <tbody>
+      <tr><td>Delegation warning (yellow triangle) or "missing" rows in a gallery</td><td>Non-delegable function or operator over a large table; only the data row limit is processed</td><td>Rewrite with delegable functions (for example <code>StartsWith</code>), move logic to a Dataverse view or column, test with data row limit 1</td></tr>
+      <tr><td>HTTP 429 Too Many Requests, or SDK error <code>-2147015902</code>, <code>-2147015903</code>, <code>-2147015898</code></td><td>Service protection limits: too many requests, too much execution time or too many concurrent calls for one user</td><td>Honour <code>Retry-After</code>, reduce concurrency below 52, use bulk messages, select fewer columns, spread load across application users</td></tr>
+      <tr><td>"Generic SQL error" (commonly code <code>-2147204784</code>) or "Sql error: Execution Timeout Expired" (<code>-2147204783</code>)</td><td>Long or blocking transactions, deadlocks between concurrent writes, cascading assign or delete on many related rows, inefficient queries</td><td>Shorten transactions, reduce batch sizes, review cascade behaviour on relationships, avoid concurrent updates to the same rows, simplify queries; retry in async code; open a support case with the correlation ID if it persists</td></tr>
+      <tr><td>"Import failed due to missing dependencies"</td><td>The solution references components or apps that do not exist (or are older) in the target</td><td>Use <em>Show dependencies</em>; import or update the required managed solutions or Dynamics 365 apps first; add missing unmanaged components to the source solution and re-export</td></tr>
+      <tr><td>Plug-in timeout (operation exceeds 2 minutes; <code>TimeoutException</code>, transaction rolled back)</td><td>Slow external calls or heavy queries in synchronous plug-ins, or long chains of plug-ins</td><td>Move work to asynchronous steps or Azure; add HTTP timeouts; retrieve fewer columns; use filtering attributes and images</td></tr>
+      <tr><td>"Principal user (Id=..., type=8) is missing prvCreatecontoso_order privilege"</td><td>The user, team or application user running the operation lacks a privilege on that table</td><td>Add the privilege (the name tells you which: <code>prv</code> + operation + table) to a role assigned to the principal; check plug-in steps that run in a specific user's context</td></tr>
+      <tr><td>"ISV code reduced the open transaction count" or "There is no active transaction"</td><td>A plug-in caught an exception from a data operation and continued</td><td>Do not swallow exceptions; rethrow as <code>InvalidPluginExecutionException</code></td></tr>
+      <tr><td>Flow suspended or app blocked "by data policy"</td><td>A data policy change made the connector combination invalid</td><td>Check the policy and connector classification; request an exception or redesign</td></tr>
+      <tr><td>Webhook "Endpoint unavailable"</td><td>Receiver did not answer with 2xx within 60 seconds</td><td>Return quickly and queue the work; check the function's logs and keys</td></tr>
+    </tbody>
+  </table>
+  </div>
+</section>
+
+<section id="production-support">
+  <h2>Production support checklist</h2>
+  <p>Before go-live, and reviewed every quarter:</p>
+  <ul>
+    <li><strong>Ownership:</strong> named business owner, technical owner and support group for every app, flow and agent; no personal accounts running production flows.</li>
+    <li><strong>Runbook:</strong> how to restart failed flows, resubmit dead-lettered messages, disable a plug-in step, and roll back a solution (keep the previous managed solution version).</li>
+    <li><strong>Monitoring:</strong> Application Insights for plug-ins, Functions and agents; alerts on failed flow runs, dead-letter queues and error rates; admin center Monitor for app health.</li>
+    <li><strong>Logging:</strong> correlation IDs in every integration; plug-in tracing at Exception level; known log retention periods.</li>
+    <li><strong>Capacity:</strong> Dataverse storage, API request entitlements and Copilot Credits checked monthly.</li>
+    <li><strong>Security:</strong> least-privilege roles reviewed; application users and secrets inventoried with expiry dates; data policies documented.</li>
+    <li><strong>Release:</strong> managed solutions only, deployed through pipelines, solution checker clean, regression tests run, release notes for users.</li>
+    <li><strong>Performance baseline:</strong> recorded load times for key screens and forms so you can tell when something regresses.</li>
+    <li><strong>Continuity:</strong> backup and restore tested for the production environment; Microsoft service health subscriptions for admins.</li>
+  </ul>
+</section>
+
+<section id="lab">
+  <h2>Lab: diagnose a slow canvas app with Live monitor</h2>
+  <div class="lab">
+    <div class="lab-head"><span class="badge">Lab</span><h4>Make the Helpdesk home screen load in under 3 seconds</h4><span class="time">60 min</span></div>
+    <p><strong>Goal:</strong> Use Live monitor and App checker to find why the Contoso Helpdesk canvas app takes 12 seconds to show "My tickets", fix the causes, and prove the improvement with numbers.</p>
+    <p><strong>Setup:</strong> Create (or import) a canvas app over the Helpdesk Tickets table with at least 5,000 rows. Deliberately add these problems: <code>App.OnStart</code> does <code>ClearCollect(colTickets, 'Helpdesk Tickets')</code> and three more <code>ClearCollect</code> calls in sequence; the home gallery is bound to <code>Filter(colTickets, Left(Title, 3) &lt;&gt; "ZZZ")</code>; each gallery row shows the requester's department with <code>LookUp(Users, 'Primary Email' = ThisItem.'Requester Email').Department</code>; the header has a 4 MB PNG logo.</p>
+    <ol class="steps">
+      <li><strong>Measure the baseline.</strong> Publish, then play the app three times and time how long until the gallery shows rows. Record the average.</li>
+      <li><strong>Open Live monitor.</strong> In Power Apps Studio select Advanced tools, then Open live monitor, and play the app from there so the session is connected.</li>
+      <li><strong>Read the timeline.</strong> Sort by Duration. Note the long <code>getRows</code> or similar data calls during start-up and their response sizes. Count how many requests happen before the first screen appears.</li>
+      <li><strong>Find the N+1 pattern.</strong> Filter the Category column to network events and scroll the gallery. If you see one Users lookup per visible row, that is the per-row <code>LookUp</code>.</li>
+      <li><strong>Check delegation.</strong> Open App checker and the formula bar on the gallery. The <code>Left</code> inside <code>Filter</code> on a collection hides the problem; on the table it would be a delegation warning. Set the data row limit to 1 and observe what breaks.</li>
+      <li><strong>Fix start-up.</strong> Remove the big <code>ClearCollect</code> calls from OnStart. Move constants and per-user values to <code>App.Formulas</code>. Load any small lookup lists with <code>Concurrent</code>.</li>
+      <li><strong>Fix the gallery.</strong> Bind it directly to a delegable query: <code>Filter('Helpdesk Tickets', 'Requester Email' = User().Email)</code> sorted by created on, and show department through a relationship or a column on the ticket instead of a per-row lookup.</li>
+      <li><strong>Fix media.</strong> Replace the PNG logo with a small SVG or a compressed image.</li>
+      <li><strong>Re-measure</strong> three times with Live monitor open. Fill in the table below.</li>
+    </ol>
+    <div class="table-wrap">
+    <table>
+      <thead><tr><th>Measure</th><th>Before</th><th>After</th></tr></thead>
+      <tbody>
+        <tr><td>Time to first rows (seconds)</td><td></td><td></td></tr>
+        <tr><td>Requests before first screen</td><td></td><td></td></tr>
+        <tr><td>Largest response size</td><td></td><td></td></tr>
+        <tr><td>Requests while scrolling 50 rows</td><td></td><td></td></tr>
+        <tr><td>App checker issues</td><td></td><td></td></tr>
+      </tbody>
+    </table>
+    </div>
+    <p><strong>Check your work:</strong> The gallery shows the user's tickets in under 3 seconds, there are no delegation warnings, scrolling does not trigger one request per row, OnStart is empty or nearly empty, and you can explain each improvement from the Live monitor data rather than from intuition.</p>
+  </div>
+</section>
+
+<section id="best-practices">
+  <h2>Best practices</h2>
+  <h3 id="do">Do</h3>
+  <ul>
+    <li>Measure before and after every change, with realistic data volumes.</li>
+    <li>Treat delegation warnings as bugs and test with a data row limit of 1.</li>
+    <li>Use <code>App.Formulas</code> instead of a heavy <code>App.OnStart</code>; keep the first screen light.</li>
+    <li>Keep the default tab of model-driven forms light; move data-driven controls to secondary tabs.</li>
+    <li>Use asynchronous client scripts with <code>$select</code>; cache rarely changing data per session.</li>
+    <li>Keep plug-ins under 2 seconds, use filtering attributes and images, and prefer async.</li>
+    <li>Use bulk messages and honour <code>Retry-After</code> for integrations.</li>
+    <li>Filter flow triggers so runs only start when needed.</li>
+    <li>Unit test plug-in and PCF logic; keep a small set of Playwright tests for critical journeys.</li>
+  </ul>
+  <h3 id="dont">Don't</h3>
+  <ul>
+    <li>Don't load whole tables into collections to "make the app faster".</li>
+    <li>Don't use synchronous <code>XMLHttpRequest</code> in form scripts.</li>
+    <li>Don't call external APIs from synchronous plug-ins without strict timeouts.</li>
+    <li>Don't loop over thousands of items in a flow when Select or a filter query would do.</li>
+    <li>Don't leave plug-in trace logging on All in production.</li>
+    <li>Don't start new test automation on Power Apps Test Engine; it is deprecated.</li>
+  </ul>
+</section>
+
+<section id="interview">
+  <h2>Interview questions</h2>
+  <details class="qa"><summary><span class="lvl b">Basic</span> What is delegation in canvas apps and what is the data row limit?</summary><div><p>Delegation means the data source performs filtering, sorting and searching and returns only matching rows. When a formula can't be delegated, Power Apps processes only the first rows locally: 500 by default, configurable up to 10,000. Rows beyond the limit are ignored, so results may be incomplete.</p></div></details>
+  <details class="qa"><summary><span class="lvl b">Basic</span> Why prefer App.Formulas over App.OnStart?</summary><div><p>OnStart runs everything before the first screen, delaying launch. Named formulas in App.Formulas are evaluated just in time when needed and stay up to date, so the app starts faster and the logic is declarative.</p></div></details>
+  <details class="qa"><summary><span class="lvl b">Basic</span> What is Live monitor used for?</summary><div><p>It shows a stream of events from an app session, including each data request with its duration, status and response size, formulas and errors, for canvas and model-driven apps. You use it to find slow or excessive requests and errors, and you can monitor another user's session collaboratively.</p></div></details>
+  <details class="qa"><summary><span class="lvl i">Intermediate</span> How do you make a model-driven form load faster?</summary><div><p>Keep the first tab light by moving subgrids, quick views, timeline and iframes to secondary tabs, show fewer fields, use asynchronous scripts that return Promises with <code>$select</code>, avoid synchronous requests and <code>refreshRibbon</code>, cache stable data, and run solution checker.</p></div></details>
+  <details class="qa"><summary><span class="lvl i">Intermediate</span> What are the Dataverse service protection limits and how should a client react?</summary><div><p>Per user per web server over a sliding 5-minute window: 6,000 requests, 20 minutes of combined execution time and 52 concurrent requests. The Web API returns 429 with Retry-After; clients should wait that long, reduce concurrency, use bulk operations and select fewer columns. ServiceClient retries automatically.</p></div></details>
+  <details class="qa"><summary><span class="lvl i">Intermediate</span> What is the plug-in time limit and how do you stay within it?</summary><div><p>A Dataverse message operation, including all its plug-ins, must complete within 2 minutes, and Microsoft recommends each plug-in stays under 2 seconds. Use filtering attributes, images instead of retrieves, minimal columns, async steps for slow work, and move external calls to Azure.</p></div></details>
+  <details class="qa"><summary><span class="lvl i">Intermediate</span> How do you reduce unnecessary Power Automate runs?</summary><div><p>Use the Dataverse trigger's Select columns and Filter rows, trigger conditions for other connectors, and appropriate change types. Then reduce actions per run with Select and Filter array, filtered List rows queries and concurrency where safe.</p></div></details>
+  <details class="qa"><summary><span class="lvl i">Intermediate</span> How do you enable and read the plug-in trace log?</summary><div><p>Set Enable logging to plug-in trace log to Exception or All (System Settings, Customization tab, or from the Plug-in Registration tool), write with <code>ITracingService.Trace</code>, and view the Plug-in Trace Log records. Each message holds up to 10 KB and records older than 24 hours are deleted daily.</p></div></details>
+  <details class="qa"><summary><span class="lvl a">Advanced</span> How would you unit test a plug-in?</summary><div><p>Keep Execute thin and put business logic in plain classes that are tested directly. For the plug-in itself, mock IServiceProvider to return a mocked IPluginExecutionContext (message, stage, depth, InputParameters with Target), ITracingService and IOrganizationServiceFactory, run Execute and assert on the Target or on calls to the mocked service. In-memory fakes like FakeXrmEasy help with queries.</p></div></details>
+  <details class="qa"><summary><span class="lvl a">Advanced</span> What is the status of Power Apps Test Engine and what would you use instead?</summary><div><p>Test Engine was deprecated in April 2026 and is no longer maintained. Microsoft points to the Power Platform Playwright samples, a TypeScript Playwright framework with page objects for canvas, model-driven, custom and generative pages and CI support. Test Studio remains available for canvas apps.</p></div></details>
+  <details class="qa"><summary><span class="lvl a">Advanced</span> When should you use CreateMultiple instead of ExecuteMultiple?</summary><div><p>For creating many rows of the same table: CreateMultiple runs as a single operation and transaction on standard tables with better throughput, and plug-ins can be registered once per request. ExecuteMultiple suits mixed operations or when you want per-request error handling, since a bulk message on a standard table rolls back entirely on any error.</p></div></details>
+  <details class="qa"><summary><span class="lvl s">Scenario</span> A canvas app shows only 500 of a user's 3,000 tickets. What is happening and how do you fix it?</summary><div><p>A non-delegable formula is processing only the first 500 rows (the default data row limit). Find the warning, rewrite with delegable functions and operators, or move the logic to a Dataverse view or calculated column. Raising the limit to 10,000 only hides the problem until the data grows.</p></div></details>
+  <details class="qa"><summary><span class="lvl s">Scenario</span> A nightly integration starts failing with 429 errors after data volume doubled. What do you do?</summary><div><p>Read Retry-After and back off properly, cap parallelism below 52 per user, switch to CreateMultiple or UpsertMultiple with configurable batch sizes, select fewer columns, check whether plug-ins on the target table add execution time, and if needed spread load across several application users and schedule within the window.</p></div></details>
+  <details class="qa"><summary><span class="lvl s">Scenario</span> Users report "Generic SQL error" when bulk-assigning accounts. How do you investigate?</summary><div><p>Reproduce with a smaller set, check relationship cascade settings for Assign (cascading to thousands of related rows locks them), look at plug-ins on Assign or Update of related tables in the trace log, check for concurrent jobs touching the same rows, then reduce batch sizes or change cascade behaviour, and raise a support case with the correlation ID if it persists.</p></div></details>
+</section>
+
+<section id="takeaways">
+  <h2>Key takeaways</h2>
+  <ul>
+    <li>Measure first, fix one thing, re-measure; locate time in client, network or server.</li>
+    <li>Delegation is about correctness as well as speed; test with data row limit 1.</li>
+    <li>Light start screens, App.Formulas and direct delegable queries make canvas apps fast.</li>
+    <li>Light default form tabs and asynchronous scripts make model-driven apps fast.</li>
+    <li>Respect the 2-minute operation limit, service protection limits and Retry-After; use bulk APIs.</li>
+    <li>Filter flow triggers and avoid big loops.</li>
+    <li>Unit test plug-ins and PCF logic; use Playwright for UI journeys; Test Engine is deprecated.</li>
+    <li>Know your toolkit (Live monitor, trace log, network tab, run history, checkers) and run production with a checklist.</li>
+  </ul>
+</section>
+
+<section id="references">
+  <h2>References</h2>
+  <ul class="refs">
+    <li><a href="https://learn.microsoft.com/power-apps/maker/canvas-apps/delegation-overview" target="_blank" rel="noopener">Understand delegation in canvas apps</a></li>
+    <li><a href="https://learn.microsoft.com/en-us/power-apps/maker/canvas-apps/fast-app-page-load" target="_blank" rel="noopener">Fast app and page load in canvas apps</a></li>
+    <li><a href="https://learn.microsoft.com/en-au/power-apps/maker/canvas-apps/common-performance-issue-resolutions" target="_blank" rel="noopener">Common canvas app performance issues and resolutions</a></li>
+    <li><a href="https://learn.microsoft.com/en-us/power-apps/guidance/coding-guidelines/code-optimization" target="_blank" rel="noopener">Code optimization (canvas coding guidelines)</a></li>
+    <li><a href="https://learn.microsoft.com/en-us/power-apps/maker/model-Driven-apps/design-performant-forms" target="_blank" rel="noopener">Design forms for performance in model-driven apps</a></li>
+    <li><a href="https://learn.microsoft.com/power-apps/developer/data-platform/analyze-performance" target="_blank" rel="noopener">Analyze plug-in performance</a></li>
+    <li><a href="https://learn.microsoft.com/en-us/power-apps/developer/data-platform/bulk-operations" target="_blank" rel="noopener">Use bulk operation messages</a></li>
+    <li><a href="https://learn.microsoft.com/power-apps/developer/data-platform/api-limits" target="_blank" rel="noopener">Service protection API limits</a></li>
+    <li><a href="https://learn.microsoft.com/en-us/power-automate/limits-and-config" target="_blank" rel="noopener">Limits of automated, scheduled and instant flows</a></li>
+    <li><a href="https://learn.microsoft.com/en-us/power-automate/guidance/coding-guidelines/understand-limits" target="_blank" rel="noopener">Understand Power Automate limits</a></li>
+    <li><a href="https://learn.microsoft.com/en-us/power-automate/guidance/coding-guidelines/optimize-power-automate-triggers" target="_blank" rel="noopener">Optimize Power Automate triggers</a></li>
+    <li><a href="https://learn.microsoft.com/power-apps/maker/canvas-apps/test-studio" target="_blank" rel="noopener">Test Studio</a></li>
+    <li><a href="https://learn.microsoft.com/power-platform/test-engine/overview" target="_blank" rel="noopener">Test Engine overview (deprecation notice)</a></li>
+    <li><a href="https://learn.microsoft.com/power-platform/developer/playwright-samples/overview" target="_blank" rel="noopener">Power Platform Playwright samples</a></li>
+    <li><a href="https://learn.microsoft.com/en-ie/Dynamics365/guidance/resources/test-automation-setup" target="_blank" rel="noopener">Set up test automation with Playwright (Dynamics 365 guidance)</a></li>
+    <li><a href="https://learn.microsoft.com/power-apps/maker/monitor-overview" target="_blank" rel="noopener">Live monitor overview</a></li>
+    <li><a href="https://learn.microsoft.com/power-apps/developer/data-platform/logging-tracing" target="_blank" rel="noopener">Tracing and logging (plug-in trace log)</a></li>
+    <li><a href="https://learn.microsoft.com/power-apps/developer/data-platform/troubleshoot-plug-in" target="_blank" rel="noopener">Troubleshoot Dataverse plug-ins</a></li>
+    <li><a href="https://learn.microsoft.com/en-us/troubleshoot/power-platform/power-apps/dataverse/client-errors" target="_blank" rel="noopener">Troubleshoot Dataverse client errors</a></li>
+    <li><a href="https://learn.microsoft.com/en-us/troubleshoot/power-platform/dataverse/working-with-solutions/missing-dependency-on-solution-import" target="_blank" rel="noopener">Missing dependencies error during solution import</a></li>
+  </ul>
+</section>
+
+</div>
+<div class="finish reveal"><p>Finished this module?</p><button class="btn primary done-btn" data-slug="performance-best-practices"><span class="done-label">Mark as complete</span></button></div>
+<div class="pager"><a class="pager-prev" href="security-governance.html"><small>Previous</small><span>Security &amp; Governance</span></a><a class="pager-next" href="interview.html"><small>Next</small><span>Interview Question Bank</span></a></div>
+</article>
+<aside class="toc" aria-label="On this page"><div class="toc-inner"><div class="toc-title">On this page</div><a class="toc-h2" href="#overview">Overview</a><a class="toc-h2" href="#method">A method for performance work</a><a class="toc-h2" href="#canvas-performance">Canvas app performance</a><a class="toc-h3" href="#delegation">Delegation</a><a class="toc-h3" href="#formulas">From App.OnStart to App.Formulas</a><a class="toc-h3" href="#collections">Collections and data loading</a><a class="toc-h3" href="#screens-controls">Screens, controls and media</a><a class="toc-h2" href="#model-driven-performance">Model-driven app performance</a><a class="toc-h3" href="#forms">Form design</a><a class="toc-h3" href="#scripts">Client scripts</a><a class="toc-h3" href="#quick-find">Quick find and search</a><a class="toc-h2" href="#dataverse-performance">Dataverse performance</a><a class="toc-h3" href="#queries">Query design</a><a class="toc-h3" href="#plugin-performance">Plug-in design</a><a class="toc-h3" href="#bulk">Bulk APIs</a><a class="toc-h3" href="#limits">Service protection limits</a><a class="toc-h2" href="#flow-performance">Power Automate performance</a><a class="toc-h3" href="#triggers">Trigger less, trigger smarter</a><a class="toc-h3" href="#loops">Avoid slow loops</a><a class="toc-h3" href="#flow-limits">Limits that shape design</a><a class="toc-h2" href="#testing">Testing</a><a class="toc-h3" href="#test-studio">Power Apps Test Studio</a><a class="toc-h3" href="#test-engine">Test Engine and Playwright</a><a class="toc-h3" href="#plugin-tests">Unit testing plug-ins</a><a class="toc-h3" href="#pcf-tests">Unit testing PCF controls</a><a class="toc-h2" href="#troubleshooting-toolkit">The troubleshooting toolkit</a><a class="toc-h2" href="#common-errors">Common errors and how to fix them</a><a class="toc-h2" href="#production-support">Production support checklist</a><a class="toc-h2" href="#lab">Lab: diagnose a slow canvas app with Live monitor</a><a class="toc-h2" href="#best-practices">Best practices</a><a class="toc-h3" href="#do">Do</a><a class="toc-h3" href="#dont">Don&#x27;t</a><a class="toc-h2" href="#interview">Interview questions</a><a class="toc-h2" href="#takeaways">Key takeaways</a><a class="toc-h2" href="#references">References</a></div></aside>
+</main>
+</div>
+<script src="../assets/js/search-index.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/powershell.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/csharp.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/typescript.min.js"></script>
+<script src="../assets/js/app.js"></script>
+</body>
+</html>

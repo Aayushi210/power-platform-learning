@@ -1,0 +1,1171 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Customization Deep Dive · Power Platform Path</title>
+<meta name="description" content="Model-driven and Dataverse customization end to end: solutions and publishers, tables, columns (calculated, rollup and formula), relationships and cascading, choices, forms, views, business rules, business process flows, command bar, navigation, themes, web resources, managed properties and solution layers.">
+<script>(function(){try{var t=localStorage.getItem('ppp-theme');if(!t){t=matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'}document.documentElement.dataset.theme=t}catch(e){}})();</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github.min.css" id="hl-light">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css" id="hl-dark" disabled>
+<link rel="stylesheet" href="../assets/css/style.css">
+</head>
+<body class="" data-prefix="../" data-page="customization">
+<div class="read-progress" id="readProgress"></div>
+<header class="topbar">
+  <button class="icon-btn menu-btn" id="menuBtn" aria-label="Open menu"><span></span><span></span><span></span></button>
+  <a class="brand" href="../index.html"><span class="logo" aria-hidden="true"><i></i><i></i><i></i><i></i></span>Power Platform Path</a>
+  <div class="search">
+    <input id="searchInput" type="search" placeholder="Search topics… ( / )" autocomplete="off" aria-label="Search">
+    <div class="search-results" id="searchResults" role="listbox"></div>
+  </div>
+  <a class="top-link" href="../roadmap.html">Roadmap</a>
+  <a class="top-link" href="../learn/interview.html">Interview</a>
+  <button class="icon-btn" id="themeBtn" aria-label="Toggle dark mode"><span class="sun">☀</span><span class="moon">☾</span></button>
+</header>
+<div class="shell">
+<nav class="sidebar" id="sidebar" aria-label="Course modules">
+<a class="side-link side-top" href="../roadmap.html">Roadmap &amp; progress</a>
+<div class="side-stage"><div class="side-stage-title">Stage 1 · Foundations</div>
+<a class="side-link" data-slug="intro" href="../learn/intro.html"><span class="tick" aria-hidden="true"></span><span class="side-text">What is Power Platform</span></a>
+<a class="side-link" data-slug="environments-admin" href="../learn/environments-admin.html"><span class="tick" aria-hidden="true"></span><span class="side-text">Environments &amp; Admin Center</span></a>
+<a class="side-link" data-slug="dataverse-basics" href="../learn/dataverse-basics.html"><span class="tick" aria-hidden="true"></span><span class="side-text">Dataverse Fundamentals</span></a>
+<a class="side-link" data-slug="canvas-apps" href="../learn/canvas-apps.html"><span class="tick" aria-hidden="true"></span><span class="side-text">Canvas Apps &amp; Power Fx</span></a>
+<a class="side-link" data-slug="model-driven-apps" href="../learn/model-driven-apps.html"><span class="tick" aria-hidden="true"></span><span class="side-text">Model-Driven Apps</span></a>
+<a class="side-link" data-slug="power-automate" href="../learn/power-automate.html"><span class="tick" aria-hidden="true"></span><span class="side-text">Power Automate</span></a>
+<a class="side-link" data-slug="power-bi" href="../learn/power-bi.html"><span class="tick" aria-hidden="true"></span><span class="side-text">Power BI for Makers</span></a>
+</div>
+<div class="side-stage"><div class="side-stage-title">Stage 2 · Building real solutions</div>
+<a class="side-link active" data-slug="customization" href="../learn/customization.html"><span class="tick" aria-hidden="true"></span><span class="side-text">Customization Deep Dive</span><span class="deep-dot" title="Deep dive"></span></a>
+<a class="side-link" data-slug="javascript-client-api" href="../learn/javascript-client-api.html"><span class="tick" aria-hidden="true"></span><span class="side-text">JavaScript &amp; Client API</span><span class="deep-dot" title="Deep dive"></span></a>
+<a class="side-link" data-slug="dataverse-deep-dive" href="../learn/dataverse-deep-dive.html"><span class="tick" aria-hidden="true"></span><span class="side-text">Dataverse End to End</span><span class="deep-dot" title="Deep dive"></span></a>
+<a class="side-link" data-slug="dataverse-apis" href="../learn/dataverse-apis.html"><span class="tick" aria-hidden="true"></span><span class="side-text">Dataverse APIs, FetchXML &amp; SDK</span><span class="deep-dot" title="Deep dive"></span></a>
+<a class="side-link" data-slug="sharepoint-integration" href="../learn/sharepoint-integration.html"><span class="tick" aria-hidden="true"></span><span class="side-text">SharePoint End to End</span><span class="deep-dot" title="Deep dive"></span></a>
+<a class="side-link" data-slug="connectors" href="../learn/connectors.html"><span class="tick" aria-hidden="true"></span><span class="side-text">Connectors &amp; Custom Connectors</span></a>
+<a class="side-link" data-slug="power-pages" href="../learn/power-pages.html"><span class="tick" aria-hidden="true"></span><span class="side-text">Power Pages</span></a>
+<a class="side-link" data-slug="copilot-ai" href="../learn/copilot-ai.html"><span class="tick" aria-hidden="true"></span><span class="side-text">Copilot Studio &amp; AI Builder</span></a>
+</div>
+<div class="side-stage"><div class="side-stage-title">Stage 3 · Pro developer</div>
+<a class="side-link" data-slug="plugins" href="../learn/plugins.html"><span class="tick" aria-hidden="true"></span><span class="side-text">Plugins (C#) Deep Dive</span><span class="deep-dot" title="Deep dive"></span></a>
+<a class="side-link" data-slug="custom-apis" href="../learn/custom-apis.html"><span class="tick" aria-hidden="true"></span><span class="side-text">Custom APIs, Webhooks &amp; Events</span></a>
+<a class="side-link" data-slug="pcf" href="../learn/pcf.html"><span class="tick" aria-hidden="true"></span><span class="side-text">PCF Controls Deep Dive</span><span class="deep-dot" title="Deep dive"></span></a>
+<a class="side-link" data-slug="alm" href="../learn/alm.html"><span class="tick" aria-hidden="true"></span><span class="side-text">Solutions &amp; ALM</span></a>
+<a class="side-link" data-slug="integration-azure" href="../learn/integration-azure.html"><span class="tick" aria-hidden="true"></span><span class="side-text">Integration &amp; Azure</span></a>
+<a class="side-link" data-slug="security-governance" href="../learn/security-governance.html"><span class="tick" aria-hidden="true"></span><span class="side-text">Security &amp; Governance</span></a>
+<a class="side-link" data-slug="performance-best-practices" href="../learn/performance-best-practices.html"><span class="tick" aria-hidden="true"></span><span class="side-text">Performance, Testing &amp; Troubleshooting</span></a>
+</div>
+<div class="side-stage"><div class="side-stage-title">Practice &amp; reference</div>
+<a class="side-link" data-slug="interview" href="../learn/interview.html"><span class="tick" aria-hidden="true"></span><span class="side-text">Interview Question Bank</span></a>
+<a class="side-link" data-slug="projects" href="../learn/projects.html"><span class="tick" aria-hidden="true"></span><span class="side-text">Hands-on Projects</span></a>
+<a class="side-link" data-slug="cheatsheets" href="../learn/cheatsheets.html"><span class="tick" aria-hidden="true"></span><span class="side-text">Cheat Sheets</span></a>
+</div>
+</nav>
+<div class="scrim" id="scrim"></div>
+<main class="content" id="content">
+<article class="article">
+<div class="crumbs"><a href="../roadmap.html">Stage 2 · Building real solutions</a></div>
+<header class="article-head reveal">
+  <div class="pills"><span class="pill lvl-intermediate">Intermediate</span><span class="pill deep">Deep dive</span><span class="pill">180 min read</span><span class="pill">~10 h with labs</span></div>
+  <h1>Customization Deep Dive</h1>
+  <p class="lead">Model-driven and Dataverse customization end to end: solutions and publishers, tables, columns (calculated, rollup and formula), relationships and cascading, choices, forms, views, business rules, business process flows, command bar, navigation, themes, web resources, managed properties and solution layers.</p>
+  <div class="head-actions"><button class="btn done-btn" data-slug="customization"><span class="done-label">Mark as complete</span></button></div>
+</header>
+<div class="prose">
+
+
+<section id="overview">
+<h2>Overview</h2>
+<p><strong>Customization</strong> is everything you change in Microsoft Dataverse and in model-driven apps <em>without writing server code</em>: the data model (tables, columns, relationships, choices), the user interface (forms, views, charts, dashboards, command bar, navigation, themes) and the declarative logic (business rules, business process flows, calculated, rollup and formula columns). Plugins, JavaScript and PCF controls extend customization, but they always sit on top of it. If the data model or the form is wrong, no amount of code will save the project.</p>
+<p>Most Power Platform consulting work is customization. A typical Dynamics 365 or Power Apps project spends far more hours on tables, forms and views than on plugins. Interviewers know this, so they ask detailed questions about cascading behaviour, solution layers, form order and the difference between calculated, rollup and formula columns. This page goes through all of it end to end, with a running <strong>Contoso Helpdesk</strong> example: support agents log <em>Tickets</em> for <em>Customers</em> (accounts and contacts), tickets belong to a <em>Category</em>, can have many <em>Ticket Notes</em>, and are linked to many <em>Products</em>.</p>
+
+<h3 id="what-you-will-learn">What you will learn</h3>
+<ul>
+<li>Why every change belongs in a solution with your own publisher, what the unmanaged layer is and when you must publish.</li>
+<li>Every important table property, and which ones cannot be undone.</li>
+<li>All column data types and formats, requirement levels, column security, autonumber, and the three kinds of computed columns (calculated, rollup, formula) with their limits.</li>
+<li>1:N, N:1 and N:N relationships, cascading behaviour (Parental, Referential, Restrict Delete, Custom) and column mappings.</li>
+<li>Local and global choices, status and status reason.</li>
+<li>Main, quick create, quick view and card forms; tabs, sections, subgrids, the Power Apps grid, timeline; form order, security-role forms and fallback forms; form events.</li>
+<li>All view types, quick find and find columns, the FetchXML behind a view.</li>
+<li>Business rules, business process flows, the status of classic workflows.</li>
+<li>Charts, dashboards, the modern command designer with Power Fx and JavaScript, and the classic RibbonDiffXml.</li>
+<li>Site map and app navigation, modern themes, web resources, Copilot form fill assistance.</li>
+<li>Managed properties, solution layers, "Remove active customizations", publishing, export and import, naming conventions.</li>
+</ul>
+
+<h3 id="prerequisites">Prerequisites</h3>
+<ul>
+<li>A Power Apps developer environment (free Developer Plan) or a sandbox where you are System Customizer or System Administrator.</li>
+<li>You know what Dataverse is and have opened <code>make.powerapps.com</code>. If not, read the Dataverse Basics page first.</li>
+<li>Basic understanding of what a model-driven app is (forms, views, site map).</li>
+</ul>
+
+<div class="callout note"><strong>Note</strong><p>Old names still appear in the SDK, in FetchXML and in older blogs. Tables were called <em>entities</em>, columns were <em>fields</em> or <em>attributes</em>, rows were <em>records</em>, choices were <em>option sets</em>, and Dataverse was the <em>Common Data Service (CDS)</em>. You will still write <code>Entity</code>, <code>attribute</code> and <code>entityName</code> in code. This page uses the current names.</p></div>
+</section>
+
+<section id="solutions-publishers">
+<h2>Solutions and publishers first</h2>
+<p>Before you create a single column, create a <strong>publisher</strong> and a <strong>solution</strong>. This is the first habit that separates professionals from beginners.</p>
+
+<h3 id="why-solutions">Why customize inside a solution</h3>
+<p>A solution is a container that lists the components you created or changed: tables, columns, forms, views, apps, flows, web resources, plugins, security roles and so on. It is how you move your work from development to test to production (ALM). If you build components in the <em>Default Solution</em> or directly from the Tables area without a solution open, they still exist, but:</p>
+<ul>
+<li>They get the default publisher prefix (often <code>cr</code> plus random characters, or <code>new_</code>), so your schema names look like <code>cr4f2_ticket</code> forever. Schema names cannot be renamed.</li>
+<li>Nobody knows which components belong to your project, so exporting the right set becomes guesswork.</li>
+<li>Choice values get the default option value prefix, which can clash with other publishers.</li>
+</ul>
+
+<h3 id="publisher">The publisher</h3>
+<p>A publisher has a display name, a unique name, a <strong>customization prefix</strong> (2 to 8 characters, for example <code>contoso</code> or <code>cth</code>) and a <strong>choice value prefix</strong> (a number used to generate option values, for example 10000 gives values like 100,000,000 and up). Every component you create in a solution that uses this publisher gets the prefix in its schema name: <code>cth_ticket</code>, <code>cth_priority</code>, <code>cth_ticketnote</code>.</p>
+<div class="callout tip"><strong>Tip</strong><p>Pick one publisher per company or product, not per project. Changing the publisher of a component later is not possible; you would have to recreate it and migrate data. Keep the prefix short and meaningful, because it appears in every schema name, every Web API URL and every line of code.</p></div>
+
+<h3 id="unmanaged-vs-managed">Unmanaged vs managed in one paragraph</h3>
+<p>In development you work in an <strong>unmanaged</strong> solution. Every change you make lands in the environment's single <strong>unmanaged layer</strong> (also called the active layer). When you are ready to ship, you export the solution as <strong>managed</strong> and import it into test and production. Managed solutions are locked: you cannot edit their components directly (subject to managed properties), and uninstalling them removes their components and data. The ALM page covers this in depth; later on this page we look at layers and managed properties from the customizer's point of view.</p>
+
+<h3 id="publishing">Publishing customizations</h3>
+<p>Many customizations are saved as drafts and only become visible to users after you <strong>publish</strong>. Forms, views, charts, the site map, web resources, app modules, the command bar and table or column display properties all need publishing. Data-structure changes (creating a table or column) are available in the database immediately, but the UI that shows them still needs publishing.</p>
+<ul>
+<li>Most designers have a <strong>Publish</strong> or <strong>Save and publish</strong> button that publishes just that component.</li>
+<li>In a solution, <strong>Publish all customizations</strong> publishes every unpublished change in the environment, not only those in the current solution.</li>
+<li>Importing a managed solution publishes its components automatically. Importing an unmanaged solution gives you an option to publish; if you skip it, run Publish all afterwards.</li>
+</ul>
+<div class="callout warn"><strong>Watch out</strong><p>"Publish all" in a shared development environment also publishes your colleagues' half-finished changes. In shared environments prefer publishing individual components, and agree on a team rule. Publishing also takes locks; avoid running it during heavy imports.</p></div>
+
+<div class="mermaid">
+flowchart LR
+  P["Publisher (prefix cth)"] --> S["Unmanaged solution: Contoso Helpdesk"]
+  S --> T["Tables, columns, relationships"]
+  S --> U["Forms, views, charts, app"]
+  S --> L["Business rules, BPF, commands"]
+  S --> X["Export as managed"]
+  X --> TEST["Test environment"]
+  X --> PROD["Production environment"]
+</div>
+</section>
+
+<section id="tables">
+<h2>Tables in depth</h2>
+<p>A table is where data lives. Dataverse ships with many standard tables (account, contact, activity tables, user, team and more). You add <strong>custom tables</strong> for your business. Before creating one, always ask: can I use or extend a standard table? Using <code>account</code> and <code>contact</code> for customers, for example, gives you built-in relationships, Outlook integration, duplicate detection and familiar forms.</p>
+
+<h3 id="table-types">Table types</h3>
+<div class="table-wrap"><table>
+<thead><tr><th>Type</th><th>What it is</th><th>Use it for</th></tr></thead>
+<tbody>
+<tr><td>Standard</td><td>A normal table stored in Dataverse's relational store.</td><td>Most business data: tickets, projects, assets.</td></tr>
+<tr><td>Activity</td><td>A table that behaves like an activity (email, phone call, task). It shares the <code>activitypointer</code> base, appears in the timeline and in "Activities" views, has a Regarding lookup, and can only be owned by a user or team, never by the organization.</td><td>Custom interactions such as "Site visit" or "SMS".</td></tr>
+<tr><td>Virtual</td><td>A table whose rows live in an external system (SQL, SharePoint, another API) and are fetched at run time through a data provider.</td><td>Showing external data on forms and views without copying it.</td></tr>
+<tr><td>Elastic</td><td>A table stored in a scale-out store, designed for very large volumes with high throughput and low latency.</td><td>Telemetry, logs, IoT readings, high-volume imports.</td></tr>
+</tbody></table></div>
+
+<h3 id="ownership">Record ownership</h3>
+<p>You choose ownership when you create the table and you <strong>cannot change it later</strong>.</p>
+<ul>
+<li><strong>User or team owned</strong>: each row has an Owner (a user or team) and belongs to that owner's business unit. Security roles can grant access at User, Business Unit, Parent: Child Business Units or Organization depth. Rows can be assigned and shared. Choose this whenever data might be private to people or teams (tickets, opportunities).</li>
+<li><strong>Organization owned</strong>: no owner; security roles grant access at either None or Organization level. Use it for reference data that everyone reads (categories, countries, configuration).</li>
+</ul>
+<div class="callout tip"><strong>Tip</strong><p>When in doubt, choose user or team owned. You can always give everyone organization-level read access in a security role, but you can never add row-level security to an organization-owned table.</p></div>
+
+<h3 id="table-properties">Important table properties</h3>
+<p>When you create a table in the maker portal, the basic properties are display name, plural name, description, the <strong>primary column</strong> (a text column that names each row, shown in lookups and as the record title) and <strong>Enable attachments</strong> (notes and files). Under <strong>Advanced options</strong> you find the rest. The table below explains each and gives the Contoso Helpdesk choice for the Ticket table.</p>
+<div class="table-wrap"><table>
+<thead><tr><th>Property</th><th>What it does</th><th>Ticket table</th></tr></thead>
+<tbody>
+<tr><td>Schema name</td><td>The permanent name with prefix, for example <code>cth_Ticket</code> (logical name <code>cth_ticket</code>). Cannot be changed after save.</td><td><code>cth_Ticket</code></td></tr>
+<tr><td>Type</td><td>Standard, Activity, Virtual or Elastic.</td><td>Standard</td></tr>
+<tr><td>Record ownership</td><td>User or team, or Organization. Cannot be changed after save.</td><td>User or team</td></tr>
+<tr><td>Primary column</td><td>The name column. Display name and description cannot be changed after save in the maker flow, so choose a good one (for example "Title" or "Ticket number").</td><td>Title</td></tr>
+<tr><td>Enable attachments (notes)</td><td>Adds the Notes relationship so users can add notes and files in the timeline.</td><td>Yes</td></tr>
+<tr><td>Creating a new activity</td><td>Lets activities (email, task, phone call) be set "Regarding" this table and show in its timeline.</td><td>Yes</td></tr>
+<tr><td>Audit changes to its data</td><td>Captures changes over time when auditing is also on at environment level. Column-level auditing can then be turned on per column.</td><td>Yes</td></tr>
+<tr><td>Track changes</td><td>Enables change tracking for efficient delta sync. Required for features such as Azure Synapse Link for Dataverse and for delta sync integrations.</td><td>Yes</td></tr>
+<tr><td>Can be taken offline</td><td>Makes the table available for mobile offline profiles.</td><td>Yes (agents in the field)</td></tr>
+<tr><td>Leverage quick create form if available</td><td>Allows the quick create form to open from the + New button and from lookups.</td><td>Yes</td></tr>
+<tr><td>Apply duplicate detection rules</td><td>Lets you define duplicate detection rules for the table when detection is enabled for the environment.</td><td>Optional</td></tr>
+<tr><td>Setting up SharePoint document management</td><td>Lets the table use SharePoint document locations when document management is configured.</td><td>Yes (see the SharePoint integration page)</td></tr>
+<tr><td>Can have connections</td><td>Allows the Connections feature between rows.</td><td>No</td></tr>
+<tr><td>Can have a contact email / Doing a mail merge</td><td>Email sending using an email column; mail merge support.</td><td>No</td></tr>
+<tr><td>Have an access team</td><td>Allows access team templates for row-by-row team sharing.</td><td>Optional</td></tr>
+<tr><td>Can be added to a queue</td><td>Lets rows be routed through queues.</td><td>Yes (support queues)</td></tr>
+<tr><td>Provide custom help</td><td>Points the help button to your own URL.</td><td>Optional</td></tr>
+<tr><td>Enable long term retention</td><td>Allows retention policies to move old rows to long-term retained storage.</td><td>Later</td></tr>
+<tr><td>Color and image</td><td>Used in designers and in some model-driven app areas.</td><td>Optional</td></tr>
+</tbody></table></div>
+<div class="callout warn"><strong>Watch out</strong><p>Several options are one-way. Ownership and schema name can never change. Turning on "Creating a new activity", "Can be added to a queue", connections and similar options creates relationships behind the scenes, and in practice they cannot be turned off again. Enabling a table for business process flows also cannot be undone. Decide deliberately and document why.</p></div>
+
+<h3 id="table-system-columns">What you get for free</h3>
+<p>Every new table automatically gets system columns: a primary key (<code>cth_ticketid</code>, a GUID), Created On, Created By, Modified On, Modified By, Created By (Delegate), Status (<code>statecode</code>), Status Reason (<code>statuscode</code>), Version Number, Import Sequence Number, Record Created On, Time Zone Rule Version Number, UTC Conversion Time Zone Code and, for user or team owned tables, Owner, Owning User, Owning Team and Owning Business Unit. It also gets a main form, a quick find view, an advanced find view, an associated view, a lookup view and an active rows view. Do not delete or repurpose these.</p>
+</section>
+
+<section id="columns">
+<h2>Columns in depth</h2>
+<p>Columns describe each piece of data in a table. Getting types right matters, because a column's data type cannot be changed after creation (with a few exceptions such as changing a text format, or switching a text column to autonumber). Changing a type means creating a new column and migrating data.</p>
+
+<h3 id="column-types">All column data types</h3>
+<div class="table-wrap"><table>
+<thead><tr><th>Maker portal type</th><th>Underlying type</th><th>Notes and limits</th></tr></thead>
+<tbody>
+<tr><td>Text</td><td>String (Text format)</td><td>Single line. Default max 100, max 4,000 characters.</td></tr>
+<tr><td>Text area</td><td>String (Text Area format)</td><td>Single-line storage shown as a multi-line box; max 4,000.</td></tr>
+<tr><td>Multiline text</td><td>Memo</td><td>Default max 150, max 1,048,576 characters. Can use the rich text editor control or be created as a Rich text format.</td></tr>
+<tr><td>Email, Phone, URL, Ticker symbol</td><td>String with a format</td><td>Format controls how the app renders it (mailto link, click to call, hyperlink).</td></tr>
+<tr><td>Autonumber</td><td>String with an autonumber format</td><td>System-generated identifiers such as <code>TCK-01001</code>. See below.</td></tr>
+<tr><td>Whole number</td><td>Integer</td><td>Formats: None, Duration, Time zone, Language.</td></tr>
+<tr><td>Big integer</td><td>BigInt</td><td>Very large integers; not supported in canvas or model-driven app UIs. Mostly for system use and integrations.</td></tr>
+<tr><td>Decimal</td><td>Decimal</td><td>Exact storage with configurable precision. Use for quantities and measurements where exactness matters.</td></tr>
+<tr><td>Float</td><td>Double</td><td>Approximate storage. Use for scientific values, not money.</td></tr>
+<tr><td>Currency</td><td>Money</td><td>Adds a transaction currency and a base currency column (<code>_base</code>) automatically, using exchange rates.</td></tr>
+<tr><td>Date only, Date and time</td><td>DateTime</td><td>Behaviour: User Local, Date Only or Time-Zone Independent. Behaviour can change only from User Local to the others, and not back.</td></tr>
+<tr><td>Choice</td><td>Picklist (option set)</td><td>One value from a list. Local or global.</td></tr>
+<tr><td>Choices</td><td>Multi-select picklist</td><td>Several values. Limited support in some features (business rules, some charts).</td></tr>
+<tr><td>Yes/No</td><td>Boolean (two options)</td><td>Two labelled values with a default.</td></tr>
+<tr><td>Lookup</td><td>Lookup</td><td>Reference to one row of another table; creates an N:1 relationship.</td></tr>
+<tr><td>Customer</td><td>Customer</td><td>A polymorphic lookup to account or contact.</td></tr>
+<tr><td>Owner</td><td>Owner</td><td>System lookup to user or team.</td></tr>
+<tr><td>File</td><td>File</td><td>Stores a file. Default maximum 32 MB, configurable up to 131,072 KB in the designer; the max cannot be changed after save.</td></tr>
+<tr><td>Image</td><td>Image</td><td>Default 10,240 KB, max 30,720 KB. Choose whether to store full-size images. One image column can be the primary image.</td></tr>
+<tr><td>Formula</td><td>Calculated with Power Fx</td><td>Read-only value computed from a Power Fx expression.</td></tr>
+<tr><td>Unique identifier</td><td>GUID</td><td>The primary key. You do not usually create these yourself.</td></tr>
+</tbody></table></div>
+
+<h3 id="requirement-levels">Requirement level, searchable and other column properties</h3>
+<ul>
+<li><strong>Required</strong> has three values: <em>Optional</em>, <em>Business recommended</em> (shows a blue plus, does not block save) and <em>Business required</em> (red asterisk, blocks save in the app). Business required is enforced by the <strong>app UI</strong>, not by the database: a flow, plugin or Web API call can still create a row without the value. If a value is truly mandatory, enforce it on the server too (plugin or the API's own validation).</li>
+<li><strong>Searchable</strong>: whether the column appears in advanced find and filter column lists. Turn it off for technical columns so users are not confused.</li>
+<li><strong>Column security</strong> ("Enable column security"): marks the column as secured. Only users with a column security profile that grants Read, Update or Create can see or change it. Values show as asterisks for others. Use it for salary, national ID or internal notes. Secured columns are covered in depth on the Security page.</li>
+<li><strong>Auditing</strong>: per-column switch when table auditing is on.</li>
+<li><strong>Max length / min and max values / precision</strong>: depends on type. Lowering a text max length does not truncate existing data; it applies to new values.</li>
+<li><strong>Allow form fill assistance</strong>: lets Copilot suggest values for this column (see the AI section).</li>
+</ul>
+
+<h3 id="autonumber">Autonumber columns</h3>
+<p>Autonumber gives you human-friendly IDs. In the maker portal choose data type <strong>Autonumber</strong> and pick a type:</p>
+<ul>
+<li><strong>String prefixed number</strong>: <code>TCK-1000</code>, <code>TCK-1001</code>.</li>
+<li><strong>Date prefixed number</strong>: the creation date in UTC followed by a sequence.</li>
+<li><strong>Custom</strong>: combine constants, a sequence, a formatted date and random characters. The developer documentation uses tokens such as <code>{SEQNUM:5}</code>, <code>{RANDSTRING:4}</code> and <code>{DATETIMEUTC:yyyyMMdd}</code>.</li>
+</ul>
+<pre><code class="language-plaintext" data-lang="Autonumber format">TCK-{SEQNUM:5}                      -&gt; TCK-01000, TCK-01001
+TCK-{DATETIMEUTC:yyyyMM}-{SEQNUM:4} -&gt; TCK-202612-1000
+INC-{RANDSTRING:4}-{SEQNUM:6}        -&gt; INC-K7QZ-001000</code></pre>
+<p>Key facts: the default seed is 1000; the seed applies only to the current environment and is <em>not</em> carried in the solution; numbers can have gaps because a number is reserved when the row is started; the classic solution explorer cannot create or manage autonumber columns.</p>
+
+<h3 id="computed-columns">Calculated, rollup and formula columns</h3>
+<p>Dataverse has three ways to compute a value without code. Interviewers love asking about the differences.</p>
+
+<h4>Calculated columns (classic)</h4>
+<p>A calculated column computes a value from columns on the same row and on <strong>one parent row</strong> (through an N:1 lookup), using a Condition (optional IF logic with AND/OR) and an Action. Results show in forms, views and charts in real time; the value is computed when the row is read, not stored by a background job. Supported result types are Text, Choice, Yes/No, Whole Number, Decimal, Currency and Date Time. Functions include <code>ADDDAYS</code>, <code>ADDHOURS</code>, <code>ADDMONTHS</code>, <code>SUBTRACTDAYS</code>, <code>DIFFINDAYS</code>, <code>DIFFINHOURS</code>, <code>DIFFINMINUTES</code>, <code>CONCAT</code>, <code>TRIMLEFT</code>, <code>TRIMRIGHT</code>.</p>
+<pre><code class="language-plaintext" data-lang="Calculated column">Column: SLA Due (Date and time)
+Condition: Priority equals High
+Action:    ADDHOURS(createdon, 4)
+Else:      ADDHOURS(createdon, 24)
+
+Column: Customer Account Number (Text)
+Action:    cth_customerid.accountnumber    (value from the parent row)</code></pre>
+<p>Limits to remember: a maximum of 5 chained calculated columns; calculations can span the current table and one parent only; no workflows or plugins trigger on calculated columns; you cannot convert an existing simple column into a calculated column; literal dates cannot be typed; sorting is disabled when the calculation uses a parent column, a logical column, another calculated column or <code>Now()</code>; saved queries and charts can use at most 50 unique calculated columns.</p>
+
+<h4>Rollup columns</h4>
+<p>A rollup column aggregates values from <strong>related child rows</strong> (1:N) or across a hierarchy: COUNT, SUM, MIN, MAX and AVG, with optional filters on the source and related rows. Example: "Open tickets" on account = COUNT of tickets where Status = Active.</p>
+<p>Rollups are <strong>asynchronous</strong>. Two system jobs maintain them:</p>
+<ul>
+<li><strong>Mass Calculate Rollup Field</strong> runs once after you create or update the rollup definition, by default 12 hours later, to fill values for existing rows.</li>
+<li><strong>Calculate Rollup Field</strong> runs on a recurrence (default minimum one hour) per table and recalculates rows whose related data changed.</li>
+<li>Users can press the refresh icon next to the rollup on a form for an on-demand recalculation (limited to 50,000 related rows and a hierarchy depth of 10).</li>
+</ul>
+<p>Limits: 200 rollup columns per environment and 50 per table by default; you cannot roll up a rollup column; rollups work over 1:N relationships only, not N:N; workflows cannot be triggered by rollup updates; rollups are computed in the system user context, so totals may include rows the current user cannot see.</p>
+
+<h4>Formula columns (Power Fx)</h4>
+<p>Formula columns use <strong>Power Fx</strong>, the same language as canvas apps. You choose data type <em>Formula</em> and type an expression; the result type (Text, Decimal, Whole number, Float, Yes/No, Choice, Date and time) is inferred from the formula and cannot be changed afterwards. Formula columns are Microsoft's modern direction for computed values.</p>
+<pre><code class="language-plaintext" data-lang="Power Fx">// Days the ticket has been open (Whole number)
+DateDiff('Created On', UTCNow(), TimeUnit.Days)
+
+// Display label combining columns from the parent account (Text)
+'Ticket Number' &amp; " - " &amp; 'Customer Account'.'Account Name'
+
+// Is the ticket overdue? (Yes/No)
+If(IsBlank('Resolved On') And UTCNow() &gt; 'SLA Due', true, false)
+
+// Decimal from a currency column must use Decimal()
+Decimal('Estimated Cost') * 1.18</code></pre>
+<p>Limits from the documentation: maximum expression length 1,000 characters; maximum depth 10; no self reference or cycles; workflows and plugins cannot be triggered on formula columns; duplicate detection does not use them; currency is not a supported result type and currency inputs need <code>Decimal()</code>; numeric nulls are treated as 0 in intermediate steps (unlike calculated columns, where null + 2 = null); formula columns used in rollups must be simple and must not use <code>UTCNow()</code> or <code>UTCToday()</code>; values do not display in mobile offline mode; sorting is disabled when the formula uses related columns, logical columns, other computed columns or <code>UTCNow()</code>. Copilot "formula suggestions" that write the formula from natural language are a <strong>preview</strong> feature.</p>
+<div class="callout warn"><strong>Watch out</strong><p>Microsoft advises against mixing calculated columns inside formula columns and vice versa. Pick one approach per calculation chain.</p></div>
+
+<h4>Comparison</h4>
+<div class="table-wrap"><table>
+<thead><tr><th></th><th>Calculated</th><th>Rollup</th><th>Formula (Power Fx)</th></tr></thead>
+<tbody>
+<tr><td>Language</td><td>Designer with conditions and a small function set</td><td>Designer: source, related table, filters, aggregate</td><td>Power Fx expression</td></tr>
+<tr><td>Data from</td><td>Same row and one parent (N:1)</td><td>Child rows (1:N) or hierarchy</td><td>Same row and related rows through lookups</td></tr>
+<tr><td>When computed</td><td>On read, real time</td><td>Async system jobs (hourly) plus manual refresh</td><td>On read, real time</td></tr>
+<tr><td>Aggregates</td><td>No</td><td>COUNT, SUM, MIN, MAX, AVG</td><td>No</td></tr>
+<tr><td>Triggers plugins/workflows</td><td>No</td><td>No</td><td>No</td></tr>
+<tr><td>Main limits</td><td>5 chained, one parent</td><td>50 per table, 200 per environment, no rollup of rollup</td><td>1,000 characters, depth 10, no currency result</td></tr>
+<tr><td>Use when</td><td>Legacy designs or types formula columns cannot produce (for example Currency)</td><td>Totals and counts of child rows</td><td>New row-level calculations</td></tr>
+</tbody></table></div>
+<div class="callout tip"><strong>Tip</strong><p>If an aggregate must be exactly right the moment a child row is saved (for example to block an over-budget expense), a rollup is the wrong tool because it is asynchronous. Use a plugin that recalculates the total in the same transaction.</p></div>
+</section>
+
+<section id="relationships">
+<h2>Relationships and cascading behaviour</h2>
+<p>Relationships connect tables. In Dataverse there are two physical kinds.</p>
+<ul>
+<li><strong>One-to-many (1:N)</strong> and its mirror <strong>many-to-one (N:1)</strong>: a lookup column on the "many" table points to one row of the "one" table. Creating a Lookup column on Ticket called <em>Category</em> creates an N:1 from Ticket to Category, which is the same relationship as 1:N from Category to Ticket.</li>
+<li><strong>Many-to-many (N:N)</strong>: Dataverse creates a hidden <em>intersect table</em> with two lookups. A Ticket can relate to many Products and a Product to many Tickets.</li>
+</ul>
+
+<div class="mermaid">
+erDiagram
+  ACCOUNT ||--o{ TICKET : "customer"
+  CONTACT ||--o{ TICKET : "customer"
+  CATEGORY ||--o{ TICKET : "category"
+  TICKET ||--o{ TICKETNOTE : "parental"
+  TICKET }o--o{ PRODUCT : "N to N"
+</div>
+
+<h3 id="native-vs-manual-nn">Native N:N vs a manual intersect table</h3>
+<p>A native N:N is quick but its intersect table has no extra columns and no form; you cannot store "quantity" or "role" on the link. When the link itself has data (for example a Ticket Product with quantity and serial number), create your own <strong>intersect table</strong> with two N:1 lookups. This "manual N:N" is also easier to use from Power Automate and canvas apps.</p>
+
+<h3 id="cascade-actions">Relationship behaviour: actions and cascade options</h3>
+<p>Every 1:N relationship defines what happens to child rows when something happens to the parent. The actions are:</p>
+<ul>
+<li><strong>Assign</strong> (the parent changes owner), <strong>Share</strong>, <strong>Unshare</strong>, <strong>Reparent</strong> (the child gets a new parent through the lookup, which changes inherited access), <strong>Delete</strong>, <strong>Merge</strong> (for accounts, contacts, leads, cases) and <strong>Rollup View</strong> (which related rows appear in rollup views such as an account's activities).</li>
+</ul>
+<p>The cascade options are:</p>
+<div class="table-wrap"><table>
+<thead><tr><th>Option</th><th>Meaning</th></tr></thead>
+<tbody>
+<tr><td>Cascade All</td><td>Do the action on all related rows.</td></tr>
+<tr><td>Cascade Active</td><td>Only on active related rows.</td></tr>
+<tr><td>Cascade User-Owned</td><td>Only on related rows owned by the same user as the parent.</td></tr>
+<tr><td>Cascade None</td><td>Do nothing to related rows.</td></tr>
+<tr><td>Remove Link (Delete only)</td><td>Keep the children but clear their lookup.</td></tr>
+<tr><td>Restrict (Delete only)</td><td>Block deleting the parent while children exist.</td></tr>
+</tbody></table></div>
+
+<h3 id="relationship-behaviour-types">The four behaviour presets</h3>
+<p>The designer offers presets that fill these options for you:</p>
+<div class="table-wrap"><table>
+<thead><tr><th>Preset</th><th>Assign / Share / Unshare / Reparent</th><th>Delete</th><th>Typical use</th></tr></thead>
+<tbody>
+<tr><td>Parental</td><td>Cascade All</td><td>Cascade All (children are deleted)</td><td>Ticket to Ticket Note: notes have no meaning without the ticket.</td></tr>
+<tr><td>Referential (Remove Link)</td><td>Cascade None</td><td>Remove Link</td><td>Category to Ticket: deleting a category should not delete tickets.</td></tr>
+<tr><td>Referential, Restrict Delete</td><td>Cascade None</td><td>Restrict</td><td>Customer to Ticket in a regulated process: you must handle tickets before deleting the customer.</td></tr>
+<tr><td>Custom</td><td>Any combination you choose</td><td>Any allowed option</td><td>Assign cascades (so ownership follows) but delete is restricted.</td></tr>
+</tbody></table></div>
+<p>A relationship is <em>parental</em> if any action uses a cascading option that implies parenthood. Rules worth knowing:</p>
+<ul>
+<li>Normally a table can have only one parental relationship to other tables, which prevents a row from having two "owners". A new relationship cannot use cascading options if the related table is already in another cascading relationship.</li>
+<li>A custom table cannot be the primary table in a cascading relationship with a related system table (Cascade All, Active and User-Owned are blocked).</li>
+<li>Cascades run as system jobs for large volumes; assigning an account with 50,000 related rows with Cascade All can take a long time and lock rows. Many teams set Assign to Cascade None on high-volume relationships and handle ownership explicitly.</li>
+<li>Reassigning a row deactivates its owned active workflows and business rules; the new owner must reactivate them.</li>
+<li>Changing Reparent or Share to Cascade None starts a cleanup system job that revokes inherited access.</li>
+</ul>
+<div class="callout warn"><strong>Watch out</strong><p>Parental delete is a common source of accidental data loss. Deleting one account with a Parental relationship deletes every child row and, if those children have parental relationships of their own, their children too. Review delete behaviour on every relationship before go-live.</p></div>
+
+<h3 id="mappings">Column mappings</h3>
+<p>A 1:N relationship can carry <strong>mappings</strong>: when a user creates a child row <em>from the parent</em> (the + New button on a subgrid, or a quick create opened from the parent form), mapped columns are copied from parent to child. Example: map Account.Address 1: City to Ticket.Site City. Mappings only apply in that UI path. They do not run for imports, flows, API calls, or when the user creates the child standalone and picks the parent later. They also do not keep values in sync after creation. Mappings are configured in the relationship (classic experience: table, Relationships, open the 1:N, Mappings).</p>
+
+<h3 id="special-relationships">Special relationships</h3>
+<ul>
+<li><strong>Hierarchical</strong>: a self-referential 1:N (Parent Ticket) marked as hierarchical enables hierarchy queries (<code>under</code>, <code>above</code> operators in FetchXML) and hierarchy rollups. Only one hierarchical relationship per table. Note that the visual hierarchy control was deprecated in October 2024 and removed in October 2025; the data and query features remain.</li>
+<li><strong>Customer</strong>: a polymorphic lookup creating two relationships, to account and to contact.</li>
+<li><strong>Regarding</strong>: activity tables have a polymorphic Regarding lookup to any table enabled for activities.</li>
+<li><strong>Multi-table (polymorphic) lookups</strong>: you can create a custom lookup that targets several tables (made with the API rather than the classic designer).</li>
+</ul>
+</section>
+
+<section id="choices">
+<h2>Choices</h2>
+<p>A <strong>choice</strong> (formerly option set) is a list of labelled integer values.</p>
+<ul>
+<li><strong>Local choice</strong>: defined on one column only.</li>
+<li><strong>Global choice</strong>: defined once in the solution (Choices area) and reused by many columns. Use global for lists that appear in several tables (Priority, Region). Changing labels changes all columns.</li>
+<li><strong>Choice vs Choices</strong>: single select vs multi-select. Multi-select columns are stored differently and have weaker support in business rules, some charts and some integrations; use them only when you really need several values per row.</li>
+<li><strong>Yes/No</strong>: a special two-value choice with a default value.</li>
+</ul>
+<p>Values come from the publisher's choice value prefix, for example 100000000, 100000001. Rules for values:</p>
+<ul>
+<li>Never reuse a value for a different meaning; reports and code depend on the integer.</li>
+<li>To retire an option, prefer hiding it in the UI (JavaScript <code>removeOption</code> or a new label like "(Retired) Legacy") over deleting it, because deleting leaves old rows with an unknown value.</li>
+<li>Code should compare integers, not labels, because labels are translated.</li>
+</ul>
+<h3 id="status-and-status-reason">Status and Status Reason</h3>
+<p>Every table has <strong>Status</strong> (<code>statecode</code>: Active = 0, Inactive = 1 for custom tables) and <strong>Status Reason</strong> (<code>statuscode</code>). You can add Status Reason values for each Status (for example Active: New, In progress, Waiting on customer; Inactive: Resolved, Cancelled). You cannot add Status values to custom tables. You can define <strong>status reason transitions</strong> to restrict which reason can follow which. Use Status Reason for the ticket lifecycle instead of inventing a separate "Stage" choice when the lifecycle maps to active and inactive.</p>
+<pre><code class="language-json" data-lang="Web API (JSON)">PATCH [org]/api/data/v9.2/cth_tickets(00000000-0000-0000-0000-000000000001)
+{
+  "statecode": 1,
+  "statuscode": 2
+}</code></pre>
+</section>
+
+<section id="forms">
+<h2>Forms in depth</h2>
+<p>Forms are where users spend their day. A good form shows the right fields in the right order, hides noise and loads fast. Model-driven forms are built in the <strong>modern form designer</strong> (open a table, Forms, select a form). The classic form designer was deprecated in October 2023 and is off by default; admins can temporarily re-enable "Switch to classic" in the Power Platform admin center, but you should not depend on it.</p>
+
+<h3 id="form-types">Form types</h3>
+<div class="table-wrap"><table>
+<thead><tr><th>Form type</th><th>Purpose</th><th>Notes</th></tr></thead>
+<tbody>
+<tr><td>Main</td><td>The full record form used to view and edit a row.</td><td>A table can have several. Can be assigned to security roles. Supports tabs, sections, subgrids, timeline, quick views, BPF, JavaScript.</td></tr>
+<tr><td>Quick create</td><td>A short, single-column form that slides in from the + New button or a lookup's "+ New".</td><td>Requires "Leverage quick create form" on the table. Only one is used per table (the first in form order). No tabs; sections only. Not role-based.</td></tr>
+<tr><td>Quick view</td><td>A read-only form that you embed in another table's form to show data from a related row through a lookup.</td><td>Example: on Ticket, show the customer's phone, email and tier from the account. Cannot be edited inline; cannot be role-based.</td></tr>
+<tr><td>Card</td><td>A compact form used to render rows in some views and controls (for example on phones, and in interactive dashboard streams).</td><td>Only a few fields; header, details and footer areas.</td></tr>
+<tr><td>Main - Interactive experience</td><td>A main form type used by interactive (multi-stream) experiences in some Dynamics 365 apps.</td><td>You rarely create these in pure Power Apps projects.</td></tr>
+</tbody></table></div>
+
+<h3 id="form-anatomy">Anatomy of a main form</h3>
+<p>A main form has a <strong>header</strong> (up to four fields shown at the top; high-density header with a flyout), the <strong>body</strong> organised as <strong>tabs</strong>, each tab split into <strong>sections</strong>, and each section into <strong>columns</strong> (layout columns, not data columns) containing <strong>fields</strong> and <strong>components</strong>. Form footers and low-density headers are no longer supported in Unified Interface.</p>
+<ul>
+<li><strong>Tabs</strong>: groups shown as tab headers across the form. A tab can have one, two or three layout columns of sections. Tabs load lazily; content of collapsed or unselected tabs loads when the user opens them, which is a performance tool.</li>
+<li><strong>Sections</strong>: labelled boxes inside a tab. Sections can be hidden by business rules or script.</li>
+<li><strong>Fields</strong>: a control bound to a column. The same column can appear more than once on a form (each instance is a separate control, named <code>cth_priority</code>, <code>cth_priority1</code> and so on). Field properties include label, hide label, read-only, hide, required on form (only stricter than the column), and the control used (default, toggle, or a PCF control).</li>
+<li><strong>Spacer</strong> and <strong>Section label</strong> control layout.</li>
+</ul>
+
+<h3 id="form-components">Components you will use</h3>
+<ul>
+<li><strong>Subgrid</strong>: shows related rows (for example Ticket Notes on a Ticket) using a view you choose. Options: show related rows only or all rows, default view, allow view switching, number of rows, show search box. A subgrid is limited to a single relationship and view filter.</li>
+<li><strong>Power Apps grid control</strong>: the modern grid. On a view or subgrid you can add the Power Apps grid control and set <em>Enable editing</em> to make cells editable inline. It also offers filtering, sorting, grouping, aggregation, nested child grids, a jump bar, pagination and a <em>customizer control</em> (a PCF control that changes how some cells render). Microsoft says it eventually replaces all read-only and editable grids. As of March 2026 the older <strong>Editable Grid</strong> control and the <strong>Power Apps Read-Only Grid</strong> control are deprecated (critical security fixes only), so use the Power Apps grid control for new work.</li>
+<li><strong>Timeline</strong>: shows activities, notes and posts related to the row, with filters, create buttons and search. Requires the table to have notes and/or activities enabled. You configure which record types appear, sorting, and whether to show the rich text editor for notes.</li>
+<li><strong>Quick view</strong>: embeds a quick view form for a related row (choose the lookup and the quick view form).</li>
+<li><strong>Related tab</strong>: the automatic "Related" tab lists relationships so users can navigate to related rows (associated views). You can control which relationships appear through the form's navigation settings.</li>
+<li><strong>Form component control</strong> (main form in a main form): lets users edit a related row's main form inside the current form.</li>
+<li><strong>iFrame and HTML web resource</strong>: show external or custom HTML. Prefer PCF controls or custom pages for new work.</li>
+<li><strong>Business process flow</strong>: appears at the top of the form when an active BPF applies.</li>
+<li><strong>Rich text editor</strong>, <strong>file and image</strong> controls, <strong>Knowledge search</strong>, <strong>Power BI</strong> tiles, and <strong>canvas app</strong> embedding are also available.</li>
+</ul>
+
+<h3 id="form-properties">Form properties</h3>
+<p>In the modern designer select the form canvas to open <strong>Form properties</strong>: name, description, max width, show image in header, form libraries (JavaScript web resources), event handlers, and table and column dependencies. Under <strong>Form settings</strong> you configure security roles, form order and fallback forms.</p>
+
+<h3 id="multiple-forms">Multiple forms, form order, security roles and fallback forms</h3>
+<p>A table can have many main forms, for example "Ticket - Agent" with everything and "Ticket - Manager" with an approval tab. Three independent settings decide which one a user sees.</p>
+<ol class="steps">
+<li><strong>Security roles on the form.</strong> Each main form is assigned to <em>Everyone</em> or to specific security roles. A user can only open forms whose roles they hold. Quick create, quick view and card forms cannot be role-based.</li>
+<li><strong>Form order.</strong> Among the forms a user may see, the order decides the default. Microsoft recommends ordering from most exclusive to least exclusive.</li>
+<li><strong>Fallback forms.</strong> At least one form must be marked as a fallback so that users whose roles match no assigned form still see something. Only main forms can be fallback forms.</li>
+</ol>
+<p>Users can switch forms with the form selector, and the app remembers their last choice. The app module also lists which forms are included in the app; a form not added to the app is not shown in that app, regardless of roles.</p>
+<div class="callout warn"><strong>Watch out</strong><p>Role-based forms are a usability feature, not security. A user without the "Manager" form can still read the same columns through views, advanced find, Excel export or the API. Use security roles and column security for real protection.</p></div>
+
+<h3 id="form-events">Form events registered in the designer</h3>
+<p>JavaScript runs on form events. In the modern form designer you add a <strong>form library</strong> (a JavaScript web resource) in the Form libraries pane and then add <strong>event handlers</strong> in the Events tab of the form properties (for OnLoad and OnSave) or of a field's properties (for OnChange). For each handler you pick the library, type the function name (for example <code>Contoso.Ticket.onLoad</code>), and tick <strong>Pass execution context as first parameter</strong>. You can also list column <em>dependencies</em> so the designer stops makers from removing columns your script needs.</p>
+<ul>
+<li><strong>OnLoad</strong>: when the form opens and after a save refresh.</li>
+<li><strong>OnSave</strong>: before the save is sent; handlers can cancel it.</li>
+<li><strong>OnChange</strong> (column): when a column value changes and the field loses focus, or when script calls <code>fireOnChange</code>.</li>
+<li><strong>TabStateChange</strong> (tab) and <strong>PreSearch</strong> (lookup, script only) are also available.</li>
+</ul>
+<p>Up to 50 handlers can be registered per event, and they run in the order listed. Full details are on the JavaScript and Client API page.</p>
+
+<h3 id="required-column-vs-form">Business required: column vs form</h3>
+<p>Requirement can be set in three places, and the strictest wins in the UI:</p>
+<ul>
+<li><strong>Column level</strong> (table designer): applies to every form in every app.</li>
+<li><strong>Form level</strong>: a field on a form can be made required even if the column is optional. It cannot be made optional on the form if the column is business required.</li>
+<li><strong>Run time</strong>: business rules and <code>setRequiredLevel()</code> in JavaScript can change requirement dynamically.</li>
+</ul>
+<p>None of these are enforced on the server. A data import, flow or integration can still save the row without the value.</p>
+
+<h3 id="form-performance">Form design and performance tips</h3>
+<ul>
+<li>Keep the first tab light: the most important 15 to 25 fields, no heavy subgrids. Put subgrids, timeline, iFrames and quick views on later tabs where they load only when opened.</li>
+<li>Limit the number of fields per form (each field adds metadata and controls). Remove unused fields rather than hiding them.</li>
+<li>Limit quick view forms; each one causes another retrieve.</li>
+<li>Use the header for four key fields (Status reason, Priority, Owner, SLA due).</li>
+<li>Use Monitor or the form checker in Monitor to see what loads and in what order.</li>
+</ul>
+</section>
+
+<section id="views">
+<h2>Views in depth</h2>
+<p>A view is a saved query plus a column layout. Behind every view is <strong>FetchXML</strong> (the query) and <strong>LayoutXML</strong> (the columns and widths).</p>
+
+<h3 id="view-types">View types</h3>
+<div class="table-wrap"><table>
+<thead><tr><th>View type</th><th>Where it appears</th><th>Notes</th></tr></thead>
+<tbody>
+<tr><td>Public views</td><td>The view selector on grids, subgrids, charts.</td><td>System views makers create, for example "Open tickets", "My tickets". Stored in <code>savedquery</code>.</td></tr>
+<tr><td>Personal views</td><td>Created by users from the view selector or advanced find.</td><td>Stored in <code>userquery</code>, owned by the user, can be shared. Not solution aware.</td></tr>
+<tr><td>Quick find view</td><td>The search box on a grid.</td><td>One per table. Defines <strong>find columns</strong> (columns searched) and <strong>view columns</strong> (columns shown in results).</td></tr>
+<tr><td>Advanced find view</td><td>Default columns for advanced find and modern filtering.</td><td>One per table.</td></tr>
+<tr><td>Associated view</td><td>The Related tab and associated grids.</td><td>One per table, used when navigating from a parent.</td></tr>
+<tr><td>Lookup view</td><td>The lookup control dropdown and dialog.</td><td>One per table. Its first columns show in the lookup dropdown; its find columns drive the lookup search.</td></tr>
+</tbody></table></div>
+
+<h3 id="quick-find">Quick find and find columns</h3>
+<p>The quick find view decides what the grid search box searches. Add the columns users expect: ticket number, title, customer name, email. Every find column adds work to the query, so add only what is useful. When <strong>Dataverse search</strong> is enabled for the environment, the global search bar uses the Dataverse search index instead (configured per table in the environment's search settings) and the search box on a grid keeps using the quick find view's find columns.</p>
+<div class="callout tip"><strong>Tip</strong><p>Text columns used in quick find with a leading wildcard (users typing <code>*abc</code>) are slow on large tables. Educate users to search with the start of the value, and avoid adding many multiline text columns as find columns.</p></div>
+
+<h3 id="view-design">Columns, filters and sorting</h3>
+<ul>
+<li><strong>Columns</strong>: pick columns from the table and from related tables (N:1 only, for example Customer: City). Set width. Keep views narrow enough to read without horizontal scrolling.</li>
+<li><strong>Filters</strong>: conditions on the table and related tables, with AND/OR groups and relative date operators (Last X days, This month, Equals current user, Equals current user's teams).</li>
+<li><strong>Sort</strong>: up to two sort columns in the designer.</li>
+<li>Views can be <strong>default</strong> for a table (shown first) and included or excluded per app in the app designer.</li>
+</ul>
+
+<h3 id="fetchxml-behind-view">The FetchXML behind a view</h3>
+<p>"My active high priority tickets" might look like this. You can see and download it from the view designer or from advanced find, and use it in JavaScript, Power Automate (<em>List rows</em> with Fetch Xml Query) or plugins.</p>
+<pre><code class="language-xml" data-lang="FetchXML">&lt;fetch version="1.0" mapping="logical" distinct="false"&gt;
+  &lt;entity name="cth_ticket"&gt;
+    &lt;attribute name="cth_ticketnumber" /&gt;
+    &lt;attribute name="cth_title" /&gt;
+    &lt;attribute name="cth_priority" /&gt;
+    &lt;attribute name="createdon" /&gt;
+    &lt;order attribute="createdon" descending="true" /&gt;
+    &lt;filter type="and"&gt;
+      &lt;condition attribute="statecode" operator="eq" value="0" /&gt;
+      &lt;condition attribute="ownerid" operator="eq-userid" /&gt;
+      &lt;condition attribute="cth_priority" operator="eq" value="100000000" /&gt;
+    &lt;/filter&gt;
+    &lt;link-entity name="account" from="accountid" to="cth_customerid" alias="cust" link-type="outer"&gt;
+      &lt;attribute name="address1_city" /&gt;
+    &lt;/link-entity&gt;
+  &lt;/entity&gt;
+&lt;/fetch&gt;</code></pre>
+<p>The LayoutXML that goes with it lists the cells:</p>
+<pre><code class="language-xml" data-lang="LayoutXML">&lt;grid name="resultset" object="10001" jump="cth_title" select="1" icon="1" preview="1"&gt;
+  &lt;row name="result" id="cth_ticketid"&gt;
+    &lt;cell name="cth_ticketnumber" width="120" /&gt;
+    &lt;cell name="cth_title" width="250" /&gt;
+    &lt;cell name="cth_priority" width="100" /&gt;
+    &lt;cell name="cust.address1_city" width="120" /&gt;
+    &lt;cell name="createdon" width="140" /&gt;
+  &lt;/row&gt;
+&lt;/grid&gt;</code></pre>
+<p>The <code>object</code> value is the table's object type code; for custom tables it is a number assigned by the environment, so never hardcode it in code that moves between environments.</p>
+<div class="callout note"><strong>Note</strong><p>In the view designer you never type this XML; the designer generates it. Tools such as FetchXML Builder in XrmToolBox are popular for writing complex FetchXML, and the modern advanced find can download FetchXML from any filter.</p></div>
+</section>
+
+<section id="business-rules">
+<h2>Business rules</h2>
+<p>Business rules are no-code logic built in a visual designer on a table (Tables, your table, Business rules). They are the first tool to reach for when a form needs simple dynamic behaviour.</p>
+
+<h3 id="business-rule-scope">Scope</h3>
+<div class="table-wrap"><table>
+<thead><tr><th>Scope</th><th>Runs on</th></tr></thead>
+<tbody>
+<tr><td>Entity (table)</td><td>All model-driven forms <strong>and the server</strong>. Server-side execution covers only the actions that make sense without a UI (set value, clear value, set default, show error as validation). This is the scope canvas apps need.</td></tr>
+<tr><td>All Forms</td><td>Every model-driven form of the table, client side only.</td></tr>
+<tr><td>A specific form</td><td>Only that form, client side only.</td></tr>
+</tbody></table></div>
+
+<h3 id="business-rule-actions">Conditions and actions</h3>
+<p>A rule is a flowchart of <strong>conditions</strong> (column comparisons combined with AND or OR) and <strong>actions</strong> on the true and false branches:</p>
+<ul>
+<li>Set column value, Clear column value, Set default value.</li>
+<li>Set business required (form scopes only).</li>
+<li>Show or hide column (form scopes only).</li>
+<li>Lock or unlock column, shown as enable or disable (form scopes only).</li>
+<li>Show error message (blocks save on a form; validation on the server with Entity scope).</li>
+<li>Recommendation (form scopes, model-driven only): shows a light-bulb suggestion the user can apply.</li>
+</ul>
+<p>Example for Contoso Helpdesk, scope All Forms: <em>If Priority equals Critical, then set Escalation Reason business required and show it; else set it optional and hide it.</em> Another rule, scope Entity: <em>If Resolution Date is earlier than Created On, show error "Resolution date cannot be before the ticket was created".</em></p>
+
+<h3 id="business-rule-limits">Limitations, and when to use JavaScript instead</h3>
+<ul>
+<li>Business rules do not work with Choices (multi-select), File or Language columns, and conditions or actions on composite columns (such as full address) are not supported in Unified Interface.</li>
+<li>Editable subgrids do not support business rules, and not all actions are available in editable grids.</li>
+<li>They run before form OnLoad scripts.</li>
+<li>You must deactivate a rule to edit it, and activate it from the rules list, not from the designer.</li>
+<li>Up to 150 business rules per table are supported; beyond that, performance degrades.</li>
+<li>Changing a rule does not re-run it against existing rows.</li>
+<li>They cannot read data from rows other than the current one (no lookup to a related row's columns), cannot call APIs, cannot loop, cannot filter lookups and cannot show or hide tabs or sections in a supported way (sections can be hidden only by hiding all their fields).</li>
+<li>With Date Only columns, dates are treated as UTC by default.</li>
+</ul>
+<div class="table-wrap"><table>
+<thead><tr><th>Need</th><th>Business rule</th><th>JavaScript</th></tr></thead>
+<tbody>
+<tr><td>Show, hide, lock or require a field from values on the same row</td><td>Yes, preferred</td><td>Possible</td></tr>
+<tr><td>Validation that must also apply to API and import (simple)</td><td>Entity scope</td><td>No (client only); use a plugin for complex rules</td></tr>
+<tr><td>Read data from a related row or another table</td><td>No</td><td>Yes (Xrm.WebApi)</td></tr>
+<tr><td>Filter a lookup, show a dialog, open a side pane</td><td>No</td><td>Yes</td></tr>
+<tr><td>Show or hide tabs and sections</td><td>Not directly</td><td>Yes</td></tr>
+<tr><td>Who maintains it</td><td>Functional consultants</td><td>Developers</td></tr>
+</tbody></table></div>
+</section>
+
+<section id="business-process-flows">
+<h2>Business process flows</h2>
+<p>A <strong>business process flow (BPF)</strong> guides users through stages of a process with a bar across the top of the form, for example <em>Triage, Investigate, Resolve, Close</em> for a ticket. It does not automate by itself; it structures data entry and makes progress visible.</p>
+
+<h3 id="bpf-building-blocks">Building blocks</h3>
+<ul>
+<li><strong>Stages</strong>: each stage belongs to one table. A process can have up to 30 stages and span up to 5 tables (multi-table BPF, for example Lead to Opportunity).</li>
+<li><strong>Steps</strong>: each step is a column on the stage's table, which can be marked required to move to the next stage (this is a BPF requirement, separate from the column's requirement).</li>
+<li><strong>Conditions and branching</strong>: a Condition after a stage routes to different next stages (for example, Hardware tickets go to an "Engineer visit" stage, Software tickets skip it).</li>
+<li><strong>Data steps, workflow steps and action (flow) steps</strong>: a stage can call an on-demand classic workflow, and instant flow steps let you run a Power Automate instant flow from a stage (generally available since 2020), for example to request approval.</li>
+<li><strong>Stage-gating</strong>: required steps must be completed before Next Stage is allowed.</li>
+</ul>
+
+<div class="mermaid">
+flowchart LR
+  A["Triage"] --> C{"Category is Hardware?"}
+  C -- Yes --> B["Engineer visit"]
+  C -- No --> D["Investigate"]
+  B --> D
+  D --> E["Resolve"]
+  E --> F["Close"]
+</div>
+
+<h3 id="bpf-table">The BPF table</h3>
+<p>Each BPF you create is backed by its own Dataverse table (for example <code>cth_ticketresolutionprocess</code>). Every time a process runs on a row, a <strong>process instance</strong> row is created in that table with lookups to the rows involved, the active stage, the active stage start time, traversed path and status (active, finished, aborted). Consequences:</p>
+<ul>
+<li>You can report on BPF progress with views and charts on the BPF table, for example "Tickets stuck in Investigate for more than 5 days".</li>
+<li>You can trigger Power Automate flows when the BPF row changes (for example when the active stage changes).</li>
+<li>Security roles need privileges on the BPF table: Create, Read, Write on the process table for users who run the process. A BPF can also be restricted to selected security roles so only those users see it.</li>
+<li>To use a custom table in a BPF, the table must have "Business process flows (fields will be created)" enabled, which cannot be undone.</li>
+</ul>
+<p>Limits: up to 10 activated BPFs per table, and each row can have up to 10 process instances (one per BPF definition). Users can switch process if several are available. The BPF control cannot be themed with modern theming.</p>
+
+<h3 id="bpf-script">BPF and code</h3>
+<p>JavaScript can work with the BPF through <code>formContext.data.process</code> (get active stage, move next, add OnStageChange and OnStageSelected handlers) and through <code>formContext.ui.process</code> (show, hide, collapse the control). Server-side, you can move stages by updating the process instance row's <code>activestageid</code>. See the JavaScript page for examples.</p>
+</section>
+
+<section id="classic-workflows">
+<h2>Classic workflows: where they stand</h2>
+<p>Dataverse still supports <strong>classic workflows</strong> (Processes, category Workflow), both <strong>background</strong> (asynchronous) and <strong>real-time</strong> (synchronous). Microsoft's guidance is clear: create Power Automate flows instead of classic workflows for new automation, and review existing background workflows to replace them with flows. Microsoft has not announced a retirement date for classic workflows, but the documentation steers you away from them.</p>
+<p>Why some teams still have them: classic workflows can do a few things flows cannot:</p>
+<ul>
+<li>Run synchronously (real-time) inside the transaction, so they can block or modify the save.</li>
+<li>Wait conditions on columns.</li>
+<li>Access the pre-image of the event data.</li>
+<li>Run custom workflow activities (C# code activities).</li>
+</ul>
+<p>Modern recommendations:</p>
+<div class="table-wrap"><table>
+<thead><tr><th>Need</th><th>Use</th></tr></thead>
+<tbody>
+<tr><td>Asynchronous automation, notifications, integration</td><td>Power Automate cloud flow with the Dataverse trigger</td></tr>
+<tr><td>Synchronous logic that must run in the transaction (validate, block, set values before save)</td><td>Plugin registered on pre-validation or pre-operation</td></tr>
+<tr><td>Reusable server operation callable from apps and flows</td><td>Custom API</td></tr>
+<tr><td>Simple column rules</td><td>Business rule (Entity scope) or formula column</td></tr>
+</tbody></table></div>
+<p>Note that classic <strong>dialogs</strong> (the old interactive processes) are long deprecated and are not available in Unified Interface; replace them with custom pages, canvas apps or Copilot Studio.</p>
+</section>
+
+<section id="charts-dashboards">
+<h2>Charts and dashboards</h2>
+<h3 id="charts">Charts</h3>
+<p>System charts belong to a table and appear next to views. Users can open the chart pane on a grid, and the chart is filtered by the current view. Chart types include column, bar, line, pie, funnel, area, tag and doughnut. A chart has a <strong>series</strong> (the value, with aggregation: count, sum, avg, min, max) and <strong>categories</strong> (the axis, for example Priority or Created On by month). Behind each chart is a <code>savedqueryvisualization</code> with DataDescription and PresentationDescription XML. Users can create personal charts.</p>
+
+<h3 id="dashboards">Dashboards</h3>
+<ul>
+<li><strong>Classic (standard) dashboards</strong>: a grid of components: charts, views (lists), web resources, iFrames, timelines. Created in the solution (New, Dashboard) with a layout of 2, 3 or 4 columns.</li>
+<li><strong>Interactive experience dashboards</strong>: designed for agents working queues. <em>Multi-stream</em> dashboards show several streams (each based on a view or a queue, possibly from different tables) with visual filter charts on top. <em>Single-stream</em> dashboards are table-specific, show one stream with tiles on the right. They support a global filter and a time frame filter. Columns appear in the global filter only if they have "Appears in global filter in interactive experience" set, and in stream sorting only if "Sortable in interactive experience dashboard" is set.</li>
+<li><strong>Power BI dashboards</strong> and Power BI report tiles can be embedded when the environment allows Power BI visualization embedding.</li>
+</ul>
+<p>Dashboards can be restricted to security roles, and you add them to an app in the app designer's navigation.</p>
+</section>
+
+<section id="command-bar">
+<h2>Command bar customization</h2>
+<p>The command bar (formerly the ribbon) is the row of buttons above grids and forms: New, Delete, Assign, Share, Flow and so on. There are two ways to customize it today: the <strong>modern command designer</strong> (recommended) and the classic <strong>RibbonDiffXml</strong> approach (legacy, still supported, and still needed for some scenarios).</p>
+
+<h3 id="command-designer">Modern command designer</h3>
+<p>Open the model-driven app in the app designer, find a table in the Pages list, select <strong>...</strong> then <strong>Edit command bar</strong>, and choose a location:</p>
+<ul>
+<li><strong>Main grid</strong>: the command bar on the table's full-page view.</li>
+<li><strong>Main form</strong>: the command bar on the record form.</li>
+<li><strong>Subgrid view</strong>: the command bar on subgrids of this table embedded in other forms.</li>
+<li><strong>Associated view</strong>: the command bar on the Related tab grid.</li>
+<li><strong>Quick actions</strong>: edited through the main grid location; the first five commands by order also appear as quick actions.</li>
+</ul>
+<p>Global application header commands and uncommon or obsolete command bar locations are not supported in the command designer and remain classic-only.</p>
+<p>Commands are stored per app and per location. You can add a <strong>command</strong>, a <strong>dropdown</strong>, a <strong>group</strong> or a <strong>split button</strong>, set label, icon (built-in or SVG web resource), tooltip and accessibility text, and drag to reorder. The first time you open the designer for an app it asks whether to use JavaScript only or Power Fx; choosing Power Fx creates a <strong>command component library</strong> (a special canvas component library) that stores the formulas, and you can still use JavaScript as well.</p>
+
+<h3 id="power-fx-commands">Power Fx commands</h3>
+<p>Each command has two Power Fx properties:</p>
+<ul>
+<li><strong>OnSelect</strong> (Action: Run formula): what happens on click.</li>
+<li><strong>Visible</strong> (Visibility: Show on condition from formula): whether the button is shown.</li>
+</ul>
+<p>Inside a command, <code>Self.Selected.Item</code> is the current row (on a form) or the single selected row (on a grid), <code>Self.Selected.AllItems</code> is the table of selected rows, and <code>Self.Selected.State</code> gives Edit, New or View. Supported functions include <code>Patch</code>, <code>Notify</code>, <code>Confirm</code>, <code>Navigate</code>, <code>Launch</code>, <code>RecordInfo</code> and <code>DataSourceInfo</code>.</p>
+<pre><code class="language-plaintext" data-lang="Power Fx">// OnSelect: escalate the selected ticket (form or grid with one row selected)
+Patch(
+    Tickets,
+    Self.Selected.Item,
+    { Priority: 'Priority (Tickets)'.Critical, 'Escalated On': Now() }
+);
+Notify("Ticket escalated", NotificationType.Information)
+
+// Visible: show only for active, non-critical tickets the user can edit
+Self.Selected.Item.Status = 'Status (Tickets)'.Active
+    And Self.Selected.Item.Priority &lt;&gt; 'Priority (Tickets)'.Critical
+    And RecordInfo(Self.Selected.Item, RecordInfo.EditPermission)
+
+// Visible on a grid: at least one row selected
+CountRows(Self.Selected.AllItems) &gt; 0
+
+// OnSelect with confirmation and bulk update of selected rows
+If(
+    Confirm("Close all selected tickets?", { ConfirmButton: "Yes", CancelButton: "No" }),
+    ForAll(Self.Selected.AllItems, Patch(Tickets, ThisRecord, { 'Status Reason': 'Status Reason (Tickets)'.Resolved }))
+)</code></pre>
+<p>Limitations to know:</p>
+<ul>
+<li>Several canvas functions are not supported in commands, including <code>Set</code>, <code>UpdateContext</code>, <code>Collect</code>, <code>Clear</code>, <code>Back</code>, <code>SubmitForm</code>, <code>ResetForm</code>, <code>Param</code> and <code>User()</code>.</li>
+<li>Dataverse is the only data source. To use another table in a formula, open the command component library in canvas studio and add it as a data source.</li>
+<li><code>NotificationType.Success</code> shows as informational.</li>
+<li>Publishing Power Fx commands takes a few minutes in the background; refresh the app after waiting.</li>
+<li>By default the form is saved before the command runs (AutoSave behaviour), so <code>Self.Selected.Unsaved</code> is usually false.</li>
+<li>Formula-based visibility should be cheap: it runs often. Avoid lookups to other tables in Visible formulas where possible.</li>
+</ul>
+
+<h3 id="javascript-commands">JavaScript commands</h3>
+<p>Set Action to <strong>Run JavaScript</strong>, add a library (JavaScript web resource), give the function name and add parameters such as <strong>PrimaryControl</strong> (on a form this is the form context; on a grid it is the grid context) or <strong>SelectedControl</strong>, <strong>SelectedControlSelectedItemIds</strong>, <strong>PrimaryEntityTypeName</strong>. Only one library and one function per command are supported.</p>
+<pre><code class="language-javascript" data-lang="JavaScript">var Contoso = window.Contoso || {};
+Contoso.TicketCommands = {
+  // Command on the main form, parameter: PrimaryControl
+  escalate: async function (primaryControl) {
+    const formContext = primaryControl;
+    const confirm = await Xrm.Navigation.openConfirmDialog({
+      title: "Escalate ticket",
+      text: "Escalate this ticket to the second line team?"
+    });
+    if (!confirm.confirmed) { return; }
+    formContext.getAttribute("cth_priority").setValue(100000003); // Critical
+    await formContext.data.save();
+    formContext.ui.setFormNotification("Ticket escalated.", "INFO", "escalated");
+  }
+};</code></pre>
+<p>Use JavaScript commands when you need things Power Fx commands cannot do: open a custom page as a dialog with <code>Xrm.Navigation.navigateTo</code>, call a Custom API, read the form's unsaved state, or reuse existing script libraries.</p>
+
+<h3 id="classic-ribbon">Classic ribbon: RibbonDiffXml and Ribbon Workbench</h3>
+<p>Before the command designer, buttons were defined in <strong>RibbonDiffXml</strong>, an XML section stored with each table (and an application ribbon for global buttons) in the solution's <code>customizations.xml</code>. It contains <strong>CustomActions</strong> (where a button goes), <strong>CommandDefinitions</strong> (what it does: JavaScript function, URL), and <strong>RuleDefinitions</strong>:</p>
+<ul>
+<li><strong>Display rules</strong>: decide whether a button is shown at all, evaluated when the bar loads (form state, user privilege, table, client type).</li>
+<li><strong>Enable rules</strong>: decide whether a shown button is enabled, and can be re-evaluated (custom JavaScript rules returning true or false or a promise, selection count rules, value rules). In Unified Interface a button whose enable rule returns false is hidden.</li>
+</ul>
+<pre><code class="language-xml" data-lang="RibbonDiffXml">&lt;RibbonDiffXml&gt;
+  &lt;CustomActions&gt;
+    &lt;CustomAction Id="cth.cth_ticket.Escalate.CustomAction" Location="Mscrm.Form.cth_ticket.MainTab.Save.Controls._children" Sequence="45"&gt;
+      &lt;CommandUIDefinition&gt;
+        &lt;Button Id="cth.cth_ticket.Escalate.Button" Command="cth.cth_ticket.Escalate.Command"
+                LabelText="Escalate" ToolTipTitle="Escalate" TemplateAlias="o1" ModernImage="Warning" /&gt;
+      &lt;/CommandUIDefinition&gt;
+    &lt;/CustomAction&gt;
+  &lt;/CustomActions&gt;
+  &lt;CommandDefinitions&gt;
+    &lt;CommandDefinition Id="cth.cth_ticket.Escalate.Command"&gt;
+      &lt;EnableRules&gt;&lt;EnableRule Id="cth.cth_ticket.IsActive.EnableRule" /&gt;&lt;/EnableRules&gt;
+      &lt;DisplayRules /&gt;
+      &lt;Actions&gt;
+        &lt;JavaScriptFunction Library="$webresource:cth_/scripts/ticketcommands.js" FunctionName="Contoso.TicketCommands.escalate"&gt;
+          &lt;CrmParameter Value="PrimaryControl" /&gt;
+        &lt;/JavaScriptFunction&gt;
+      &lt;/Actions&gt;
+    &lt;/CommandDefinition&gt;
+  &lt;/CommandDefinitions&gt;
+  &lt;RuleDefinitions&gt;
+    &lt;EnableRules&gt;
+      &lt;EnableRule Id="cth.cth_ticket.IsActive.EnableRule"&gt;
+        &lt;FormStateRule State="Existing" /&gt;
+      &lt;/EnableRule&gt;
+    &lt;/EnableRules&gt;
+    &lt;DisplayRules /&gt;
+  &lt;/RuleDefinitions&gt;
+&lt;/RibbonDiffXml&gt;</code></pre>
+<p>Nobody edits this by hand any more. The community tool <strong>Ribbon Workbench</strong> (available in XrmToolBox and as a solution) gives a visual editor that loads a solution, lets you add buttons, rules and commands, and publishes the RibbonDiffXml for you. It is still the tool of choice for <em>hiding or changing out-of-the-box buttons</em> with complex rules, and for organisations with large legacy ribbons.</p>
+<div class="callout tip"><strong>Tip</strong><p>Rule of thumb for 2026: new buttons go in the modern command designer; use Ribbon Workbench only to modify classic buttons or rules the command designer cannot express. Classic commands keep working in the runtime alongside modern ones; a classic command becomes editable in the command designer once it has been migrated to the modern framework, and classic visibility rules are still honoured but cannot be edited there. Note that the designer shows every command regardless of its visibility rules.</p></div>
+</section>
+
+<section id="app-navigation">
+<h2>Site map and app navigation</h2>
+<p>A model-driven app is an <strong>app module</strong> with a <strong>site map</strong> (navigation) and a list of included components (tables, forms, views, charts, dashboards, BPFs, custom pages). Build it in the modern app designer (Solutions, New, App, Model-driven app).</p>
+<ul>
+<li><strong>Areas</strong>: top-level groupings shown in the area switcher at the bottom-left (for example Service, Settings).</li>
+<li><strong>Groups</strong>: headings within an area (My Work, Customers, Tickets).</li>
+<li><strong>Subareas (pages)</strong>: the clickable items: a table (opens its default view), a dashboard, a custom page, a web resource or a URL.</li>
+</ul>
+<p>Tips: keep navigation short; group by user task, not by table; hide rarely used tables in a Settings area; include only the forms and views each app's users need (the app designer can exclude forms and views per app); use separate apps for very different personas rather than one huge app. The site map XML still exists behind the designer and is solution aware.</p>
+<div class="mermaid">
+flowchart TB
+  APP["Contoso Helpdesk app"] --> A1["Area: Service"]
+  APP --> A2["Area: Settings"]
+  A1 --> G1["Group: My work"]
+  A1 --> G2["Group: Customers"]
+  G1 --> S1["Dashboard: Agent dashboard"]
+  G1 --> S2["Table: Tickets"]
+  G2 --> S3["Table: Accounts"]
+  G2 --> S4["Table: Contacts"]
+  A2 --> G3["Group: Reference data"]
+  G3 --> S5["Table: Categories"]
+  G3 --> S6["Table: Products"]
+</div>
+</section>
+
+<section id="themes-modern-look">
+<h2>Themes and the modern look</h2>
+<p>Model-driven apps use the Fluent 2 based <strong>modern look</strong> (also called the "new look" or refreshed look). Microsoft announced the removal of the classic look starting April 2026, making the modern look the default on all channels and removing the related admin settings. Copilot form fill assistance also requires the modern look.</p>
+<p>Classic <strong>themes</strong> (Settings, Customizations, Themes) are not honoured by the modern look. To brand an app now you use <strong>modern theming</strong>:</p>
+<ol class="steps">
+<li><strong>Write a theme XML</strong> with a <code>CustomTheme</code> root (base palette colour, vibrancy, hue torsion, font, logo web resource, logo tooltip) and optionally an <code>AppHeaderColors</code> child for header and button states.</li>
+<li><strong>Save it as a web resource</strong> of type Data (XML).</li>
+<li><strong>Add the setting</strong> "Custom theme definition" to your solution and set its environment value to the web resource's unique name (for example <code>cth_helpdesk-theme</code>).</li>
+<li><strong>Publish all customizations</strong> and open the app.</li>
+</ol>
+<pre><code class="language-xml" data-lang="XML">&lt;CustomTheme basePaletteColor="#0F6CBD" vibrancy="0" hueTorsion="0" font="'Segoe UI', sans-serif"&gt;
+  &lt;AppHeaderColors
+    background="#0B3A66" foreground="#FFFFFF"
+    backgroundHover="#0E4A82" foregroundHover="#FFFFFF"
+    backgroundPressed="#082A4A" foregroundPressed="#FFFFFF"
+    backgroundSelected="#11579A" foregroundSelected="#FFFFFF" /&gt;
+&lt;/CustomTheme&gt;</code></pre>
+<p>If you only want a different header colour, create an XML whose root is <code>AppHeaderColors</code> and use the <strong>Override app header color</strong> setting instead (ignored when Custom theme definition is set). Keep a 4.5:1 contrast ratio between foreground and background for accessibility. Some areas (legacy grids, focus view, the BPF control) do not use modern theming yet.</p>
+</section>
+
+<section id="web-resources">
+<h2>Web resources overview</h2>
+<p>Web resources are virtual files stored in Dataverse and served by URL. They are solution components, named with your publisher prefix, and can use <code>/</code> to simulate folders.</p>
+<div class="table-wrap"><table>
+<thead><tr><th>Type</th><th>Extensions</th><th>Common use</th></tr></thead>
+<tbody>
+<tr><td>Webpage (HTML)</td><td>.htm, .html</td><td>Custom UI in a form section, dashboard or dialog (legacy; prefer custom pages or PCF).</td></tr>
+<tr><td>Style Sheet (CSS)</td><td>.css</td><td>Styling for HTML web resources.</td></tr>
+<tr><td>Script (JScript)</td><td>.js</td><td>Form libraries, command functions, enable rules.</td></tr>
+<tr><td>Data (XML)</td><td>.xml</td><td>Configuration, modern theme definitions.</td></tr>
+<tr><td>Images</td><td>.png, .jpg, .gif, .ico, .svg</td><td>Icons for tables, commands and site map. SVG is preferred for commands.</td></tr>
+<tr><td>StyleSheet (XSL)</td><td>.xsl, .xslt</td><td>Transforming XML (rare today).</td></tr>
+<tr><td>String (RESX)</td><td>.resx</td><td>Localized strings for scripts, read with <code>Xrm.Utility.getResourceString</code>.</td></tr>
+<tr><td>Silverlight (XAP)</td><td>.xap</td><td>Obsolete; Silverlight is not supported by modern browsers. Do not use.</td></tr>
+</tbody></table></div>
+<p>Key facts: web resources cannot run server code; their maximum size is controlled by the environment's maximum file upload size setting (default 5 MB); they are accessible only to licensed users with privileges in the app's security context; reference them with the <code>$webresource:</code> directive in site map and ribbon XML (which creates solution dependencies) or with relative URLs between web resources. Do not hardcode <code>/WebResources/</code> root paths or environment URLs; use <code>Xrm.Utility.getGlobalContext().getClientUrl()</code>.</p>
+<p><strong>When to use what</strong>: JavaScript web resources for form logic and commands; SVG for icons; XML for theme and configuration; RESX for translations. For new custom UI choose a <strong>PCF control</strong> (field or dataset UI) or a <strong>custom page</strong> (a full page, dialog or side pane built in canvas studio) instead of an HTML web resource. HTML web resources still work but do not get the modern theme and are harder to make accessible and responsive.</p>
+</section>
+
+<section id="copilot-ai">
+<h2>Copilot and AI in customization</h2>
+<p>A few AI features touch customization and are worth knowing as of late 2026:</p>
+<ul>
+<li><strong>Form fill assistance</strong>: Copilot suggests values for empty fields based on the user's recent activity and the data in the form, and with <em>smart paste</em> (preview) it can read text or an image from the clipboard and propose field values. Users accept or clear suggestions; nothing is saved until accepted. Requirements: the modern look, the AI form fill assistance setting enabled (being moved into the Power Platform admin center under Copilot settings), and <strong>Allow form fill assistance</strong> enabled on each column. It works only on main and quick create forms, for text, numeric, choice and date fields, and not for secured columns. It is generally available for Dynamics 365 apps and listed as a "production ready preview" for Power Apps.</li>
+<li><strong>Formula suggestions</strong> for formula columns (preview, US regions): describe the calculation in natural language and Copilot proposes Power Fx.</li>
+<li><strong>Copilot chat in model-driven apps</strong>: for environments not enabled for Dynamics 365 apps, Microsoft announced deprecation starting January 2026 with a move to Microsoft 365 Copilot. Check the "Important changes" page before designing around it.</li>
+<li><strong>AI-generated app descriptions</strong> in the app designer ended on 30 November 2026.</li>
+</ul>
+<div class="callout note"><strong>Note</strong><p>AI features in Power Platform change quickly. Treat anything marked preview as subject to change, and confirm current status on Microsoft Learn before you promise it to a customer.</p></div>
+</section>
+
+<section id="managed-properties-layers">
+<h2>Managed properties, solution layers and customizing managed solutions</h2>
+
+<h3 id="managed-properties">Managed properties</h3>
+<p>Managed properties let the <em>publisher</em> of a managed solution decide what consumers may customize after installing it. You set them in the development environment (component, Advanced, Managed properties); they take effect only after the solution is exported as managed and imported elsewhere, and only the original publisher can change them later by shipping an update.</p>
+<ul>
+<li><strong>Tables</strong>: Allow customizations (master switch), Display name can be modified, Can change additional properties, New forms can be created, New charts can be created, New views can be created, Can change hierarchical relationship, Can change tracking be enabled, Can enable sync to external search index.</li>
+<li><strong>Columns</strong>: Allow customizations plus display name, additional properties and, for date and time columns, Can change date and time behaviour.</li>
+<li><strong>Relationships</strong>: Allow customizations only.</li>
+<li><strong>Other components</strong> (web resources, processes, charts, dashboards, forms, views) have a Managed properties option, usually just "Customizable".</li>
+</ul>
+<p>Managed properties are not licensing or IP protection; they stop consumers from making changes that would break your solution. ISVs lock core tables; internal teams often leave them open.</p>
+
+<h3 id="layers">Solution layers</h3>
+<p>Each component's run-time definition is the result of stacking layers:</p>
+<div class="mermaid">
+flowchart TB
+  U["Unmanaged (active) layer: direct changes in this environment"] --> M2["Managed solution B (installed later)"]
+  M2 --> M1["Managed solution A"]
+  M1 --> SYS["System layer"]
+</div>
+<ul>
+<li>The <strong>system layer</strong> is the base (platform tables and components).</li>
+<li><strong>Managed layers</strong> stack in install order; the last installed wins for conflicting properties, with merge logic for forms, site maps, ribbons and option sets.</li>
+<li>The <strong>unmanaged layer</strong> sits on top. Any edit you make directly in an environment, even to a component that came from a managed solution, goes there and overrides all managed layers.</li>
+</ul>
+<p>To inspect: in a solution, select a component, then <strong>Advanced, See solution layers</strong>. The top layer marked Active is what users get. Selecting a layer shows the properties it changes.</p>
+
+<h3 id="remove-active-customizations">Remove active customizations</h3>
+<p>A classic production problem: someone "hot fixed" a form directly in production. Now your next managed import updates the managed layer, but users still see the hot-fixed version because the unmanaged layer wins. The fix is to open the component's solution layers, select the <strong>Unmanaged layer</strong> and choose <strong>Remove active customizations</strong>. This removes the unmanaged layer so the managed definition takes effect.</p>
+<div class="callout warn"><strong>Watch out</strong><p>Removing active customizations cannot be undone and data associated with the unmanaged customization can be lost. If the unmanaged layer is the only layer (the component was created unmanaged in that environment), you cannot remove it this way; you would have to delete the component. Test in a copy of production first.</p></div>
+
+<h3 id="customize-managed">Customizing a managed solution you do not own</h3>
+<p>When you need to change a component from a vendor's managed solution (for example add a field to a Dynamics 365 form), do it in <em>your own</em> unmanaged solution in development: add the existing component to your solution (only the subcomponents you change, such as one form, not "include all objects"), make the change, and ship your solution as managed on top. Your layer then sits above the vendor's layer in production. Never edit the vendor component directly in test or production. To prevent such direct edits, admins can block unmanaged customizations in an environment (an environment setting that was in preview at the time of writing; see the ALM guidance).</p>
+</section>
+
+<section id="publish-export-import">
+<h2>Publishing, export and import basics</h2>
+<p>A quick end-to-end view; the ALM page goes deeper (pipelines, PAC CLI, source control).</p>
+<ol class="steps">
+<li><strong>Publish</strong> your changes in development and test them in the app.</li>
+<li><strong>Run solution checker</strong> on the solution to find unsupported patterns in JavaScript, plugins and web resources.</li>
+<li><strong>Increase the version</strong> (major.minor.build.revision, for example 1.2.0.0).</li>
+<li><strong>Export</strong> as managed (for test and production) and optionally unmanaged (for source control backup). Choose which system settings to include only if you really need them.</li>
+<li><strong>Import</strong> into the target. For an existing managed solution choose <em>Upgrade</em> (default; removes components you deleted from the solution), <em>Stage for upgrade</em> (two-step) or <em>Update</em> (keeps deleted components; rarely right). Configure environment variables and connection references during import.</li>
+<li><strong>Verify</strong>: check solution history, check layers for unexpected unmanaged layers, smoke-test the app.</li>
+</ol>
+<pre><code class="language-powershell" data-lang="PAC CLI">pac auth create --environment https://contoso-dev.crm.dynamics.com
+pac solution export --name ContosoHelpdesk --path .\out\ContosoHelpdesk_managed.zip --managed
+pac auth create --environment https://contoso-test.crm.dynamics.com
+pac solution import --path .\out\ContosoHelpdesk_managed.zip</code></pre>
+<p>Also remember: things not in solutions (data rows such as categories, users, personal views, queues, business units, teams) must be moved separately, for example with the Configuration Migration tool or a data flow.</p>
+</section>
+
+<section id="naming-documentation">
+<h2>Naming conventions and documentation</h2>
+<p>Customization lives for years and many people touch it. Conventions make it maintainable.</p>
+<div class="table-wrap"><table>
+<thead><tr><th>Component</th><th>Convention</th><th>Example</th></tr></thead>
+<tbody>
+<tr><td>Publisher prefix</td><td>Short, company-based, lowercase</td><td><code>cth</code></td></tr>
+<tr><td>Table schema name</td><td>Singular, PascalCase after prefix, no spaces</td><td><code>cth_TicketNote</code></td></tr>
+<tr><td>Column schema name</td><td>Meaningful, lookups end with Id</td><td><code>cth_CategoryId</code>, <code>cth_ResolvedOn</code></td></tr>
+<tr><td>Relationship</td><td>Generated or <code>prefix_parent_child_lookup</code></td><td><code>cth_cth_category_cth_ticket_CategoryId</code></td></tr>
+<tr><td>Global choice</td><td>Noun, singular</td><td><code>cth_priority</code></td></tr>
+<tr><td>Forms</td><td>Table - Persona</td><td>Ticket - Agent, Ticket - Manager</td></tr>
+<tr><td>Views</td><td>Plain English describing the filter</td><td>Active tickets, My open tickets, Tickets breaching SLA</td></tr>
+<tr><td>Web resources</td><td>Prefix, folder path, file</td><td><code>cth_/scripts/ticket.form.js</code>, <code>cth_/icons/escalate.svg</code></td></tr>
+<tr><td>Business rules</td><td>Table - What it does</td><td>Ticket - Require escalation reason when Critical</td></tr>
+<tr><td>BPF</td><td>Table + Process</td><td>Ticket Resolution Process</td></tr>
+</tbody></table></div>
+<p>Documentation habits:</p>
+<ul>
+<li>Fill the <strong>description</strong> of every table, column, view and business rule; descriptions show as tooltips and in metadata.</li>
+<li>Keep a data dictionary (exported from metadata, for example with a metadata document generator tool) in your repository.</li>
+<li>Record design decisions: why a relationship is Restrict Delete, why a column is secured.</li>
+<li>Avoid spaces and special characters in schema names; avoid generic names like <code>cth_Field1</code> or <code>cth_Status</code> that collide with system concepts.</li>
+</ul>
+</section>
+
+<section id="lab">
+<h2>Lab 1: Build the Contoso Helpdesk data model and forms</h2>
+<div class="lab">
+<div class="lab-head"><span class="badge">Lab</span><h4>Contoso Helpdesk: tables, columns, relationships, forms and views</h4><span class="time">90 min</span></div>
+<p><strong>Goal:</strong> Create a complete, solution-based data model for a helpdesk with correct relationship behaviours, a calculated SLA, a rollup count, a formula column, two role-based main forms, a quick create form, a quick view and useful views.</p>
+<ol class="steps">
+<li><strong>Create the publisher.</strong> In make.powerapps.com, open Solutions, then Publishers (or New solution, New publisher). Display name "Contoso Helpdesk", name <code>ContosoHelpdesk</code>, prefix <code>cth</code>, choice value prefix 10000 (or accept the suggested value).</li>
+<li><strong>Create the solution.</strong> New solution "Contoso Helpdesk", publisher Contoso Helpdesk, version 1.0.0.0. Do all following steps from inside this solution.</li>
+<li><strong>Create a global choice.</strong> New, More, Choice: "Priority" with Low, Normal, High, Critical. Note the generated values (for example 100000000 to 100000003).</li>
+<li><strong>Create the Category table.</strong> New table "Category", ownership Organization, primary column "Name". Add a Yes/No column "Requires engineer visit" (default No).</li>
+<li><strong>Create the Ticket table.</strong> New table "Ticket", ownership User or team, primary column "Title". In Advanced options turn on Enable attachments, Creating a new activity, Audit changes, Track changes, Leverage quick create form, and Can be added to a queue.</li>
+<li><strong>Add Ticket columns.</strong>
+  <ul>
+  <li>Ticket number: Autonumber, custom format <code>TCK-{SEQNUM:5}</code>.</li>
+  <li>Customer: Customer type (creates relationships to account and contact), business required.</li>
+  <li>Category: Lookup to Category.</li>
+  <li>Priority: Choice using the global Priority choice, default Normal.</li>
+  <li>Description: Multiline text, max 10,000.</li>
+  <li>Escalation reason: Text, optional.</li>
+  <li>Resolved on: Date and time, behaviour User local.</li>
+  <li>SLA due: Calculated, Date and time. Condition Priority equals Critical: <code>ADDHOURS(createdon, 4)</code>; else if High: <code>ADDHOURS(createdon, 8)</code>; else <code>ADDHOURS(createdon, 24)</code>.</li>
+  <li>Days open: Formula, <code>DateDiff('Created On', UTCNow(), TimeUnit.Days)</code>.</li>
+  <li>Internal cost: Currency, then enable column security on it.</li>
+  </ul></li>
+<li><strong>Create Ticket Note.</strong> New table "Ticket Note", user or team owned, primary column "Subject". Add Lookup "Ticket" to Ticket. Open the relationship (Ticket to Ticket Note) and set behaviour to <strong>Parental</strong>.</li>
+<li><strong>Set the Category relationship behaviour.</strong> Open the Category to Ticket relationship and choose <strong>Referential, Restrict Delete</strong> so categories in use cannot be deleted.</li>
+<li><strong>Create the N:N to Product.</strong> Create a simple "Product" table (organization owned) and a many-to-many relationship Ticket to Product.</li>
+<li><strong>Add a rollup on Account.</strong> Add the existing Account table to the solution (only add the column you create, not all components). Add a rollup column "Open tickets" (Whole number): related table Ticket through the Customer (account) relationship, filter Status equals Active, aggregation COUNT. Remember it fills asynchronously.</li>
+<li><strong>Add a mapping.</strong> On the Account to Ticket relationship (customer), add a mapping from Account Name or Address 1: City to a Ticket text column "Site city", so tickets created from the account subgrid get the city.</li>
+<li><strong>Build the main form "Ticket - Agent".</strong> Header: Priority, Status Reason, Owner, SLA due. Tab General with sections Summary (Ticket number, Title, Customer, Category, Priority, Escalation reason) and Details (Description). Tab Notes and activity with the Timeline and a subgrid of Ticket Notes. Tab Products with a subgrid of Products using the N:N. Add a quick view of the customer account showing phone, email and Open tickets.</li>
+<li><strong>Build "Ticket - Manager".</strong> Save as a copy and add an Internal cost section. In Form settings assign Ticket - Agent to Everyone and mark it as fallback; assign Ticket - Manager to a "Helpdesk Manager" role and put it first in form order.</li>
+<li><strong>Build the quick create form.</strong> Title, Customer, Category, Priority, Description.</li>
+<li><strong>Configure views.</strong> Edit the quick find view: find columns Ticket number, Title, Customer. Create "My open tickets" (Owner equals current user, Status Active, sorted by SLA due ascending) and "Tickets breaching SLA" (SLA due on or before now, Status Active). Edit the lookup view to show Ticket number and Title.</li>
+<li><strong>Create the app.</strong> New model-driven app "Contoso Helpdesk" with areas Service (Tickets, Accounts, Contacts) and Settings (Categories, Products). Publish all.</li>
+</ol>
+<p><strong>Check your work:</strong> create a ticket from an account's Tickets subgrid and confirm the mapped city. Confirm the ticket number is generated, SLA due changes when you change Priority and save, Days open shows a number, and Internal cost shows asterisks for a user without a column security profile. Try deleting a Category that has tickets (blocked) and deleting a Ticket with notes (notes deleted). Sign in as a non-manager and confirm the Agent form opens.</p>
+</div>
+</section>
+
+<section id="lab-2">
+<h2>Lab 2: Add a business process flow</h2>
+<div class="lab">
+<div class="lab-head"><span class="badge">Lab</span><h4>Ticket Resolution Process with branching and a business rule</h4><span class="time">45 min</span></div>
+<p><strong>Goal:</strong> Guide agents through ticket resolution with stage-gated steps, a branch for hardware tickets, and a business rule that supports the process.</p>
+<ol class="steps">
+<li><strong>Prepare the Ticket table.</strong> Make sure Ticket is enabled for business process flows (it is enabled automatically when you create a BPF on it; remember this cannot be undone). Add columns: Root cause (Multiline text), Engineer visit date (Date only), Resolution summary (Multiline text), Customer confirmed (Yes/No).</li>
+<li><strong>Create the BPF.</strong> In the solution: New, Automation, Process, Business process flow. Name "Ticket Resolution Process", table Ticket.</li>
+<li><strong>Stage Triage.</strong> Steps: Customer (required), Category (required), Priority (required).</li>
+<li><strong>Add a condition.</strong> Branch conditions use columns of the stage's table, so add a Yes/No column "Needs visit" on Ticket and add it as a step in Triage. After Triage add a Condition: Needs visit equals Yes.</li>
+<li><strong>Stage Engineer visit</strong> (Yes branch). Steps: Engineer visit date (required).</li>
+<li><strong>Stage Investigate</strong> (both branches connect here). Steps: Root cause (required).</li>
+<li><strong>Stage Resolve.</strong> Steps: Resolution summary (required), Customer confirmed (required).</li>
+<li><strong>Validate and activate.</strong> Select Validate, then Save, then Activate. In the BPF's security roles, enable it for your helpdesk roles.</li>
+<li><strong>Add a business rule.</strong> On Ticket, scope All Forms: if Priority equals Critical then set Escalation reason business required and show it, else optional and hidden. Activate it.</li>
+<li><strong>Grant privileges.</strong> In the helpdesk agent security role, grant Create, Read and Write on the "Ticket Resolution Process" table (under Business Process Flows).</li>
+<li><strong>Report on it.</strong> Open the Ticket Resolution Process table, create a view "Stuck in Investigate" filtering Active Stage = Investigate and Active Stage Started On older than 5 days. Add it to the app.</li>
+</ol>
+<p><strong>Check your work:</strong> open a new ticket: the BPF bar appears. Try Next Stage without Category (blocked). Set Needs visit to Yes and watch the Engineer visit stage appear. Change Priority to Critical and confirm Escalation reason appears and is required. Confirm your view lists process instances.</p>
+</div>
+</section>
+
+<section id="lab-3">
+<h2>Lab 3: Add a Power Fx command button</h2>
+<div class="lab">
+<div class="lab-head"><span class="badge">Lab</span><h4>Escalate and Resolve commands with Power Fx</h4><span class="time">30 min</span></div>
+<p><strong>Goal:</strong> Add an Escalate button to the Ticket main form and a bulk Resolve button to the Tickets main grid using the modern command designer.</p>
+<ol class="steps">
+<li><strong>Open the command designer.</strong> Edit the Contoso Helpdesk app, in Pages select the Tickets table, select <strong>...</strong>, <strong>Edit command bar</strong>, choose <strong>Main form</strong>, Edit. When asked, choose Power Fx (this creates the command component library).</li>
+<li><strong>Add Escalate.</strong> New, Command. Label "Escalate", icon Warning (or an SVG web resource). Action: Run formula. OnSelect:
+<pre><code class="language-plaintext" data-lang="Power Fx">Patch(Tickets, Self.Selected.Item, { Priority: 'Priority (Tickets)'.Critical });
+Notify("Ticket escalated to Critical", NotificationType.Warning)</code></pre></li>
+<li><strong>Set visibility.</strong> Visibility: Show on condition from formula:
+<pre><code class="language-plaintext" data-lang="Power Fx">Self.Selected.Item.Priority &lt;&gt; 'Priority (Tickets)'.Critical</code></pre>
+If your environment shows the choice with a different name in IntelliSense (for example <code>'Priority (Priority)'</code> for a global choice), use the name IntelliSense offers.</li>
+<li><strong>Save and publish.</strong> Wait a few minutes for the component library to publish, then refresh the app.</li>
+<li><strong>Add a bulk Resolve on the grid.</strong> Edit command bar, location <strong>Main grid</strong>. New command "Resolve selected". Visible: <code>CountRows(Self.Selected.AllItems) > 0</code>. OnSelect:
+<pre><code class="language-plaintext" data-lang="Power Fx">If(
+    Confirm("Resolve " &amp; CountRows(Self.Selected.AllItems) &amp; " ticket(s)?",
+            { ConfirmButton: "Resolve", CancelButton: "Cancel" }),
+    ForAll(Self.Selected.AllItems,
+        Patch(Tickets, ThisRecord, { 'Resolved On': Now() })
+    );
+    Notify("Tickets updated", NotificationType.Information)
+)</code></pre></li>
+<li><strong>Optional: JavaScript version.</strong> Add a second command using Run JavaScript, library <code>cth_/scripts/ticketcommands.js</code>, function <code>Contoso.TicketCommands.escalate</code>, parameter PrimaryControl, using the code from the command bar section above.</li>
+<li><strong>Add the solution components.</strong> Make sure the app and the command component library are in the Contoso Helpdesk solution before you export.</li>
+</ol>
+<p><strong>Check your work:</strong> on a Normal ticket, Escalate is visible; after clicking, Priority is Critical and the button disappears. On the grid, select three tickets and resolve them. Export the solution and confirm it contains the command component library.</p>
+</div>
+</section>
+
+<section id="best-practices">
+<h2>Best practices and common mistakes</h2>
+<h3 id="do">Do</h3>
+<ul>
+<li>Create your publisher and solution before the first change; never customize in the Default Solution.</li>
+<li>Reuse standard tables (account, contact, activities) before creating custom ones.</li>
+<li>Choose ownership deliberately (default to user or team owned) and write down why.</li>
+<li>Review every relationship's delete behaviour; prefer Restrict or Remove Link unless the child truly cannot exist without the parent.</li>
+<li>Use global choices for shared lists and compare integer values in code.</li>
+<li>Use formula columns for new row-level calculations and rollups for child counts and sums; use plugins when the result must be exact in the same transaction.</li>
+<li>Design forms per persona, keep the first tab light, move subgrids and timeline to later tabs.</li>
+<li>Use business rules for simple same-row logic before writing JavaScript.</li>
+<li>Use the modern command designer and Power Fx for new buttons.</li>
+<li>Use the Power Apps grid control for editable views; the older Editable Grid is deprecated.</li>
+<li>Fill descriptions on every component; keep a data dictionary.</li>
+<li>Add only the subcomponents you change when adding standard tables to your solution.</li>
+<li>Check solution layers after import; remove unexpected unmanaged layers in a controlled way.</li>
+</ul>
+<h3 id="dont">Don't</h3>
+<ul>
+<li>Don't rely on "business required" for data integrity; it is a UI rule.</li>
+<li>Don't treat role-based forms or hidden fields as security; use roles and column security.</li>
+<li>Don't use Parental delete on high-volume relationships without understanding the cascade.</li>
+<li>Don't create classic workflows or real-time workflows for new work; use flows or plugins.</li>
+<li>Don't build new HTML web resources for UI; use PCF controls or custom pages.</li>
+<li>Don't hotfix in production; every change goes through development and a managed solution.</li>
+<li>Don't delete choice values that have data; retire them.</li>
+<li>Don't run "Publish all" carelessly in a shared development environment.</li>
+<li>Don't add hundreds of fields to one form or dozens of find columns to quick find.</li>
+<li>Don't use "Add all assets" when adding a standard table to your solution; it pulls every form, view and column and creates big, risky layers.</li>
+</ul>
+<div class="callout warn"><strong>Watch out</strong><p>The most expensive customization mistakes are the irreversible ones: wrong ownership, wrong schema name, wrong publisher prefix, wrong column type, enabling options that cannot be turned off. Spend ten minutes on the data model review before you create anything.</p></div>
+</section>
+
+<section id="interview">
+<h2>Interview questions</h2>
+
+<details class="qa"><summary><span class="lvl b">Basic</span> Why should you always customize inside a solution with your own publisher?</summary><div><p>A solution groups the components of your project so they can be exported and moved through environments (ALM). The publisher gives every component a meaningful prefix (for example <code>cth_</code>) and a choice value prefix, avoiding clashes with other publishers. Components created outside a solution get the default publisher prefix, which cannot be changed later because schema names are permanent, and it becomes hard to know which components belong to the project.</p></div></details>
+
+<details class="qa"><summary><span class="lvl b">Basic</span> What is the difference between user or team owned and organization owned tables?</summary><div><p>User or team owned rows have an owner and a business unit, so security roles can grant access at User, Business Unit, Parent: Child Business Unit or Organization depth, and rows can be assigned and shared. Organization owned rows have no owner; access is all or nothing (None or Organization). Ownership is chosen at creation and cannot be changed. Use organization ownership for reference data only.</p></div></details>
+
+<details class="qa"><summary><span class="lvl b">Basic</span> What are the requirement levels of a column, and is "Business required" enforced on the server?</summary><div><p>Optional, Business recommended and Business required. Business required blocks save in model-driven and canvas forms, but it is not enforced by the Dataverse API: imports, flows, plugins and integrations can save rows without the value. For true enforcement add server-side validation such as a plugin or an Entity-scope business rule that shows an error.</p></div></details>
+
+<details class="qa"><summary><span class="lvl b">Basic</span> Name the form types in a model-driven app.</summary><div><p>Main (full record form, can be role-based, multiple per table), Quick create (short form from + New and lookups), Quick view (read-only form embedded in another table's form through a lookup), and Card (compact form used in some views and streams). There is also the Main - Interactive experience type used by some Dynamics 365 apps.</p></div></details>
+
+<details class="qa"><summary><span class="lvl b">Basic</span> What is a global choice and when do you use it instead of a local choice?</summary><div><p>A global choice is defined once at the solution level and reused by several columns. Use it when the same list (Priority, Region) appears in more than one table so labels and values stay consistent. A local choice belongs to a single column. Values come from the publisher's choice value prefix and must not be reused for other meanings.</p></div></details>
+
+<details class="qa"><summary><span class="lvl b">Basic</span> What is the quick find view and what are find columns?</summary><div><p>The quick find view defines what the search box on a grid searches (find columns) and which columns appear in the results (view columns). There is one per table. Choose find columns carefully: each one adds work to every search. The lookup view separately controls what a lookup shows and searches.</p></div></details>
+
+<details class="qa"><summary><span class="lvl i">Intermediate</span> Explain calculated, rollup and formula columns and when you would use each.</summary><div><p>Calculated columns compute a value on read from the same row and one parent row using a designer with conditions and functions like ADDDAYS or DIFFINDAYS; up to 5 chained. Rollup columns aggregate child rows (COUNT, SUM, MIN, MAX, AVG) over a 1:N relationship or hierarchy, asynchronously via system jobs (initial mass calculation by default 12 hours after definition, incremental at least hourly) with a manual refresh option; limits are 50 per table and 200 per environment, and you cannot roll up a rollup. Formula columns use Power Fx, compute on read, support more functions and related lookups, with limits such as 1,000 characters and depth 10 and no currency result. I use formula columns for new row-level calculations, rollups for child aggregates that may lag, and plugins when the aggregate must be exact within the transaction.</p></div></details>
+
+<details class="qa"><summary><span class="lvl i">Intermediate</span> Describe relationship behaviours and the cascade options.</summary><div><p>Each 1:N relationship defines behaviour for Assign, Share, Unshare, Reparent, Delete, Merge and Rollup View. Options are Cascade All, Cascade Active, Cascade User-Owned, Cascade None, and for Delete also Remove Link and Restrict. Presets: Parental (everything cascades, deleting the parent deletes children), Referential (Remove Link on delete, nothing else cascades), Referential Restrict Delete (block deleting a parent that has children) and Custom. Normally a table has only one parental relationship.</p></div></details>
+
+<details class="qa"><summary><span class="lvl i">Intermediate</span> When do column mappings apply, and when do they not?</summary><div><p>Mappings copy values from the parent to a new child row only when the child is created from the parent in the UI, for example via + New on a subgrid or a quick create launched from the parent. They do not apply to imports, Web API calls, flows, plugins, or when a user creates the child separately and selects the parent later, and they do not keep values in sync after creation.</p></div></details>
+
+<details class="qa"><summary><span class="lvl i">Intermediate</span> How does Dataverse decide which main form a user sees?</summary><div><p>Three settings. Security roles on each form decide which forms a user may access (Everyone or specific roles). Form order decides which of the accessible forms is the default. At least one form must be a fallback form, shown to users whose roles match no assigned form. The app module must also include the form. Users can switch forms with the form selector and the last one used is remembered. Role-based forms are not security.</p></div></details>
+
+<details class="qa"><summary><span class="lvl i">Intermediate</span> What are the three scopes of a business rule and what is different about Entity scope?</summary><div><p>Entity (table), All Forms, or a specific form. Entity scope runs on all model-driven forms and also on the server, so it applies to canvas apps, imports and API calls for the actions that make sense server-side (set value, clear, default, show error as validation). UI-only actions like show or hide, lock and set requirement only apply in form scopes. Canvas apps require Entity scope.</p></div></details>
+
+<details class="qa"><summary><span class="lvl i">Intermediate</span> What limitations of business rules push you to JavaScript?</summary><div><p>Business rules cannot read related rows or other tables, call APIs, filter lookups, show or hide tabs and sections directly, open dialogs or side panes, or loop. They do not support multi-select choices, file or language columns, do not work on editable subgrids, and composite columns are unsupported. When I need any of those, I write a form script, keeping simple same-row logic in business rules because functional consultants can maintain them.</p></div></details>
+
+<details class="qa"><summary><span class="lvl i">Intermediate</span> What is the BPF table and why does it matter?</summary><div><p>Each business process flow has its own Dataverse table; each running process is a row with lookups to the related records, the active stage, the stage start time, the traversed path and status. It matters for security (users need privileges on that table to run the process), for reporting (views and charts on stage progress), and for automation (flows triggered by stage changes). Limits: 30 stages, 5 tables per process, 10 activated BPFs per table.</p></div></details>
+
+<details class="qa"><summary><span class="lvl i">Intermediate</span> How do you add a button with the modern command designer, and what are OnSelect and Visible?</summary><div><p>In the app designer, select a table page, Edit command bar, choose a location (main grid, main form, subgrid view, associated view), add a command, and choose Run formula (Power Fx) or Run JavaScript. OnSelect is the formula that runs when clicked, for example Patch on <code>Self.Selected.Item</code>. Visible is a formula that decides if the button shows, for example <code>CountRows(Self.Selected.AllItems) &gt; 0</code>. Power Fx commands are stored in a command component library that must be in the solution.</p></div></details>
+
+<details class="qa"><summary><span class="lvl a">Advanced</span> Explain solution layers and the effect of editing a managed component directly in production.</summary><div><p>Each component's runtime definition is built from the system layer, managed layers in install order (last one wins with merge logic for forms, site maps and ribbons), and a single unmanaged layer on top. Editing directly in production creates an unmanaged layer that overrides all managed layers. Future managed imports update the managed layer, but users keep seeing the unmanaged version. You find it via See solution layers and fix it with Remove active customizations (irreversible, may lose associated data), then stop it happening again with process and, where available, blocking unmanaged customizations.</p></div></details>
+
+<details class="qa"><summary><span class="lvl a">Advanced</span> What are managed properties and who can change them?</summary><div><p>Settings on components (Allow customizations, display name can be modified, can change additional properties, new forms, charts or views can be created, and more) that control what consumers of a managed solution may customize. They are set in the unmanaged development environment, take effect when the solution is imported as managed elsewhere, and can only be changed later by the original publisher shipping an update. They protect a solution from breaking changes; they are not licensing.</p></div></details>
+
+<details class="qa"><summary><span class="lvl a">Advanced</span> What is the difference between Display rules and Enable rules in RibbonDiffXml, and when would you still use Ribbon Workbench?</summary><div><p>Display rules decide whether a button exists in the bar and are evaluated when it loads; Enable rules decide whether it is enabled and can be custom JavaScript returning a boolean or a promise, re-evaluated with refresh. In Unified Interface disabled commands are typically hidden. I still use Ribbon Workbench to hide or change out-of-the-box classic buttons, to edit complex classic rules, to customize the global application header, or to maintain large legacy ribbons; new buttons go in the command designer with Power Fx visibility.</p></div></details>
+
+<details class="qa"><summary><span class="lvl a">Advanced</span> How do you brand a model-driven app in 2026?</summary><div><p>With modern theming: write a CustomTheme XML (base palette colour, font, logo web resource, optional AppHeaderColors), store it as an XML web resource, add the Custom theme definition setting to the solution with that web resource name as its environment value, and publish all. For header-only changes use the Override app header color setting with an AppHeaderColors XML. Classic themes are not honoured by the modern look, and the classic look is being removed starting April 2026.</p></div></details>
+
+<details class="qa"><summary><span class="lvl s">Scenario</span> A manager deleted an account and 4,000 tickets and their notes disappeared. What went wrong and how do you prevent it?</summary><div><p>The account to ticket relationship (through the Customer lookup) was set to Parental or had Delete set to Cascade All, and ticket to note was Parental too, so the delete cascaded. Recover from a backup or restore to a copy and re-import if possible. Prevent it by changing the account to ticket delete behaviour to Restrict (or Remove Link if tickets may exist without a customer), keeping Parental only where children are meaningless without the parent, restricting the Delete privilege on accounts in security roles, and enabling auditing.</p></div></details>
+
+<details class="qa"><summary><span class="lvl s">Scenario</span> Users complain the Ticket form takes 8 seconds to open. How do you approach it?</summary><div><p>Measure first with Monitor and the browser network tab, and test with URL flags such as <code>&amp;flags=DisableFormHandlers=true</code> to see whether scripts are the cause. Then reduce what the first tab loads: move subgrids, timeline, quick views and iFrames to later tabs (tabs load lazily), remove unused fields, reduce the number of quick views, replace synchronous scripts and unnecessary Web API calls in OnLoad, combine requests, and check business rules. Also check whether heavy PCF controls or web resources load on the first tab.</p></div></details>
+
+<details class="qa"><summary><span class="lvl s">Scenario</span> The business wants "Total open ticket value" on account that must be exact when a ticket is saved, because it is used to block new tickets above a credit limit. Which column type?</summary><div><p>Not a rollup, because rollups are asynchronous and can be up to an hour or more out of date. Not a calculated or formula column either, because they cannot aggregate child rows. I would use a plugin on ticket create, update (of the value and status) and delete that recalculates the total on the account in the same transaction, and a pre-validation or pre-operation plugin on ticket create that blocks the save if the limit would be exceeded. A rollup can still be used for a display-only figure.</p></div></details>
+
+<details class="qa"><summary><span class="lvl s">Scenario</span> After importing a new managed version, users still see an old field layout on the Ticket form. What do you check?</summary><div><p>Check See solution layers on the form. If there is an unmanaged layer on top (someone edited the form in that environment), it overrides the managed layer. Confirm that the import completed and was published, that the form in the new version actually changed, and that the user is not on a different role-based form or a cached form (hard refresh). Remove the unmanaged layer with Remove active customizations after confirming nothing in it is needed, and put the hotfix into the development solution.</p></div></details>
+
+<details class="qa"><summary><span class="lvl s">Scenario</span> You need to add three columns to the out-of-the-box Contact form that comes from a Dynamics 365 managed solution. How do you do it correctly?</summary><div><p>In development, in my own unmanaged solution, add the Contact table with only the components I need: the new columns I create and the specific main form I change (not all assets). Make the changes, publish, test, export my solution as managed and import it to test and production. My managed layer sits above the vendor's. I never edit the vendor form directly in test or production, and I check that the vendor's managed properties allow form customization.</p></div></details>
+</section>
+
+<section id="takeaways">
+<h2>Key takeaways</h2>
+<ul>
+<li>Start every project with a publisher and solution; schema names, prefixes and ownership are permanent.</li>
+<li>Choose column types carefully; know the three computed column types: calculated (on read, one parent), rollup (async aggregates), formula (Power Fx, the modern choice).</li>
+<li>Relationship behaviour decides what happens on assign, share, reparent and delete. Parental delete is powerful and dangerous.</li>
+<li>Forms: persona-based main forms with role assignment, form order and a fallback form; keep the first tab light; use the Power Apps grid control.</li>
+<li>Views are FetchXML plus layout; quick find and lookup views drive search.</li>
+<li>Business rules for simple same-row logic, BPFs for guided stages (with their own table), flows and plugins instead of classic workflows.</li>
+<li>Modern command designer with Power Fx for buttons; RibbonDiffXml and Ribbon Workbench only for legacy needs.</li>
+<li>Managed properties, solution layers and Remove active customizations are how you keep production clean.</li>
+</ul>
+</section>
+
+<section id="references">
+<h2>References</h2>
+<ul class="refs">
+<li><a href="https://learn.microsoft.com/en-us/power-apps/maker/data-platform/data-platform-create-entity" target="_blank" rel="noopener">Create a Dataverse custom table</a></li>
+<li><a href="https://learn.microsoft.com/en-us/power-apps/maker/data-platform/types-of-fields" target="_blank" rel="noopener">Types of columns</a></li>
+<li><a href="https://learn.microsoft.com/en-us/power-apps/maker/data-platform/autonumber-fields" target="_blank" rel="noopener">Autonumber columns</a></li>
+<li><a href="https://learn.microsoft.com/power-apps/maker/data-platform/define-calculated-fields" target="_blank" rel="noopener">Define calculated columns to automate calculations</a></li>
+<li><a href="https://learn.microsoft.com/en-us/power-apps/maker/data-platform/define-rollup-fields" target="_blank" rel="noopener">Define rollup columns that aggregate values</a></li>
+<li><a href="https://learn.microsoft.com/en-us/power-apps/maker/data-platform/formula-columns" target="_blank" rel="noopener">Work with formula columns</a></li>
+<li><a href="https://learn.microsoft.com/en-us/power-apps/maker/data-platform/create-edit-entity-relationships" target="_blank" rel="noopener">Create and edit relationships between tables</a></li>
+<li><a href="https://learn.microsoft.com/power-apps/developer/data-platform/configure-entity-relationship-cascading-behavior" target="_blank" rel="noopener">Configure table relationship cascading behavior</a></li>
+<li><a href="https://learn.microsoft.com/power-apps/maker/model-driven-apps/control-access-forms" target="_blank" rel="noopener">Manage model-driven app form settings (security roles, fallback)</a></li>
+<li><a href="https://learn.microsoft.com/power-apps/maker/model-driven-apps/assign-form-order" target="_blank" rel="noopener">Assign model-driven app form order</a></li>
+<li><a href="https://learn.microsoft.com/en-us/power-apps/maker/model-Driven-apps/the-power-apps-grid-control" target="_blank" rel="noopener">Power Apps grid control</a></li>
+<li><a href="https://learn.microsoft.com/power-apps/maker/data-platform/data-platform-create-business-rule" target="_blank" rel="noopener">Create a business rule for a table</a></li>
+<li><a href="https://learn.microsoft.com/en-us/power-automate/business-process-flows-overview" target="_blank" rel="noopener">Business process flows overview</a></li>
+<li><a href="https://learn.microsoft.com/en-us/power-automate/enhance-business-process-flows-branching" target="_blank" rel="noopener">Enhance business process flows with branching</a></li>
+<li><a href="https://learn.microsoft.com/en-us/power-platform-release-plan/2020wave1/power-automate/steps-business-process-flows-are-now-generally" target="_blank" rel="noopener">Instant flow steps in business process flows are generally available</a></li>
+<li><a href="https://learn.microsoft.com/en-us/power-automate/replace-workflows-with-flows" target="_blank" rel="noopener">Replace classic Dataverse workflows with flows</a></li>
+<li><a href="https://learn.microsoft.com/en-au/power-apps/maker/data-platform/overview-realtime-workflows" target="_blank" rel="noopener">Dataverse real-time workflows</a></li>
+<li><a href="https://learn.microsoft.com/power-apps/maker/model-driven-apps/configure-interactive-experience-dashboards" target="_blank" rel="noopener">Configure interactive experience dashboards</a></li>
+<li><a href="https://learn.microsoft.com/en-us/power-apps/maker/model-Driven-apps/command-designer-overview" target="_blank" rel="noopener">Modern commanding overview</a></li>
+<li><a href="https://learn.microsoft.com/en-us/power-apps/maker/model-Driven-apps/use-command-designer" target="_blank" rel="noopener">Customize the command bar using command designer</a></li>
+<li><a href="https://learn.microsoft.com/en-gb/power-apps/maker/model-driven-apps/commanding-use-powerfx" target="_blank" rel="noopener">Use Power Fx with commands</a></li>
+<li><a href="https://learn.microsoft.com/en-my/%20power-apps/developer/model-driven-apps/pass-data-page-parameter-ribbon-actions" target="_blank" rel="noopener">Pass data from a page as a parameter to ribbon actions</a></li>
+<li><a href="https://learn.microsoft.com/en-us/power-apps/maker/model-driven-apps/modern-theme-overrides" target="_blank" rel="noopener">Customize the modern theme</a></li>
+<li><a href="https://learn.microsoft.com/en-us/power-apps/developer/model-driven-apps/web-resources" target="_blank" rel="noopener">Web resources in model-driven apps</a></li>
+<li><a href="https://learn.microsoft.com/power-apps/user/form-filling-assistance" target="_blank" rel="noopener">Use Copilot's form fill assistance feature</a></li>
+<li><a href="https://learn.microsoft.com/power-platform/alm/managed-properties-alm" target="_blank" rel="noopener">Managed properties</a></li>
+<li><a href="https://learn.microsoft.com/power-apps/maker/data-platform/solution-layers" target="_blank" rel="noopener">Solution layers</a></li>
+<li><a href="https://learn.microsoft.com/power-platform/alm/block-unmanaged-customizations" target="_blank" rel="noopener">Block unmanaged customizations in Dataverse</a></li>
+<li><a href="https://learn.microsoft.com/power-apps/developer/model-driven-apps/troubleshoot-forms" target="_blank" rel="noopener">Troubleshoot form issues in model-driven apps</a></li>
+<li><a href="https://learn.microsoft.com/en-gb/power-platform/important-changes-coming" target="_blank" rel="noopener">Important changes (deprecations) coming in Power Platform</a></li>
+</ul>
+</section>
+
+</div>
+<div class="finish reveal"><p>Finished this module?</p><button class="btn primary done-btn" data-slug="customization"><span class="done-label">Mark as complete</span></button></div>
+<div class="pager"><a class="pager-prev" href="power-bi.html"><small>Previous</small><span>Power BI for Makers</span></a><a class="pager-next" href="javascript-client-api.html"><small>Next</small><span>JavaScript &amp; Client API</span></a></div>
+</article>
+<aside class="toc" aria-label="On this page"><div class="toc-inner"><div class="toc-title">On this page</div><a class="toc-h2" href="#overview">Overview</a><a class="toc-h3" href="#what-you-will-learn">What you will learn</a><a class="toc-h3" href="#prerequisites">Prerequisites</a><a class="toc-h2" href="#solutions-publishers">Solutions and publishers first</a><a class="toc-h3" href="#why-solutions">Why customize inside a solution</a><a class="toc-h3" href="#publisher">The publisher</a><a class="toc-h3" href="#unmanaged-vs-managed">Unmanaged vs managed in one paragraph</a><a class="toc-h3" href="#publishing">Publishing customizations</a><a class="toc-h2" href="#tables">Tables in depth</a><a class="toc-h3" href="#table-types">Table types</a><a class="toc-h3" href="#ownership">Record ownership</a><a class="toc-h3" href="#table-properties">Important table properties</a><a class="toc-h3" href="#table-system-columns">What you get for free</a><a class="toc-h2" href="#columns">Columns in depth</a><a class="toc-h3" href="#column-types">All column data types</a><a class="toc-h3" href="#requirement-levels">Requirement level, searchable and other column properties</a><a class="toc-h3" href="#autonumber">Autonumber columns</a><a class="toc-h3" href="#computed-columns">Calculated, rollup and formula columns</a><a class="toc-h2" href="#relationships">Relationships and cascading behaviour</a><a class="toc-h3" href="#native-vs-manual-nn">Native N:N vs a manual intersect table</a><a class="toc-h3" href="#cascade-actions">Relationship behaviour: actions and cascade options</a><a class="toc-h3" href="#relationship-behaviour-types">The four behaviour presets</a><a class="toc-h3" href="#mappings">Column mappings</a><a class="toc-h3" href="#special-relationships">Special relationships</a><a class="toc-h2" href="#choices">Choices</a><a class="toc-h3" href="#status-and-status-reason">Status and Status Reason</a><a class="toc-h2" href="#forms">Forms in depth</a><a class="toc-h3" href="#form-types">Form types</a><a class="toc-h3" href="#form-anatomy">Anatomy of a main form</a><a class="toc-h3" href="#form-components">Components you will use</a><a class="toc-h3" href="#form-properties">Form properties</a><a class="toc-h3" href="#multiple-forms">Multiple forms, form order, security roles and fallback forms</a><a class="toc-h3" href="#form-events">Form events registered in the designer</a><a class="toc-h3" href="#required-column-vs-form">Business required: column vs form</a><a class="toc-h3" href="#form-performance">Form design and performance tips</a><a class="toc-h2" href="#views">Views in depth</a><a class="toc-h3" href="#view-types">View types</a><a class="toc-h3" href="#quick-find">Quick find and find columns</a><a class="toc-h3" href="#view-design">Columns, filters and sorting</a><a class="toc-h3" href="#fetchxml-behind-view">The FetchXML behind a view</a><a class="toc-h2" href="#business-rules">Business rules</a><a class="toc-h3" href="#business-rule-scope">Scope</a><a class="toc-h3" href="#business-rule-actions">Conditions and actions</a><a class="toc-h3" href="#business-rule-limits">Limitations, and when to use JavaScript instead</a><a class="toc-h2" href="#business-process-flows">Business process flows</a><a class="toc-h3" href="#bpf-building-blocks">Building blocks</a><a class="toc-h3" href="#bpf-table">The BPF table</a><a class="toc-h3" href="#bpf-script">BPF and code</a><a class="toc-h2" href="#classic-workflows">Classic workflows: where they stand</a><a class="toc-h2" href="#charts-dashboards">Charts and dashboards</a><a class="toc-h3" href="#charts">Charts</a><a class="toc-h3" href="#dashboards">Dashboards</a><a class="toc-h2" href="#command-bar">Command bar customization</a><a class="toc-h3" href="#command-designer">Modern command designer</a><a class="toc-h3" href="#power-fx-commands">Power Fx commands</a><a class="toc-h3" href="#javascript-commands">JavaScript commands</a><a class="toc-h3" href="#classic-ribbon">Classic ribbon: RibbonDiffXml and Ribbon Workbench</a><a class="toc-h2" href="#app-navigation">Site map and app navigation</a><a class="toc-h2" href="#themes-modern-look">Themes and the modern look</a><a class="toc-h2" href="#web-resources">Web resources overview</a><a class="toc-h2" href="#copilot-ai">Copilot and AI in customization</a><a class="toc-h2" href="#managed-properties-layers">Managed properties, solution layers and customizing managed solutions</a><a class="toc-h3" href="#managed-properties">Managed properties</a><a class="toc-h3" href="#layers">Solution layers</a><a class="toc-h3" href="#remove-active-customizations">Remove active customizations</a><a class="toc-h3" href="#customize-managed">Customizing a managed solution you do not own</a><a class="toc-h2" href="#publish-export-import">Publishing, export and import basics</a><a class="toc-h2" href="#naming-documentation">Naming conventions and documentation</a><a class="toc-h2" href="#lab">Lab 1: Build the Contoso Helpdesk data model and forms</a><a class="toc-h2" href="#lab-2">Lab 2: Add a business process flow</a><a class="toc-h2" href="#lab-3">Lab 3: Add a Power Fx command button</a><a class="toc-h2" href="#best-practices">Best practices and common mistakes</a><a class="toc-h3" href="#do">Do</a><a class="toc-h3" href="#dont">Don&#x27;t</a><a class="toc-h2" href="#interview">Interview questions</a><a class="toc-h2" href="#takeaways">Key takeaways</a><a class="toc-h2" href="#references">References</a></div></aside>
+</main>
+</div>
+<script src="../assets/js/search-index.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/powershell.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/csharp.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/typescript.min.js"></script>
+<script src="../assets/js/app.js"></script>
+</body>
+</html>

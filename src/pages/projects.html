@@ -1,0 +1,748 @@
+<!--meta {"title": "Hands-on Projects", "summary": "Six portfolio projects from beginner to advanced: SharePoint leave tracker, asset management on Dataverse, an end-to-end Contoso Helpdesk with plug-ins, PCF, Power Pages and Copilot Studio, vendor onboarding with Azure Functions, an ALM pipeline, and a governance dashboard.", "level": "Beginner to Advanced", "minutes": 90} -->
+
+<section id="overview">
+<h2>Overview</h2>
+<p>Reading about Power Platform only gets you so far. Employers want to see that you can take a business problem and deliver a working, secure, deployable solution. These six projects are designed to do exactly that. They grow in difficulty and together cover almost every topic on this site: SharePoint, canvas apps, Dataverse, model-driven apps, JavaScript, plug-ins, Custom APIs, PCF, Power Automate, Power Pages, Copilot Studio, custom connectors, ALM and governance.</p>
+<p>Each project has the same structure:</p>
+<ul>
+  <li><strong>Scenario</strong> - the business story you can tell in an interview.</li>
+  <li><strong>Architecture</strong> - a diagram of the moving parts.</li>
+  <li><strong>Requirements</strong> - user stories you build against.</li>
+  <li><strong>Data model</strong> - tables or lists and key columns.</li>
+  <li><strong>Milestones</strong> - a step-by-step build plan.</li>
+  <li><strong>Stretch goals</strong> - extras that make your version stand out.</li>
+  <li><strong>What it proves</strong> - the skills a reviewer will see.</li>
+</ul>
+
+<div class="table-wrap">
+<table>
+<thead><tr><th>#</th><th>Project</th><th>Level</th><th>Main skills</th><th>Effort</th></tr></thead>
+<tbody>
+<tr><td>1</td><td>Leave tracker on SharePoint</td><td>Beginner</td><td>SharePoint lists, canvas app, Power Fx, approval flow</td><td>1-2 weekends</td></tr>
+<tr><td>2</td><td>Asset management on Dataverse</td><td>Beginner-Intermediate</td><td>Data modeling, model-driven app, BPF, business rules, dashboards, security roles</td><td>2 weekends</td></tr>
+<tr><td>3</td><td>Contoso Helpdesk end to end</td><td>Advanced</td><td>JS, plug-ins, Custom API, PCF, flows, Power Pages, Copilot Studio, ALM</td><td>4-6 weeks part-time</td></tr>
+<tr><td>4</td><td>Vendor onboarding with custom connector</td><td>Intermediate-Advanced</td><td>Azure Functions, OpenAPI, custom connector, environment variables, Key Vault</td><td>2-3 weekends</td></tr>
+<tr><td>5</td><td>ALM pipeline</td><td>Intermediate-Advanced</td><td>Solutions, source control, PAC CLI, GitHub Actions or Pipelines, deployment settings</td><td>2 weekends</td></tr>
+<tr><td>6</td><td>Governance dashboard</td><td>Intermediate</td><td>Admin center inventory, CoE Starter Kit data, Power BI, DLP</td><td>1-2 weekends</td></tr>
+</tbody>
+</table>
+</div>
+
+<h3 id="setup">What you need before you start</h3>
+<ol class="steps">
+  <li><strong>A developer environment.</strong> Sign up for the Power Apps Developer Plan, which gives you a free personal Developer environment with Dataverse and premium connectors for building and testing (not for production use).</li>
+  <li><strong>A Microsoft 365 developer or trial tenant</strong> if you want SharePoint, Teams and Outlook to test projects 1 and 4 without touching your employer's tenant.</li>
+  <li><strong>Tools:</strong> Visual Studio Code with Power Platform Tools, PAC CLI, .NET SDK, Node.js LTS, Visual Studio (for plug-ins), Git, and an Azure subscription (free tier is enough for projects 3 and 4).</li>
+  <li><strong>A GitHub account</strong> with one repository per project, or one mono-repo with a folder per project.</li>
+</ol>
+<div class="callout warn"><strong>Watch out</strong><p>Never build portfolio projects with real company data or in your employer's production tenant. Use made-up data (Contoso, Fabrikam) and your own trial or developer tenant.</p></div>
+</section>
+
+<section id="project-1">
+<h2>Project 1: Leave tracker on SharePoint with a canvas app and approval flow</h2>
+<p><span class="lvl b">Beginner</span></p>
+
+<h3 id="p1-scenario">Scenario</h3>
+<p>Contoso's HR team tracks leave requests in emails and a spreadsheet. Managers miss requests and nobody knows the remaining balance. You build a simple app on Microsoft 365 (no premium licences needed) where employees request leave, managers approve in Teams or Outlook, and HR sees a calendar of who is away.</p>
+
+<h3 id="p1-architecture">Architecture</h3>
+<div class="mermaid">
+flowchart LR
+  U["Employee (canvas app)"] --&gt; L["SharePoint list: Leave Requests"]
+  L --&gt; F["Power Automate: approval flow"]
+  F --&gt; M["Manager (Teams or Outlook approval)"]
+  M --&gt; F
+  F --&gt; L
+  F --&gt; E["Email to employee"]
+  H["HR (canvas app calendar view)"] --&gt; L
+  B["SharePoint list: Leave Balances"] --&gt; U
+</div>
+
+<h3 id="p1-requirements">Requirements (user stories)</h3>
+<ul>
+  <li>As an employee, I can submit a leave request with type, start date, end date and comments.</li>
+  <li>As an employee, I can see my requests and their status, and my remaining balance per leave type.</li>
+  <li>As a manager, I receive an approval in Teams or Outlook and can approve or reject with a comment.</li>
+  <li>As an employee, I get an email when my request is approved or rejected.</li>
+  <li>As HR, I can see all approved leave for the next 30 days and export it.</li>
+  <li>The number of working days is calculated automatically, excluding weekends.</li>
+</ul>
+
+<h3 id="p1-data">Data model</h3>
+<div class="table-wrap">
+<table>
+<thead><tr><th>List</th><th>Column</th><th>Type</th><th>Notes</th></tr></thead>
+<tbody>
+<tr><td>Leave Requests</td><td>Title</td><td>Single line of text</td><td>Auto-filled, for example "Annual - 12 May"</td></tr>
+<tr><td></td><td>Employee</td><td>Person</td><td>Defaults to current user</td></tr>
+<tr><td></td><td>Approver</td><td>Person</td><td>Manager from Office 365 Users connector</td></tr>
+<tr><td></td><td>LeaveType</td><td>Choice</td><td>Annual, Sick, Unpaid, Other</td></tr>
+<tr><td></td><td>StartDate / EndDate</td><td>Date</td><td>Indexed (used in filters)</td></tr>
+<tr><td></td><td>WorkingDays</td><td>Number</td><td>Calculated in the app</td></tr>
+<tr><td></td><td>Status</td><td>Choice</td><td>Pending, Approved, Rejected, Cancelled; indexed</td></tr>
+<tr><td></td><td>ApproverComment</td><td>Multiple lines of text</td><td>Written by the flow</td></tr>
+<tr><td>Leave Balances</td><td>Employee</td><td>Person</td><td>One row per employee per year</td></tr>
+<tr><td></td><td>Year</td><td>Number</td><td></td></tr>
+<tr><td></td><td>AnnualAllowance / AnnualTaken</td><td>Number</td><td>Taken updated by the flow on approval</td></tr>
+</tbody>
+</table>
+</div>
+
+<h3 id="p1-milestones">Build milestones</h3>
+<ol class="steps">
+  <li><strong>Create the lists.</strong> Create both lists in a SharePoint site, add columns, and index StartDate, Status and Employee so filters stay delegable as the list grows.</li>
+  <li><strong>Create the canvas app.</strong> Start from blank (tablet or phone layout), add both lists as data sources and the Office 365 Users connector. Build a home screen with "New request" and a gallery of "My requests" filtered with a delegable formula.</li>
+  <li><strong>Build the request form.</strong> Use an Edit form or custom controls with <code>Patch</code>. Calculate working days with a formula, validate that end date is after start date, and prevent requests that exceed the balance.</li>
+  <li><strong>Build the approval flow.</strong> Trigger "When an item is created" on Leave Requests, start and wait for an approval assigned to the Approver, update Status and ApproverComment, update the balance on approval, and email the employee. Add a Try/Catch scope.</li>
+  <li><strong>Add the HR view.</strong> A screen with a gallery grouped by week or a calendar layout showing approved leave for the next 30 days, plus an export button that calls a flow to create a CSV.</li>
+  <li><strong>Secure it.</strong> Set list permissions so employees can read and edit only their own items (list advanced settings) and HR has full access. Explain in your README why gallery filters alone are not security.</li>
+  <li><strong>Package it.</strong> Put the app and flow in a solution (SharePoint list references through environment variables) and export it.</li>
+</ol>
+<pre><code class="language-plaintext" data-lang="Power Fx">// Working days between two dates, excluding Saturday and Sunday
+With(
+    { s: dpStart.SelectedDate, e: dpEnd.SelectedDate },
+    CountIf(
+        ForAll(Sequence(DateDiff(s, e, TimeUnit.Days) + 1, 0) As d, DateAdd(s, d.Value, TimeUnit.Days)),
+        Weekday(Value, StartOfWeek.Monday) &lt;= 5
+    )
+)
+
+// My requests gallery (delegable on indexed columns)
+Filter('Leave Requests', Employee.Email = User().Email, Status.Value &lt;&gt; "Cancelled")</code></pre>
+<div class="callout note"><strong>Note</strong><p>The working-days formula uses <code>Sequence</code> and <code>ForAll</code> on an in-memory table, so delegation does not apply. The gallery filter runs against SharePoint and must stay delegable. If Studio shows a delegation warning on the <code>&lt;&gt;</code> comparison of the choice column, filter on Status with <code>=</code> values instead.</p></div>
+
+<h3 id="p1-stretch">Stretch goals</h3>
+<ul>
+  <li>Exclude public holidays stored in a third list.</li>
+  <li>Allow cancellation of approved leave, which restores the balance and notifies the manager.</li>
+  <li>Use an adaptive card in Teams instead of the standard approval.</li>
+  <li>Add a component library for the header and a consistent theme.</li>
+</ul>
+
+<h3 id="p1-proves">What it proves</h3>
+<p>You can build a complete low-code solution with standard licences: list design with indexing, canvas UI, Power Fx with delegation awareness, Patch with complex SharePoint columns, an approval flow with error handling, and basic security. It is also a perfect base for a migration story: "this is how I would move it to Dataverse when it grows".</p>
+</section>
+
+<section id="project-2">
+<h2>Project 2: Asset management model-driven app on Dataverse</h2>
+<p><span class="lvl i">Beginner-Intermediate</span></p>
+
+<h3 id="p2-scenario">Scenario</h3>
+<p>Contoso's IT department manages laptops, monitors and phones in spreadsheets. They need to know who has which asset, when warranties expire, and to follow a standard process from purchase to disposal. You build a model-driven app on Dataverse with a business process flow, business rules, security roles and dashboards.</p>
+
+<h3 id="p2-architecture">Architecture</h3>
+<div class="mermaid">
+flowchart TB
+  subgraph DV["Dataverse"]
+    A["Asset"] --- T["Asset Type"]
+    A --- AS["Assignment"]
+    AS --- EMP["User (systemuser)"]
+    A --- V["Vendor (account)"]
+    A --- MT["Maintenance Log"]
+  end
+  APP["Model-driven app: Asset Manager"] --&gt; DV
+  BPF["BPF: Asset Lifecycle"] --&gt; A
+  FL["Flow: warranty expiry reminder"] --&gt; A
+  DASH["Dashboards and charts"] --&gt; APP
+</div>
+
+<h3 id="p2-requirements">Requirements (user stories)</h3>
+<ul>
+  <li>As an IT agent, I can register an asset with type, serial number, vendor, purchase date, cost and warranty end date.</li>
+  <li>As an IT agent, I follow a lifecycle: Ordered, Received, In stock, Assigned, In repair, Retired.</li>
+  <li>As an IT agent, I can assign an asset to an employee and see the assignment history.</li>
+  <li>The serial number must be unique; the warranty end date must be after the purchase date.</li>
+  <li>As an IT manager, I see dashboards: assets by status, cost by type, warranties expiring in 60 days.</li>
+  <li>IT agents can edit assets; employees can only read assets assigned to them; IT managers can do everything.</li>
+  <li>Thirty days before warranty expiry, the IT manager gets an email.</li>
+</ul>
+
+<h3 id="p2-data">Data model</h3>
+<div class="table-wrap">
+<table>
+<thead><tr><th>Table</th><th>Key columns</th><th>Relationships</th><th>Notes</th></tr></thead>
+<tbody>
+<tr><td>Asset (contoso_asset)</td><td>Name, Serial number (alternate key), Status (choice), Purchase date, Cost (currency), Warranty end</td><td>N:1 Asset Type, N:1 Vendor (account), N:1 Current holder (user)</td><td>User or team owned</td></tr>
+<tr><td>Asset Type (contoso_assettype)</td><td>Name, Default warranty months</td><td>1:N Asset</td><td>Organization owned reference data</td></tr>
+<tr><td>Assignment (contoso_assignment)</td><td>Asset, Employee, Assigned on, Returned on, Condition</td><td>N:1 Asset (parental), N:1 User</td><td>History of who had the asset</td></tr>
+<tr><td>Maintenance Log (contoso_maintenancelog)</td><td>Asset, Date, Description, Cost</td><td>N:1 Asset (parental)</td><td>Rollup of total maintenance cost on Asset</td></tr>
+</tbody>
+</table>
+</div>
+
+<h3 id="p2-milestones">Build milestones</h3>
+<ol class="steps">
+  <li><strong>Create a publisher and solution.</strong> Publisher prefix <code>contoso</code>, solution "AssetManagement". Build everything inside it.</li>
+  <li><strong>Create tables and columns.</strong> Add the tables above, a global choice for status, an alternate key on serial number, a rollup column for total maintenance cost, and a formula column for "Warranty days left".</li>
+  <li><strong>Design forms and views.</strong> A main form with tabs (General, Assignments sub-grid, Maintenance sub-grid, Timeline), a quick create form for Maintenance Log, and views such as "Active assets", "Expiring warranties" and "My assets".</li>
+  <li><strong>Add business rules.</strong> Error when warranty end is before purchase date; lock cost after the asset is received; make Current holder required when status is Assigned.</li>
+  <li><strong>Create the business process flow.</strong> Stages Ordered, Received, In stock, Assigned, Retired with required steps in each stage.</li>
+  <li><strong>Build the app.</strong> Create the model-driven app with a site map (Assets, Assignments, Maintenance, Reference data), add dashboards with charts for status, cost by type and expiring warranties.</li>
+  <li><strong>Security roles.</strong> Create "Asset Agent", "Asset Manager" and "Asset Reader" roles. Test each with a test user.</li>
+  <li><strong>Reminder flow.</strong> A scheduled flow that lists assets with warranty ending in 30 days (OData filter) and sends one summary email.</li>
+  <li><strong>Export managed and unmanaged.</strong> Save both zips and unpack the unmanaged one into your repository.</li>
+</ol>
+<pre><code class="language-plaintext" data-lang="Power Fx">// Formula column: Warranty days left (whole number)
+// Formula columns do not support Today(); use UTCToday()
+If(IsBlank('Warranty end'), Blank(), DateDiff(UTCToday(), 'Warranty end', TimeUnit.Days))</code></pre>
+
+<h3 id="p2-stretch">Stretch goals</h3>
+<ul>
+  <li>A command bar button "Return asset" built with Power Fx in the command designer that closes the open assignment.</li>
+  <li>A custom page dialog for bulk assignment of several assets.</li>
+  <li>Barcode scanning in a companion canvas app to look up an asset by serial number.</li>
+  <li>Hierarchy security so managers see assets of their team.</li>
+</ul>
+
+<h3 id="p2-proves">What it proves</h3>
+<p>You understand relational data modeling in Dataverse, alternate keys, rollup and formula columns, forms and views, business rules, BPFs, dashboards and role-based security, all built properly inside a solution. This is the core skill set of a functional consultant.</p>
+</section>
+
+<section id="project-3">
+<h2>Project 3: Contoso Helpdesk end to end</h2>
+<p><span class="lvl a">Advanced</span> This is the flagship project. Build it in phases and commit after each one.</p>
+
+<h3 id="p3-scenario">Scenario</h3>
+<p>Contoso sells software to business customers. Customers raise support cases by email or phone, agents work in spreadsheets and there is no SLA tracking. You build a complete helpdesk: agents work in a model-driven app with smart forms and a Kanban board; SLA deadlines are calculated by a Custom API; plug-ins enforce rules; customers raise and track cases on a Power Pages portal; a Copilot Studio agent answers common questions and creates cases; Power Automate sends notifications. Everything moves through a pipeline from Dev to Test to Prod.</p>
+
+<h3 id="p3-architecture">Architecture</h3>
+<div class="mermaid">
+flowchart LR
+  subgraph Channels
+    PP["Power Pages customer portal"]
+    CS["Copilot Studio agent"]
+    MDA["Model-driven app for agents"]
+  end
+  subgraph Dataverse
+    CASE["Case"]
+    COM["Case Comment"]
+    SLA["SLA Policy"]
+    KB["Knowledge Article"]
+    API["Custom API: contoso_CalculateSla"]
+    PLG["Plug-ins"]
+  end
+  PP --&gt; CASE
+  CS --&gt; KB
+  CS --&gt; API
+  CS --&gt; CASE
+  MDA --&gt; CASE
+  MDA --&gt; PCF["PCF Kanban board"]
+  CASE --&gt; PLG
+  PLG --&gt; API
+  API --&gt; SLA
+  CASE --&gt; FLOW["Power Automate notifications"]
+  FLOW --&gt; MAIL["Email and Teams"]
+</div>
+
+<h3 id="p3-requirements">Requirements (user stories)</h3>
+<ul>
+  <li>As a customer, I can sign in to the portal, raise a case, see all cases of my company, and add comments to my own cases.</li>
+  <li>As a customer, I can ask the agent a question; if it cannot answer from knowledge articles, it creates a case for me.</li>
+  <li>As an agent, I see my queue on a Kanban board grouped by status and can drag cases between columns.</li>
+  <li>Each case gets a case number (CASE-00001), a response deadline and a resolution deadline based on priority and the customer's support tier.</li>
+  <li>A case cannot be resolved without a resolution summary; a resolved case cannot be reopened after 14 days.</li>
+  <li>Changing priority recalculates SLA deadlines.</li>
+  <li>The case form shows the customer's tier and open case count, and warns if the customer has more than 5 open cases.</li>
+  <li>Customers get an email when a case is created and resolved; the assigned team gets a Teams message for high-priority cases.</li>
+  <li>Agents can only see cases of their team; managers see all; customers on the portal only see their company's cases.</li>
+</ul>
+
+<h3 id="p3-data">Data model</h3>
+<div class="table-wrap">
+<table>
+<thead><tr><th>Table</th><th>Key columns</th><th>Relationships</th><th>Notes</th></tr></thead>
+<tbody>
+<tr><td>Account (built-in)</td><td>Name, Support tier (choice: Standard, Premium)</td><td>1:N Contact, 1:N Case</td><td>Customer company</td></tr>
+<tr><td>Contact (built-in)</td><td>Name, Email</td><td>N:1 Account</td><td>Portal users</td></tr>
+<tr><td>Case (contoso_case)</td><td>Case number (autonumber), Title, Description, Priority, Status, Category, Response due, Resolution due, Resolution summary, Resolved on</td><td>N:1 Account, N:1 Contact, N:1 Product, owned by user or team</td><td>Custom table for full control (you can also extend the built-in incident table if Dynamics 365 Customer Service is present)</td></tr>
+<tr><td>Case Comment (contoso_casecomment)</td><td>Case, Text, Is internal, Author contact</td><td>N:1 Case (parental)</td><td>Internal comments hidden from portal</td></tr>
+<tr><td>SLA Policy (contoso_slapolicy)</td><td>Priority, Support tier, Response hours, Resolution hours</td><td>None</td><td>Configuration data moved with the Configuration Migration Tool</td></tr>
+<tr><td>Product (contoso_product)</td><td>Name, Owning team</td><td>1:N Case</td><td>Used for routing</td></tr>
+<tr><td>Knowledge Article (contoso_kbarticle)</td><td>Title, Body, Published</td><td>None</td><td>Knowledge source for the agent and portal</td></tr>
+</tbody>
+</table>
+</div>
+
+<h3 id="p3-milestones">Build milestones</h3>
+<h4>Phase A: foundation (Dataverse and model-driven app)</h4>
+<ol class="steps">
+  <li><strong>Solution set-up.</strong> Create publisher <code>contoso</code> and solutions <code>ContosoHelpdeskCore</code> (tables, security, app) and <code>ContosoHelpdeskCode</code> (plug-ins, PCF, web resources). Connect the repository and decide on Git integration or unpack-to-source.</li>
+  <li><strong>Tables and security.</strong> Create the tables, autonumber column for case number, global choices, and business units or owner teams per support team. Create roles "Helpdesk Agent" and "Helpdesk Manager".</li>
+  <li><strong>App.</strong> Build the model-driven app with case forms, views ("My open cases", "Team queue", "Breaching SLA") and a dashboard.</li>
+  <li><strong>Configuration data.</strong> Load SLA policies and products; export them with <code>pac tool cmt</code> so the same data can be imported into Test and Prod.</li>
+</ol>
+
+<h4>Phase B: client script</h4>
+<ol class="steps">
+  <li><strong>Write a TypeScript web resource</strong> for the Case form: on load and on customer change, call <code>Xrm.WebApi</code> to read the account tier and count open cases, show a form notification if more than 5, and make Resolution summary required when status is set to Resolved.</li>
+</ol>
+<pre><code class="language-javascript" data-lang="JavaScript">var Contoso = Contoso || {};
+Contoso.CaseForm = {
+  onLoad: async function (executionContext) {
+    var formContext = executionContext.getFormContext();
+    formContext.getAttribute("contoso_accountid").addOnChange(Contoso.CaseForm.showCustomerInfo);
+    await Contoso.CaseForm.showCustomerInfo(executionContext);
+  },
+  showCustomerInfo: async function (executionContext) {
+    var formContext = executionContext.getFormContext();
+    formContext.ui.clearFormNotification("openCases");
+    var acc = formContext.getAttribute("contoso_accountid").getValue();
+    if (!acc) return;
+    var id = acc[0].id.replace(/[{}]/g, "");
+    var res = await Xrm.WebApi.retrieveMultipleRecords("contoso_case",
+      "?$select=contoso_caseid&amp;$filter=_contoso_accountid_value eq " + id + " and statecode eq 0");
+    if (res.entities.length &gt; 5) {
+      formContext.ui.setFormNotification("This customer has " + res.entities.length + " open cases.", "WARNING", "openCases");
+    }
+  }
+};</code></pre>
+
+<h4>Phase C: Custom API and plug-ins</h4>
+<ol class="steps">
+  <li><strong>Create the Custom API</strong> <code>contoso_CalculateSla</code>: unbound action, request parameters <code>Priority</code> (integer) and <code>SupportTier</code> (integer) and <code>StartTime</code> (DateTime), response properties <code>ResponseDue</code> and <code>ResolutionDue</code> (DateTime). Implement it in a plug-in in the main operation that reads the SLA Policy table.</li>
+  <li><strong>Pre-operation plug-in on Case Create and Update</strong> (filtering attributes: priority, account) that calls the SLA logic and sets the due dates on the Target.</li>
+  <li><strong>Pre-validation plug-in on Case Update</strong> (filtering attribute: status) that blocks resolution without a summary and blocks reopening after 14 days, using a pre-image.</li>
+  <li><strong>Unit tests</strong> for the SLA calculation class (pure C#, no Dataverse needed), and register everything as a plug-in package with <code>pac plugin init</code> and the Plug-in Registration Tool.</li>
+</ol>
+<pre><code class="language-csharp" data-lang="C#">public class CalculateSlaApi : IPlugin
+{
+    public void Execute(IServiceProvider serviceProvider)
+    {
+        var context = (IPluginExecutionContext)serviceProvider.GetService(typeof(IPluginExecutionContext));
+        var factory = (IOrganizationServiceFactory)serviceProvider.GetService(typeof(IOrganizationServiceFactory));
+        var service = factory.CreateOrganizationService(null); // read configuration as SYSTEM
+
+        int priority = (int)context.InputParameters["Priority"];
+        int tier = (int)context.InputParameters["SupportTier"];
+        DateTime start = (DateTime)context.InputParameters["StartTime"];
+
+        var policy = SlaRepository.GetPolicy(service, priority, tier)
+            ?? throw new InvalidPluginExecutionException("No SLA policy found for this priority and tier.");
+
+        context.OutputParameters["ResponseDue"] = start.AddHours(policy.ResponseHours);
+        context.OutputParameters["ResolutionDue"] = start.AddHours(policy.ResolutionHours);
+    }
+}</code></pre>
+
+<h4>Phase D: PCF Kanban board</h4>
+<ol class="steps">
+  <li><strong>Create a dataset control</strong> with <code>pac pcf init --template dataset --framework react</code>, render columns by status with Fluent UI cards, and update status with <code>context.webAPI.updateRecord</code> on drop. Handle plug-in errors (for example resolving without a summary) by showing the message on the card.</li>
+  <li><strong>Add it to the "Team queue" view</strong> of the Case table and test paging with 200+ cases.</li>
+</ol>
+
+<h4>Phase E: automation</h4>
+<ol class="steps">
+  <li><strong>Notification flows</strong> in the solution with connection references: case created and case resolved emails to the contact; Teams post to the team channel for high priority; a scheduled flow that flags cases within 2 hours of their resolution deadline.</li>
+</ol>
+
+<h4>Phase F: Power Pages portal</h4>
+<ol class="steps">
+  <li><strong>Create a site</strong> with sign-in through Microsoft Entra External ID (or local sign-in for the demo), a "My company's cases" list, a "New case" basic form and a case detail page with comments.</li>
+  <li><strong>Configure web roles and table permissions:</strong> Account scope read on Case, Contact scope create and write on Case, Parent scope on Case Comment, and filter out internal comments.</li>
+</ol>
+
+<h4>Phase G: Copilot Studio agent</h4>
+<ol class="steps">
+  <li><strong>Create an agent</strong> in the solution with generative orchestration, the Knowledge Article table (or a SharePoint site) as knowledge, and a tool that creates a case through an agent flow. Add it to the portal and to Teams for agents.</li>
+</ol>
+
+<h4>Phase H: ALM</h4>
+<ol class="steps">
+  <li><strong>Deploy</strong> both solutions to Test and Prod with Power Platform pipelines or the GitHub Actions workflow from Project 5, using deployment settings files for connection references and environment variables, and the Configuration Migration Tool for SLA data.</li>
+</ol>
+
+<h3 id="p3-stretch">Stretch goals</h3>
+<ul>
+  <li>Business hours and holidays in SLA calculation.</li>
+  <li>Case routing to teams by product with an asynchronous plug-in.</li>
+  <li>Email-to-case using a shared mailbox and a flow that parses incoming mail.</li>
+  <li>Application Insights telemetry from plug-ins with <code>ILogger</code>, and a Power BI SLA report.</li>
+  <li>An AI Builder prompt that summarises long case conversations for the agent.</li>
+</ul>
+
+<h3 id="p3-proves">What it proves</h3>
+<p>That you are a full Power Platform developer: you can model data, secure it for internal and external users, write client and server code in the right places, build reusable PCF controls, expose business logic as a Custom API that several channels reuse, add AI, and ship it all through proper ALM. It gives you an answer to almost every scenario question in the <a href="interview.html">interview bank</a>.</p>
+</section>
+
+<section id="project-4">
+<h2>Project 4: Vendor onboarding with a custom connector and Azure Function</h2>
+<p><span class="lvl a">Intermediate-Advanced</span></p>
+
+<h3 id="p4-scenario">Scenario</h3>
+<p>Contoso's procurement team onboards new vendors. Each vendor must pass a check against an external company register and a sanctions list before approval. You build an Azure Function that wraps those checks behind a clean API, expose it as a custom connector, and use it in an onboarding app and flow.</p>
+
+<h3 id="p4-architecture">Architecture</h3>
+<div class="mermaid">
+flowchart LR
+  APP["Canvas app: Vendor onboarding"] --&gt; DV["Dataverse: Vendor Application"]
+  DV --&gt; FLOW["Power Automate: onboarding flow"]
+  FLOW --&gt; CC["Custom connector: Contoso Vendor Checks"]
+  CC --&gt; FN["Azure Function (HTTP trigger)"]
+  FN --&gt; KV["Azure Key Vault"]
+  FN --&gt; EXT["External register API (mock)"]
+  FLOW --&gt; APR["Approval to procurement manager"]
+  FLOW --&gt; DV
+</div>
+
+<h3 id="p4-requirements">Requirements (user stories)</h3>
+<ul>
+  <li>As a procurement officer, I can create a vendor application with company name, registration number, country, bank country and contacts.</li>
+  <li>When submitted, the system checks the registration number and sanctions list automatically and stores the result and a risk score.</li>
+  <li>Low-risk applications go to a single approver; high-risk applications need two approvals.</li>
+  <li>API keys for the external services are never stored in the app, flow or code; they live in Key Vault.</li>
+  <li>The connector can be reused by other makers in the tenant with a simple "Check vendor" action.</li>
+</ul>
+
+<h3 id="p4-data">Data model</h3>
+<div class="table-wrap">
+<table>
+<thead><tr><th>Table</th><th>Key columns</th><th>Notes</th></tr></thead>
+<tbody>
+<tr><td>Vendor Application (contoso_vendorapplication)</td><td>Company name, Registration number (alternate key with country), Country, Status (Draft, Submitted, Checking, Pending approval, Approved, Rejected), Risk score, Check result (JSON text), Checked on</td><td>Main table</td></tr>
+<tr><td>Vendor Contact (contoso_vendorcontact)</td><td>Application, Name, Email, Role</td><td>N:1 parental</td></tr>
+<tr><td>Environment variables</td><td>Connector base URL, approval threshold</td><td>Different per environment</td></tr>
+</tbody>
+</table>
+</div>
+
+<h3 id="p4-milestones">Build milestones</h3>
+<ol class="steps">
+  <li><strong>Build the Azure Function</strong> (C# isolated worker or Python) with one HTTP-triggered endpoint <code>POST /vendors/check</code> that takes registration number and country and returns a result and risk score. Use a mock external API at first.</li>
+  <li><strong>Secure the function.</strong> Protect it with Microsoft Entra ID authentication (App Service authentication) and read external API keys from Key Vault through a managed identity.</li>
+  <li><strong>Write an OpenAPI 2.0 definition</strong> with clear operation IDs, summaries and response schemas, because these become the action name and dynamic content in the connector.</li>
+  <li><strong>Create the custom connector</strong> from the OpenAPI file inside your solution, with OAuth 2.0 (Microsoft Entra ID) authentication, and test it in the connector test tab.</li>
+  <li><strong>Build the Dataverse tables and a canvas app</strong> for creating and submitting applications.</li>
+  <li><strong>Build the onboarding flow</strong>: trigger on status Submitted, call the connector, save the result, branch on risk score (threshold from an environment variable), run one or two approvals, update status.</li>
+  <li><strong>Document</strong> the API, the connector and how to deploy the function (Bicep or the Azure CLI) in your README.</li>
+</ol>
+<pre><code class="language-json" data-lang="JSON">{
+  "swagger": "2.0",
+  "info": { "title": "Contoso Vendor Checks", "version": "1.0" },
+  "host": "contoso-vendorchecks.azurewebsites.net",
+  "basePath": "/api",
+  "schemes": ["https"],
+  "consumes": ["application/json"],
+  "produces": ["application/json"],
+  "paths": {
+    "/vendors/check": {
+      "post": {
+        "operationId": "CheckVendor",
+        "summary": "Check a vendor against the company register and sanctions list",
+        "parameters": [{
+          "name": "body",
+          "in": "body",
+          "required": true,
+          "schema": {
+            "type": "object",
+            "properties": {
+              "registrationNumber": { "type": "string" },
+              "country": { "type": "string" }
+            },
+            "required": ["registrationNumber", "country"]
+          }
+        }],
+        "responses": {
+          "200": {
+            "description": "Check result",
+            "schema": {
+              "type": "object",
+              "properties": {
+                "found": { "type": "boolean" },
+                "sanctioned": { "type": "boolean" },
+                "riskScore": { "type": "integer" }
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}</code></pre>
+<div class="callout warn"><strong>Watch out</strong><p>Custom connectors are created from OpenAPI 2.0 (Swagger) definitions; OpenAPI 3.0 files are not supported for import. If your API tooling generates 3.0, export or convert to 2.0 before you import.</p></div>
+
+<h3 id="p4-stretch">Stretch goals</h3>
+<ul>
+  <li>Add a webhook trigger to the connector so the function can call back when an asynchronous check completes.</li>
+  <li>Add custom code (C# script) in the connector to transform a response.</li>
+  <li>Certify-style polish: icons, descriptions and test cases for every action.</li>
+  <li>Use the connector from a Copilot Studio agent as a tool.</li>
+</ul>
+
+<h3 id="p4-proves">What it proves</h3>
+<p>You can extend Power Platform with pro-code Azure services in a secure, reusable way: API design, OpenAPI, authentication with Entra ID, secret management with Key Vault, and turning an API into a low-code building block. This is what integration-heavy roles look for.</p>
+</section>
+
+<section id="project-5">
+<h2>Project 5: ALM pipeline from Dev to Test to Prod</h2>
+<p><span class="lvl a">Intermediate-Advanced</span></p>
+
+<h3 id="p5-scenario">Scenario</h3>
+<p>Contoso's makers export solutions by hand, forget connection mappings and sometimes import unmanaged solutions into production. You set up a repeatable ALM process with source control, automated builds and approvals. Use Project 2 or 3 as the solution to deploy.</p>
+
+<h3 id="p5-architecture">Architecture</h3>
+<div class="mermaid">
+flowchart LR
+  DEV["Dev environment (unmanaged)"] --&gt; EXP["Export and unpack (PAC CLI)"]
+  EXP --&gt; GIT["GitHub repository"]
+  GIT --&gt; PR["Pull request: build and solution checker"]
+  PR --&gt; ART["Managed solution artifact"]
+  ART --&gt; TEST["Test environment (managed)"]
+  TEST --&gt; APPROVE["Manual approval"]
+  APPROVE --&gt; PROD["Prod environment (managed)"]
+</div>
+
+<h3 id="p5-requirements">Requirements</h3>
+<ul>
+  <li>The unmanaged solution in Dev is exported and unpacked into Git on demand or on a schedule.</li>
+  <li>Every pull request builds the solution (including PCF and plug-in projects) and runs solution checker.</li>
+  <li>Merges to main deploy a managed solution to Test automatically with the Test deployment settings.</li>
+  <li>Deployment to Prod requires approval from a release manager.</li>
+  <li>No personal credentials are used: the pipeline authenticates as a service principal (application user).</li>
+  <li>Solution versions increase automatically.</li>
+</ul>
+
+<h3 id="p5-data">Repository layout</h3>
+<div class="table-wrap">
+<table>
+<thead><tr><th>Path</th><th>Contents</th></tr></thead>
+<tbody>
+<tr><td><code>src/solutions/ContosoHelpdesk/</code></td><td>Unpacked solution (SolutionPackager output)</td></tr>
+<tr><td><code>src/plugins/</code></td><td>Plug-in project</td></tr>
+<tr><td><code>src/pcf/</code></td><td>PCF projects</td></tr>
+<tr><td><code>deploy/test.settings.json</code>, <code>deploy/prod.settings.json</code></td><td>Deployment settings files (no secrets)</td></tr>
+<tr><td><code>data/</code></td><td>Configuration Migration Tool schema and data</td></tr>
+<tr><td><code>.github/workflows/</code></td><td>Export, build and release workflows</td></tr>
+</tbody>
+</table>
+</div>
+
+<h3 id="p5-milestones">Build milestones</h3>
+<ol class="steps">
+  <li><strong>Create environments.</strong> Dev (developer or sandbox), Test and Prod (sandbox for the demo). Make Test and Prod managed environments if you use Power Platform pipelines.</li>
+  <li><strong>Create a service principal.</strong> Register an app in Entra ID and add it as an application user with a deployment role in each environment.</li>
+  <li><strong>Export locally first.</strong> Use PAC CLI to export and unpack so you understand the commands the pipeline will run.</li>
+  <li><strong>Generate deployment settings</strong> with <code>pac solution create-settings</code> and fill in per-environment values.</li>
+  <li><strong>Write the workflows.</strong> Either GitHub Actions for Power Platform or Azure DevOps with Power Platform Build Tools. Store client secret or federated credentials as repository secrets; use GitHub environments with required reviewers for the Prod approval.</li>
+  <li><strong>Alternative path: Power Platform pipelines.</strong> Configure a pipeline in a host environment with Test and Prod stages and an approval, and compare it with the GitHub approach in your README.</li>
+  <li><strong>Break it on purpose.</strong> Introduce a solution checker error and a missing dependency, and show how the pipeline catches them.</li>
+</ol>
+<pre><code class="language-bash" data-lang="Bash"># Local commands the pipeline automates
+pac auth create --name contoso-dev --environment "https://contosodev.crm.dynamics.com"
+pac solution export --name ContosoHelpdesk --path ./out/ContosoHelpdesk.zip --overwrite
+pac solution unpack --zipfile ./out/ContosoHelpdesk.zip --folder ./src/solutions/ContosoHelpdesk --packagetype Both --allowDelete
+pac solution pack --zipfile ./out/ContosoHelpdesk_managed.zip --folder ./src/solutions/ContosoHelpdesk --packagetype Managed
+pac solution check --path ./out/ContosoHelpdesk_managed.zip --outputDirectory ./out/checker
+pac solution import --path ./out/ContosoHelpdesk_managed.zip --settings-file ./deploy/test.settings.json --async --environment "https://contosotest.crm.dynamics.com"</code></pre>
+<pre><code class="language-plaintext" data-lang="YAML"># .github/workflows/release.yml (outline)
+name: release
+on:
+  push:
+    branches: [ main ]
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install PAC CLI
+        uses: microsoft/powerplatform-actions/actions-install@v1
+      - name: Pack managed solution
+        uses: microsoft/powerplatform-actions/pack-solution@v1
+        with:
+          solution-folder: src/solutions/ContosoHelpdesk
+          solution-file: out/ContosoHelpdesk_managed.zip
+          solution-type: Managed
+      - uses: actions/upload-artifact@v4
+        with: { name: solution, path: out/ }
+  deploy-test:
+    needs: build
+    runs-on: windows-latest
+    environment: test
+    steps:
+      - uses: actions/download-artifact@v4
+        with: { name: solution, path: out/ }
+      - name: Import to Test
+        uses: microsoft/powerplatform-actions/import-solution@v1
+        with:
+          environment-url: ${{ vars.TEST_URL }}
+          app-id: ${{ secrets.PP_APP_ID }}
+          client-secret: ${{ secrets.PP_CLIENT_SECRET }}
+          tenant-id: ${{ secrets.PP_TENANT_ID }}
+          solution-file: out/ContosoHelpdesk_managed.zip
+          # Add the action's deployment settings input here (see the action README)
+          # so connection references and environment variables come from deploy/test.settings.json</code></pre>
+<div class="callout warn"><strong>Watch out</strong><p>Action names and input names in the GitHub Actions for Power Platform change between versions. Check the "Available GitHub Actions for Power Platform" page for the version you use before copying the outline above. In the Prod job, use a GitHub environment with required reviewers to get the approval gate.</p></div>
+
+<h3 id="p5-stretch">Stretch goals</h3>
+<ul>
+  <li>Automatic solution versioning from the build number with <code>pac solution version</code> or the online-version command.</li>
+  <li>Import configuration data with the Configuration Migration Tool in the pipeline.</li>
+  <li>Use workload identity federation (<code>pac auth create --githubFederated</code>) instead of a client secret.</li>
+  <li>Add automated UI tests with Power Apps Test Engine and run them after the Test deployment.</li>
+</ul>
+
+<h3 id="p5-proves">What it proves</h3>
+<p>You can run Power Platform like real software engineering: source control, automated builds, quality gates, environment-specific configuration, approvals and non-personal credentials. Many teams struggle with this, so it is a strong differentiator for developer and architect roles.</p>
+</section>
+
+<section id="project-6">
+<h2>Project 6: Governance dashboard with CoE Starter Kit data and Power BI</h2>
+<p><span class="lvl i">Intermediate</span></p>
+
+<h3 id="p6-scenario">Scenario</h3>
+<p>Contoso's IT leadership wants to know how Power Platform is used: how many apps and flows exist, who owns them, which ones are unused or orphaned, which environments grow fastest, and which connectors are in use. You build a governance dashboard in Power BI and a clean-up process.</p>
+
+<div class="callout note"><strong>Note</strong><p>Microsoft states that the CoE Starter Kit is no longer actively maintained: it stays available but receives no new features or fixes, and its scenarios are moving to the Power Platform admin center (Inventory, Usage, Monitor and Actions). For this project, use whichever data source is available in your tenant: the CoE Starter Kit inventory tables if it is installed, or the admin center inventory and the Power Platform for Admins V2 connector. Explaining this choice is part of what you show.</p></div>
+
+<h3 id="p6-architecture">Architecture</h3>
+<div class="mermaid">
+flowchart LR
+  T["Tenant: environments, apps, flows, agents"] --&gt; S1["CoE Starter Kit inventory flows"]
+  T --&gt; S2["Admin center inventory and admin connectors"]
+  S1 --&gt; DV["Dataverse (CoE environment)"]
+  S2 --&gt; DV
+  DV --&gt; PBI["Power BI governance report"]
+  DV --&gt; CL["Clean-up flow: orphaned and unused resources"]
+  CL --&gt; OWN["Email to owners or managers"]
+</div>
+
+<h3 id="p6-requirements">Requirements</h3>
+<ul>
+  <li>Show counts of environments, apps, flows and agents over time, by environment and by maker department.</li>
+  <li>List orphaned resources (owner no longer in Entra ID) and resources unused for 90 days.</li>
+  <li>Show connector usage, highlighting premium and non-business connectors.</li>
+  <li>Highlight production solutions sitting in the Default environment.</li>
+  <li>Send a monthly email to owners of unused apps asking them to keep or delete them, and record the answer.</li>
+</ul>
+
+<h3 id="p6-data">Data model</h3>
+<div class="table-wrap">
+<table>
+<thead><tr><th>Entity</th><th>Key fields</th><th>Source</th></tr></thead>
+<tbody>
+<tr><td>Environment</td><td>Name, type, region, managed (yes/no), created on, capacity</td><td>Inventory</td></tr>
+<tr><td>App</td><td>Name, type (canvas or model-driven), owner, environment, last launched, shared with count</td><td>Inventory and usage</td></tr>
+<tr><td>Flow</td><td>Name, owner, state, last run, connectors used</td><td>Inventory</td></tr>
+<tr><td>Maker</td><td>Name, department, country, is active in Entra ID</td><td>Microsoft Entra ID through the Office 365 Users connector or Graph</td></tr>
+<tr><td>Clean-up Request</td><td>Resource, owner, sent on, response, action taken</td><td>Your own Dataverse table</td></tr>
+</tbody>
+</table>
+</div>
+
+<h3 id="p6-milestones">Build milestones</h3>
+<ol class="steps">
+  <li><strong>Choose and document the data source</strong> (CoE Starter Kit tables, admin center inventory export, or admin connectors) and its refresh frequency.</li>
+  <li><strong>Collect the data</strong> into a dedicated governance environment.</li>
+  <li><strong>Model the data in Power BI:</strong> a star schema with Environment, App, Flow and Maker dimensions, date table, and measures such as Active apps (launched in last 30 days), Orphaned resources and Growth month over month.</li>
+  <li><strong>Build report pages:</strong> Overview, Environments, Apps, Flows, Connectors, Risk (orphaned, unused, Default environment usage).</li>
+  <li><strong>Build the clean-up flow</strong> with an adaptive card or approval to owners and a log in the Clean-up Request table.</li>
+  <li><strong>Write a governance one-pager</strong> recommending data policies and environment strategy based on what the data shows.</li>
+</ol>
+<pre><code class="language-plaintext" data-lang="DAX">Active Apps (30d) =
+CALCULATE(
+    DISTINCTCOUNT(Apps[AppId]),
+    Apps[LastLaunchedOn] &gt;= TODAY() - 30
+)
+
+Orphaned Resources =
+CALCULATE(COUNTROWS(Apps), Makers[IsActive] = FALSE())
+  + CALCULATE(COUNTROWS(Flows), Makers[IsActive] = FALSE())</code></pre>
+
+<h3 id="p6-stretch">Stretch goals</h3>
+<ul>
+  <li>Row-level security in Power BI so department leads only see their department.</li>
+  <li>Trend of data policy violations or blocked connector attempts.</li>
+  <li>A recommendation page that lists Actions (advisor recommendations) from the admin center.</li>
+</ul>
+
+<h3 id="p6-proves">What it proves</h3>
+<p>You think beyond single apps: tenant governance, environment strategy, data policies and adoption metrics. This is what architects and CoE leads are asked about, and it shows you can work with admins and leadership, not only build apps.</p>
+</section>
+
+<section id="portfolio">
+<h2>How to present these on GitHub and your resume</h2>
+
+<h3 id="github-structure">Structure of each GitHub repository</h3>
+<ul>
+  <li><strong>README.md</strong> at the top: the business problem in three sentences, a screenshot or short GIF, the architecture diagram, the list of features, and "how to deploy" steps.</li>
+  <li><strong>/solution</strong>: the unpacked unmanaged solution (so reviewers can read the XML and JSON) and a link to a release with the managed zip.</li>
+  <li><strong>/src</strong>: plug-ins, PCF, web resources, Azure Functions, each with its own small README.</li>
+  <li><strong>/docs</strong>: data model diagram, security matrix (role by table by privilege), design decisions ("why Dataverse and not SharePoint", "why a Custom API").</li>
+  <li><strong>/.github/workflows</strong>: the CI/CD pipeline from Project 5, with a passing badge.</li>
+  <li><strong>No secrets, no real data, no tenant URLs.</strong> Use placeholders and environment variables.</li>
+</ul>
+
+<h3 id="readme-template">README template</h3>
+<pre><code class="language-plaintext" data-lang="Markdown"># Contoso Helpdesk (Power Platform)
+
+Customer support solution on Microsoft Dataverse with a model-driven app,
+Power Pages portal and Copilot Studio agent.
+
+## Problem
+Support cases were tracked in spreadsheets with no SLA tracking...
+
+## Architecture
+(diagram image)
+
+## Features
+- SLA deadlines calculated by a Custom API reused by plug-ins and the agent
+- Kanban PCF control (React, Fluent UI) for the team queue
+- Portal with Account-scope table permissions
+- CI/CD with GitHub Actions: build, solution checker, deploy to Test and Prod
+
+## Tech
+Dataverse, model-driven apps, TypeScript, C# plug-ins, PCF, Power Automate,
+Power Pages, Copilot Studio, PAC CLI, GitHub Actions
+
+## Deploy
+1. Import ContosoHelpdeskCore_managed.zip ...
+2. Import configuration data with the Configuration Migration Tool ...
+
+## Design decisions
+...</code></pre>
+
+<h3 id="demo-video">Record a short demo</h3>
+<p>A 3 to 5 minute screen recording is often watched when code is not. Show the business flow end to end (customer raises a case on the portal, agent works it on the Kanban board, SLA updates when priority changes, customer gets the email), then 30 seconds of the code and pipeline. Link it at the top of the README.</p>
+
+<h3 id="resume">Resume bullet points that work</h3>
+<p>Write results and technologies, not just tasks. Examples you can adapt to what you actually built:</p>
+<ul>
+  <li>Built an end-to-end helpdesk on Dataverse with a model-driven app, C# plug-ins, a Custom API for SLA calculation, a React PCF Kanban control, Power Pages portal and Copilot Studio agent.</li>
+  <li>Designed CI/CD for Power Platform solutions with GitHub Actions and PAC CLI, including solution checker gates, deployment settings and approval-based production releases.</li>
+  <li>Created a custom connector over an Azure Function secured with Microsoft Entra ID and Key Vault, reused by apps, flows and agents.</li>
+  <li>Delivered a governance dashboard in Power BI on tenant inventory data, identifying orphaned and unused apps for clean-up.</li>
+</ul>
+<div class="callout tip"><strong>Tip</strong><p>Be ready to explain every line on your resume in detail. If you list "plug-ins", expect the questions in the Plugins section of the interview bank. Only claim what you built and understand.</p></div>
+
+<h3 id="interview-story">Turning a project into an interview story</h3>
+<ol class="steps">
+  <li><strong>Problem:</strong> who had the problem and what it cost them.</li>
+  <li><strong>Design:</strong> the architecture and one or two important trade-offs.</li>
+  <li><strong>Hardest part:</strong> a bug or limit you hit (delegation, a plug-in loop, a pipeline failure) and how you solved it.</li>
+  <li><strong>Result:</strong> what works now, and what you would do next.</li>
+</ol>
+</section>
+
+<section id="references">
+<h2>References</h2>
+<ul class="refs">
+<li><a href="https://learn.microsoft.com/en-us/power-apps/maker/canvas-apps/connections/connection-sharepoint-online" target="_blank" rel="noopener">Connect to SharePoint from a canvas app</a></li>
+<li><a href="https://learn.microsoft.com/en-us/troubleshoot/sharepoint/lists-and-libraries/items-exceeds-list-view-threshold" target="_blank" rel="noopener">List view threshold troubleshooting</a></li>
+<li><a href="https://learn.microsoft.com/en-us/power-apps/maker/data-platform/types-of-fields" target="_blank" rel="noopener">Column data types in Microsoft Dataverse</a></li>
+<li><a href="https://learn.microsoft.com/en-us/power-apps/developer/data-platform/custom-api" target="_blank" rel="noopener">Create and use custom APIs</a></li>
+<li><a href="https://learn.microsoft.com/en-us/power-apps/developer/data-platform/register-plug-in" target="_blank" rel="noopener">Register a plug-in</a></li>
+<li><a href="https://learn.microsoft.com/en-us/power-platform/developer/howto/cli-create-package" target="_blank" rel="noopener">Create and register a plug-in package using PAC CLI</a></li>
+<li><a href="https://learn.microsoft.com/en-us/power-apps/developer/component-framework/react-controls-platform-libraries" target="_blank" rel="noopener">React controls and platform libraries</a></li>
+<li><a href="https://learn.microsoft.com/en-us/power-pages/configure/web-api-overview" target="_blank" rel="noopener">Power Pages Web API overview</a></li>
+<li><a href="https://learn.microsoft.com/en-us/microsoft-copilot-studio/advanced-generative-actions" target="_blank" rel="noopener">Generative orchestration in Copilot Studio</a></li>
+<li><a href="https://learn.microsoft.com/en-us/power-platform/alm/pipelines" target="_blank" rel="noopener">Overview of pipelines in Power Platform</a></li>
+<li><a href="https://learn.microsoft.com/en-us/connectors/custom-connectors/define-openapi-definition" target="_blank" rel="noopener">Create a custom connector from an OpenAPI definition</a></li>
+<li><a href="https://learn.microsoft.com/en-us/power-platform/alm/devops-github-available-actions" target="_blank" rel="noopener">Available GitHub Actions for Power Platform</a></li>
+<li><a href="https://learn.microsoft.com/en-us/power-platform/alm/tutorials/github-actions-deploy" target="_blank" rel="noopener">Tutorial: Automate solution deployment using GitHub Actions</a></li>
+<li><a href="https://learn.microsoft.com/en-us/power-platform/alm/conn-ref-env-variables-build-tools" target="_blank" rel="noopener">Pre-populate connection references and environment variables for automated deployments</a></li>
+<li><a href="https://learn.microsoft.com/en-us/power-platform/power-fx/formula-reference-formula-columns" target="_blank" rel="noopener">Formula reference: Dataverse formula columns</a></li>
+<li><a href="https://learn.microsoft.com/en-us/power-platform/developer/cli/reference/solution" target="_blank" rel="noopener">PAC CLI solution command group</a></li>
+<li><a href="https://learn.microsoft.com/en-us/power-platform/developer/cli/reference/auth" target="_blank" rel="noopener">PAC CLI auth command group</a></li>
+<li><a href="https://learn.microsoft.com/en-us/power-platform/guidance/coe/starter-kit" target="_blank" rel="noopener">CoE Starter Kit transition to Power Platform admin center</a></li>
+<li><a href="https://learn.microsoft.com/en-us/power-platform/guidance/coe/setup-core-components" target="_blank" rel="noopener">Set up CoE inventory components</a></li>
+</ul>
+</section>

@@ -1,0 +1,559 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dataverse Fundamentals · Power Platform Path</title>
+<meta name="description" content="A beginner-friendly introduction to Microsoft Dataverse: tables, columns and data types, keys, relationships, choices, business units, importing data, views and forms, and why every customisation belongs in a solution with a publisher prefix. Ends with a Project Tracker lab.">
+<script>(function(){try{var t=localStorage.getItem('ppp-theme');if(!t){t=matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'}document.documentElement.dataset.theme=t}catch(e){}})();</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github.min.css" id="hl-light">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css" id="hl-dark" disabled>
+<link rel="stylesheet" href="../assets/css/style.css">
+</head>
+<body class="" data-prefix="../" data-page="dataverse-basics">
+<div class="read-progress" id="readProgress"></div>
+<header class="topbar">
+  <button class="icon-btn menu-btn" id="menuBtn" aria-label="Open menu"><span></span><span></span><span></span></button>
+  <a class="brand" href="../index.html"><span class="logo" aria-hidden="true"><i></i><i></i><i></i><i></i></span>Power Platform Path</a>
+  <div class="search">
+    <input id="searchInput" type="search" placeholder="Search topics… ( / )" autocomplete="off" aria-label="Search">
+    <div class="search-results" id="searchResults" role="listbox"></div>
+  </div>
+  <a class="top-link" href="../roadmap.html">Roadmap</a>
+  <a class="top-link" href="../learn/interview.html">Interview</a>
+  <button class="icon-btn" id="themeBtn" aria-label="Toggle dark mode"><span class="sun">☀</span><span class="moon">☾</span></button>
+</header>
+<div class="shell">
+<nav class="sidebar" id="sidebar" aria-label="Course modules">
+<a class="side-link side-top" href="../roadmap.html">Roadmap &amp; progress</a>
+<div class="side-stage"><div class="side-stage-title">Stage 1 · Foundations</div>
+<a class="side-link" data-slug="intro" href="../learn/intro.html"><span class="tick" aria-hidden="true"></span><span class="side-text">What is Power Platform</span></a>
+<a class="side-link" data-slug="environments-admin" href="../learn/environments-admin.html"><span class="tick" aria-hidden="true"></span><span class="side-text">Environments &amp; Admin Center</span></a>
+<a class="side-link active" data-slug="dataverse-basics" href="../learn/dataverse-basics.html"><span class="tick" aria-hidden="true"></span><span class="side-text">Dataverse Fundamentals</span></a>
+<a class="side-link" data-slug="canvas-apps" href="../learn/canvas-apps.html"><span class="tick" aria-hidden="true"></span><span class="side-text">Canvas Apps &amp; Power Fx</span></a>
+<a class="side-link" data-slug="model-driven-apps" href="../learn/model-driven-apps.html"><span class="tick" aria-hidden="true"></span><span class="side-text">Model-Driven Apps</span></a>
+<a class="side-link" data-slug="power-automate" href="../learn/power-automate.html"><span class="tick" aria-hidden="true"></span><span class="side-text">Power Automate</span></a>
+<a class="side-link" data-slug="power-bi" href="../learn/power-bi.html"><span class="tick" aria-hidden="true"></span><span class="side-text">Power BI for Makers</span></a>
+</div>
+<div class="side-stage"><div class="side-stage-title">Stage 2 · Building real solutions</div>
+<a class="side-link" data-slug="customization" href="../learn/customization.html"><span class="tick" aria-hidden="true"></span><span class="side-text">Customization Deep Dive</span><span class="deep-dot" title="Deep dive"></span></a>
+<a class="side-link" data-slug="javascript-client-api" href="../learn/javascript-client-api.html"><span class="tick" aria-hidden="true"></span><span class="side-text">JavaScript &amp; Client API</span><span class="deep-dot" title="Deep dive"></span></a>
+<a class="side-link" data-slug="dataverse-deep-dive" href="../learn/dataverse-deep-dive.html"><span class="tick" aria-hidden="true"></span><span class="side-text">Dataverse End to End</span><span class="deep-dot" title="Deep dive"></span></a>
+<a class="side-link" data-slug="dataverse-apis" href="../learn/dataverse-apis.html"><span class="tick" aria-hidden="true"></span><span class="side-text">Dataverse APIs, FetchXML &amp; SDK</span><span class="deep-dot" title="Deep dive"></span></a>
+<a class="side-link" data-slug="sharepoint-integration" href="../learn/sharepoint-integration.html"><span class="tick" aria-hidden="true"></span><span class="side-text">SharePoint End to End</span><span class="deep-dot" title="Deep dive"></span></a>
+<a class="side-link" data-slug="connectors" href="../learn/connectors.html"><span class="tick" aria-hidden="true"></span><span class="side-text">Connectors &amp; Custom Connectors</span></a>
+<a class="side-link" data-slug="power-pages" href="../learn/power-pages.html"><span class="tick" aria-hidden="true"></span><span class="side-text">Power Pages</span></a>
+<a class="side-link" data-slug="copilot-ai" href="../learn/copilot-ai.html"><span class="tick" aria-hidden="true"></span><span class="side-text">Copilot Studio &amp; AI Builder</span></a>
+</div>
+<div class="side-stage"><div class="side-stage-title">Stage 3 · Pro developer</div>
+<a class="side-link" data-slug="plugins" href="../learn/plugins.html"><span class="tick" aria-hidden="true"></span><span class="side-text">Plugins (C#) Deep Dive</span><span class="deep-dot" title="Deep dive"></span></a>
+<a class="side-link" data-slug="custom-apis" href="../learn/custom-apis.html"><span class="tick" aria-hidden="true"></span><span class="side-text">Custom APIs, Webhooks &amp; Events</span></a>
+<a class="side-link" data-slug="pcf" href="../learn/pcf.html"><span class="tick" aria-hidden="true"></span><span class="side-text">PCF Controls Deep Dive</span><span class="deep-dot" title="Deep dive"></span></a>
+<a class="side-link" data-slug="alm" href="../learn/alm.html"><span class="tick" aria-hidden="true"></span><span class="side-text">Solutions &amp; ALM</span></a>
+<a class="side-link" data-slug="integration-azure" href="../learn/integration-azure.html"><span class="tick" aria-hidden="true"></span><span class="side-text">Integration &amp; Azure</span></a>
+<a class="side-link" data-slug="security-governance" href="../learn/security-governance.html"><span class="tick" aria-hidden="true"></span><span class="side-text">Security &amp; Governance</span></a>
+<a class="side-link" data-slug="performance-best-practices" href="../learn/performance-best-practices.html"><span class="tick" aria-hidden="true"></span><span class="side-text">Performance, Testing &amp; Troubleshooting</span></a>
+</div>
+<div class="side-stage"><div class="side-stage-title">Practice &amp; reference</div>
+<a class="side-link" data-slug="interview" href="../learn/interview.html"><span class="tick" aria-hidden="true"></span><span class="side-text">Interview Question Bank</span></a>
+<a class="side-link" data-slug="projects" href="../learn/projects.html"><span class="tick" aria-hidden="true"></span><span class="side-text">Hands-on Projects</span></a>
+<a class="side-link" data-slug="cheatsheets" href="../learn/cheatsheets.html"><span class="tick" aria-hidden="true"></span><span class="side-text">Cheat Sheets</span></a>
+</div>
+</nav>
+<div class="scrim" id="scrim"></div>
+<main class="content" id="content">
+<article class="article">
+<div class="crumbs"><a href="../roadmap.html">Stage 1 · Foundations</a></div>
+<header class="article-head reveal">
+  <div class="pills"><span class="pill lvl-beginner">Beginner</span><span class="pill">90 min read</span><span class="pill">~4 h with labs</span></div>
+  <h1>Dataverse Fundamentals</h1>
+  <p class="lead">A beginner-friendly introduction to Microsoft Dataverse: tables, columns and data types, keys, relationships, choices, business units, importing data, views and forms, and why every customisation belongs in a solution with a publisher prefix. Ends with a Project Tracker lab.</p>
+  <div class="head-actions"><button class="btn done-btn" data-slug="dataverse-basics"><span class="done-label">Mark as complete</span></button></div>
+</header>
+<div class="prose">
+
+
+<section id="overview">
+  <h2>Overview</h2>
+  <p>Microsoft Dataverse is the data platform behind Power Apps, Power Automate, Power Pages, Copilot Studio and Dynamics 365. If Power Platform were a house, Dataverse would be the foundation: you can build a shed on sand (a spreadsheet), but a real building needs a foundation that enforces structure, security and integrity.</p>
+  <p>This page is the beginner introduction. A separate <em>Dataverse deep dive</em> module covers security in depth, advanced relationships, the Web API and SDK, performance and integration.</p>
+  <h3 id="what-you-will-learn">What you will learn</h3>
+  <ul>
+    <li>What Dataverse is and how it differs from Excel, SharePoint lists and a plain SQL database.</li>
+    <li>Table types (standard, activity, virtual, elastic) and ownership.</li>
+    <li>Every common column data type, including choice, choices, lookup, file, image, currency, autonumber and formula columns.</li>
+    <li>Date and time behaviours (User local, Date only, Time zone independent) and why they matter.</li>
+    <li>Primary column, primary key, and alternate keys.</li>
+    <li>Relationships 1:N, N:1 and N:N, and cascade behaviour basics.</li>
+    <li>Global vs local choices, business units, importing data, and a first look at views and forms.</li>
+    <li>Solutions, publishers and naming conventions.</li>
+  </ul>
+  <h3 id="prerequisites">Prerequisites</h3>
+  <ul>
+    <li>The <a href="intro.html">What is Power Platform</a> and <a href="environments-admin.html">Environments &amp; Admin Center</a> modules.</li>
+    <li>An environment with Dataverse where you have the System Customizer or Environment Maker role (not the Default environment).</li>
+  </ul>
+</section>
+
+<section id="what-is-dataverse">
+  <h2>What Dataverse is</h2>
+  <p>Dataverse is a managed cloud data service. Behind the scenes it uses several Azure storage technologies (relational storage for rows, blob storage for files, search indexes, Azure Cosmos DB for elastic tables), but you never manage servers, indexes or backups. You work with <strong>tables</strong>, <strong>columns</strong> and <strong>rows</strong>, plus a layer of business metadata on top.</p>
+  <div class="callout note"><strong>Note</strong><p>Dataverse used to be called Common Data Service (CDS), and older material calls tables "entities", columns "fields" or "attributes", and rows "records". The .NET SDK still uses <code>Entity</code>, <code>EntityReference</code> and <code>AttributeMetadata</code>, so you will see both vocabularies.</p></div>
+  <h3 id="compare-stores">Dataverse vs Excel vs SharePoint vs SQL</h3>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>Need</th><th>Excel</th><th>SharePoint list</th><th>Azure SQL</th><th>Dataverse</th></tr></thead>
+      <tbody>
+        <tr><td>Enforced data types and required fields</td><td>Weak</td><td>Basic</td><td>Yes</td><td>Yes, with business types (currency, email, phone, choice)</td></tr>
+        <tr><td>Relationships and referential integrity</td><td>No</td><td>Lookups, limited</td><td>Yes (you design it)</td><td>Yes, with cascade rules configured in the UI</td></tr>
+        <tr><td>Row-level security</td><td>No</td><td>Item permissions (does not scale well)</td><td>You build it</td><td>Built in: business units, security roles, teams, ownership, sharing</td></tr>
+        <tr><td>Column-level security and auditing</td><td>No</td><td>Version history</td><td>You build it</td><td>Built in</td></tr>
+        <tr><td>Server-side business logic</td><td>No</td><td>Limited</td><td>Stored procedures, triggers</td><td>Business rules, formula columns, plug-ins, low-code plug-ins</td></tr>
+        <tr><td>Generated UI</td><td>No</td><td>List forms</td><td>No</td><td>Model-driven apps, forms, views, dashboards</td></tr>
+        <tr><td>ALM between environments</td><td>Copy files</td><td>Templates, limited</td><td>DACPAC, scripts</td><td>Solutions</td></tr>
+        <tr><td>Licence for app users</td><td>Microsoft 365</td><td>Microsoft 365 (standard connector)</td><td>Premium connector</td><td>Premium (outside limited Microsoft 365 scenarios)</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p>Rule of thumb: use a SharePoint list for simple, single-team data that is mostly documents or a short list; choose Dataverse when the data is a business system of record, has relationships, needs row-level security or auditing, or needs a model-driven app.</p>
+</section>
+
+<section id="tables">
+  <h2>Tables</h2>
+  <p>A table defines a kind of thing you track (Project, Task, Customer). Each row is one instance. Dataverse ships with many standard tables (Account, Contact, User, Team, Business Unit, Task, Email) and you add <strong>custom tables</strong> for your own business objects.</p>
+  <h3 id="table-types">Table types</h3>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>Type</th><th>What it is</th><th>Example</th></tr></thead>
+      <tbody>
+        <tr><td>Standard</td><td>Out-of-the-box or custom tables storing data in Dataverse. Most are customisable.</td><td>Account, Contact, your Project table</td></tr>
+        <tr><td>Activity</td><td>Tables for time-based interactions. They share common columns (Subject, start, end, due date, duration), appear in timelines and activity menus, and use a Regarding lookup to link to almost any table.</td><td>Email, Phone Call, Task, Appointment, a custom "Site Visit" activity</td></tr>
+        <tr><td>Virtual</td><td>Rows come from an external source at run time, not stored in Dataverse.</td><td>Orders from an Azure SQL database shown as a Dataverse table</td></tr>
+        <tr><td>Elastic</td><td>Backed by Azure Cosmos DB for very large datasets (tens of millions of rows and more) and high-throughput writes.</td><td>IoT readings, telemetry, audit-like logs</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <h3 id="ownership">Ownership</h3>
+  <p>When you create a custom table you choose its ownership type, and <strong>you cannot change it later</strong> (you would have to delete and recreate the table):</p>
+  <ul>
+    <li><strong>User or team</strong> &ndash; each row has an Owner (a user or team). Security roles can grant access at User, Business Unit, Parent: Child Business Units or Organization depth. Choose this for almost all business data, because it lets you restrict rows to their owners and business units.</li>
+    <li><strong>Organization</strong> &ndash; rows belong to the organisation. Access is all or nothing for the table. Suits reference data such as Categories, Countries or Settings.</li>
+    <li>Microsoft's documentation also lists a newer <strong>Filtered</strong> ownership option, where access is granted through filter privileges based on a column value. Check the current docs before using it.</li>
+  </ul>
+  <p>Activity tables are always user or team owned.</p>
+  <div class="callout tip"><strong>Tip</strong><p>When in doubt, choose User or team. It costs nothing extra and keeps your security options open. Organization-owned is only right when you are sure every user who can read the table should read every row.</p></div>
+  <h3 id="table-properties">Important table properties</h3>
+  <ul>
+    <li><strong>Display name and plural name</strong> &ndash; what users see. Can be changed later.</li>
+    <li><strong>Schema name / logical name</strong> &ndash; the internal name used by APIs and code, for example <code>cts_project</code>. <strong>Cannot be changed</strong> after creation. The prefix comes from your solution's publisher.</li>
+    <li><strong>Primary column</strong> &ndash; the main text column (see below).</li>
+    <li><strong>Advanced options</strong> &ndash; enable attachments (notes), auditing, change tracking (needed for some integrations and Link to Fabric), offline, Dataverse search, and whether the table can have activities, connections and queues. Some of these cannot be turned off once on.</li>
+  </ul>
+</section>
+
+<section id="columns">
+  <h2>Columns and data types</h2>
+  <p>A column stores one piece of information. Choosing the right data type matters: it drives validation, the control shown in forms, how filters work, how Power BI sees it, and whether you can change your mind later (many type changes are not allowed once created).</p>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>Maker portal type</th><th>Stores</th><th>Notes</th></tr></thead>
+      <tbody>
+        <tr><td>Text (single line)</td><td>Up to 4,000 characters (default 100)</td><td>Formats: Text, Text area, Email, URL, Phone, Ticker symbol</td></tr>
+        <tr><td>Multiline text</td><td>Up to 1,048,576 characters (default 150)</td><td>Long descriptions, notes; can be rich text</td></tr>
+        <tr><td>Whole number</td><td>Integers</td><td>Formats include None, Duration, Time zone, Language</td></tr>
+        <tr><td>Decimal number</td><td>Exact decimals</td><td>Stored exactly as entered; good for quantities</td></tr>
+        <tr><td>Floating point number</td><td>Approximate numbers</td><td>For scientific or very large/small values</td></tr>
+        <tr><td>Currency</td><td>Money</td><td>Adds a currency lookup, exchange rate and a base-currency column automatically</td></tr>
+        <tr><td>Yes/No</td><td>Boolean</td><td>You can rename the two labels</td></tr>
+        <tr><td>Choice</td><td>One value from a list</td><td>Stored as an integer value with a label</td></tr>
+        <tr><td>Choices</td><td>Several values from a list</td><td>Multi-select; limited support in business rules, workflows, charts, rollups and calculated columns</td></tr>
+        <tr><td>Date and time / Date only</td><td>Dates</td><td>Stored in UTC; behaviour controls time zone handling (see below)</td></tr>
+        <tr><td>Lookup</td><td>Reference to a row in another table</td><td>Creates a 1:N relationship</td></tr>
+        <tr><td>Customer</td><td>Reference to Account or Contact</td><td>A special polymorphic lookup</td></tr>
+        <tr><td>File</td><td>A file</td><td>Default max 32 MB; can be set up to 131,072 KB in the designer; max size cannot be changed after saving</td></tr>
+        <tr><td>Image</td><td>A picture</td><td>jpg, jpeg, gif, bmp, png under 30 MB; thumbnail 144 x 144; one primary image per table</td></tr>
+        <tr><td>Autonumber</td><td>Generated text identifiers</td><td>String-prefixed, date-prefixed or custom formats</td></tr>
+        <tr><td>Formula (fx)</td><td>A value calculated by a Power Fx formula</td><td>Evaluated when rows are retrieved</td></tr>
+        <tr><td>Big integer</td><td>Very large integers</td><td>Not supported in canvas or model-driven apps</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <div class="callout warn"><strong>Watch out</strong><p>Canvas apps do not currently support the Decimal type with full precision, and apps handle up to 15 significant digits precisely. For money use Currency; for most quantities Decimal or Whole number is fine.</p></div>
+
+  <h3 id="text-columns">Text columns</h3>
+  <p>Pick the narrowest format: <em>Email</em> gives a mailto link and validation, <em>Phone</em> gives click-to-call, <em>URL</em> gives a clickable link. Reducing the maximum length later does not truncate existing data; it applies to new values.</p>
+
+  <h3 id="choice-columns">Choice and Choices</h3>
+  <p>A <strong>choice</strong> (formerly option set) stores an integer value and shows a label. For a Project status you might define:</p>
+<pre><code class="language-plaintext" data-lang="Choice">Label         Value
+Not started   100000000
+In progress   100000001
+On hold       100000002
+Completed     100000003</code></pre>
+  <p>The values start at your publisher's <strong>choice value prefix</strong> (for example 10000), followed by four digits, so they do not collide with other publishers' values. Code, flows and Power BI often see the number, not the label, so never reuse or renumber values after go-live.</p>
+  <p><strong>Choices</strong> (multi-select) lets users pick several values, for example <em>Skills: Power Apps, Power Automate, C#</em>. It is convenient but harder to filter and report on; if you need reporting, consider an N:N relationship to a Skill table instead.</p>
+
+  <h3 id="lookup-columns">Lookup columns</h3>
+  <p>A lookup on the Task table pointing to Project creates a relationship: each Task has one Project; each Project has many Tasks. In the Web API a lookup column named <code>cts_project</code> is read as <code>_cts_project_value</code>; when you write it, you bind the navigation property (which uses the schema name, <code>cts_Project</code>) to the target row:</p>
+<pre><code class="language-json" data-lang="JSON">POST [Organization URI]/api/data/v9.2/cts_tasks
+{
+  "cts_name": "Design data model",
+  "cts_Project@odata.bind": "/cts_projects(00000000-0000-0000-0000-000000000001)"
+}</code></pre>
+  <div class="callout note"><strong>Note</strong><p>Anyone who can read a row that contains a lookup can see the primary name of the referenced row, even if they cannot open that row. Keep sensitive information out of primary name columns.</p></div>
+
+  <h3 id="currency-columns">Currency</h3>
+  <p>Each environment has a base currency chosen when Dataverse is provisioned (it cannot be changed). When you add your first currency column, Dataverse adds a <em>Currency</em> lookup (transaction currency) and an <em>Exchange Rate</em> column to the table, and every currency column gets a companion <code>_base</code> column holding the value converted to the base currency. This lets a global company enter amounts in EUR, INR or USD and still report totals in one currency.</p>
+
+  <h3 id="date-columns">Date and time behaviours</h3>
+  <p>All date and time values are stored in UTC. The <strong>Behavior</strong> setting decides how they are converted:</p>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>Behavior</th><th>How it works</th><th>Use for</th></tr></thead>
+      <tbody>
+        <tr><td>User local</td><td>Converted to each user's personal time zone setting</td><td>Meeting start times, created on, when something happened</td></tr>
+        <tr><td>Date only</td><td>Only the date is stored; no time, no conversion</td><td>Birthdays, project start date, due date</td></tr>
+        <tr><td>Time zone independent</td><td>Stored and shown exactly as entered, no conversion</td><td>Hotel check-in at 14:00 local time, flight departure</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p>Example: a value stored as <code>2023-10-15T07:30:00Z</code> viewed by a user at UTC-8 shows <em>14 October, 11:30 pm</em> with User local, <em>15 October, 7:30 am</em> with Time zone independent, and <em>15 October</em> with Date only.</p>
+  <div class="callout warn"><strong>Watch out</strong><p>The classic bug: a "Due date" created as Date and time with User local behaviour but shown with Date only <em>format</em>. A user in India sets 15 March; a user in New York sees 14 March. Use <strong>Date only behaviour</strong> for pure dates. You can change a custom column once from User local to Date only or Time zone independent, but existing values are not converted automatically, and you cannot change back.</p></div>
+
+  <h3 id="autonumber-columns">Autonumber</h3>
+  <p>Autonumber columns generate identifiers like <code>PRJ-01000</code> when a row is created. In the maker portal choose data type <em>Autonumber</em> under Text, then:</p>
+  <ul>
+    <li><strong>String prefixed number</strong> &ndash; for example prefix <code>PRJ</code> gives PRJ-1000, PRJ-1001.</li>
+    <li><strong>Date prefixed number</strong> &ndash; prefix is the creation date in UTC.</li>
+    <li><strong>Custom</strong> &ndash; combine constants, a sequence, dates and random strings using tokens.</li>
+  </ul>
+<pre><code class="language-plaintext" data-lang="Format">PRJ-{SEQNUM:5}                         -&gt; PRJ-01000
+TSK-{DATETIMEUTC:yyyyMM}-{SEQNUM:4}    -&gt; TSK-202612-1000
+INV-{SEQNUM:6}-{RANDSTRING:4}          -&gt; INV-001000-K7QZ</code></pre>
+  <p><code>{SEQNUM:n}</code> sets a minimum length (the number keeps growing past it), <code>{RANDSTRING:n}</code> accepts 1 to 6 characters, and <code>{DATETIMEUTC:format}</code> takes a .NET date format string. The default seed is 1000. The seed is <strong>not</strong> carried in solutions, so set it per environment if it matters. Numbers are assigned when a row is started, so cancelled rows leave gaps; do not use autonumber where an unbroken sequence is a legal requirement.</p>
+
+  <h3 id="formula-columns">Formula columns</h3>
+  <p>Formula columns use Power Fx to calculate a value when the row is retrieved. They are Microsoft's recommended direction for new calculated logic (instead of classic calculated columns). Examples on a Project table:</p>
+<pre><code class="language-plaintext" data-lang="Power Fx">// Budget remaining (Decimal)
+'Budget Amount' - 'Spent Amount'
+
+// Is the project overdue? (Yes/No)
+And(Not(IsBlank('Due Date')), 'Due Date' &lt; UTCToday(), 'Project Status' &lt;&gt; 'Project Status'.Completed)
+
+// Display label (Text)
+Concatenate('Project Code', " - ", Name)</code></pre>
+  <p>Know the limits: supported return types are Text, Decimal, Whole number, Float, Yes/No, Choice and Date time (not Currency); you cannot change the return type after creation; the formula can be up to 1,000 characters; formula columns can reference other formula columns up to 10 levels deep but not themselves; plug-ins and workflows cannot trigger on them; and they are not shown offline. Null numbers are treated as 0 in formula columns (unlike calculated columns, which return null).</p>
+
+  <h3 id="file-image-columns">File and image columns</h3>
+  <p>File and image content is stored in <strong>file capacity</strong>, not database capacity, which is cheaper. Use a File column for one controlled document per row (a signed contract); use notes/attachments or SharePoint document integration when you need many documents per row or document management features such as versioning.</p>
+</section>
+
+<section id="primary-column-key">
+  <h2>Primary column and primary key</h2>
+  <p>Every table has two special columns that beginners often confuse:</p>
+  <div class="cards">
+    <div class="card"><h4>Primary column (primary name)</h4><p>A single-line text column that names the row, for example Project Name. It is what lookups display, what search shows, and what appears in the form header. Default display name "Name"; rename it when you create the table.</p></div>
+    <div class="card"><h4>Primary key</h4><p>A GUID column, named after the table (for example <code>cts_projectid</code>), generated automatically. It uniquely identifies the row everywhere: URLs, APIs, lookups, integration.</p></div>
+  </div>
+  <p>The primary name column is <strong>not</strong> unique by default. Two projects can both be called "Website redesign". If you need uniqueness on a business value, use an <strong>alternate key</strong> or an autonumber, or make the primary column itself an autonumber (useful for tables like Invoice where a number is the natural name).</p>
+<pre><code class="language-plaintext" data-lang="URL">https://contoso.crm4.dynamics.com/main.aspx?pagetype=entityrecord&amp;etn=cts_project&amp;id=8f521e41-8934-ec11-b6e6-002248242f3b</code></pre>
+</section>
+
+<section id="relationships">
+  <h2>Relationships</h2>
+  <p>Relationships connect tables. Dataverse supports:</p>
+  <ul>
+    <li><strong>One-to-many (1:N):</strong> one Project has many Tasks. Created by adding a lookup column on the "many" side (Task.Project).</li>
+    <li><strong>Many-to-one (N:1):</strong> the same relationship viewed from the Task side. It is not a different type.</li>
+    <li><strong>Many-to-many (N:N):</strong> a Project has many Team Members and a person works on many Projects. Dataverse creates a hidden intersect (relationship) table for you.</li>
+  </ul>
+  <div class="mermaid">
+erDiagram
+  PROJECT ||--o{ TASK : "has"
+  PROJECT }o--o{ CONTACT : "team members (N:N)"
+  ACCOUNT ||--o{ PROJECT : "client"
+  TASK }o--|| SYSTEMUSER : "assigned to"
+  </div>
+  <h3 id="relationship-behaviour">Relationship behaviour (cascading)</h3>
+  <p>A 1:N relationship defines what happens to child rows when something happens to the parent: assign, share, unshare, reparent, delete, merge and rollup view. For each action you choose options such as <em>Cascade All</em>, <em>Cascade Active</em>, <em>Cascade User-owned</em> or <em>Cascade None</em>; for delete the options are <em>Cascade All</em>, <em>Remove Link</em> or <em>Restrict</em>.</p>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>Delete option</th><th>Deleting a Project...</th><th>Good for</th></tr></thead>
+      <tbody>
+        <tr><td>Cascade All</td><td>Deletes all its Tasks too</td><td>Child rows that make no sense without the parent (Tasks of a Project, Order lines)</td></tr>
+        <tr><td>Remove Link</td><td>Keeps Tasks but clears their Project lookup</td><td>Loose associations (Preferred Supplier on a Product)</td></tr>
+        <tr><td>Restrict</td><td>Is blocked while Tasks exist</td><td>Protecting important history (cannot delete a Customer with Invoices)</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p>A relationship where assign, share, delete and reparent cascade is called <strong>parental</strong>. A table usually has only one parental relationship, because Dataverse prevents relationships that would give a row multiple cascading parents.</p>
+  <h3 id="nn-vs-manual">Native N:N vs a manual intersect table</h3>
+  <p>A native N:N is quick, but the intersect table cannot hold extra columns. If you need data about the link itself (a team member's <em>role</em> and <em>allocation %</em> on a project), create your own table <em>Project Member</em> with two lookups (Project and Contact) and the extra columns. This "manual N:N" pattern is very common.</p>
+</section>
+
+<section id="choices-global-local">
+  <h2>Global vs local choices</h2>
+  <p>When you create a choice column you can either define options just for that column (a <strong>local</strong> choice) or use a <strong>global</strong> choice, which is a reusable list defined once (in the maker portal under <em>Choices</em>) and shared by many columns and tables.</p>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th></th><th>Local choice</th><th>Global choice</th></tr></thead>
+      <tbody>
+        <tr><td>Defined</td><td>Inside one column</td><td>Once, as its own solution component</td></tr>
+        <tr><td>Reuse</td><td>No</td><td>Yes, across columns and tables</td></tr>
+        <tr><td>Change once, apply everywhere</td><td>No</td><td>Yes</td></tr>
+        <tr><td>Example</td><td>Task Status specific to tasks</td><td>Priority (Low, Normal, High) used on Project, Task and Issue; Country; Department</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p>Prefer global choices for lists that appear in more than one place. A choice that turns into a list maintained by business users (and grows weekly) is a sign it should be a <strong>table</strong> with a lookup instead, so users can add values without a deployment.</p>
+</section>
+
+<section id="alternate-keys">
+  <h2>Alternate keys</h2>
+  <p>An <strong>alternate key</strong> declares that one or more columns uniquely identify a row, in addition to the GUID primary key. Dataverse builds a unique database index for it and rejects duplicates. They are essential for integration: an external system that knows only "Project code PRJ-01000" can update the right row without first looking up the GUID, and you can <strong>upsert</strong> (update if it exists, otherwise create).</p>
+  <ul>
+    <li>Supported column types: single line of text, whole number, decimal number, date time, lookup and choice.</li>
+    <li>Up to 10 alternate keys per table; each key must stay within 900 bytes and 16 columns.</li>
+    <li>Index creation runs as a background job; the key status goes Pending, In Progress, Active (or Failed if existing data has duplicates).</li>
+    <li>Avoid values containing characters such as <code>/ &lt; &gt; * % &amp; : \ ? +</code> because API calls using the key fail.</li>
+    <li>Not supported on virtual tables.</li>
+  </ul>
+  <p>Create one in the maker portal: open the table, select <strong>Keys &gt; New key</strong>, name it and pick the columns. Then call the Web API by key:</p>
+<pre><code class="language-plaintext" data-lang="HTTP">PATCH [Organization URI]/api/data/v9.2/cts_projects(cts_projectcode='PRJ-01000')
+Content-Type: application/json
+
+{ "cts_name": "Website redesign (phase 2)" }</code></pre>
+  <p>Because this is a PATCH by key, Dataverse updates the row if it exists and creates it if it does not (an upsert).</p>
+</section>
+
+<section id="business-units">
+  <h2>Business units: a first look</h2>
+  <p>A <strong>business unit</strong> (BU) is a security boundary that groups users, usually by department, region or company. Every environment has one <em>root</em> business unit named after the organisation; you can create child BUs in a hierarchy:</p>
+  <div class="mermaid">
+flowchart TB
+  R["Contoso (root BU)"] --> E["Europe"]
+  R --> I["India"]
+  E --> EU1["Europe - Consulting"]
+  E --> EU2["Europe - Support"]
+  I --> IN1["India - Delivery"]
+  </div>
+  <p>Every user belongs to exactly one BU, and every user-owned row is owned by a user or team that belongs to a BU. Security roles grant privileges at a <strong>depth</strong>:</p>
+  <ul>
+    <li><strong>User</strong> &ndash; only rows I own (or that are shared with me).</li>
+    <li><strong>Business Unit</strong> &ndash; rows owned in my BU.</li>
+    <li><strong>Parent: Child Business Units</strong> &ndash; my BU and all BUs below it.</li>
+    <li><strong>Organization</strong> &ndash; all rows.</li>
+  </ul>
+  <p>So a "Project Manager" role with Read at Business Unit depth lets a manager in Europe - Consulting see that BU's projects but not India's. The deep-dive module covers teams, access teams, sharing, column security, hierarchy security and the "modernized business units" model where users can hold roles in other BUs.</p>
+</section>
+
+<section id="importing-data">
+  <h2>Getting data into Dataverse</h2>
+  <p>You will rarely start with an empty database. Options, from simplest to most powerful:</p>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>Method</th><th>Best for</th><th>Notes</th></tr></thead>
+      <tbody>
+        <tr><td>Create a table from an Excel or CSV file</td><td>Quickly creating a new table from a spreadsheet</td><td>The maker portal proposes columns and types; review them carefully before creating.</td></tr>
+        <tr><td>Import data from Excel into an existing table</td><td>One-off loads of a few thousand rows</td><td>Open the table, choose <em>Import &gt; Import data from Excel</em>, map columns, import. Lookups can be matched by primary name.</td></tr>
+        <tr><td>Edit in grid / Excel export and re-import</td><td>Bulk editing by business users</td><td>Model-driven views allow export to Excel and re-import.</td></tr>
+        <tr><td>Dataflows (Power Query)</td><td>Repeatable loads from SQL, SharePoint, files, web APIs; transformations; scheduled refresh</td><td>Choose <em>Dataflows &gt; New dataflow</em>, shape data with Power Query, map to a Dataverse table, use an alternate key to upsert.</td></tr>
+        <tr><td>Power Automate</td><td>Event-driven or small scheduled syncs</td><td>Use the Dataverse connector's add, update or upsert actions.</td></tr>
+        <tr><td>Configuration Migration tool, SDK, Web API, Azure Data Factory, SSIS tools</td><td>Large migrations, reference data between environments, integration</td><td>Pro developer and data engineer territory; covered later.</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <h3 id="dataflow-example">A dataflow example</h3>
+  <p>Contoso keeps a master list of client accounts in a SharePoint list. A dataflow refreshes nightly into the Account table:</p>
+<pre><code class="language-plaintext" data-lang="Power Query M">let
+    Source = SharePoint.Tables("https://contoso.sharepoint.com/sites/pmo", [ApiVersion = 15]),
+    Clients = Source{[Title = "Clients"]}[Items],
+    Selected = Table.SelectColumns(Clients, {"Title", "ClientCode", "Country"}),
+    Typed = Table.TransformColumnTypes(Selected, {{"Title", type text}, {"ClientCode", type text}, {"Country", type text}}),
+    Trimmed = Table.TransformColumns(Typed, {{"ClientCode", Text.Trim, type text}})
+in
+    Trimmed</code></pre>
+  <p>Map <em>Title</em> to Account Name, <em>ClientCode</em> to a custom column with an alternate key, and choose to load to the existing table; the key lets the dataflow update existing rows instead of duplicating them.</p>
+  <div class="callout tip"><strong>Tip</strong><p>Always load reference data (Categories, Departments) before the data that looks it up (Projects), and test imports in a sandbox first. A failed 50,000-row import into production is no fun to clean up.</p></div>
+</section>
+
+<section id="views-forms">
+  <h2>Views and forms: a quick introduction</h2>
+  <p>Dataverse stores not just data but also how it is presented in model-driven apps:</p>
+  <ul>
+    <li><strong>Views</strong> are saved queries with chosen columns, sort and filters, such as <em>Active Projects</em>, <em>My Projects</em>, <em>Overdue Projects</em>. Types include public views, the quick find view (which columns quick search uses), the lookup view (what the lookup dropdown shows), the associated view (shown in related-row grids) and personal views users create themselves.</li>
+    <li><strong>Forms</strong> show one row. <em>Main</em> forms are the full page; <em>Quick create</em> forms are a slide-in panel for fast entry; <em>Quick view</em> forms show read-only data from a related row (for example the client's phone number on a Project); <em>Card</em> forms are compact layouts.</li>
+  </ul>
+  <p>Under the hood a view is FetchXML, which you will meet again in Power Automate and code:</p>
+<pre><code class="language-xml" data-lang="FetchXML">&lt;fetch&gt;
+  &lt;entity name="cts_project"&gt;
+    &lt;attribute name="cts_name" /&gt;
+    &lt;attribute name="cts_duedate" /&gt;
+    &lt;filter&gt;
+      &lt;condition attribute="statecode" operator="eq" value="0" /&gt;
+      &lt;condition attribute="cts_duedate" operator="lt" value="2026-12-31" /&gt;
+    &lt;/filter&gt;
+    &lt;order attribute="cts_duedate" /&gt;
+  &lt;/entity&gt;
+&lt;/fetch&gt;</code></pre>
+  <p>Business rules (no-code logic such as "make Close Reason required when Status is Completed") also live on the table and run on forms and, if scoped to Entity, on the server. The model-driven apps module covers views, forms and business rules in depth.</p>
+</section>
+
+<section id="solutions-naming">
+  <h2>Solutions, publishers and naming</h2>
+  <h3 id="always-solution">Always work in a solution</h3>
+  <p>A <strong>solution</strong> is a container for customisations (tables, columns, apps, flows, choices, security roles, environment variables). Solutions are how you move work from Dev to Test to Prod. If you create a table from the <em>Tables</em> page outside a solution, it lands in the <em>Default Solution</em> with the default publisher's prefix (often <code>cr</code> followed by random characters), which is messy to clean up and impossible to rename.</p>
+  <ol class="steps">
+    <li><strong>Create a publisher</strong> for your organisation or project: display name <em>Contoso</em>, name <code>contoso</code>, prefix <code>cts</code>, choice value prefix (for example 10000).</li>
+    <li><strong>Create a solution</strong> that uses that publisher, for example <em>Project Tracker</em>.</li>
+    <li><strong>Create or add everything inside the solution.</strong> To include an existing standard table such as Account, use <em>Add existing</em> and select only the components you change.</li>
+    <li><strong>Optionally set it as your preferred solution</strong> so items created elsewhere in the maker portal go into it.</li>
+  </ol>
+  <h3 id="managed-unmanaged">Unmanaged vs managed in one paragraph</h3>
+  <p>In development you work in an <strong>unmanaged</strong> solution (editable). You export it as <strong>managed</strong> (locked, removable as a unit) and import that into Test and Prod. The ALM module goes deep on layering, upgrades and patches.</p>
+  <h3 id="naming-conventions">Naming conventions</h3>
+  <ul>
+    <li><strong>Prefix:</strong> 2 to 8 lowercase letters that identify your organisation or product (<code>cts</code>, <code>hr</code>). Never use <code>new</code> or the default <code>cr...</code> prefix.</li>
+    <li><strong>Schema names:</strong> singular, lowercase, no spaces: <code>cts_project</code>, <code>cts_projectmember</code>, <code>cts_duedate</code>. The display name can contain spaces.</li>
+    <li><strong>Lookup columns:</strong> name after the target and its role: <code>cts_project</code>, <code>cts_clientaccount</code>, <code>cts_assignedto</code>. Avoid ending lookups with the same name as a table's primary key to keep code readable.</li>
+    <li><strong>Choices:</strong> global choice names like <code>cts_priority</code>; label values in business language.</li>
+    <li><strong>Avoid renaming meaning later:</strong> display names can change, schema names cannot, so pick ones that will still make sense in five years.</li>
+    <li><strong>Be consistent</strong> and write the conventions down for the team.</li>
+  </ul>
+</section>
+
+<section id="lab">
+  <h2>Lab: build a Project Tracker data model</h2>
+  <div class="lab">
+    <div class="lab-head"><span class="badge">Lab</span><h4>Build the Project Tracker tables, relationships and keys</h4><span class="time">75 min</span></div>
+    <p><strong>Goal:</strong> design and build a small but realistic Dataverse model: Projects for client Accounts, with Tasks and Project Members, a global Priority choice, an autonumber, a formula column, an alternate key, and sample data.</p>
+    <div class="mermaid">
+erDiagram
+  ACCOUNT ||--o{ PROJECT : "client"
+  PROJECT ||--o{ TASK : "has"
+  PROJECT ||--o{ PROJECTMEMBER : "has"
+  CONTACT ||--o{ PROJECTMEMBER : "is"
+  SYSTEMUSER ||--o{ TASK : "assigned to"
+    </div>
+    <ol class="steps">
+      <li><strong>Create the publisher and solution.</strong> make.powerapps.com &gt; Solutions &gt; New solution &gt; <em>Project Tracker</em>, new publisher <em>Contoso</em> with prefix <code>cts</code>. Open the solution.</li>
+      <li><strong>Create a global choice.</strong> New &gt; More &gt; Choice: <em>Priority</em> with Low, Normal, High, Critical.</li>
+      <li><strong>Create the Project table.</strong> New &gt; Table. Display name <em>Project</em>; ownership <em>User or team</em>; rename primary column to <em>Project Name</em>. Add columns:
+        <ul>
+          <li><em>Project Code</em> &ndash; Autonumber, custom format <code>PRJ-{SEQNUM:5}</code>.</li>
+          <li><em>Project Status</em> &ndash; Choice (local): Not started, In progress, On hold, Completed; default Not started.</li>
+          <li><em>Priority</em> &ndash; Choice, sync with the global <em>Priority</em> choice.</li>
+          <li><em>Start Date</em> and <em>Due Date</em> &ndash; Date only, behaviour Date only.</li>
+          <li><em>Budget Amount</em> and <em>Spent Amount</em> &ndash; Currency.</li>
+          <li><em>Description</em> &ndash; Multiline text.</li>
+          <li><em>Client</em> &ndash; Lookup to Account.</li>
+        </ul></li>
+      <li><strong>Add a formula column.</strong> On Project add <em>Is Overdue</em>, data type Formula: <code>And(Not(IsBlank('Due Date')), 'Due Date' &lt; UTCToday(), 'Project Status' &lt;&gt; 'Project Status'.Completed)</code>. Confirm it returns Yes/No. (If Currency columns are not allowed in your formula, note that currency is not supported in formula columns and keep budget calculations elsewhere.)</li>
+      <li><strong>Create the Task table.</strong> Primary column <em>Task Name</em>. Columns: <em>Project</em> (lookup to Project), <em>Assigned To</em> (lookup to User), <em>Priority</em> (global choice), <em>Due Date</em> (Date only), <em>Estimated Hours</em> (Decimal), <em>Completed</em> (Yes/No).</li>
+      <li><strong>Set relationship behaviour.</strong> Open Project &gt; Relationships &gt; the Project-to-Task one-to-many relationship. Set the type of behaviour to Parental, or set Delete to <em>Cascade All</em>. On the Account-to-Project relationship set Delete to <em>Restrict</em>.</li>
+      <li><strong>Create a manual N:N.</strong> Table <em>Project Member</em> with primary column <em>Name</em>, lookups <em>Project</em> and <em>Contact</em>, a <em>Role</em> choice (Lead, Developer, Tester, Business owner) and <em>Allocation %</em> (Whole number, 0 to 100).</li>
+      <li><strong>Add an alternate key.</strong> On Project, Keys &gt; New key &gt; <em>Project Code Key</em> on <em>Project Code</em>. Wait until its status is Active.</li>
+      <li><strong>Turn on auditing</strong> for the Project table (Properties &gt; Advanced options &gt; Audit changes to its data), assuming auditing is on for the environment.</li>
+      <li><strong>Load sample data.</strong> Create three Accounts manually. Prepare a CSV of five projects (Project Name, Client, Priority, Start Date, Due Date, Budget Amount) and use <em>Import &gt; Import data from Excel</em> on the Project table. Add a few Tasks and Project Members in the data grid.</li>
+      <li><strong>Create a view.</strong> On Project create a public view <em>Overdue Projects</em> filtered on <em>Is Overdue</em> equals Yes (if filtering on the formula column is not available, filter on Due Date older than today and Status not Completed) showing Project Code, Name, Client, Due Date.</li>
+      <li><strong>Generate an app to see it.</strong> In the solution, New &gt; App &gt; Model-driven app <em>Project Tracker</em>; add Project, Task and Project Member pages. Play it and open a project to see the related Tasks grid.</li>
+    </ol>
+    <p><strong>Check your work:</strong> every schema name starts with <code>cts_</code>; each project gets a PRJ- code automatically; deleting a test project also deletes its tasks; deleting an account with projects is blocked; the Overdue view shows only late, unfinished projects; importing the same project code twice fails because of the alternate key.</p>
+  </div>
+</section>
+
+<section id="best-practices">
+  <h2>Best practices and common mistakes</h2>
+  <h3 id="do">Do</h3>
+  <ul>
+    <li>Sketch the data model (an ER diagram) before clicking anything.</li>
+    <li>Work inside a solution with your own publisher prefix.</li>
+    <li>Choose User or team ownership for business data.</li>
+    <li>Use Date only behaviour for pure dates.</li>
+    <li>Use global choices for shared lists and lookups to tables for lists the business maintains.</li>
+    <li>Add alternate keys for anything that integrates with other systems.</li>
+    <li>Use a manual intersect table when the relationship itself has data.</li>
+    <li>Pick schema names carefully; they are permanent.</li>
+    <li>Use File and Image columns or SharePoint for documents rather than large text blobs.</li>
+  </ul>
+  <h3 id="dont">Don't</h3>
+  <ul>
+    <li>Don't create tables outside a solution (you get a <code>cr..._</code> prefix forever).</li>
+    <li>Don't model everything as text "because it is flexible"; you lose validation and reporting.</li>
+    <li>Don't overuse Choices (multi-select) when you need to report on the values.</li>
+    <li>Don't renumber or reuse choice values after go-live.</li>
+    <li>Don't put sensitive information in the primary name column.</li>
+    <li>Don't copy a relational SQL design one-to-one without thinking about security and ownership.</li>
+    <li>Don't rely on autonumber for gap-free legal numbering.</li>
+  </ul>
+</section>
+
+<section id="interview">
+  <h2>Interview questions</h2>
+  <details class="qa"><summary><span class="lvl b">Basic</span> What is Dataverse?</summary><div><p>Microsoft's managed cloud data platform for Power Platform and Dynamics 365. It stores data in tables with typed columns and relationships and adds business logic, security (business units, roles, teams, column security), auditing, APIs and solution-based ALM, without you managing infrastructure.</p></div></details>
+  <details class="qa"><summary><span class="lvl b">Basic</span> What is the difference between the primary column and the primary key?</summary><div><p>The primary key is a system GUID (for example <code>cts_projectid</code>) that uniquely identifies the row. The primary column (primary name) is a text column that labels the row for humans and is shown in lookups and search; it is not unique by default.</p></div></details>
+  <details class="qa"><summary><span class="lvl b">Basic</span> What table types exist?</summary><div><p>Standard (stored in Dataverse, out of the box or custom), Activity (time-based interactions with Subject, dates and a Regarding lookup, shown in timelines), Virtual (data from an external source at run time) and Elastic (Azure Cosmos DB-backed for very large volumes).</p></div></details>
+  <details class="qa"><summary><span class="lvl b">Basic</span> What is the difference between Choice and Choices?</summary><div><p>Choice is single-select and stores one integer value with a label. Choices is multi-select and stores several values; it is less supported in business rules, workflows, charts and rollups and is harder to report on.</p></div></details>
+  <details class="qa"><summary><span class="lvl b">Basic</span> Why should you always create tables inside a solution?</summary><div><p>So components use your publisher's prefix and are packaged for ALM. Tables created outside get the default publisher's prefix, which cannot be changed, and must be gathered later into a solution to move between environments.</p></div></details>
+  <details class="qa"><summary><span class="lvl i">Intermediate</span> Explain the three date and time behaviours.</summary><div><p>User local converts the stored UTC value to each user's time zone; Date only stores only a date with no conversion; Time zone independent stores and shows the value exactly as entered. Use Date only for birthdays and due dates, Time zone independent for local-time events like check-in, and User local for real instants such as meeting times or created on.</p></div></details>
+  <details class="qa"><summary><span class="lvl i">Intermediate</span> When do you choose organization-owned vs user-or-team-owned tables?</summary><div><p>User or team owned tables have an Owner per row, which allows security at User, Business Unit, Parent: Child BU or Organization depth; use for business data. Organization owned tables only allow all-or-nothing access; use for reference data. The choice cannot be changed after creation.</p></div></details>
+  <details class="qa"><summary><span class="lvl i">Intermediate</span> What is an alternate key and why is it useful?</summary><div><p>A uniqueness constraint on one or more columns (text, whole number, decimal, date time, lookup or choice) backed by a database index. It prevents duplicates and lets integrations reference and upsert rows by business key, for example PATCH <code>cts_projects(cts_projectcode='PRJ-01000')</code>, without knowing the GUID. Up to 10 per table.</p></div></details>
+  <details class="qa"><summary><span class="lvl i">Intermediate</span> What do the delete cascade options do?</summary><div><p>Cascade All deletes child rows with the parent; Remove Link keeps children and clears the lookup; Restrict blocks deleting the parent while children exist. Assign, share, unshare and reparent have Cascade All, Active, User-owned or None options. A relationship that cascades these is parental.</p></div></details>
+  <details class="qa"><summary><span class="lvl i">Intermediate</span> When would you create a manual intersect table instead of a native N:N relationship?</summary><div><p>When the relationship needs its own data, such as role, allocation, start and end dates, or needs its own security, forms, views or auditing. A native N:N intersect table cannot have custom columns.</p></div></details>
+  <details class="qa"><summary><span class="lvl a">Advanced</span> What are formula columns and their key limitations?</summary><div><p>Columns whose value is calculated by a Power Fx formula when rows are retrieved. Return types include text, numbers, Yes/No, choice and date time but not currency; the type cannot change after creation; formulas are limited to 1,000 characters and 10 levels of formula-on-formula references; they cannot trigger plug-ins or workflows; nulls are treated as 0; they do not show offline; and sorting is disabled in some cases, such as formulas using related tables or UTCNow.</p></div></details>
+  <details class="qa"><summary><span class="lvl a">Advanced</span> How do autonumber columns behave across environments and with cancelled rows?</summary><div><p>The format travels in the solution but the seed does not, so each environment keeps its own counter (default seed 1000) and you set it separately if needed. Numbers are reserved when a row is started, so cancelled rows leave gaps. Uniqueness of the sequential part is guaranteed; add random segments for offline scenarios.</p></div></details>
+  <details class="qa"><summary><span class="lvl s">Scenario</span> Users in different countries see different due dates for the same task. What is wrong and how do you fix it?</summary><div><p>The column was created as Date and time with User local behaviour, perhaps with Date only format, so midnight in one time zone becomes the previous day elsewhere. Change the behaviour (a one-time change from User local to Date only), check dependent business rules, flows and calculated columns, and convert existing values with a developer process or data fix because existing data is not converted automatically.</p></div></details>
+  <details class="qa"><summary><span class="lvl s">Scenario</span> A business user wants a "Department" dropdown they can add values to themselves every month. Choice or table?</summary><div><p>A table (Department) with a lookup. Choice values are metadata changed through a solution deployment, which business users should not do in production, and values in Power BI appear as numbers unless labels are joined. A table lets authorised users add rows, carry extra data (manager, cost centre) and secure it.</p></div></details>
+  <details class="qa"><summary><span class="lvl s">Scenario</span> You must load 200,000 client records nightly from an ERP into Dataverse without creating duplicates. How?</summary><div><p>Define an alternate key on the ERP client code, then use a repeatable load that upserts by that key: a dataflow with the key mapping for moderate volumes, or Azure Data Factory, the SDK or Web API batch operations for higher volumes and better control. Load reference data first, run in a sandbox to tune, monitor failures, and consider whether a virtual table would avoid copying data at all.</p></div></details>
+</section>
+
+<section id="takeaways">
+  <h2>Key takeaways</h2>
+  <ul>
+    <li>Dataverse adds structure, security, logic and ALM on top of managed cloud storage; use it for systems of record.</li>
+    <li>Choose table type and ownership carefully; ownership and schema names cannot be changed.</li>
+    <li>Pick precise column types; date behaviour, currency and choice design have long-term consequences.</li>
+    <li>The GUID primary key identifies a row; the primary name labels it; alternate keys enforce business uniqueness and enable upserts.</li>
+    <li>Relationships are 1:N (seen as N:1 from the other side) and N:N; cascade rules protect integrity.</li>
+    <li>Business units and security roles control who sees which rows.</li>
+    <li>Always build in a solution with your own publisher prefix and documented naming conventions.</li>
+  </ul>
+</section>
+
+<section id="references">
+  <h2>References</h2>
+  <ul class="refs">
+    <li><a href="https://learn.microsoft.com/powerapps/maker/data-platform/types-of-entities" target="_blank" rel="noopener">Types of tables</a></li>
+    <li><a href="https://learn.microsoft.com/en-us/power-apps/maker/data-platform/types-of-fields" target="_blank" rel="noopener">Types of columns</a></li>
+    <li><a href="https://learn.microsoft.com/power-apps/maker/data-platform/fields-overview" target="_blank" rel="noopener">Columns overview</a></li>
+    <li><a href="https://learn.microsoft.com/power-apps/maker/data-platform/behavior-format-date-time-field" target="_blank" rel="noopener">Behavior and format of the date and time column</a></li>
+    <li><a href="https://learn.microsoft.com/en-us/power-apps/maker/data-platform/autonumber-fields" target="_blank" rel="noopener">Autonumber columns</a></li>
+    <li><a href="https://learn.microsoft.com/en-us/power-apps/developer/data-platform/create-auto-number-attributes" target="_blank" rel="noopener">Create autonumber columns (developer)</a></li>
+    <li><a href="https://learn.microsoft.com/power-apps/maker/data-platform/formula-columns" target="_blank" rel="noopener">Work with formula columns</a></li>
+    <li><a href="https://learn.microsoft.com/en-us/power-platform/power-fx/formula-reference-formula-columns" target="_blank" rel="noopener">Formula reference: Dataverse formula columns</a></li>
+    <li><a href="https://learn.microsoft.com/en-us/power-apps/maker/data-platform/create-edit-entity-relationships" target="_blank" rel="noopener">Table relationships</a></li>
+    <li><a href="https://learn.microsoft.com/power-apps/developer/data-platform/define-alternate-keys-entity" target="_blank" rel="noopener">Work with alternate keys</a></li>
+    <li><a href="https://learn.microsoft.com/power-apps/maker/data-platform/define-alternate-keys-reference-records" target="_blank" rel="noopener">Define alternate keys to reference rows</a></li>
+    <li><a href="https://learn.microsoft.com/en-us/power-apps/maker/data-platform/data-platform-create-entity" target="_blank" rel="noopener">Create a Dataverse custom table</a></li>
+    <li><a href="https://learn.microsoft.com/power-platform/admin/capacity-storage" target="_blank" rel="noopener">Dataverse capacity-based storage details</a></li>
+  </ul>
+</section>
+
+</div>
+<div class="finish reveal"><p>Finished this module?</p><button class="btn primary done-btn" data-slug="dataverse-basics"><span class="done-label">Mark as complete</span></button></div>
+<div class="pager"><a class="pager-prev" href="environments-admin.html"><small>Previous</small><span>Environments &amp; Admin Center</span></a><a class="pager-next" href="canvas-apps.html"><small>Next</small><span>Canvas Apps &amp; Power Fx</span></a></div>
+</article>
+<aside class="toc" aria-label="On this page"><div class="toc-inner"><div class="toc-title">On this page</div><a class="toc-h2" href="#overview">Overview</a><a class="toc-h3" href="#what-you-will-learn">What you will learn</a><a class="toc-h3" href="#prerequisites">Prerequisites</a><a class="toc-h2" href="#what-is-dataverse">What Dataverse is</a><a class="toc-h3" href="#compare-stores">Dataverse vs Excel vs SharePoint vs SQL</a><a class="toc-h2" href="#tables">Tables</a><a class="toc-h3" href="#table-types">Table types</a><a class="toc-h3" href="#ownership">Ownership</a><a class="toc-h3" href="#table-properties">Important table properties</a><a class="toc-h2" href="#columns">Columns and data types</a><a class="toc-h3" href="#text-columns">Text columns</a><a class="toc-h3" href="#choice-columns">Choice and Choices</a><a class="toc-h3" href="#lookup-columns">Lookup columns</a><a class="toc-h3" href="#currency-columns">Currency</a><a class="toc-h3" href="#date-columns">Date and time behaviours</a><a class="toc-h3" href="#autonumber-columns">Autonumber</a><a class="toc-h3" href="#formula-columns">Formula columns</a><a class="toc-h3" href="#file-image-columns">File and image columns</a><a class="toc-h2" href="#primary-column-key">Primary column and primary key</a><a class="toc-h2" href="#relationships">Relationships</a><a class="toc-h3" href="#relationship-behaviour">Relationship behaviour (cascading)</a><a class="toc-h3" href="#nn-vs-manual">Native N:N vs a manual intersect table</a><a class="toc-h2" href="#choices-global-local">Global vs local choices</a><a class="toc-h2" href="#alternate-keys">Alternate keys</a><a class="toc-h2" href="#business-units">Business units: a first look</a><a class="toc-h2" href="#importing-data">Getting data into Dataverse</a><a class="toc-h3" href="#dataflow-example">A dataflow example</a><a class="toc-h2" href="#views-forms">Views and forms: a quick introduction</a><a class="toc-h2" href="#solutions-naming">Solutions, publishers and naming</a><a class="toc-h3" href="#always-solution">Always work in a solution</a><a class="toc-h3" href="#managed-unmanaged">Unmanaged vs managed in one paragraph</a><a class="toc-h3" href="#naming-conventions">Naming conventions</a><a class="toc-h2" href="#lab">Lab: build a Project Tracker data model</a><a class="toc-h2" href="#best-practices">Best practices and common mistakes</a><a class="toc-h3" href="#do">Do</a><a class="toc-h3" href="#dont">Don&#x27;t</a><a class="toc-h2" href="#interview">Interview questions</a><a class="toc-h2" href="#takeaways">Key takeaways</a><a class="toc-h2" href="#references">References</a></div></aside>
+</main>
+</div>
+<script src="../assets/js/search-index.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/powershell.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/csharp.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/typescript.min.js"></script>
+<script src="../assets/js/app.js"></script>
+</body>
+</html>

@@ -1,0 +1,1014 @@
+<!--meta {"title": "Dataverse End to End", "summary": "A senior-level tour of Microsoft Dataverse: the storage behind it, data modeling, table types, keys, cascade rules, computed columns, business units, the full security model, auditing, search, retention, capacity, API limits, transactions and data movement.", "level": "Advanced", "minutes": 180} -->
+
+<section id="overview">
+<h2>Overview</h2>
+<p>The beginner <em>Dataverse Fundamentals</em> module showed you how to create tables, columns and relationships. This page goes much further. It explains how Dataverse works underneath, how to design a data model that still performs at millions of rows, and how the security model decides, for every single request, whether a user can see or change a row. These are the topics that separate a maker from a solution architect, and they come up in almost every senior Power Platform interview.</p>
+<p>We carry one scenario through the page: <strong>Contoso Helpdesk</strong>. Contoso has three divisions (Europe, North America and Asia Pacific), each with its own support agents and managers. Agents should see their own division's cases, team leads should see their team's work, a central quality team needs read access everywhere, and salary-like data such as an agent's hourly cost must be hidden from almost everyone. Every concept below is applied to this helpdesk.</p>
+<p><strong>What you will learn</strong></p>
+<ul>
+  <li>What sits behind Dataverse (relational, non-relational, file and search storage) and why it is called metadata driven.</li>
+  <li>How to model data: normalization, native vs manual many-to-many, Customer, Regarding and multi-table lookups.</li>
+  <li>When to use standard, activity, virtual and elastic tables, and how ownership affects security.</li>
+  <li>Alternate keys and upsert for integrations, and every cascade behavior on a relationship.</li>
+  <li>Calculated vs rollup vs formula columns, with their real limits.</li>
+  <li>Business units in depth, including modernized business units (record ownership across business units).</li>
+  <li>The complete security model: roles, privileges, access levels, teams, application users, column security, hierarchy security, sharing and access teams, and how access is calculated.</li>
+  <li>Auditing, duplicate detection, Dataverse search, change tracking, long-term retention, file storage and the capacity model.</li>
+  <li>Service protection API limits, transactions and locking, environment variables and the options for moving data in and out.</li>
+</ul>
+<p><strong>Prerequisites:</strong> the Dataverse Fundamentals module, a Power Apps developer or trial environment where you are System Administrator, and basic familiarity with model-driven apps. Some samples use C#; you can follow the concepts without running them.</p>
+<div class="callout note"><strong>Note</strong><p>Old names still appear in SDK code and older blogs: Common Data Service (CDS) is now Microsoft Dataverse, entities are tables, fields or attributes are columns, records are rows, and Azure Active Directory is Microsoft Entra ID. The SDK class is still called <code>Entity</code>, so you will see both vocabularies.</p></div>
+</section>
+
+<section id="architecture">
+<h2>Architecture: what is behind Dataverse</h2>
+<p>Dataverse is a managed data platform. You never connect to its database server directly, never choose disks and never create indexes by hand in the normal way. You describe <em>what</em> you want (tables, columns, relationships, rules, security) and the platform decides <em>how</em> to store and serve it.</p>
+
+<h3 id="arch-storage">Several storage engines behind one API</h3>
+<p>Microsoft describes Dataverse as able to work with relational, non-relational, image, file, search and data lake data, and says it stores data in the best storage type for the model you create. Microsoft Learn training on Power Platform architecture says the data could be stored in Azure SQL Database (using its elastic database feature), Azure Storage, Azure Cosmos DB or Azure Data Lake Storage, and that Dataverse uses Azure search technology to index data for search. As a maker or developer you do not pick the engine; you pick a table type or column type and Dataverse routes the data.</p>
+<div class="table-wrap"><table>
+<thead><tr><th>What you create</th><th>Where it lives (conceptually)</th><th>What that means for you</th></tr></thead>
+<tbody>
+<tr><td>Standard and activity tables, most columns</td><td>Relational storage (Azure SQL)</td><td>Strong consistency, transactions, joins, cascade rules, rollups.</td></tr>
+<tr><td>Elastic tables</td><td>Azure Cosmos DB</td><td>Horizontal scale, partitions, time to live, but no multi-row transactions and limited joins.</td></tr>
+<tr><td>File and image columns, note attachments</td><td>File (blob) storage</td><td>Counts against <em>file</em> capacity, not database capacity; large files are uploaded in chunks.</td></tr>
+<tr><td>Dataverse search index</td><td>A dedicated Azure-powered search service</td><td>Relevance search across many tables; index size counts toward database storage.</td></tr>
+<tr><td>Audit logs, plug-in trace logs, elastic table data</td><td>Log storage</td><td>Counts against <em>log</em> capacity.</td></tr>
+<tr><td>Synapse Link or Fabric link replicas</td><td>Data lake (Delta Parquet or CSV)</td><td>Analytics copies, near real time, outside the transactional path.</td></tr>
+</tbody></table></div>
+
+<h3 id="arch-metadata">Metadata driven: tables are data about data</h3>
+<p>Every table, column, relationship, key, form and view is itself stored as <strong>metadata</strong> (also called table and column definitions). When you add a column in the maker portal, you are writing a row of metadata; Dataverse then alters the physical schema, regenerates the Web API <code>$metadata</code> document, updates the SDK message definitions and refreshes caches. That is why:</p>
+<ul>
+  <li>The Web API is self-describing: <code>GET /api/data/v9.2/$metadata</code> returns every table as an OData entity type, and <code>EntityDefinitions</code> lets you query definitions like data.</li>
+  <li>Customizations must be <strong>published</strong> for some changes (forms, views, labels) to reach users.</li>
+  <li>A metadata change takes locks and can block other operations; avoid large schema imports during business hours.</li>
+  <li>Solutions move metadata between environments, not rows (data is moved with separate tools).</li>
+</ul>
+
+<h3 id="arch-request">What happens on every request</h3>
+<p>Whether a request comes from a canvas app, a model-driven form, Power Automate, the Web API or the SDK, it goes through the same pipeline. Understanding this flow explains most behaviors you will meet later: security checks, plug-in stages, transactions and throttling.</p>
+<div class="mermaid">
+flowchart TD
+  A["Client: app, flow, Web API, SDK"] --&gt; B["Authentication with Microsoft Entra ID"]
+  B --&gt; C["Service protection limits check"]
+  C --&gt; D["Message: Create, Retrieve, Update, Delete, custom API"]
+  D --&gt; E["Pre-validation plug-ins (outside transaction)"]
+  E --&gt; F["Security: privilege check then record access check"]
+  F --&gt; G["Pre-operation plug-ins (in transaction)"]
+  G --&gt; H["Core operation on storage"]
+  H --&gt; I["Post-operation plug-ins (in transaction)"]
+  I --&gt; J["Commit, then async plug-ins and flows"]
+</div>
+<p>Two details matter for architects. First, security is enforced inside the platform, so every client gets the same rules; you cannot bypass a security role by calling the API directly. Second, the synchronous part of the pipeline runs in one database transaction, so slow synchronous logic holds locks on rows for longer. We return to this in the transactions section.</p>
+</section>
+
+<section id="data-modeling">
+<h2>Data modeling in depth</h2>
+<p>Dataverse is relational at heart, so the classic rules of database design apply, with a few platform-specific twists. A good model makes security simple, keeps forms fast and avoids painful migrations later.</p>
+
+<h3 id="model-normalization">Normalization, and when to break it</h3>
+<p>Normalization means storing each fact once. In Contoso Helpdesk, the customer's phone number belongs on the account, not copied onto every case. Practical rules for Dataverse:</p>
+<ul>
+  <li><strong>One table per real business concept.</strong> Case, Agent Skill, Product, Service Level Agreement. If two concepts have different owners, lifecycles or security, they need different tables.</li>
+  <li><strong>Use lookups instead of repeating text.</strong> A lookup gives you referential integrity, cascade behavior and a clickable link, and it lets security flow through relationships.</li>
+  <li><strong>Use choices (option sets) for short, stable lists</strong> such as Priority. Use a lookup to a table when the list changes often, needs extra columns, or business users must maintain it.</li>
+  <li><strong>Prefer global choices</strong> when the same list appears on several tables, so labels stay consistent.</li>
+</ul>
+<p>Controlled denormalization is acceptable when it removes an expensive join from a hot path. Examples: copying the account's region onto the case so views can filter by region without a join, or storing a rollup count on the account. Always document who keeps the copy in sync (a plug-in, a formula column or a flow).</p>
+<div class="callout tip"><strong>Tip</strong><p>Before you add a column, ask "whose fact is this?" The answer tells you which table it belongs to, and it usually tells you who should be able to see it.</p></div>
+
+<h3 id="model-nn">Many-to-many: native vs manual intersect table</h3>
+<p>Contoso agents have many skills, and each skill is held by many agents. Dataverse gives two ways to model this.</p>
+<div class="table-wrap"><table>
+<thead><tr><th></th><th>Native N:N relationship</th><th>Manual intersect table (two N:1 lookups)</th></tr></thead>
+<tbody>
+<tr><td>How it is built</td><td>Dataverse creates and manages a hidden intersect table.</td><td>You create a table such as <em>Agent Skill</em> with a lookup to Agent and a lookup to Skill.</td></tr>
+<tr><td>Extra columns on the link</td><td>Not possible.</td><td>Yes: proficiency level, certified on, expiry date.</td></tr>
+<tr><td>Visible in UI</td><td>Never; you see related lists on both sides.</td><td>Yes: its own forms, views, business rules and security.</td></tr>
+<tr><td>Cascade behavior</td><td>None to configure.</td><td>You configure it on both lookups (usually cascade delete so no orphans remain).</td></tr>
+<tr><td>UX for linking many rows</td><td>Built in "Add existing" experience.</td><td>You build it (subgrid quick create, canvas app or PCF control).</td></tr>
+<tr><td>Security on the link itself</td><td>Follows Append/Append To on both tables.</td><td>Its own table privileges, so you can control who creates links.</td></tr>
+</tbody></table></div>
+<p>Microsoft's architecture guidance is to use the built-in N:N by default and switch to the manual pattern only when you need data about the relationship. There is no built-in conversion between the two, so changing your mind later means a data migration. For Contoso, <em>Agent Skill</em> needs a proficiency level, so it is a manual intersect table.</p>
+<pre><code class="language-plaintext" data-lang="Model">Native N:N        Agent  &lt;-- (hidden intersect) --&gt;  Skill
+Manual pattern    Agent  1 --- N  AgentSkill  N --- 1  Skill
+                                   + proficiency (choice)
+                                   + certifiedon (date)</code></pre>
+
+<h3 id="model-polymorphic">Polymorphic lookups: Customer, Regarding and multi-table lookups</h3>
+<p>A normal lookup points to one table. A <strong>polymorphic</strong> lookup can point to a row in one of several tables. Dataverse has three flavors.</p>
+<ol class="steps">
+  <li><strong>Customer column.</strong> A special lookup type that targets Account or Contact. A case's Customer can be a company or a person. In the Web API each target has its own navigation property, for example <code>customerid_account</code> and <code>customerid_contact</code> on the case table. When you create a Customer column in the maker portal, Dataverse creates two relationships behind it.</li>
+  <li><strong>Regarding (activities).</strong> Every activity table (email, phone call, task, and custom activities) has a <code>regardingobjectid</code> lookup that can point to almost any table enabled for activities. The Regarding relationship is parental, which matters for cascades. Activity parties (To, From, Cc, attendees) are stored in the separate <code>activityparty</code> table, which is why a <em>partylist</em> column can hold many people.</li>
+  <li><strong>Multi-table lookups (custom polymorphic).</strong> You can create your own lookup that targets several tables, for example a <em>Reported By</em> column on a case that can point to a contact, a partner or an employee table. Today you create these with the <code>CreatePolymorphicLookupAttribute</code> Web API action (or <code>CreatePolymorphicLookupAttributeRequest</code> in the SDK). Microsoft Learn states that interactive maker UI support will come in a future release.</li>
+</ol>
+<pre><code class="language-http" data-lang="HTTP">PATCH [Organization URI]/api/data/v9.2/contoso_cases(00000000-0000-0000-0000-000000000007)
+Content-Type: application/json
+
+{
+  "contoso_ReportedBy_contact@odata.bind": "contacts(00000000-0000-0000-0000-000000000001)"
+}</code></pre>
+<p>When you read a polymorphic lookup, ask for the <code>Microsoft.Dynamics.CRM.lookuplogicalname</code> annotation so you know which table the GUID belongs to:</p>
+<pre><code class="language-http" data-lang="HTTP">GET [Organization URI]/api/data/v9.2/contoso_cases?$select=_contoso_reportedby_value
+Prefer: odata.include-annotations="OData.Community.Display.V1.FormattedValue,Microsoft.Dynamics.CRM.lookuplogicalname,Microsoft.Dynamics.CRM.associatednavigationproperty"</code></pre>
+<div class="callout warn"><strong>Watch out</strong><p>Polymorphic lookups are convenient but cost you elsewhere: calculated columns cannot traverse a multi-table lookup such as Customer, every target needs its own relationship and navigation property, and reports need extra logic to resolve the target table. Use them when the business truly has "one of several" semantics, not to avoid designing a proper model.</p></div>
+
+<h3 id="model-hierarchy">Self-referential and hierarchical relationships</h3>
+<p>A table can relate to itself: an account has a parent account, a case can have a parent case. Marking the relationship as <strong>hierarchical</strong> enables hierarchy visualizations, the FetchXML hierarchy operators (<code>under</code>, <code>above</code>, <code>eq-or-under</code>) and rollups across the hierarchy. Only one self-referential relationship per table can be marked hierarchical.</p>
+
+<h3 id="model-checklist">A modeling checklist for Contoso Helpdesk</h3>
+<div class="table-wrap"><table>
+<thead><tr><th>Table</th><th>Type</th><th>Ownership</th><th>Key relationships</th></tr></thead>
+<tbody>
+<tr><td>Case (built-in <code>incident</code> or custom <code>contoso_case</code>)</td><td>Standard</td><td>User or team</td><td>Customer (account/contact), Product, SLA, parent Case</td></tr>
+<tr><td>Agent Skill</td><td>Standard (manual intersect)</td><td>Organization</td><td>N:1 to User, N:1 to Skill</td></tr>
+<tr><td>Skill</td><td>Standard</td><td>Organization</td><td>1:N to Agent Skill</td></tr>
+<tr><td>Escalation Call</td><td>Activity</td><td>User or team</td><td>Regarding Case</td></tr>
+<tr><td>Device Telemetry</td><td>Elastic</td><td>Organization</td><td>Partitioned by device id, time to live 90 days</td></tr>
+<tr><td>Legacy Tickets (old system)</td><td>Virtual</td><td>Organization</td><td>Read from SQL Server, no copy</td></tr>
+</tbody></table></div>
+</section>
+
+<section id="table-types">
+<h2>Table types and ownership</h2>
+<p>When you create a table you choose its <strong>type</strong> and its <strong>ownership</strong>. Both choices are permanent: you cannot convert a standard table to an activity table later, and you cannot change ownership after a custom table is created. If you get it wrong you must delete the table and create a new one, which is painful once data and apps depend on it.</p>
+
+<h3 id="type-standard">Standard tables</h3>
+<p>The default. Rows live in relational storage, support every feature (relationships, rollups, auditing, duplicate detection, business process flows, offline) and give strong transactional consistency. Choose standard unless you have a specific reason not to.</p>
+
+<h3 id="type-activity">Activity tables</h3>
+<p>For things that happen at a point in time and appear on a timeline: calls, meetings, emails, site visits. Characteristics:</p>
+<ul>
+  <li>The primary column is always <strong>Subject</strong>; you cannot pick your own primary column.</li>
+  <li>They have state (open, completed, canceled), start/end and due dates, and a <strong>Regarding</strong> lookup.</li>
+  <li>They can only be user or team owned, never organization owned.</li>
+  <li>All activities share common columns through the activity pointer, which is why one timeline can show emails, tasks and your custom activity together.</li>
+</ul>
+
+<h3 id="type-virtual">Virtual tables</h3>
+<p>A virtual table looks like a Dataverse table to apps and APIs, but the data stays in an external system and is read at run time through a data provider. Providers include the virtual connector provider (SQL Server, SharePoint, Excel Online and others), the OData v4 provider and custom providers you write as plug-ins. Known limitations from Microsoft Learn include: no auditing, no rollup or calculated columns (they need local data), formula columns cannot use them, no import/export of their data, a virtual table cannot be on the "one" side of a 1:N relationship, queries return at most 1,000 records, text columns are capped at 4,000 characters, and file and image columns are not supported.</p>
+<p>Use virtual tables when the external system must remain the source of truth and you mostly need to <em>show</em> its data, such as Contoso's legacy ticket archive. Do not use them for high-volume reporting or as a parent in relationships.</p>
+
+<h3 id="type-elastic">Elastic tables</h3>
+<p>Elastic tables are built on Azure Cosmos DB and scale horizontally for very large, fast-growing or spiky workloads (Microsoft mentions tens of millions of rows and beyond). Key facts you must know before choosing them:</p>
+<ul>
+  <li><strong>Partitioning.</strong> Every elastic table has a <code>partitionid</code> string column. Rows with the same value form a logical partition (up to 20 GB each). Pick a value that never changes, has high cardinality and spreads data evenly, such as a device id. If you leave it empty, it stays null forever and the primary key acts as the partition.</li>
+  <li><strong>Time to live.</strong> The <code>ttlinseconds</code> column deletes a row automatically after the given number of seconds. Contoso keeps telemetry for 90 days: <code>ttlinseconds = 7776000</code>.</li>
+  <li><strong>Consistency.</strong> Strong consistency only within a session; writes return an <code>x-ms-session-token</code> that you send back (SDK <code>SessionToken</code> parameter, Web API <code>MSCRM.SessionToken</code> header) to read your own writes.</li>
+  <li><strong>No multi-record transactions.</strong> An exception in a post-operation plug-in does not roll back the row; <code>ExecuteTransaction</code> and <code>$batch</code> change sets succeed but are not atomic (a documented known issue). Deep insert is not supported. Put validation in pre-validation.</li>
+  <li><strong>Bulk messages.</strong> All four bulk messages (<code>CreateMultiple</code>, <code>UpdateMultiple</code>, <code>UpsertMultiple</code>, <code>DeleteMultiple</code>) work, and partial success is possible. Page size for queries is 500 rows, not 5,000.</li>
+  <li><strong>Storage.</strong> Elastic table data counts toward <em>log</em> capacity. The SQL (TDS) endpoint does not support them, and long-term retention does not apply to them.</li>
+</ul>
+<div class="table-wrap"><table>
+<thead><tr><th>Need</th><th>Standard</th><th>Activity</th><th>Virtual</th><th>Elastic</th></tr></thead>
+<tbody>
+<tr><td>Core business records with relationships</td><td>Best</td><td>For time-based items</td><td>Read external only</td><td>Avoid</td></tr>
+<tr><td>Strong transactions, rollback in plug-ins</td><td>Yes</td><td>Yes</td><td>Depends on provider</td><td>No</td></tr>
+<tr><td>Hundreds of millions of rows, high write rate</td><td>Possible but costly</td><td>No</td><td>Data stays outside</td><td>Best</td></tr>
+<tr><td>Auto expiry of rows</td><td>Use bulk delete or retention</td><td>Same</td><td>N/A</td><td>Built-in TTL</td></tr>
+<tr><td>Appears on timeline</td><td>No</td><td>Yes</td><td>No</td><td>No</td></tr>
+</tbody></table></div>
+
+<h3 id="type-ownership">Ownership: user or team vs organization</h3>
+<p><strong>User or team owned</strong> tables have an <code>ownerid</code> column (a polymorphic lookup to user or team) and an <code>owningbusinessunit</code>. Security roles can grant User, Business Unit, Parent: Child Business Units or Organization access, and rows can be assigned and shared. Choose this whenever different people should see different rows: cases, opportunities, expense claims.</p>
+<p><strong>Organization owned</strong> tables have no owner. Privileges are effectively all or nothing (None or Organization), rows cannot be assigned or shared, and the table is ideal for reference data everyone reads: Skill, Product Category, Country. Choosing organization ownership for a table that later needs row-level security is one of the most expensive mistakes in Dataverse, because ownership cannot be changed.</p>
+<div class="callout tip"><strong>Tip</strong><p>When in doubt, choose user or team ownership. You can always give everyone Organization-level read on a user-owned table, but you can never add row-level security to an organization-owned one.</p></div>
+</section>
+
+<section id="keys-upsert">
+<h2>Alternate keys and upsert</h2>
+<p>Every row has a GUID primary key. External systems rarely know that GUID; they know their own identifier, such as an ERP customer number or a ticket number. An <strong>alternate key</strong> tells Dataverse that one column, or a combination of columns, uniquely identifies a row. Dataverse then builds a unique index and lets you reference rows by that key everywhere: retrieve, update, delete, upsert and lookups.</p>
+
+<h3 id="keys-rules">Rules and limits</h3>
+<ul>
+  <li>Up to 10 alternate keys per table, up to 16 columns per key, and a key size limit of 900 bytes (SQL index limits).</li>
+  <li>Supported column types: Decimal Number, Whole Number, Single line of text, Date Time, Lookup and Choice.</li>
+  <li>Columns in a key must not have column (field) security.</li>
+  <li>Virtual tables do not support alternate keys.</li>
+  <li>The index is built by a background job. Its status moves through Pending, In Progress, Active or Failed. If it fails (often because existing data has duplicates), fix the data and call <code>ReactivateEntityKey</code>.</li>
+  <li>If a key value contains any of <code>/ &lt; &gt; * % &amp; : \ ? +</code>, retrieve, update and upsert by that key do not work through the URL. Choose clean key columns for integrations.</li>
+</ul>
+
+<h3 id="keys-upsert-how">How upsert works</h3>
+<p><strong>Upsert</strong> means "create if it does not exist, otherwise update", in one call and without a prior retrieve. On a standard table the server looks up the row by primary key (if you set it) or by the alternate key. If found, it performs an <code>Update</code> and returns <code>RecordCreated = false</code>; if not found, it performs a <code>Create</code> and returns <code>RecordCreated = true</code>. Because a normal Create or Update runs internally, your plug-ins on Create and Update still fire.</p>
+<pre><code class="language-csharp" data-lang="C#">// Contoso sync job: upsert a product by its ERP code (alternate key contoso_erpcode)
+var product = new Entity("contoso_product", "contoso_erpcode", "PRD-10045");
+product["contoso_name"] = "Laptop Dock v2";
+product["contoso_listprice"] = new Money(129.00m);
+
+var response = (UpsertResponse)service.Execute(new UpsertRequest { Target = product });
+Console.WriteLine(response.RecordCreated
+    ? $"Created {response.Target.Id}"
+    : $"Updated {response.Target.Id}");</code></pre>
+<pre><code class="language-http" data-lang="HTTP">PATCH [Organization URI]/api/data/v9.2/contoso_products(contoso_erpcode='PRD-10045')
+Content-Type: application/json
+If-None-Match: null
+
+{ "contoso_name": "Laptop Dock v2", "contoso_listprice": 129.00 }</code></pre>
+<p>Important details from Microsoft Learn:</p>
+<ul>
+  <li>Do not repeat the key values in the body; they come from the URL or <code>KeyAttributes</code>. You cannot change an alternate key value through an upsert that matches on that key.</li>
+  <li>Add <code>If-Match: *</code> to allow only update (404 if missing), or <code>If-None-Match: *</code> to allow only create (412 if it exists).</li>
+  <li>Upsert is slightly slower than a plain create. If you know the row is new, use Create.</li>
+  <li>On elastic tables upsert does not call Create or Update internally; it overwrites the row, so business logic must be registered on Upsert itself.</li>
+</ul>
+</section>
+
+<section id="cascade">
+<h2>Relationship cascade behaviors in detail</h2>
+<p>Every one-to-many relationship has a <strong>cascade configuration</strong>: rules that say what happens to child rows when something happens to the parent row. Cascades are powerful (assigning an account can reassign hundreds of cases in one go) and dangerous (deleting one account can delete thousands of rows, or block on locks and time out).</p>
+
+<h3 id="cascade-types">Cascade types</h3>
+<div class="table-wrap"><table>
+<thead><tr><th>Type (UI label)</th><th>API value</th><th>Meaning</th></tr></thead>
+<tbody>
+<tr><td>Cascade All</td><td><code>Cascade</code></td><td>Apply the action to all related child rows.</td></tr>
+<tr><td>Cascade Active</td><td><code>Active</code></td><td>Apply only to child rows that are in an active state (for most tables state code 0; quotes, contracts and appointments use other values).</td></tr>
+<tr><td>Cascade User-Owned</td><td><code>UserOwned</code></td><td>Apply only to child rows owned by the same user who owns the parent.</td></tr>
+<tr><td>Cascade None</td><td><code>NoCascade</code></td><td>Do nothing to the children.</td></tr>
+<tr><td>Remove Link</td><td><code>RemoveLink</code></td><td>Delete only: clear the lookup on the children, keep the children.</td></tr>
+<tr><td>Restrict</td><td><code>Restrict</code></td><td>Delete only: block deleting the parent while children exist.</td></tr>
+</tbody></table></div>
+
+<h3 id="cascade-actions">Cascade actions</h3>
+<div class="table-wrap"><table>
+<thead><tr><th>Action</th><th>When it fires</th><th>Valid types</th><th>Contoso example</th></tr></thead>
+<tbody>
+<tr><td>Assign</td><td>The parent's owner changes.</td><td>Cascade, Active, UserOwned, NoCascade</td><td>Reassigning an account to a new agent moves its <em>active</em> cases too (Cascade Active).</td></tr>
+<tr><td>Share</td><td>The parent is shared with a user or team.</td><td>Cascade, Active, UserOwned, NoCascade</td><td>Sharing an escalated case shares its child escalation calls.</td></tr>
+<tr><td>Unshare</td><td>Sharing is removed from the parent.</td><td>Cascade, Active, UserOwned, NoCascade</td><td>Inherited shares on children are removed too.</td></tr>
+<tr><td>Reparent</td><td>The child's lookup changes to a different parent; affects inherited access.</td><td>Cascade, Active, UserOwned, NoCascade</td><td>Moving a case to another account gives that account's owner inherited access.</td></tr>
+<tr><td>Delete</td><td>The parent is deleted.</td><td>Cascade, RemoveLink, Restrict</td><td>Deleting a Skill is restricted while Agent Skill rows exist.</td></tr>
+<tr><td>Merge</td><td>Two parent rows are merged (accounts, contacts, leads, cases).</td><td>Cascade, NoCascade</td><td>Children of the merged account move to the surviving account.</td></tr>
+</tbody></table></div>
+<p>In the maker portal you pick a <strong>relationship behavior</strong> preset: <em>Parental</em> (cascade everything; deleting the parent deletes the children), <em>Referential</em> (no cascades, delete removes link), <em>Referential, Restrict Delete</em>, or <em>Custom</em> (pick each action yourself). The Regarding relationship of activities and the Customer relationships of cases are common parental examples, so review their cascade settings before any bulk delete or reassignment.</p>
+
+<h3 id="cascade-pitfalls">Pitfalls architects watch for</h3>
+<ul>
+  <li><strong>Lock storms.</strong> A cascade assign or delete updates every child in the same request. Microsoft's plug-in troubleshooting guide names cascade operations as a common cause of SQL timeout errors, because they take locks on related rows and block other work.</li>
+  <li><strong>Workflows are deactivated on assign.</strong> When an assign cascades, active workflows and business rules owned by the old owner on those rows are deactivated and must be re-activated by the new owner.</li>
+  <li><strong>Share cascades multiply POA rows.</strong> Every inherited share writes access rows, which slows access checks. Prefer business units and teams over large-scale sharing.</li>
+  <li><strong>Restrict needs a cleanup story.</strong> If a parent cannot be deleted while children exist, decide who deletes or reassigns the children first.</li>
+  <li><strong>Manual intersect tables</strong> should use cascade delete on both lookups so deleting either side removes the link rows.</li>
+</ul>
+</section>
+
+<section id="computed-columns">
+<h2>Calculated, rollup and formula columns compared</h2>
+<p>Dataverse can compute values for you in three ways. Picking the right one avoids a class of support tickets such as "the total on the account is wrong" (it was a rollup that had not run yet).</p>
+
+<h3 id="computed-calculated">Calculated columns</h3>
+<p>Defined with a condition/action designer. Values are available in real time across forms, views, charts and reports. They can use columns from the current table and from one parent table through a lookup (<code>parentaccountid.accountnumber</code>), but not through multi-table lookups such as Customer. Functions include <code>ADDDAYS</code>, <code>DIFFINDAYS</code>, <code>CONCAT</code>, <code>TRIMLEFT</code> and if-then-else logic. Limits: a chain of at most 5 calculated columns, at most 50 unique calculated columns in saved queries, charts and visualizations, sorting is disabled for some (those using a parent column, another calculated column or <code>Now()</code>), and they cannot trigger workflows or plug-ins.</p>
+
+<h3 id="computed-rollup">Rollup columns</h3>
+<p>Aggregate (SUM, COUNT, MIN, MAX, AVG) over related child rows, with optional filters, for example "number of open cases" on an account. They are <strong>asynchronous</strong>:</p>
+<ul>
+  <li>A <em>Mass Calculate Rollup Field</em> job runs 12 hours after the column is created or changed, to compute all existing rows.</li>
+  <li>A <em>Calculate Rollup Field</em> recurring job per table processes changes incrementally; its default minimum recurrence is one hour.</li>
+  <li>Users can press <strong>Recalculate</strong> on the form (online only, up to 50,000 related rows, hierarchy depth 10). Developers can call the <code>CalculateRollupField</code> message.</li>
+  <li>Each rollup adds two helper columns: <code>&lt;name&gt;_date</code> (last calculated) and <code>&lt;name&gt;_state</code> (0 not calculated, 1 calculated, 2 overflow, and so on).</li>
+  <li>Default limits: 200 rollup columns per environment and 50 per table. Rollups work over 1:N relationships only (not N:N), cannot roll up a rollup, and are calculated in system context.</li>
+</ul>
+
+<h3 id="computed-formula">Formula columns (Power Fx)</h3>
+<p>Formula columns use Power Fx, the same language as canvas apps, so makers can write <code>If(contoso_priority = 'Priority (Cases)'.High, "P1", "P2")</code> or date math such as <code>DateAdd(UTCNow(), -1, TimeUnit.Years)</code>. Facts from Microsoft Learn:</p>
+<ul>
+  <li>Return types: Text, Decimal, Whole Number, Float, Yes/No, Choice and Date Time. Currency is not supported as a result type.</li>
+  <li>Formula length up to 1,000 characters; up to 10 levels of formula or rollup columns referencing each other; no cycles.</li>
+  <li>Null numbers are treated as 0 in arithmetic (a formula column gives 5 for <code>null + 2 + 3</code>, a calculated column gives null).</li>
+  <li>They cannot trigger workflows or plug-ins, do not fire duplicate detection rules and do not show in mobile offline.</li>
+  <li>AI-assisted formula suggestions are a <strong>preview</strong> feature.</li>
+</ul>
+<pre><code class="language-plaintext" data-lang="Power Fx">// Formula column "SLA status" on contoso_case
+If(
+    IsBlank(contoso_resolvedon),
+    If(UTCNow() &gt; contoso_sladuedate, "Breached", "On track"),
+    If(contoso_resolvedon &gt; contoso_sladuedate, "Resolved late", "Resolved in time")
+)</code></pre>
+
+<h3 id="computed-compare">Side-by-side comparison</h3>
+<div class="table-wrap"><table>
+<thead><tr><th></th><th>Calculated</th><th>Rollup</th><th>Formula</th></tr></thead>
+<tbody>
+<tr><td>Language</td><td>Designer conditions and actions</td><td>Designer aggregation</td><td>Power Fx</td></tr>
+<tr><td>Timing</td><td>Real time</td><td>Asynchronous (hourly by default) or manual recalculate</td><td>Real time</td></tr>
+<tr><td>Reads related rows</td><td>One parent level (N:1)</td><td>Children (1:N), plus hierarchy</td><td>Related tables through lookups</td></tr>
+<tr><td>Aggregates children</td><td>No</td><td>Yes</td><td>No (use a rollup)</td></tr>
+<tr><td>Chaining limit</td><td>5</td><td>No rollup of rollup</td><td>10 levels</td></tr>
+<tr><td>Triggers plug-ins/flows</td><td>No</td><td>No</td><td>No</td></tr>
+<tr><td>Good for</td><td>Existing solutions</td><td>Counts and totals</td><td>New calculated values</td></tr>
+</tbody></table></div>
+<div class="callout tip"><strong>Tip</strong><p>For new work, start with a formula column, use a rollup only for aggregates over children, and keep calculated columns where they already exist. Do not mix calculated and formula columns inside each other; Microsoft does not recommend it. If a value must trigger logic (for example "when total exceeds 10,000, notify finance"), compute it in a plug-in or flow and store it in a normal column.</p></div>
+</section>
+
+<section id="business-units">
+<h2>Business units in depth</h2>
+<p>A <strong>business unit</strong> (BU) is a security boundary, not an org chart. It groups users and the rows they own so that access levels such as "Business Unit" and "Parent: Child Business Units" have something to mean.</p>
+
+<h3 id="bu-basics">How business units work</h3>
+<ul>
+  <li>Every environment has one <strong>root</strong> business unit, created at provisioning and named from the domain. It cannot be deleted.</li>
+  <li>Each BU has exactly one parent and any number of children, forming a tree.</li>
+  <li>Every user belongs to exactly one BU. New users land in the root BU.</li>
+  <li>Each BU has a <strong>default team</strong> whose membership Dataverse maintains automatically. You cannot rename it, delete it or change its members by hand, but you can assign it a security role to give every member of the BU some access.</li>
+  <li>Every user-owned row has an <code>owningbusinessunit</code>. Classically this was always the owner's BU.</li>
+  <li>Create and edit BUs in the Power Platform admin center: <strong>Manage</strong> &gt; <strong>Environments</strong> &gt; your environment &gt; <strong>Settings</strong> &gt; <strong>Users + permissions</strong> &gt; <strong>Business units</strong>.</li>
+</ul>
+<div class="mermaid">
+flowchart TD
+  R["Contoso (root BU)"] --&gt; EU["Europe"]
+  R --&gt; NA["North America"]
+  R --&gt; AP["Asia Pacific"]
+  EU --&gt; EU1["Europe Tier 1"]
+  EU --&gt; EU2["Europe Tier 2"]
+  R --&gt; QA["Quality (central)"]
+</div>
+<p>With this tree, a Europe manager whose role grants <em>Parent: Child Business Units</em> read on cases sees cases owned in Europe, Europe Tier 1 and Europe Tier 2, but not North America.</p>
+
+<h3 id="bu-moving">Moving a user to another business unit</h3>
+<p>Two environment database settings control what happens:</p>
+<ul>
+  <li><code>DoNotRemoveRolesOnChangeBusinessUnit</code> (default false): by default the user's security roles from the old BU are removed. Always plan to reassign roles in the new BU; the user must have at least one.</li>
+  <li><code>AlwaysMoveRecordToOwnerBusinessUnit</code> (default true): by default the user's owned rows move to the new BU. If false, rows stay in the old BU, and the user can only see them with a role from that BU.</li>
+</ul>
+<p>Microsoft notes that these settings take effect when record ownership across business units is enabled.</p>
+
+<h3 id="bu-modern">Modernized business units: record ownership across business units</h3>
+<p>The classic model had a painful limitation: a user's BU decided which rows they could reach, so a manager who covered two divisions needed owner-team workarounds. <strong>Modernized business units</strong> (Microsoft also calls it the <em>matrix data access structure</em>) change the rule:</p>
+<ul>
+  <li>You can assign a user security roles <strong>from any business unit</strong>, not just their own. A role from the Europe BU gives access to rows whose owning BU is Europe; a role from North America gives access to North America rows.</li>
+  <li>A row's <code>owningbusinessunit</code> no longer has to be the owner's BU. Users with privileges in several BUs can choose the owning BU when they create a row. Access is decided by the row's owning BU and the user's roles for that BU.</li>
+  <li>You no longer need owner teams just to give cross-BU access.</li>
+</ul>
+<p>Enable it in the Power Platform admin center: <strong>Manage</strong> &gt; <strong>Environments</strong> &gt; environment &gt; <strong>Settings</strong> &gt; <strong>Product</strong> &gt; <strong>Features</strong> &gt; turn on <strong>Record ownership across business units</strong> &gt; <strong>Save</strong>. The underlying setting is <code>EnableOwnershipAcrossBusinessUnits</code>. Publish all customizations first. Model-driven app users still need a role from their own BU that includes the basic user-settings privileges. After enabling, add the <strong>Owning Business Unit</strong> column to forms and views and default it with automation, letting privileged users override it.</p>
+<p>For an existing multi-BU environment, Microsoft recommends an impact analysis, a RACI chart of who needs what per BU, migrating one BU at a time (removing team-based ownership workarounds), and updating forms to include the Owning Business Unit.</p>
+<div class="callout note"><strong>Note</strong><p>Modernized business units also affect hierarchy security: the setting <code>ManagersMustBeInSameOrParentBusinessUnitAsReports</code> (default true) applies when record ownership across business units is enabled, and you can set it to false to let managers in other BUs see their reports' rows.</p></div>
+</section>
+
+<section id="security-model">
+<h2>The security model end to end</h2>
+<p>Dataverse security answers two questions for every operation: <strong>is the user allowed to do this kind of thing at all</strong> (a privilege), and <strong>is the user allowed to do it to this particular row</strong> (access). Several layers contribute, and access is cumulative: the broadest grant wins, and no role can take away what another grants.</p>
+
+<h3 id="sec-layers">The layers at a glance</h3>
+<div class="cards">
+  <div class="card"><h4>Security roles</h4><p>Privileges per table with an access level. Assigned to users and teams.</p></div>
+  <div class="card"><h4>Business units</h4><p>The boundaries that give access levels their meaning.</p></div>
+  <div class="card"><h4>Teams</h4><p>Owner, access and Microsoft Entra group teams. Carry roles or receive shares.</p></div>
+  <div class="card"><h4>Sharing</h4><p>Row-level exceptions through GrantAccess, including access teams.</p></div>
+  <div class="card"><h4>Hierarchy security</h4><p>Managers or positions see rows of people below them.</p></div>
+  <div class="card"><h4>Column security</h4><p>Hide or protect individual columns, optionally with masking.</p></div>
+</div>
+
+<h3 id="sec-privileges">Privileges</h3>
+<p>Each table has eight standard privileges. Their internal names follow <code>prv</code> + verb + table schema name, such as <code>prvReadcontoso_case</code>.</p>
+<div class="table-wrap"><table>
+<thead><tr><th>Privilege</th><th>Allows</th><th>Contoso example</th></tr></thead>
+<tbody>
+<tr><td>Create</td><td>Make a new row.</td><td>Agents create cases.</td></tr>
+<tr><td>Read</td><td>Open and see a row.</td><td>Quality team reads all cases.</td></tr>
+<tr><td>Write</td><td>Change a row.</td><td>Agents update their own cases.</td></tr>
+<tr><td>Delete</td><td>Permanently remove a row.</td><td>Only admins delete cases.</td></tr>
+<tr><td>Append</td><td>Attach <em>this</em> row to another row (set this row's lookup).</td><td>Append on Note lets you attach a note to a case.</td></tr>
+<tr><td>Append To</td><td>Let other rows be attached <em>to</em> this row.</td><td>Append To on Case lets notes, tasks and child cases point to it.</td></tr>
+<tr><td>Assign</td><td>Give ownership to another user or team.</td><td>Team leads reassign cases.</td></tr>
+<tr><td>Share</td><td>Grant another user access while keeping your own.</td><td>Agents share a case with a specialist.</td></tr>
+</tbody></table></div>
+<p>Append and Append To confuse everyone at first. Think of setting a lookup on a <em>child</em> that points at a <em>parent</em>: the user needs <strong>Append</strong> on the child table and <strong>Append To</strong> on the parent table (plus Write on the child if the row already exists). For an N:N relationship, the user needs Append on both tables.</p>
+<p>Roles also hold <strong>miscellaneous privileges</strong> (task-based, such as Export to Excel, Bulk Delete, Act on Behalf of Another User, or Allow user to access TDS endpoint) and <strong>privacy-related privileges</strong> (such as export to Excel or print). For organization-owned tables these have only None or Organization levels.</p>
+
+<h3 id="sec-access-levels">Access levels</h3>
+<div class="table-wrap"><table>
+<thead><tr><th>Level</th><th>The user can act on rows</th></tr></thead>
+<tbody>
+<tr><td>None</td><td>None.</td></tr>
+<tr><td>User (Basic)</td><td>They own, that are owned by a team they belong to, or that are shared with them or their teams.</td></tr>
+<tr><td>Business Unit (Local)</td><td>Owned in their business unit (plus User).</td></tr>
+<tr><td>Parent: Child Business Units (Deep)</td><td>Owned in their BU and every BU below it (plus BU and User).</td></tr>
+<tr><td>Organization (Global)</td><td>All rows in the environment.</td></tr>
+</tbody></table></div>
+<p>With modernized business units, "their business unit" means the BU the role was assigned from, so a user can have Business Unit access in several BUs at once.</p>
+
+<h3 id="sec-roles">Security roles in practice</h3>
+<ul>
+  <li><strong>Predefined roles</strong> include System Administrator, System Customizer, Environment Maker, Basic User, App Opener, Delegate (contains Act on Behalf of Another User) and many app-specific roles. Do not edit predefined roles; copy them.</li>
+  <li><strong>Build custom roles from a minimal base.</strong> Copy Basic User (or start from App Opener for app-only users), then add only the table privileges the persona needs.</li>
+  <li><strong>Member's privilege inheritance</strong> is a role setting that matters for team-assigned roles. <em>Direct User (Basic) access level and Team privileges</em> (default for new roles) lets members create rows they own. <em>Team privileges only</em> means members act only through the team, for example creating rows owned by the team.</li>
+  <li>Roles are per environment and per BU. A role assigned to a user is always assigned "from" a BU.</li>
+</ul>
+<p>Contoso's role design:</p>
+<div class="table-wrap"><table>
+<thead><tr><th>Role</th><th>Case</th><th>Agent Skill</th><th>Notes</th></tr></thead>
+<tbody>
+<tr><td>Helpdesk Agent</td><td>Create User, Read BU, Write User, Append BU, Append To BU, Share User</td><td>Read Org</td><td>Assigned from the agent's division BU.</td></tr>
+<tr><td>Helpdesk Team Lead</td><td>Create BU, Read Parent:Child, Write Parent:Child, Assign Parent:Child</td><td>Read Org, Write Org</td><td>Can reassign within the division tree.</td></tr>
+<tr><td>Quality Reviewer</td><td>Read Org only</td><td>Read Org</td><td>Central team, assigned from root.</td></tr>
+<tr><td>Integration (app user)</td><td>Create Org, Read Org, Write Org</td><td>None</td><td>For the ERP sync application user.</td></tr>
+</tbody></table></div>
+
+<h3 id="sec-teams">Teams</h3>
+<div class="table-wrap"><table>
+<thead><tr><th>Team type</th><th>Owns rows</th><th>Has roles</th><th>Membership</th><th>Use for</th></tr></thead>
+<tbody>
+<tr><td>Owner team</td><td>Yes</td><td>Yes</td><td>Added manually</td><td>A queue of work owned jointly, or roles for a fixed group.</td></tr>
+<tr><td>Access team (user-created)</td><td>No</td><td>No</td><td>Added manually</td><td>Sharing several rows with a changing group.</td></tr>
+<tr><td>Access team (system-managed, from a template)</td><td>No</td><td>No</td><td>Per row, from the row's subgrid</td><td>Different people per row, such as the specialists on one major incident.</td></tr>
+<tr><td>Microsoft Entra group team</td><td>Yes</td><td>Yes</td><td>From a Microsoft Entra security group or Microsoft 365 (Office) group</td><td>Managing access from Entra ID; users get access as soon as they are in the group.</td></tr>
+</tbody></table></div>
+<p>Microsoft Entra group teams are the best way to scale. Microsoft's guidance for multi-BU access is: one Entra security group per BU, one group team per group in that BU, assign the BU's role to the team, then simply add users to groups. Membership is resolved dynamically when users access the environment, and users who do not yet exist in Dataverse are created on first access. Group membership is managed in Entra ID, not in Dataverse.</p>
+<p>Two rules about owner teams: to add someone to a team you need privileges equal to or higher than the team's roles, and converting an owner team to an access team is one-way and requires that it owns no rows and has no roles.</p>
+
+<h3 id="sec-app-users">Application users</h3>
+<p>Integrations, Azure Functions and background services should never run as a person. They run as an <strong>application user</strong>: a Dataverse user tied to a Microsoft Entra app registration (or managed identity). It is unlicensed, authenticates with a client secret, certificate or managed identity, and gets only the roles you assign.</p>
+<ol class="steps">
+  <li><strong>Register the app</strong> in Microsoft Entra ID and create a certificate or secret (or use a managed identity).</li>
+  <li><strong>Create a custom role</strong> with least privilege, such as Contoso Integration.</li>
+  <li><strong>Create the app user</strong>: Power Platform admin center &gt; Manage &gt; Environments &gt; environment &gt; Settings &gt; Users + permissions &gt; Application users &gt; <strong>+ New app user</strong> &gt; Add an app, pick a business unit, assign roles, Create.</li>
+  <li><strong>Authenticate</strong> with the client credentials flow using the scope <code>https://yourorg.crm.dynamics.com/.default</code> (covered in the Dataverse APIs page).</li>
+</ol>
+<p>An environment can have only one application user per app registration. Service protection limits apply to application users exactly as to people.</p>
+
+<h3 id="sec-column">Column (field) security profiles</h3>
+<p>Row security decides which rows you see; <strong>column security</strong> decides which columns inside those rows you can read or change. Contoso's <em>Hourly cost</em> column on the agent profile must be visible only to Finance.</p>
+<ol class="steps">
+  <li><strong>Enable column security</strong> on the column (<em>Advanced options</em> &gt; <em>Enable column security</em>, or <code>IsSecured = true</code> in metadata). From that moment only System Administrators can read or set it.</li>
+  <li><strong>Create a column security profile</strong> (Finance Cost Access) and, for each secured column, set <strong>Read</strong>, <strong>Create</strong> and <strong>Update</strong> to Allowed or Not Allowed.</li>
+  <li><strong>Assign the profile</strong> to users or teams (preferably a group team).</li>
+  <li><strong>Share a single row's secured column</strong> when needed through field sharing (the <code>principalobjectattributeaccess</code> table).</li>
+</ol>
+<p>Things to remember: column security never grants row access (the user must already see the row); a secured value returned to an unauthorized caller simply comes back empty, so code cannot tell "secured" from "null"; some system columns cannot be secured (check <code>CanBeSecuredForRead</code> and related properties); and secured columns cannot be part of an alternate key. Newer environments also support <strong>masking rules</strong>: a secured column can return a masked string (for example only the last four digits), and the profile's <em>Read unmasked</em> permission (Not Allowed, One Record, All Records) controls who can request the real value with the <code>UnMaskedData</code> optional parameter.</p>
+
+<h3 id="sec-hierarchy">Hierarchy security</h3>
+<p>Hierarchy security gives managers access to their people's rows without building one BU per team. It is off by default and comes in two models (you enable one):</p>
+<div class="table-wrap"><table>
+<thead><tr><th></th><th>Manager hierarchy</th><th>Position hierarchy</th></tr></thead>
+<tbody>
+<tr><td>Based on</td><td>The Manager column on each user</td><td>Positions you define and assign users to</td></tr>
+<tr><td>Across BUs</td><td>Restricted by default (manager in same or parent BU)</td><td>Allowed</td></tr>
+<tr><td>Good for</td><td>Organizations where managers stay within their division</td><td>Service organizations where a role sees across divisions</td></tr>
+</tbody></table></div>
+<ul>
+  <li>Managers get <strong>Read, Write, Append and Append To</strong> on rows of direct reports, and <strong>Read only</strong> on rows of non-direct reports further down, up to the configured <strong>Depth</strong>.</li>
+  <li>The manager must still hold at least User-level Read on the table; hierarchy security extends existing privileges, it does not create them.</li>
+  <li>Keep the effective hierarchy under about 50 users per manager or position for performance; use Depth to limit it.</li>
+  <li>Configure under Power Platform admin center &gt; environment &gt; Settings &gt; Users + permissions &gt; <strong>Hierarchy security</strong>. You can exclude tables from the hierarchy model there.</li>
+</ul>
+
+<h3 id="sec-sharing">Record sharing, access teams and team templates</h3>
+<p>Sharing grants specific rights on a specific row to a user, team or the organization. In code it is <code>GrantAccess</code>, <code>ModifyAccess</code> and <code>RevokeAccess</code>; behind the scenes Dataverse stores principal object access (POA) rows.</p>
+<pre><code class="language-csharp" data-lang="C#">// Share a case with the escalation specialist, read + write only
+var grant = new GrantAccessRequest
+{
+    Target = new EntityReference("contoso_case", caseId),
+    PrincipalAccess = new PrincipalAccess
+    {
+        Principal = new EntityReference("systemuser", specialistId),
+        AccessMask = AccessRights.ReadAccess | AccessRights.WriteAccess
+    }
+};
+service.Execute(grant);</code></pre>
+<p>Sharing cannot exceed privileges: a user with no Read privilege on cases still cannot see a case shared with them. Shares can be inherited by children through cascade rules. Sharing is the least efficient and hardest-to-audit way to give access, so use it for exceptions.</p>
+<p><strong>Access team templates</strong> make per-row collaboration manageable. Enable <em>automatic creation of access teams</em> on the table (<code>AutoCreateAccessTeams</code>), create a team template that defines the rights (for example Read, Write, Append), and add the template's subgrid to the form. When the first user is added to a row's list, Dataverse creates a system-managed access team for that row. In code use <code>AddUserToRecordTeamRequest</code> and <code>RemoveUserFromRecordTeamRequest</code>. Default limits: <code>MaxAutoCreatedAccessTeamsPerEntity</code> (templates per table) is 4 and <code>MaxEntitiesEnabledForAutoCreatedAccessTeams</code> is 100. Changing a template's rights only affects teams created afterwards.</p>
+
+<h3 id="sec-calculation">How access is calculated</h3>
+<div class="mermaid">
+flowchart TD
+  A["Request on a row"] --&gt; B{"Has the privilege at any level? (direct roles plus team roles)"}
+  B --&gt;|No| X["Denied"]
+  B --&gt;|Yes| C{"Organization level?"}
+  C --&gt;|Yes| OK["Allowed"]
+  C --&gt;|No| D{"Owner is user or one of user's teams?"}
+  D --&gt;|Yes| OK
+  D --&gt;|No| E{"Owning BU covered by BU or Parent:Child level from a role for that BU?"}
+  E --&gt;|Yes| OK
+  E --&gt;|No| F{"Shared with user, a team, or inherited share?"}
+  F --&gt;|Yes| OK
+  F --&gt;|No| G{"Hierarchy security grants it?"}
+  G --&gt;|Yes| OK
+  G --&gt;|No| X
+  OK --&gt; H["Column security then filters secured columns"]
+</div>
+<p>Read the flow carefully: privilege first, then row access. Every source of access (ownership, BU level, sharing, hierarchy) is checked, and any one is enough. Column security is applied afterwards, column by column.</p>
+
+<h3 id="sec-check-access">Troubleshooting with Check access and code</h3>
+<p>The <strong>Check Access</strong> command on a row in a model-driven app shows why a user can (or cannot) act on that row: the privileges, and whether they come from a direct role, a team role, sharing, ownership or hierarchy. Any user can check their own access; administrators can check another user's access; the <em>Who has access</em> view needs the <code>IsAccessCheckerAllUsersEnabled</code> setting (and <code>IsAccessCheckerNonAdminAllUsersEnabled</code> to let owners use it). In code:</p>
+<pre><code class="language-csharp" data-lang="C#">// What rights does this user have on this row?
+var resp = (RetrievePrincipalAccessResponse)service.Execute(new RetrievePrincipalAccessRequest
+{
+    Principal = new EntityReference("systemuser", userId),
+    Target = new EntityReference("contoso_case", caseId)
+});
+bool canWrite = resp.AccessRights.HasFlag(AccessRights.WriteAccess);
+
+// Does the user hold a privilege at all (including through teams)?
+var priv = (RetrieveUserPrivilegeByPrivilegeNameResponse)service.Execute(
+    new RetrieveUserPrivilegeByPrivilegeNameRequest
+    {
+        UserId = userId,
+        PrivilegeName = "prvCreatecontoso_case"
+    });
+bool canCreate = priv.RolePrivileges.Length &gt; 0;</code></pre>
+<p>Other useful messages: <code>RetrieveSharedPrincipalsAndAccess</code> (who a row is shared with) and <code>RetrieveAccessOrigin</code> (a sentence explaining why a principal has access). Microsoft recommends the <code>RetrieveUserPrivilegeBy...</code> family over <code>RetrieveUserPrivileges</code> because the latter reports team-inherited privileges only at Basic depth.</p>
+<div class="callout warn"><strong>Watch out</strong><p>Assigning a row changes its owner; the previous owner is automatically shared the row if the setting <em>Share reassigned records with original owner</em> is on. Over time this creates a large number of share rows. The <code>AssignRequest</code> class is deprecated; set <code>ownerid</code> with an Update instead.</p></div>
+</section>
+
+<section id="auditing">
+<h2>Auditing</h2>
+<p>Auditing records who changed what and when. Contoso needs it for case priority changes (to prove SLAs were not gamed) and for any change to agent cost data.</p>
+
+<h3 id="audit-levels">Three levels of configuration</h3>
+<ol class="steps">
+  <li><strong>Environment:</strong> Power Platform admin center &gt; Manage &gt; Environments &gt; environment &gt; Settings &gt; <strong>Audit and logs</strong> &gt; <strong>Audit settings</strong> &gt; turn on <em>Start Auditing</em>. Optionally turn on <em>Log access</em> (sign-in events) and <em>Read logs</em> (retrieve and export operations, which requires environment activity logging and sends to Microsoft Purview for production environments).</li>
+  <li><strong>Table:</strong> in Power Apps, open the table &gt; Properties &gt; Advanced options &gt; <strong>Audit changes to its data</strong>. To log reads of a table, also turn on single record and multiple record auditing.</li>
+  <li><strong>Column:</strong> each column has an <strong>Enable auditing</strong> option. Turn it off for noisy columns you do not need (for example a "last viewed" timestamp).</li>
+</ol>
+<p>You need System Administrator or System Customizer. Changes to table and column audit flags take effect after you publish customizations. Developers can do the same through metadata: <code>IsAuditEnabled</code> on the organization row, on <code>EntityMetadata</code> and on <code>AttributeMetadata</code> (the latter two are managed properties).</p>
+
+<h3 id="audit-retention">Retention and storage</h3>
+<ul>
+  <li>The admin center offers <strong>Forever</strong> or a <strong>custom</strong> retention period. Logs older than the period are deleted continuously in the background. Changing the period does not affect logs that already exist; each log keeps the period that applied when it was written.</li>
+  <li>In the API the period is the organization column <code>AuditRetentionPeriodV2</code> (days; -1 means forever).</li>
+  <li>Audit data is stored in <strong>log storage</strong>, so it counts against log capacity, and it can appear in Audit History with a short delay.</li>
+  <li>Deleting logs: the newer process lets you delete by table, delete all access logs, or delete everything up to a date. It runs as an asynchronous job (Microsoft quotes roughly 100 million records per day) that you monitor under Bulk deletion. Deleted logs cannot be recovered. To erase one row's history (for a privacy request) use <strong>Delete Change History</strong>, which needs the Delete Audit Record Change History privilege.</li>
+</ul>
+<div class="callout note"><strong>Note</strong><p>Microsoft has announced that starting May 2026 Dataverse stops sending before-and-after field values to Microsoft Purview. Audit events still flow to Purview, but for field-level history use Dataverse's own audit table and APIs.</p></div>
+
+<h3 id="audit-read">Reading audit history</h3>
+<p>Users see changes on the row's <strong>Related &gt; Audit History</strong> tab; admins with the View Audit Summary privilege use the Audit Summary view in the Power Platform Environment Settings app (export from that view is not supported; use the API). Developers read the <code>audit</code> table and call dedicated messages:</p>
+<pre><code class="language-http" data-lang="HTTP">### All deletes of contacts by a given user, newest first
+GET [Organization URI]/api/data/v9.2/audits?$select=_objectid_value,objecttypecode,createdon,_userid_value&amp;$orderby=createdon desc&amp;$filter=operation eq 3 and objecttypecode eq 'contact' and _userid_value eq 'USER-GUID'
+
+### Full change history of one case (what the Audit History tab shows)
+GET [Organization URI]/api/data/v9.2/RetrieveRecordChangeHistory(Target=@target,PagingInfo=@paging)?@target={'@odata.id':'contoso_cases(CASE-GUID)'}&amp;@paging={"PageNumber":1,"Count":50,"ReturnTotalRecordCount":true}
+
+### History of one column only
+GET [Organization URI]/api/data/v9.2/RetrieveAttributeChangeHistory(Target=@target,AttributeLogicalName=@col,PagingInfo=@paging)?@target={'@odata.id':'contoso_cases(CASE-GUID)'}&amp;@col='contoso_priority'&amp;@paging={"PageNumber":1,"Count":50,"ReturnTotalRecordCount":true}</code></pre>
+<p>Operation codes: 1 Create, 2 Update, 3 Delete, 4 Access. Reading audit data needs the <code>prvReadAuditSummary</code> privilege (and <code>prvReadRecordAuditHistory</code> for the history messages). Large old and new values (for example long email bodies) are truncated at about 5,000 characters, so audit is not a backup. Audit data is not available through the TDS (SQL) endpoint.</p>
+<p><strong>Not audited:</strong> metadata changes, authentication itself, retrieve and export operations (use activity logging instead), and a list of non-customizable system tables.</p>
+</section>
+
+<section id="duplicate-detection">
+<h2>Duplicate detection</h2>
+<p>Duplicate detection rules find likely duplicates (for example two contacts with the same email). Dataverse ships default rules for accounts, contacts and leads; other tables need your own rule. A rule must be <strong>published</strong> before it runs, and publishing builds match codes behind the scenes.</p>
+<ul>
+  <li>In model-driven apps, users get a warning dialog when they save a probable duplicate.</li>
+  <li>Through the API, duplicate detection is <strong>suppressed by default</strong>. To enforce it, send the Web API header <code>MSCRM.SuppressDuplicateDetection: false</code> or the SDK parameter <code>SuppressDuplicateDetection = false</code>; a duplicate then raises error <code>-2147220685</code>.</li>
+  <li><code>RetrieveDuplicates</code> checks a row before saving; scheduled <em>bulk duplicate detection jobs</em> scan existing data.</li>
+  <li>Formula and calculated columns do not trigger duplicate detection rules.</li>
+</ul>
+<pre><code class="language-csharp" data-lang="C#">var create = new CreateRequest { Target = newContact };
+create.Parameters["SuppressDuplicateDetection"] = false; // enforce the rules
+try
+{
+    service.Execute(create);
+}
+catch (FaultException&lt;OrganizationServiceFault&gt; ex) when (ex.Detail.ErrorCode == -2147220685)
+{
+    Console.WriteLine("Duplicate found: " + ex.Detail.Message);
+}</code></pre>
+<div class="callout tip"><strong>Tip</strong><p>For integrations, alternate keys are a stronger guarantee than duplicate detection: a unique index cannot be bypassed, while a duplicate rule is only a check that callers can suppress.</p></div>
+</section>
+
+<section id="search">
+<h2>Dataverse search vs quick find</h2>
+<p>Dataverse offers two search mechanisms. Users mostly see the difference as "the search box finds everything" vs "the grid search finds things in this view".</p>
+<div class="table-wrap"><table>
+<thead><tr><th></th><th>Quick find</th><th>Dataverse search</th></tr></thead>
+<tbody>
+<tr><td>Engine</td><td>SQL <code>LIKE</code> queries against one table</td><td>A dedicated Azure-powered search index</td></tr>
+<tr><td>Scope</td><td>One table (categorized search runs up to 10 quick find queries)</td><td>Many tables in one relevance-ranked list</td></tr>
+<tr><td>Matching</td><td>Search string must match from the start of the column value (wildcards possible); all words in one column</td><td>Any word in any configured column, fuzzy matching, ranking, facets</td></tr>
+<tr><td>Columns</td><td>Find columns of the Quick Find view</td><td>Find columns of the Quick Find view (text, lookup and choice only)</td></tr>
+<tr><td>Limits</td><td>Fails when more than 10,000 rows match (Quick Find record limit, on by default)</td><td>1,000 searchable fields per environment (50 used by default); API throttled to 1 request per second per user and 150 per minute per environment</td></tr>
+<tr><td>Freshness</td><td>Immediate</td><td>Changes reach the index within about 15 minutes</td></tr>
+</tbody></table></div>
+<p><strong>Enabling Dataverse search:</strong> it is opt-out (on by default for production). Admins manage it under Power Platform admin center &gt; environment &gt; Settings &gt; Product &gt; Features &gt; <strong>Dataverse search</strong>. A table is indexed when it has <em>Track changes</em> on, <em>Appear in search results</em> on, and its Quick Find view lists the columns to search. The search index counts toward database storage.</p>
+<p><strong>Why it matters more in 2026:</strong> Copilot chat in model-driven apps and Copilot Studio knowledge grounding on Dataverse tables use the Dataverse search index. Turning search off limits these generative AI experiences, and environment lifecycle operations such as copy require it to be on.</p>
+<p>Developers call search through the Web API actions <code>searchquery</code>, <code>searchsuggest</code> and <code>searchautocomplete</code> (or the <code>/api/search/v2.0/</code> endpoint). Search requests are not counted against the normal service protection limits; they have their own per-user and per-environment throttling with 429 and Retry-After.</p>
+</section>
+
+<section id="change-tracking-retention">
+<h2>Change tracking and long-term data retention</h2>
+
+<h3 id="change-tracking">Change tracking</h3>
+<p>Change tracking lets an external system ask "what changed since last time?" instead of re-reading everything. Turn on <strong>Track changes</strong> on the table (<code>ChangeTrackingEnabled</code>); it cannot be turned off afterwards. It is also a prerequisite for Dataverse search, Azure Synapse Link and Link to Fabric.</p>
+<pre><code class="language-http" data-lang="HTTP">### First call: full data plus a delta link
+GET [Organization URI]/api/data/v9.2/contoso_cases?$select=contoso_title,statuscode
+Prefer: odata.track-changes
+
+### Response ends with
+"@odata.deltaLink": "[Organization URI]/api/data/v9.2/contoso_cases?$select=contoso_title,statuscode&amp;$deltatoken=919042%2108%2f22%2f2026%2008%3a10%3a44"
+
+### Later: call the delta link to get only new, changed and deleted rows
+### Deleted rows appear with "@odata.context": ".../$metadata#contoso_cases/$deletedEntity" and "reason": "deleted"</code></pre>
+<p>Rules: <code>$filter</code>, <code>$orderby</code>, <code>$expand</code> and <code>$top</code> are not allowed with change tracking; the SDK equivalent is <code>RetrieveEntityChangesRequest</code> (one table per call, pages of up to 5,000); tokens are valid for 7 days by default (organization setting <code>ExpireChangeTrackingInDays</code>), after which the client must do a full resync; the caller needs Organization-level read on the table.</p>
+
+<h3 id="ltr">Long-term data retention</h3>
+<p>Closed cases from five years ago must be kept for compliance but nobody edits them. Long-term data retention moves such rows out of the live (active) store into Dataverse long-term retention, where they are <strong>read-only</strong> and compressed.</p>
+<ul>
+  <li>The environment must be a <strong>Managed Environment</strong>; otherwise you can create policies but they stay disabled.</li>
+  <li>Makers enable retention per table; enabling it on a parent also enables it for child tables and their attachments.</li>
+  <li>An admin creates a <strong>retention policy</strong> with criteria (stored as FetchXML in the <code>retentionconfig</code> table) and a schedule (once, daily, weekly, monthly, yearly).</li>
+  <li>Retained data stays inside Dataverse security. Query it with Advanced Find, Power Automate, or FetchXML with <code>datasource="retained"</code>.</li>
+  <li>Retained data uses on average about 50% less database capacity than live data. A policy run can take 72 to 96 hours.</li>
+  <li>Not supported for audit or elastic tables. Retained rows cannot be moved back to active.</li>
+  <li>Delete cascades and plug-ins run during retention; plug-ins can hook the <code>Retain</code>, <code>BulkRetain</code> and <code>PurgeRetainedContent</code> messages.</li>
+</ul>
+<pre><code class="language-xml" data-lang="FetchXML">&lt;!-- Query retained (archived) cases --&gt;
+&lt;fetch datasource="retained"&gt;
+  &lt;entity name="incident"&gt;
+    &lt;attribute name="title" /&gt;
+    &lt;attribute name="createdon" /&gt;
+  &lt;/entity&gt;
+&lt;/fetch&gt;</code></pre>
+</section>
+
+<section id="files-capacity">
+<h2>File and image storage, and the capacity model</h2>
+
+<h3 id="files">File and image columns</h3>
+<ul>
+  <li><strong>File columns</strong> store a binary file per row outside the relational store. The maximum size per column (<code>MaxSizeInKB</code>) defaults to 32 MB (32,768 KB) and can be set up to 10 GB (10,485,760 KB). You cannot change it in the designer after creation, only through the API. A single request can carry at most 128 MB, so larger files are uploaded in chunks (<code>InitializeFileBlocksUpload</code>, <code>UploadBlock</code>, <code>CommitFileBlocksUpload</code>).</li>
+  <li><strong>Image columns</strong> store a thumbnail always and, if <em>Can store full images</em> is set, the full image. One image column per table can be the primary image shown on forms and cards.</li>
+  <li><strong>Notes (annotation) attachments</strong> remain available for unstructured attachments.</li>
+  <li>Admins can block file types by extension and MIME type in environment settings.</li>
+  <li>With customer-managed keys (BYOK) there are extra restrictions: files are limited to 128 MB and stored in relational storage.</li>
+</ul>
+
+<h3 id="capacity">Capacity: database, file and log</h3>
+<p>Dataverse capacity is purchased and measured in three pools across the tenant:</p>
+<div class="table-wrap"><table>
+<thead><tr><th>Pool</th><th>What counts</th><th>Contoso example</th></tr></thead>
+<tbody>
+<tr><td>Database</td><td>All table rows not listed below, search index, Fabric link replicas</td><td>Cases, accounts, Agent Skill rows</td></tr>
+<tr><td>File</td><td>File and image columns, note and email attachments (file part), web resources</td><td>Screenshots attached to cases</td></tr>
+<tr><td>Log</td><td>Audit (AuditBase), plug-in trace logs, elastic tables</td><td>Audit history, device telemetry</td></tr>
+</tbody></table></div>
+<ul>
+  <li>Each user license adds capacity to the tenant (some licenses, such as Team Member, add none). Every environment consumes at least 1 GB, though trial, developer, preview, support and Teams environments show 0.</li>
+  <li>Unused capacity of a higher-value type can offset a lower one (database, then log, then file), but database overage cannot be offset.</li>
+  <li>Admins get warnings at 15% and 5% remaining. If the tenant is over capacity, operations such as creating, copying or restoring environments are blocked. Microsoft's storage validation also describes later stages where unresolved sandbox environments enter administration mode and are then disabled; production environments are not disabled.</li>
+  <li>Remedies: clean up data, use long-term retention, buy add-ons, use pay-as-you-go, or request a temporary extension.</li>
+</ul>
+<div class="callout tip"><strong>Tip</strong><p>Keep the plug-in trace log setting on <em>Exception</em> rather than <em>All</em> in production, set an audit retention period, and use bulk delete jobs for old system jobs and import logs. These three habits remove most surprise log and database growth.</p></div>
+</section>
+
+<section id="api-limits">
+<h2>API limits and service protection</h2>
+<p>Dataverse protects itself and its neighbors with <strong>service protection API limits</strong>. These are separate from licensing <em>entitlement</em> limits (daily request allocations per license). Service protection limits are evaluated per user, per web server, over a 5-minute sliding window:</p>
+<div class="table-wrap"><table>
+<thead><tr><th>Measure</th><th>Default limit</th><th>Error code (SDK)</th><th>Hex (Web API)</th></tr></thead>
+<tbody>
+<tr><td>Number of requests</td><td>6,000 per 300 seconds</td><td>-2147015902</td><td>0x80072322</td></tr>
+<tr><td>Combined execution time</td><td>20 minutes (1,200 seconds) per 300 seconds</td><td>-2147015903</td><td>0x80072321</td></tr>
+<tr><td>Concurrent requests</td><td>52 or higher</td><td>-2147015898</td><td>0x80072326</td></tr>
+</tbody></table></div>
+<p>When you exceed a limit, the Web API returns <strong>HTTP 429 Too Many Requests</strong> with a <code>Retry-After</code> header (seconds), and the SDK throws an <code>OrganizationServiceFault</code> whose <code>ErrorDetails</code> contains a <code>Retry-After</code> TimeSpan. The wait grows if you keep sending demanding requests. Facts worth memorizing:</p>
+<ul>
+  <li>Each user (including each application user) has its own counters, and each web server enforces them separately.</li>
+  <li>Plug-in and custom workflow activity calls do not count as extra requests, but their execution time is added to the request that triggered them.</li>
+  <li>A <code>$batch</code> or <code>ExecuteMultiple</code> counts as one request for the request count, but its execution time is the sum of its parts. Batching does not bypass entitlement limits either.</li>
+  <li>Dataverse search has its own throttling (1 request per second per user).</li>
+  <li><code>ServiceClient</code> (and newer <code>CrmServiceClient</code> versions) automatically wait for Retry-After and resend. If you use <code>HttpClient</code> yourself, you must implement this.</li>
+</ul>
+<pre><code class="language-csharp" data-lang="C#">// Minimal Retry-After aware handler for HttpClient calls to the Web API
+public class RetryAfterHandler : DelegatingHandler
+{
+    private const int MaxRetries = 5;
+
+    protected override async Task&lt;HttpResponseMessage&gt; SendAsync(
+        HttpRequestMessage request, CancellationToken ct)
+    {
+        for (int attempt = 0; ; attempt++)
+        {
+            // Requests with a body must be cloned before resending; omitted for brevity
+            HttpResponseMessage response = await base.SendAsync(request, ct);
+            if ((int)response.StatusCode != 429 || attempt &gt;= MaxRetries)
+                return response;
+
+            TimeSpan wait = response.Headers.RetryAfter?.Delta
+                            ?? TimeSpan.FromSeconds(Math.Pow(2, attempt));
+            response.Dispose();
+            await Task.Delay(wait, ct);
+        }
+    }
+}</code></pre>
+<p>Design rules Microsoft recommends: handle the error in every client and never show raw messages to users; ramp up throughput gradually and let Retry-After set the pace; control parallelism (use the <code>x-ms-dop-hint</code> response header, exposed as <code>ServiceClient.RecommendedDegreesOfParallelism</code>); disable the affinity cookie for parallel bulk loads so requests spread across servers; start batches small (around 10 operations) and grow while watching errors.</p>
+</section>
+
+<section id="transactions">
+<h2>Transactions and locking basics</h2>
+<p>Dataverse wraps each request's synchronous work in one database transaction. Knowing what is inside that transaction explains rollbacks, blocking and the intermittent SQL timeout error (<code>-2147204783</code>).</p>
+<div class="table-wrap"><table>
+<thead><tr><th>Runs inside the request's transaction</th><th>Runs outside it</th></tr></thead>
+<tbody>
+<tr><td>The core operation</td><td>Pre-validation plug-ins when the request is the first in the pipeline (check <code>IsInTransaction</code>)</td></tr>
+<tr><td>Synchronous pre-operation and post-operation plug-ins, and every SDK call they make through <code>IOrganizationService</code></td><td>Asynchronous plug-ins, asynchronous workflows and Power Automate flows</td></tr>
+<tr><td>Real-time (synchronous) workflows</td><td>Calls a plug-in makes over HTTP to the Web API (they do not join the transaction)</td></tr>
+<tr><td>Custom actions with Enable Rollback, when called inside a transaction</td><td>Each request inside <code>ExecuteMultiple</code> (each has its own transaction)</td></tr>
+</tbody></table></div>
+<ul>
+  <li>Creating or updating a row takes a write lock that is held until the transaction commits or rolls back. Long synchronous plug-ins therefore block other users.</li>
+  <li>Shared "hot" rows, such as a counter row used to generate case numbers, serialize every request that touches them. Use autonumber columns instead of a homemade counter table.</li>
+  <li><code>ExecuteTransaction</code> (or a <code>$batch</code> change set) gives all-or-nothing behavior across several operations, at the cost of a longer transaction.</li>
+  <li>If an exception in a synchronous plug-in is caught and swallowed after a failed data operation, the transaction is already doomed and Dataverse raises a transaction error; let failures propagate.</li>
+  <li><strong>Optimistic concurrency</strong> protects against lost updates between users: send the row version (ETag) with your update and Dataverse rejects it if someone else changed the row in between (see the APIs page).</li>
+</ul>
+<div class="callout warn"><strong>Watch out</strong><p>"It works in testing but times out in production" is almost always blocking: concurrent users, cascades or long synchronous plug-ins holding locks. Move non-critical work to asynchronous steps and keep synchronous logic short.</p></div>
+</section>
+
+<section id="environment-variables">
+<h2>Environment variables</h2>
+<p>Environment variables keep configuration out of code and travel inside solutions, with a different value per environment. Contoso uses them for the ERP base URL and the SharePoint site that stores case documents.</p>
+<ul>
+  <li><strong>Types:</strong> Decimal number, Text, JSON, Two options (Yes/No), Data source (a connector parameter such as a SharePoint site or list) and Secret (a reference to Azure Key Vault).</li>
+  <li><strong>Two tables:</strong> <code>environmentvariabledefinition</code> holds the schema name, type and <em>default value</em>; <code>environmentvariablevalue</code> holds the <em>current value</em>, which overrides the default.</li>
+  <li><strong>Deployment:</strong> remove the current value from the solution before export so the target environment prompts for it, or supply values through a deployment settings file in pipelines.</li>
+  <li><strong>Limits:</strong> values up to 2,000 characters. Values are validated by the UI and consumers, not by Dataverse, so validate in code.</li>
+  <li><strong>Consumers:</strong> canvas apps, cloud flows (updates can take up to an hour to propagate), plug-ins (by query), custom connectors and Power BI dashboards in model-driven apps.</li>
+</ul>
+<pre><code class="language-csharp" data-lang="C#">// Read an environment variable in a plug-in or console app (current value wins over default)
+static string GetEnvVar(IOrganizationService svc, string schemaName)
+{
+    var q = new QueryExpression("environmentvariabledefinition")
+    {
+        ColumnSet = new ColumnSet("defaultvalue"),
+        Criteria = { Conditions = { new ConditionExpression("schemaname", ConditionOperator.Equal, schemaName) } }
+    };
+    var link = q.AddLink("environmentvariablevalue", "environmentvariabledefinitionid",
+                         "environmentvariabledefinitionid", JoinOperator.LeftOuter);
+    link.Columns = new ColumnSet("value");
+    link.EntityAlias = "v";
+
+    Entity def = svc.RetrieveMultiple(q).Entities.FirstOrDefault();
+    if (def == null) return null;
+    var current = def.GetAttributeValue&lt;AliasedValue&gt;("v.value")?.Value as string;
+    return current ?? def.GetAttributeValue&lt;string&gt;("defaultvalue");
+}</code></pre>
+</section>
+
+<section id="data-movement">
+<h2>Getting data in and out</h2>
+<p>Choosing the right tool for moving data is a frequent design decision. The table summarizes the options covered on Microsoft Learn.</p>
+<div class="table-wrap"><table>
+<thead><tr><th>Option</th><th>Direction</th><th>Best for</th><th>Notes</th></tr></thead>
+<tbody>
+<tr><td>Excel / CSV import and export</td><td>In and out</td><td>One-time loads by business users</td><td>Uses import maps; watch file size.</td></tr>
+<tr><td>Dataflows (Power Query)</td><td>In (and out to lakes)</td><td>Recurring loads with transformation from many sources</td><td>Subject to service protection limits; can be shared as templates.</td></tr>
+<tr><td>Configuration Migration tool</td><td>Environment to environment</td><td>Reference and configuration data with fixed IDs (SLAs, skills, queues)</td><td>Launch with <code>pac tool cmt</code>; schema file plus exported zip; uniqueness conditions decide create vs update; scripted with <code>pac data export</code> / <code>pac data import</code>; can be packaged with Package Deployer.</td></tr>
+<tr><td>Azure Data Factory</td><td>In and out</td><td>Large volumes, complex ETL, IT-run pipelines</td><td>More than 90 connectors.</td></tr>
+<tr><td>Web API / SDK (bulk messages)</td><td>In and out</td><td>Custom integrations, algorithm-heavy transforms</td><td>Use <code>CreateMultiple</code>/<code>UpsertMultiple</code> and parallelism.</td></tr>
+<tr><td>Azure Synapse Link for Dataverse</td><td>Out (continuous)</td><td>Analytics in your own Azure Data Lake Storage Gen2 or Synapse</td><td>Tables need change tracking; CSV snapshots, up to 10 profiles per environment.</td></tr>
+<tr><td>Link to Microsoft Fabric</td><td>Out (continuous, no-copy from Fabric's point of view)</td><td>Analytics in Fabric, Power BI Direct Lake</td><td>Dataverse writes Delta Parquet to a Dataverse-managed lake that counts against database capacity; Fabric reads it through OneLake shortcuts; updates typically within an hour.</td></tr>
+<tr><td>Virtual tables</td><td>None (data stays outside)</td><td>Showing external data without copying</td><td>See limitations above.</td></tr>
+</tbody></table></div>
+<div class="callout warn"><strong>Watch out</strong><p>The Synapse Link option that exports to Delta Lake with your own Spark pool (BYOS Parquet) is deprecated: Microsoft Learn says it is unavailable to new customers after October 15, 2026, and eligible existing customers must move to CSV output or Link to Microsoft Fabric by December 2027. The old Data Export Service was retired long ago; its replacement is Azure Synapse Link.</p></div>
+<pre><code class="language-powershell" data-lang="PowerShell"># Move Contoso reference data (skills, SLAs) from dev to test with the PAC CLI
+pac auth create --environment https://contoso-dev.crm.dynamics.com
+pac tool cmt                                   # build schema.xml in the GUI once
+pac data export --schemaFile .\schema.xml --dataFile .\refdata.zip --overwrite
+
+pac auth create --environment https://contoso-test.crm.dynamics.com
+pac data import --data .\refdata.zip</code></pre>
+<p>The <code>pac tool</code> and <code>pac data</code> commands are only available in the .NET Full Framework build of the PAC CLI.</p>
+</section>
+
+<section id="dataverse-teams">
+<h2>Dataverse for Teams vs full Dataverse</h2>
+<p>Dataverse for Teams was a lightweight Dataverse inside a Microsoft Teams team. It is now being retired, which changes the advice you give clients.</p>
+<div class="table-wrap"><table>
+<thead><tr><th></th><th>Dataverse for Teams</th><th>Dataverse</th></tr></thead>
+<tbody>
+<tr><td>Capacity</td><td>2 GB per team (about 1 million rows)</td><td>Tenant capacity, effectively unlimited</td></tr>
+<tr><td>Security</td><td>Preconfigured by team membership (owners, members, guests); one business unit</td><td>Custom roles, unlimited business units, column and hierarchy security, sharing, auditing</td></tr>
+<tr><td>Developer features</td><td>No API access, no plug-ins, no PCF, no model-driven apps</td><td>All of them</td></tr>
+<tr><td>Integration</td><td>No Synapse Link, webhooks, Service Bus or SSMS</td><td>All of them</td></tr>
+<tr><td>Environments</td><td>One per team, deleted with the team</td><td>As many as you need</td></tr>
+</tbody></table></div>
+<p>Microsoft's published timeline: creation of new Dataverse for Teams environments ended on <strong>November 15, 2026</strong>; environments not upgraded are suspended on <strong>September 15, 2027</strong> and decommissioned on <strong>October 30, 2027</strong>. Admins should find Teams-type environments in the admin center, check capacity and licenses, and upgrade the ones still in use to full Dataverse. New apps should be built in a regular Dataverse environment and embedded in Teams.</p>
+</section>
+
+<section id="copilot-data">
+<h2>Copilot and AI features on your data</h2>
+<p>Dataverse is the grounding layer for Microsoft's AI experiences in Power Platform, so data design now affects AI quality as well.</p>
+<ul>
+  <li><strong>Dataverse search powers Copilot.</strong> Copilot chat in model-driven apps and Copilot Studio agents that use Dataverse tables as knowledge rely on the search index. Good Quick Find view configuration (meaningful find columns, clear names and descriptions) improves answers.</li>
+  <li><strong>Security still applies.</strong> AI experiences read data as the signed-in user, so roles, BUs and column security decide what Copilot can see. A badly scoped role is now also an AI data leak.</li>
+  <li><strong>Formula suggestions</strong> in formula columns can be generated from natural language (preview, US regions, controlled by an environment setting).</li>
+  <li><strong>Table and column descriptions</strong> are worth writing well: makers, Copilot and future team members all depend on them.</li>
+</ul>
+</section>
+
+<section id="lab">
+<h2>Lab 1: Design and secure a multi-BU helpdesk</h2>
+<div class="lab">
+  <div class="lab-head"><span class="badge">Lab</span><h4>Contoso Helpdesk with three divisions</h4><span class="time">90 min</span></div>
+  <p><strong>Goal:</strong> build the Contoso Helpdesk data model in a solution, set up business units, roles, Microsoft Entra group teams (or owner teams if you cannot create Entra groups), hierarchy security and an access team template, then prove with Check Access that each persona sees exactly the right cases.</p>
+  <ol class="steps">
+    <li><strong>Create a solution and publisher.</strong> In Power Apps (make.powerapps.com) create publisher <em>Contoso</em> with prefix <code>contoso</code> and a solution <em>Contoso Helpdesk</em>. Work only inside this solution.</li>
+    <li><strong>Create the tables.</strong> <em>Case</em> (standard, <strong>user or team owned</strong>) with columns Title (primary), Priority (choice: Low, Normal, High), Customer (Customer type), SLA Due (date and time), Resolved On (date and time). <em>Skill</em> (standard, organization owned). <em>Agent Skill</em> (standard, organization owned) with lookups to User and Skill and a Proficiency choice. Set cascade <em>Delete</em> to Cascade on both Agent Skill lookups, and set Skill's relationship to Agent Skill to Restrict on delete if you prefer protection.</li>
+    <li><strong>Add an alternate key.</strong> On Case add a text column Ticket Number and an alternate key on it. Wait until the key status is Active.</li>
+    <li><strong>Add a formula column.</strong> On Case add <em>SLA Status</em> (text) using the Power Fx formula from the computed columns section. Add it to the main view.</li>
+    <li><strong>Create the business units.</strong> In the Power Platform admin center create Europe, North America and Asia Pacific under the root, and Europe Tier 1 under Europe.</li>
+    <li><strong>Create the roles.</strong> Copy <em>Basic User</em> into <em>Helpdesk Agent</em>, <em>Helpdesk Team Lead</em> and <em>Quality Reviewer</em>, and set Case privileges as in the role design table. Give all three Read Organization on Skill and Agent Skill. Add the Contoso Helpdesk model-driven app to the roles.</li>
+    <li><strong>Create teams.</strong> Preferred: create Entra security groups <em>HD-Europe-Agents</em>, <em>HD-NA-Agents</em> and <em>HD-Quality</em>, then in each BU create a Microsoft Entra group team linked to the group and assign the matching role. Alternative: create owner teams in each BU and add test users manually.</li>
+    <li><strong>Turn on record ownership across business units</strong> (Settings &gt; Product &gt; Features) and assign one test user the Helpdesk Team Lead role from <em>both</em> Europe and North America to simulate a manager covering two divisions.</li>
+    <li><strong>Enable hierarchy security</strong> with the Manager hierarchy, Depth 2. Set the Manager column on two agents to point to the team lead.</li>
+    <li><strong>Create an access team template.</strong> On the Case table turn on <em>automatic creation of access teams</em>, create a template <em>Case Specialists</em> with Read, Write and Append, and add the template's subgrid to the Case main form.</li>
+    <li><strong>Create test data.</strong> As each agent, create two cases. As an admin, assign one Europe case to a North America agent.</li>
+    <li><strong>Verify with Check Access.</strong> Sign in as each persona (or use the admin's <em>check another user</em> option) and record what they can see and why.</li>
+  </ol>
+  <div class="table-wrap"><table>
+  <thead><tr><th>Persona</th><th>Expected result</th><th>Source of access</th></tr></thead>
+  <tbody>
+  <tr><td>Europe agent</td><td>Reads all Europe cases, writes only own cases</td><td>Group team role (Read BU, Write User)</td></tr>
+  <tr><td>NA agent</td><td>Sees NA cases plus the reassigned Europe case</td><td>Ownership</td></tr>
+  <tr><td>Team lead (two BUs)</td><td>Reads and writes Europe and NA cases</td><td>Roles assigned from both BUs</td></tr>
+  <tr><td>Quality reviewer</td><td>Reads every case, cannot edit</td><td>Read Organization</td></tr>
+  <tr><td>Specialist added to a case's team</td><td>Edits only that case</td><td>System-managed access team</td></tr>
+  </tbody></table></div>
+  <p><strong>Check your work:</strong> every row in the table above matches what Check Access shows. If a persona sees too much, look first for an Organization-level privilege on a role (access is cumulative, so one broad role overrides narrow ones). If a persona sees too little, check that the role was assigned from the right business unit and that the user is actually in the Entra group.</p>
+</div>
+</section>
+
+<section id="lab-2">
+<h2>Lab 2: Configure column security and auditing</h2>
+<div class="lab">
+  <div class="lab-head"><span class="badge">Lab</span><h4>Protect agent cost data and prove who changed priorities</h4><span class="time">45 min</span></div>
+  <p><strong>Goal:</strong> secure a sensitive column so only Finance can read and update it, audit changes to case priority, and read the audit trail through the Web API.</p>
+  <ol class="steps">
+    <li><strong>Add the sensitive column.</strong> Create a table <em>Agent Profile</em> (user or team owned) with a lookup to User and a currency column <em>Hourly Cost</em>. Open Hourly Cost &gt; Advanced options and turn on <strong>Enable column security</strong>. Save and publish.</li>
+    <li><strong>Create the profile.</strong> In the Power Platform admin center (environment Settings &gt; Users + permissions &gt; Column security profiles) create <em>Finance Cost Access</em>. Under Column permissions set Hourly Cost to Read Allowed, Update Allowed, Create Allowed.</li>
+    <li><strong>Assign it.</strong> Add a test Finance user (or a Finance group team) to the profile.</li>
+    <li><strong>Test.</strong> Give an agent Read on Agent Profile. As the agent, open a profile: Hourly Cost shows as a lock with no value and cannot be edited. As the Finance user, the value is visible and editable.</li>
+    <li><strong>Turn on auditing.</strong> Environment Settings &gt; Audit and logs &gt; Audit settings &gt; Start Auditing; choose a custom retention of 365 days. On the Case table turn on <em>Audit changes to its data</em>. Make sure the Priority column has auditing enabled, and disable auditing on noisy columns. Publish.</li>
+    <li><strong>Generate history.</strong> Change a case's priority three times as two different users.</li>
+    <li><strong>Read it in the app.</strong> Open the case &gt; Related &gt; Audit History. You should see old and new values with user and time.</li>
+    <li><strong>Read it through the API.</strong> In a browser signed in to the environment, or in a REST client, call <code>RetrieveAttributeChangeHistory</code> for the Priority column (see the auditing section). Then query <code>audits</code> filtered on <code>objecttypecode eq 'contoso_case'</code> and <code>operation eq 2</code>.</li>
+  </ol>
+  <p><strong>Check your work:</strong> the agent never sees Hourly Cost (not in the form, not in a view, not via Export to Excel, not via the Web API, where the property comes back empty); the Finance user can edit it; the Audit History tab and the API both show the three priority changes with the correct users.</p>
+</div>
+</section>
+
+<section id="best-practices">
+<h2>Best practices and common mistakes</h2>
+<h3 id="bp-do">Do</h3>
+<ul>
+  <li>Choose <strong>user or team ownership</strong> for anything that might ever need row-level security.</li>
+  <li>Design security with <strong>business units plus Microsoft Entra group teams</strong> first, hierarchy security second, sharing last.</li>
+  <li>Use <strong>modernized business units</strong> for matrix organizations instead of owner-team workarounds.</li>
+  <li>Give integrations their own <strong>application user</strong> with a least-privilege custom role.</li>
+  <li>Add <strong>alternate keys</strong> to every table that an external system writes to, and use upsert.</li>
+  <li>Prefer the <strong>native N:N</strong> until you need data on the relationship.</li>
+  <li>Use <strong>formula columns</strong> for new real-time calculations and rollups for child aggregates.</li>
+  <li>Configure <strong>audit retention</strong> and choose which columns to audit; review log capacity monthly.</li>
+  <li>Plan for <strong>429 responses</strong> in every integration and use bulk messages for volume.</li>
+  <li>Keep synchronous plug-ins short and move non-critical work to asynchronous processing.</li>
+  <li>Use <strong>environment variables</strong> for anything that differs per environment.</li>
+</ul>
+<h3 id="bp-dont">Do not</h3>
+<ul>
+  <li>Do not edit predefined security roles; copy them.</li>
+  <li>Do not create one business unit per team just to restrict visibility; use teams or hierarchy security.</li>
+  <li>Do not rely on sharing for thousands of rows; POA growth slows every access check.</li>
+  <li>Do not use elastic tables for core relational records that need transactions and rollbacks.</li>
+  <li>Do not use virtual tables as parents or for heavy reporting.</li>
+  <li>Do not treat audit history as a backup; long values are truncated.</li>
+  <li>Do not use a counter table for numbering; use autonumber columns.</li>
+  <li>Do not build new solutions on Dataverse for Teams; it is being retired.</li>
+</ul>
+<h3 id="bp-mistakes">Common mistakes seen in reviews</h3>
+<div class="table-wrap"><table>
+<thead><tr><th>Mistake</th><th>Symptom</th><th>Fix</th></tr></thead>
+<tbody>
+<tr><td>Organization-owned table for transactional data</td><td>Cannot restrict rows later</td><td>Recreate as user-owned and migrate data</td></tr>
+<tr><td>Missing Append To on the parent</td><td>"You do not have permission" when setting a lookup</td><td>Add Append on child and Append To on parent</td></tr>
+<tr><td>Role assigned from the wrong BU</td><td>User sees another division's data</td><td>Reassign the role from the intended BU</td></tr>
+<tr><td>Rollup used for a value needed immediately</td><td>"Total is wrong" tickets</td><td>Formula column, or plug-in-maintained column</td></tr>
+<tr><td>Cascade delete on a big parent</td><td>SQL timeouts and locks</td><td>Referential or Restrict, plus a controlled bulk delete</td></tr>
+<tr><td>No retry on 429</td><td>Nightly sync fails at peak</td><td>Honor Retry-After, reduce parallelism</td></tr>
+</tbody></table></div>
+</section>
+
+<section id="interview">
+<h2>Interview questions</h2>
+
+<details class="qa"><summary><span class="lvl b">Basic</span> What storage does Dataverse use behind the scenes, and do you choose it?</summary><div><p>Dataverse abstracts several Azure services: relational storage (Azure SQL) for standard and activity tables, Azure Cosmos DB for elastic tables, file storage for file and image columns and attachments, a dedicated Azure-powered search index for Dataverse search, and data lake storage for Synapse Link and Fabric link replicas. You do not pick the engine directly; you pick the table type and column types and Dataverse routes the data. Capacity is billed in database, file and log pools.</p></div></details>
+
+<details class="qa"><summary><span class="lvl b">Basic</span> What is the difference between Append and Append To?</summary><div><p>Append is the right to attach the current row to another row, that is, to set a lookup on this row. Append To is the right to let other rows be attached to this row. To set a case's Customer to an account, the user needs Append on Case and Append To on Account (plus Write on the case if it already exists). For N:N associations the user needs Append on both tables.</p></div></details>
+
+<details class="qa"><summary><span class="lvl b">Basic</span> Name the access levels in a security role and what each means.</summary><div><p>None; User (rows the user owns, rows owned by their teams and rows shared with them); Business Unit (rows owned in their business unit); Parent: Child Business Units (their BU and all child BUs); Organization (all rows). Each level includes the ones below it. With record ownership across business units, the BU-based levels apply relative to the BU the role was assigned from.</p></div></details>
+
+<details class="qa"><summary><span class="lvl b">Basic</span> When would you choose organization ownership for a table?</summary><div><p>For reference data that everyone reads and nobody needs row-level restrictions on, such as Skill, Country or Product Category. Organization-owned tables cannot be assigned or shared and privileges are effectively None or Organization. Because ownership cannot be changed after creation, choose user or team ownership whenever there is any chance of needing row-level security.</p></div></details>
+
+<details class="qa"><summary><span class="lvl b">Basic</span> What are the four table types and one typical use for each?</summary><div><p>Standard (core business data such as cases), activity (time-based items on the timeline such as calls or site visits), virtual (external data shown without copying, such as a legacy ticket archive in SQL Server), and elastic (very high volume or spiky data such as IoT telemetry, built on Azure Cosmos DB with partitioning and time to live).</p></div></details>
+
+<details class="qa"><summary><span class="lvl i">Intermediate</span> Native N:N or a manual intersect table? How do you decide?</summary><div><p>Use the native N:N by default: Dataverse manages a hidden intersect table and gives a built-in linking UX. Choose a manual intersect table (a custom table with two N:1 lookups) when you need data on the relationship itself (proficiency, dates, status), need forms, views, business rules or separate security on the links, or want to automate link creation. With the manual pattern configure cascade delete on both lookups to avoid orphans. There is no automatic conversion later, so decide early.</p></div></details>
+
+<details class="qa"><summary><span class="lvl i">Intermediate</span> Explain calculated vs rollup vs formula columns.</summary><div><p>Calculated columns use a designer and compute in real time from the current row and one parent row; chains are limited to 5. Rollup columns aggregate child rows (sum, count, min, max, avg) asynchronously through system jobs that run hourly by default, with a manual Recalculate option. Formula columns use Power Fx, compute in real time, support up to 10 chained levels and treat null numbers as 0. None of them trigger plug-ins or workflows. For new work prefer formula columns, use rollups for aggregates, and keep calculated columns in existing solutions.</p></div></details>
+
+<details class="qa"><summary><span class="lvl i">Intermediate</span> How do alternate keys and upsert help integrations?</summary><div><p>An alternate key makes an external identifier unique (via a SQL unique index) and lets you address a row by it, for example <code>accounts(accountnumber='A-100')</code>. Upsert then creates or updates in one call without retrieving first, returning whether a row was created. This makes sync jobs idempotent and removes the need to store Dataverse GUIDs in the source system. Limits: 10 keys per table, 16 columns per key, 900 bytes; secured columns cannot be in a key; certain characters in key values break URL-based access.</p></div></details>
+
+<details class="qa"><summary><span class="lvl i">Intermediate</span> What changes when you enable record ownership across business units?</summary><div><p>Users can be assigned security roles from any business unit, not only their own. Access to a row is then decided by the row's owning business unit and the roles the user holds for that BU, rather than by the user's own BU. Rows can be owned by a user but sit in a different BU, users can choose the owning BU on create, and owner teams are no longer needed just for cross-BU access. It is enabled in the admin center under Settings &gt; Product &gt; Features (setting EnableOwnershipAcrossBusinessUnits), after publishing customizations, and should be rolled out with an impact analysis.</p></div></details>
+
+<details class="qa"><summary><span class="lvl i">Intermediate</span> What are the types of teams and when do you use each?</summary><div><p>Owner teams own rows and hold roles, for fixed groups that jointly own work. Access teams own nothing and hold no roles; rows are shared with them, either user-created for a changing group or system-managed per row from a team template. Microsoft Entra group teams link to an Entra security or Microsoft 365 group, can own rows and hold roles, and are the best way to manage access at scale because membership is maintained in Entra ID.</p></div></details>
+
+<details class="qa"><summary><span class="lvl i">Intermediate</span> What does column security do and not do?</summary><div><p>It restricts Read, Create and Update on individual secured columns, granted through column security profiles assigned to users or teams, or through field sharing for a single row. It does not grant row access; the user must already be able to see the row. Unauthorized callers get an empty value, indistinguishable from null. Masking rules can return a masked value, with Read unmasked controlling access to the real value. Only System Administrators see secured columns by default.</p></div></details>
+
+<details class="qa"><summary><span class="lvl i">Intermediate</span> What are the service protection limits and how should a client react?</summary><div><p>Per user and per web server, over a 5-minute sliding window: 6,000 requests, 20 minutes of combined execution time, and 52 or more concurrent requests. Exceeding them returns HTTP 429 with a Retry-After header in the Web API, or an OrganizationServiceFault with a Retry-After value in the SDK. Clients must wait for that duration and retry, control parallelism (x-ms-dop-hint), disable the affinity cookie for bulk loads and start with small batches. ServiceClient retries automatically.</p></div></details>
+
+<details class="qa"><summary><span class="lvl a">Advanced</span> Walk through how Dataverse decides if a user can update a specific row.</summary><div><p>First the privilege check: does any role assigned to the user, directly or through a team, include Write on the table at any level? If not, denied. Then the access check on the row: Organization level allows; otherwise the row is allowed if the user or one of their teams owns it, if the row's owning BU falls within a BU or Parent: Child level granted by a role assigned from the relevant BU, if the row is shared with the user or a team (including inherited shares), or if hierarchy security grants it. Any single source is enough because access is cumulative. Column security is then applied column by column. Check Access and RetrieveAccessOrigin show which source applied.</p></div></details>
+
+<details class="qa"><summary><span class="lvl a">Advanced</span> When would you choose an elastic table, and what do you give up?</summary><div><p>For very large or spiky volumes such as telemetry, logs or event data where horizontal scale and automatic expiry (ttlinseconds) matter. You must choose a good partitionid (immutable, high cardinality, evenly spread). You give up multi-record transactions (plug-in exceptions after the operation do not roll back, ExecuteTransaction and change sets are not atomic), deep insert, complex joins, the TDS endpoint and long-term retention; query pages are 500 rows; consistency is per session; and data counts as log capacity.</p></div></details>
+
+<details class="qa"><summary><span class="lvl a">Advanced</span> Explain the transaction boundaries in the event pipeline and why they matter.</summary><div><p>Synchronous pre-operation and post-operation plug-ins, synchronous workflows and the core operation all run in one database transaction; any exception rolls everything back. Pre-validation runs outside the transaction when it is the first stage of the request (IsInTransaction tells you). Asynchronous plug-ins and flows run after commit. Locks taken by writes are held until commit, so long synchronous logic, cascades and hot rows cause blocking and SQL timeouts. Inside a plug-in, use IOrganizationService so calls join the transaction; HTTP calls to the Web API do not.</p></div></details>
+
+<details class="qa"><summary><span class="lvl a">Advanced</span> How do Synapse Link and Link to Fabric differ, and what is deprecated?</summary><div><p>Azure Synapse Link exports selected tables (with change tracking) to your own ADLS Gen2 account as CSV snapshots, optionally with a Synapse workspace; you own and pay for the storage. Link to Fabric has Dataverse write Delta Parquet to a Dataverse-managed lake (counted against Dataverse database capacity) and creates a Fabric lakehouse with OneLake shortcuts, so Fabric and Power BI read it without you managing storage; updates typically arrive within an hour. The Synapse Link Delta Lake option with your own Spark pool is deprecated: unavailable to new customers after October 15, 2026, with migration by December 2027.</p></div></details>
+
+<details class="qa"><summary><span class="lvl a">Advanced</span> How does change tracking work and what are its constraints?</summary><div><p>Enable Track changes on the table (irreversible). The first Web API query with Prefer: odata.track-changes returns all rows and an @odata.deltaLink; calling it later returns only new, updated and deleted rows ($deletedEntity entries) plus a new delta link. $filter, $orderby, $expand and $top are not supported. The SDK uses RetrieveEntityChangesRequest. Tokens expire after 7 days by default (ExpireChangeTrackingInDays), forcing a full resync, and the caller needs Organization-level read.</p></div></details>
+
+<details class="qa"><summary><span class="lvl s">Scenario</span> A regional manager covers Europe and North America and must edit cases in both, but agents must only see their own region. Design it.</summary><div><p>Create BUs per region. Give agents the Helpdesk Agent role through a Microsoft Entra group team in their region's BU (Read BU, Write User). Enable record ownership across business units and assign the manager the Team Lead role from both the Europe and North America BUs, so the manager has BU-level write in each. Optionally add hierarchy security (manager model) for their direct reports. Verify with Check Access. Avoid sharing and owner-team workarounds.</p></div></details>
+
+<details class="qa"><summary><span class="lvl s">Scenario</span> A nightly integration loading 2 million rows fails with 429 errors and sometimes SQL timeouts. What do you change?</summary><div><p>Run as a dedicated application user, honor Retry-After on every 429, and use CreateMultiple or UpsertMultiple in batches (start around 100 to 1,000 for small rows with no plug-ins) instead of single requests. Send in parallel up to RecommendedDegreesOfParallelism with the affinity cookie disabled. Add an alternate key so the load is idempotent. Check for synchronous plug-ins and cascades on the target table that extend transactions; move them to asynchronous or bypass custom logic where allowed (BypassBusinessLogicExecution, with the right privilege). Consider whether the data belongs in an elastic table.</p></div></details>
+
+<details class="qa"><summary><span class="lvl s">Scenario</span> Users complain that "Open cases" on the account is wrong right after closing a case. Why, and what would you do?</summary><div><p>It is a rollup column, which is recalculated asynchronously (hourly by default) or only when someone presses Recalculate. Options: explain and show the last calculated time (the _date helper column); call CalculateRollupField from a flow or plug-in after a case closes; or replace it with a value maintained by a plug-in on case status change if it must be exact immediately. A formula column cannot aggregate children, so it is not a fix here.</p></div></details>
+
+<details class="qa"><summary><span class="lvl s">Scenario</span> Compliance wants seven years of closed cases kept, but database capacity is running out. What are your options?</summary><div><p>Use long-term data retention (requires a Managed Environment): enable retention on the Case table, create a policy whose criteria select cases closed more than two years ago, and schedule it. Retained rows remain in Dataverse, read-only, secured, queryable with datasource="retained", and use roughly half the capacity. Also set an audit retention period, trim plug-in trace logs, and move file attachments to file columns or SharePoint. For analytics, use Link to Fabric rather than keeping extra copies in live tables.</p></div></details>
+
+<details class="qa"><summary><span class="lvl s">Scenario</span> A customer built their helpdesk in Dataverse for Teams two years ago. What do you advise in December 2026?</summary><div><p>New Dataverse for Teams environments can no longer be created (since November 15, 2026); unupgraded environments are suspended on September 15, 2027 and decommissioned on October 30, 2027. Confirm licenses and Dataverse capacity, then upgrade the environment to full Dataverse (or export the apps, flows and tables as a solution and import into a new environment). Afterwards, take advantage of custom roles, business units, auditing and APIs, and keep surfacing the app in Teams by embedding it.</p></div></details>
+
+<details class="qa"><summary><span class="lvl s">Scenario</span> A Finance-only column is showing up in a Power BI report built by an analyst. How could that happen and how do you fix it?</summary><div><p>Either the column is not secured, the analyst (or the service account used for the dataset refresh) has a column security profile granting Read, or the data reached the report through a path outside the user's context, such as a Synapse or Fabric copy where security is applied differently. Fix: confirm IsSecured on the column, review which profiles grant Read (and who is in them), use a least-privilege identity for refreshes, and apply security in the analytics layer for lake-based copies. Column security in Dataverse applies to API reads, including the TDS endpoint, for the calling user.</p></div></details>
+</section>
+
+<section id="takeaways">
+<h2>Key takeaways</h2>
+<ul>
+  <li>Dataverse is a metadata-driven platform over several Azure stores; you choose table and column types, not engines, and capacity is split into database, file and log.</li>
+  <li>Table type and ownership are permanent decisions: default to standard, user-or-team-owned tables.</li>
+  <li>Model deliberately: native N:N until you need data on the link, polymorphic lookups only for true "one of several" semantics, alternate keys for every integration.</li>
+  <li>Security is privilege check plus row access check, cumulative across roles, teams, sharing and hierarchy, then filtered by column security.</li>
+  <li>Modernized business units and Microsoft Entra group teams are the scalable way to model matrix organizations.</li>
+  <li>Rollups are asynchronous, formula columns are real time, and neither triggers logic.</li>
+  <li>Every client must handle 429 and Retry-After; keep synchronous logic short to avoid locks and timeouts.</li>
+  <li>Use auditing, change tracking, long-term retention and Link to Fabric deliberately, and plan Dataverse for Teams upgrades now.</li>
+</ul>
+</section>
+
+<section id="references">
+<h2>References</h2>
+<ul class="refs">
+<li><a href="https://learn.microsoft.com/en-us/power-apps/developer/data-platform/api-limits" target="_blank" rel="noopener">Service protection API limits</a></li>
+<li><a href="https://learn.microsoft.com/en-us/power-platform/admin/modernized-business-units-security" target="_blank" rel="noopener">Modernized business units security</a></li>
+<li><a href="https://learn.microsoft.com/en-us/power-platform/admin/wp-security-cds" target="_blank" rel="noopener">Security concepts in Microsoft Dataverse</a></li>
+<li><a href="https://learn.microsoft.com/en-us/power-platform/admin/security-roles-privileges" target="_blank" rel="noopener">Security roles and privileges</a></li>
+<li><a href="https://learn.microsoft.com/power-platform/admin/create-edit-business-units" target="_blank" rel="noopener">Create or edit business units</a></li>
+<li><a href="https://learn.microsoft.com/power-platform/admin/manage-teams" target="_blank" rel="noopener">Manage teams</a></li>
+<li><a href="https://learn.microsoft.com/power-platform/admin/about-team-templates" target="_blank" rel="noopener">About collaborating with team templates</a></li>
+<li><a href="https://learn.microsoft.com/en-us/power-apps/developer/data-platform/use-access-teams-owner-teams-collaborate-share-information" target="_blank" rel="noopener">Use access teams and owner teams to collaborate and share information</a></li>
+<li><a href="https://learn.microsoft.com/power-platform/admin/hierarchy-security" target="_blank" rel="noopener">Hierarchy security to control access</a></li>
+<li><a href="https://learn.microsoft.com/en-in/power-apps/developer/data-platform/column-level-security" target="_blank" rel="noopener">Column-level security for developers</a></li>
+<li><a href="https://learn.microsoft.com/en-us/power-apps/developer/data-platform/security-sharing-assigning" target="_blank" rel="noopener">Sharing and assigning</a></li>
+<li><a href="https://learn.microsoft.com/en-us/power-apps/developer/data-platform/security-access-coding" target="_blank" rel="noopener">Check access with code</a></li>
+<li><a href="https://learn.microsoft.com/power-apps/user/access-checker" target="_blank" rel="noopener">Check access to a row</a></li>
+<li><a href="https://learn.microsoft.com/power-platform/admin/manage-application-users" target="_blank" rel="noopener">Manage application users</a></li>
+<li><a href="https://learn.microsoft.com/powerapps/maker/data-platform/types-of-entities" target="_blank" rel="noopener">Types of tables</a></li>
+<li><a href="https://learn.microsoft.com/power-apps/developer/data-platform/elastic-tables" target="_blank" rel="noopener">Elastic tables</a></li>
+<li><a href="https://learn.microsoft.com/power-apps/maker/data-platform/limits-tshoot-virtual-tables" target="_blank" rel="noopener">Known limitations and troubleshooting with virtual tables</a></li>
+<li><a href="https://learn.microsoft.com/en-us/power-apps/developer/data-platform/webapi/multitable-lookup" target="_blank" rel="noopener">Multi-table lookups</a></li>
+<li><a href="https://learn.microsoft.com/en-us/power-apps/maker/data-platform/create-edit-nn-relationships" target="_blank" rel="noopener">Many-to-many table relationships overview</a></li>
+<li><a href="https://learn.microsoft.com/en-ie/power-platform/architecture/reference-architectures/complex-relationships-dataverse" target="_blank" rel="noopener">Complex relationships in Dataverse (architecture guidance)</a></li>
+<li><a href="https://learn.microsoft.com/power-apps/developer/data-platform/configure-entity-relationship-cascading-behavior" target="_blank" rel="noopener">Configure table relationship cascading behavior</a></li>
+<li><a href="https://learn.microsoft.com/power-apps/developer/data-platform/define-alternate-keys-entity" target="_blank" rel="noopener">Work with alternate keys</a></li>
+<li><a href="https://learn.microsoft.com/en-us/power-apps/developer/data-platform/use-upsert-insert-update-record" target="_blank" rel="noopener">Use Upsert to create or update a record</a></li>
+<li><a href="https://learn.microsoft.com/power-apps/maker/data-platform/formula-columns" target="_blank" rel="noopener">Work with formula columns</a></li>
+<li><a href="https://learn.microsoft.com/en-ca/power-apps/maker/data-platform/define-calculated-fields" target="_blank" rel="noopener">Define calculated columns</a></li>
+<li><a href="https://learn.microsoft.com/en-us/power-apps/maker/data-platform/define-rollup-fields" target="_blank" rel="noopener">Define rollup columns</a></li>
+<li><a href="https://learn.microsoft.com/power-platform/admin/manage-dataverse-auditing" target="_blank" rel="noopener">Manage Dataverse auditing</a></li>
+<li><a href="https://learn.microsoft.com/power-apps/developer/data-platform/auditing/configure" target="_blank" rel="noopener">Configure auditing (developer)</a></li>
+<li><a href="https://learn.microsoft.com/power-apps/developer/data-platform/auditing/retrieve-audit-data" target="_blank" rel="noopener">Retrieve the history of audited data changes</a></li>
+<li><a href="https://learn.microsoft.com/pl-pl/power-apps/developer/data-platform/org-service/detect-duplicate-data" target="_blank" rel="noopener">Detect duplicate data using the SDK for .NET</a></li>
+<li><a href="https://learn.microsoft.com/power-platform/admin/configure-relevance-search-organization" target="_blank" rel="noopener">Configure Dataverse search</a></li>
+<li><a href="https://learn.microsoft.com/power-apps/developer/data-platform/search/overview" target="_blank" rel="noopener">Search for Dataverse records (developer)</a></li>
+<li><a href="https://learn.microsoft.com/en-gb/power-apps/developer/data-platform/quick-find" target="_blank" rel="noopener">Quick find queries</a></li>
+<li><a href="https://learn.microsoft.com/en-us/power-apps/developer/data-platform/use-change-tracking-synchronize-data-external-systems" target="_blank" rel="noopener">Use change tracking to synchronize data with external systems</a></li>
+<li><a href="https://learn.microsoft.com/power-apps/maker/data-platform/data-retention-overview" target="_blank" rel="noopener">Dataverse long term data retention overview</a></li>
+<li><a href="https://learn.microsoft.com/power-apps/developer/data-platform/long-term-retention" target="_blank" rel="noopener">Long-term data retention (developer)</a></li>
+<li><a href="https://learn.microsoft.com/en-us/power-apps/developer/data-platform/file-attributes" target="_blank" rel="noopener">Work with file column definitions using code</a></li>
+<li><a href="https://learn.microsoft.com/power-platform/admin/capacity-storage" target="_blank" rel="noopener">Dataverse capacity-based storage details</a></li>
+<li><a href="https://learn.microsoft.com/pl-pl/power-apps/developer/data-platform/scalable-customization-design/database-transactions" target="_blank" rel="noopener">Scalable customization design: database transactions</a></li>
+<li><a href="https://learn.microsoft.com/power-apps/developer/data-platform/troubleshoot-plug-in" target="_blank" rel="noopener">Troubleshoot Dataverse plug-ins</a></li>
+<li><a href="https://learn.microsoft.com/en-ie/power-apps/developer/data-platform/send-parallel-requests" target="_blank" rel="noopener">Send parallel requests</a></li>
+<li><a href="https://learn.microsoft.com/powerapps/maker/data-platform/environmentvariables" target="_blank" rel="noopener">Environment variables overview</a></li>
+<li><a href="https://learn.microsoft.com/en-us/power-apps/maker/data-platform/import-export-data" target="_blank" rel="noopener">Import and export data</a></li>
+<li><a href="https://learn.microsoft.com/power-platform/admin/manage-configuration-data" target="_blank" rel="noopener">Move configuration data with the Configuration Migration tool</a></li>
+<li><a href="https://learn.microsoft.com/en-gb/power-platform/developer/cli/reference/tool" target="_blank" rel="noopener">pac tool command reference</a></li>
+<li><a href="https://learn.microsoft.com/en-us/power-platform/developer/cli/reference/data" target="_blank" rel="noopener">pac data command reference</a></li>
+<li><a href="https://learn.microsoft.com/powerapps/maker/data-platform/azure-synapse-link-data-lake" target="_blank" rel="noopener">Create an Azure Synapse Link for Dataverse with Azure Data Lake</a></li>
+<li><a href="https://learn.microsoft.com/en-us/power-apps/maker/data-platform/azure-synapse-link-delta-lake" target="_blank" rel="noopener">Export Dataverse data in Delta Lake format</a></li>
+<li><a href="https://learn.microsoft.com/en-us/power-apps/maker/data-platform/fabric-link-faq" target="_blank" rel="noopener">Link to Microsoft Fabric FAQ</a></li>
+<li><a href="https://learn.microsoft.com/power-apps/teams/data-platform-compare" target="_blank" rel="noopener">Dataverse for Teams vs Dataverse</a></li>
+<li><a href="https://learn.microsoft.com/en-gb/power-platform/important-changes-coming" target="_blank" rel="noopener">Important changes (deprecations) coming in Power Platform</a></li>
+<li><a href="https://learn.microsoft.com/da-dk/training/modules/power-platform-architecture/4-data" target="_blank" rel="noopener">Power Platform architecture: work with data (training)</a></li>
+<li><a href="https://learn.microsoft.com/en-my/%20power-apps/maker/data-platform/work-with-any-data" target="_blank" rel="noopener">Work with any type of data in Dataverse</a></li>
+</ul>
+</section>

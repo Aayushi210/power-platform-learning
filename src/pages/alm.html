@@ -1,0 +1,732 @@
+<!--meta {"title": "Solutions & ALM", "summary": "Move Power Platform work safely from development to production: managed and unmanaged solutions, layering, segmentation, upgrades, environment variables, connection references, PAC CLI, source control, Power Platform Pipelines, Git integration, Azure DevOps and GitHub Actions.", "level": "Advanced", "minutes": 150} -->
+
+<section id="overview">
+<h2>Overview</h2>
+<p>Application lifecycle management (ALM) is how you take what makers and developers build in a development environment and move it, in a controlled and repeatable way, to test and production. In Power Platform the unit of ALM is the <strong>solution</strong>. Everything else on this page (environment variables, connection references, the PAC CLI, pipelines, source control) exists to make solutions move safely.</p>
+<p>Without ALM, teams end up "fixing it in production", nobody knows which version is live, a change by one team silently overwrites another team's work, and rolling back is impossible. With good ALM, every change is in source control, every deployment is the same managed artifact moving through stages, and configuration differences between environments (URLs, connections, SharePoint sites) are handled by variables rather than by editing the app.</p>
+<p>We continue the <strong>Contoso Helpdesk</strong> scenario: a model-driven app with a Ticket table, a canvas app for field agents, cloud flows that email customers and create SharePoint folders, PCF controls and a plug-in. The team has Dev, Test and Prod environments and wants automated deployments.</p>
+<p><strong>What you will learn</strong></p>
+<ul>
+<li>How solutions, publishers, components and dependencies work, and why managed solutions go downstream.</li>
+<li>Solution layering, merge behaviour and the solution layers view.</li>
+<li>Segmentation, and the difference between upgrade, update, stage for upgrade, patches and clones.</li>
+<li>Environment variables (including Azure Key Vault secrets), connection references and deployment settings files.</li>
+<li>Solution checker and the PAC CLI commands you need every day.</li>
+<li>Source control with unpacked solutions, branching and environment strategy.</li>
+<li>Power Platform Pipelines, Dataverse Git integration, Azure DevOps Build Tools and GitHub Actions, with sample YAML.</li>
+<li>Moving reference data with the Configuration Migration tool and automated testing in pipelines.</li>
+</ul>
+<p><strong>Prerequisites</strong>: Dataverse fundamentals (tables, apps, flows), the Power Platform admin center basics, and comfort with Git and a terminal. For the lab you need two environments (Dev and Test) and an Azure DevOps or GitHub account.</p>
+</section>
+
+<section id="solutions">
+<h2>Solutions in depth</h2>
+<p>A solution is a container that tracks a set of customizations (components) so they can be exported from one environment and imported into another. It is a package of metadata, not of business data: the Ticket table definition travels, the ticket rows do not.</p>
+
+<h3 id="unmanaged-managed">Unmanaged vs managed</h3>
+<div class="table-wrap"><table>
+<thead><tr><th></th><th>Unmanaged</th><th>Managed</th></tr></thead>
+<tbody>
+<tr><td>Purpose</td><td>Development. The editable "source"</td><td>Distribution. A locked, versioned build</td></tr>
+<tr><td>Where</td><td>Development environments (and source control)</td><td>Test, UAT, production, and any environment that is not a development environment for that solution</td></tr>
+<tr><td>Editing components</td><td>Fully editable</td><td>Not editable unless managed properties allow customization</td></tr>
+<tr><td>Deleting the solution</td><td>Removes only the container; components stay in the environment</td><td>Uninstalls the solution and removes its components (and their data, for tables)</td></tr>
+<tr><td>Layering</td><td>All unmanaged changes share one unmanaged layer</td><td>Each managed solution adds its own layer</td></tr>
+<tr><td>Export</td><td>Can be exported as unmanaged or managed</td><td>Cannot be exported</td></tr>
+</tbody></table></div>
+<p>The golden rule: <strong>build in unmanaged, deploy managed</strong>. Importing unmanaged solutions into production leaves components that cannot be cleanly removed, mixes your work with anyone else's unmanaged changes, and makes "what is deployed" unknowable.</p>
+
+<h3 id="publisher-prefix">Publisher and prefix</h3>
+<p>Every solution has a <strong>publisher</strong>. The publisher defines the <strong>customization prefix</strong> (for example <code>contoso</code>, so new tables are named <code>contoso_ticket</code>) and the <strong>choice value prefix</strong> (a number used to prefix option values, reducing collisions between publishers). The publisher also owns the components: in a managed solution only the owning publisher can update them.</p>
+<ul>
+<li>Create your own publisher before building anything. Never build in the Default Solution or with the "Default Publisher" (prefix <code>new</code> or <code>cr</code> plus digits).</li>
+<li>Use one publisher per organisation or per product line, not per solution. Splitting the same components across publishers causes ownership problems later.</li>
+<li>The prefix cannot be changed for components already created, so choose carefully.</li>
+</ul>
+
+<h3 id="components">Solution components</h3>
+<p>Almost anything you build is a component: tables, columns, relationships, forms, views, charts, model-driven apps, site maps, canvas apps, cloud flows, desktop flows, Copilot Studio agents, security roles, web resources, plug-in assemblies and steps, custom APIs, PCF controls, environment variable definitions, connection references, custom connectors, dashboards, and more. Some things are <strong>not</strong> solution-aware or not data: rows in tables, users, teams' membership, connections themselves (credentials), and environment settings.</p>
+
+<h3 id="dependencies">Dependencies</h3>
+<p>Components depend on each other. A view depends on its table and columns; a form depends on the columns it shows; a flow depends on its connection references and tables. When you import, Dataverse checks that every required component exists either in the solution or in the target environment. If not, import fails with a missing dependency error.</p>
+<ul>
+<li>Use <strong>Show dependencies</strong> on a component in the solution, or the solution's dependency check, before export.</li>
+<li>Use <strong>Add required components</strong> carefully: it can pull in far more than you expect (whole tables you did not change). Prefer adding only what you changed, see segmentation below.</li>
+<li>Deleting a component in production that another solution depends on is blocked, which is a feature: it protects other teams.</li>
+<li>If your solution depends on another of your solutions (for example a "Core" solution with shared tables), import Core first. That ordering is part of your pipeline design.</li>
+</ul>
+</section>
+
+<section id="layering">
+<h2>Solution layering</h2>
+<p>Layering decides what you actually see at runtime when several solutions touch the same component. It works <strong>per component</strong>: a column, a form, a view each have their own stack of layers.</p>
+<div class="mermaid">
+flowchart TB
+  U["Unmanaged layer (all unmanaged changes)"] --- M2["Managed: Contoso Helpdesk v2.1"]
+  M2 --- M1["Managed: Contoso Core v1.4"]
+  M1 --- S["System layer (platform defaults)"]
+</div>
+<ul>
+<li><strong>System layer</strong> at the bottom: the platform's own definition of standard tables and components.</li>
+<li><strong>Managed layers</strong> above it, one per managed solution, stacked in install order. The most recently installed sits higher.</li>
+<li><strong>Unmanaged layer</strong> at the top: all unmanaged solutions and direct customizations share a single layer. This is what the solution layers view usually labels as the active layer.</li>
+</ul>
+<h3 id="top-wins">"Top wins" and merge</h3>
+<p>For most component types the <strong>top layer wins</strong>: its definition is what runs. Example from Microsoft: a base managed solution sets the Comments column max length to 100. An upgrade staged on top sets it to 150. At runtime the column accepts 150 characters.</p>
+<p>Only <strong>model-driven apps, forms and site maps</strong> are <strong>merged</strong> across layers rather than replaced. For forms, the managed solution ships only the differences from the original FormXML, and these merge section by section; conflicting elements can land on an auto-generated Conflicts tab. Choice options from managed solutions are merged into existing choice columns. Security roles behave specially: imports into predefined roles remove manually added privileges, and custom roles are replaced by the solution's definition rather than merged, so always update a custom role from the same solution.</p>
+<h3 id="layers-view">The solution layers view</h3>
+<ol class="steps">
+<li><strong>Open it</strong> In Power Apps, Solutions, open a solution, select a component (for example the Ticket table or a form), then Advanced, See solution layers (or the ... menu, See solution layers).</li>
+<li><strong>Read it</strong> Layers are listed with the most recent at the top. The top one determines runtime behaviour.</li>
+<li><strong>Inspect a layer</strong> Select it to see the Properties pane: the Updated tab shows only what that layer changed; All Properties shows everything. Security roles and choices have extra tabs (RolePrivileges, AttributePicklistValues).</li>
+<li><strong>Remove the unmanaged layer</strong> Select the layer labelled Unmanaged layer and choose Remove active customizations. This cannot be undone and can lose data. It is not available if the unmanaged layer is the only layer.</li>
+</ol>
+<div class="callout tip"><strong>Tip</strong><p>"I deployed v2.1 but production still shows the old form" is almost always an unmanaged layer on top, created by someone editing directly in production. The layers view proves it, and Remove active customizations fixes it. Then lock down who can customize production.</p></div>
+</section>
+
+<section id="segmentation">
+<h2>Segmentation: add only what you changed</h2>
+<p>When you add an existing table to a solution, you choose how much of it to include:</p>
+<div class="table-wrap"><table>
+<thead><tr><th>Option</th><th>Includes</th><th>When to use</th></tr></thead>
+<tbody>
+<tr><td>Include all objects</td><td>Every component and the metadata of the table, plus related components</td><td>Only for a new custom table that does not exist in the target. Cannot be undone; to segment later you remove and re-add the table</td></tr>
+<tr><td>Include table metadata</td><td>Table properties (auditing, duplicate detection, change tracking...) but no columns, forms or views</td><td>When only table-level settings changed</td></tr>
+<tr><td>Select components (Edit objects)</td><td>Only the columns, relationships, forms, views, business rules, charts you pick</td><td>Recommended for tables that already exist downstream (Account, Contact, a table owned by Core)</td></tr>
+<tr><td>No objects selected (default)</td><td>Minimal table information</td><td>As a placeholder you will add components to</td></tr>
+</tbody></table></div>
+<p>Why it matters: adding components you did not change creates extra layers, adds dependencies, and can even deactivate existing customizations in the target (for example a view customised in an existing layer). In Contoso's case, the Helpdesk solution adds a "Ticket count" column and a subgrid to the Account form, so it includes Account with only those two components, not the whole table.</p>
+<div class="callout warn"><strong>Watch out</strong><p>Do not segment a table that does not exist in the target. For new custom tables use Include all objects, or the import fails with a missing dependency. Customized quick find views pull their required columns into the solution regardless of segmentation.</p></div>
+<p>Segmentation also applies at the solution level: many organisations split a large system into a few solutions (for example <code>ContosoCore</code> with shared tables and security, <code>ContosoHelpdesk</code> with the app and flows, <code>ContosoControls</code> with PCF controls) that can be versioned and deployed independently. Keep the number small; every extra solution adds dependency management.</p>
+</section>
+
+<section id="updating">
+<h2>Upgrade, update, stage for upgrade, patches and clones</h2>
+<p>When you import a higher version of a managed solution that already exists in the target, the import wizard (Advanced settings) offers three options:</p>
+<div class="table-wrap"><table>
+<thead><tr><th>Option</th><th>What happens</th><th>Components removed from the new version</th><th>Use when</th></tr></thead>
+<tbody>
+<tr><td><strong>Upgrade</strong> (default)</td><td>Upgrades to the new version and rolls up all previous patches in one step</td><td>Deleted</td><td>Almost always. Keeps the target consistent with the solution</td></tr>
+<tr><td><strong>Stage for upgrade</strong></td><td>Installs the new version alongside the old (a holding solution, shown with an <code>_Upgrade</code> suffix); deletion of the old version is deferred until you Apply Solution Upgrade</td><td>Deleted when you apply the upgrade</td><td>When you must migrate data between the old and new structure before old components disappear</td></tr>
+<tr><td><strong>Update</strong></td><td>Replaces the solution with this version</td><td>Kept in the environment</td><td>When you want the fastest import and accept leftovers. Beware drift between environments</td></tr>
+</tbody></table></div>
+<h3 id="holding-solutions">Holding solutions and Apply Solution Upgrade</h3>
+<p>A staged upgrade creates a holding solution named after the original with <code>_Upgrade</code> appended. Both exist; the new one is the top layer. You run your data migration (for example copy values from an old text column to a new choice column with a flow or script), then select the base solution and choose <strong>Apply Solution Upgrade</strong>. That uninstalls the old version and its patches, deletes components not in the new version, and renames the <code>_Upgrade</code> solution to the base name.</p>
+<p>In automation: <code>pac solution import --stage-and-upgrade</code> does the import-and-apply in one call; <code>pac solution import --import-as-holding</code> stages it, and <code>pac solution upgrade --solution-name ContosoHelpdesk</code> applies it later. In Azure DevOps, the Import Solution task's <code>HoldingSolution: true</code> stages and the Apply Solution Upgrade task finishes. Power Platform Pipelines always use Upgrade, without the overwrite customizations option.</p>
+<div class="callout note"><strong>Note</strong><p>Microsoft notes that the single-step upgrade has been optimised so it no longer necessarily creates a temporary <code>_Upgrade</code> solution or uninstalls the original. You will still see <code>_Upgrade</code> when you explicitly stage.</p></div>
+<h3 id="patches-clones">Patches and clones (legacy)</h3>
+<ul>
+<li>A <strong>patch</strong> contains only changes to a parent solution. It can add or update components but not delete them. Versions: a patch can only increase the build or revision numbers (parent 3.1.5.7 allows 3.1.5.8 or 3.1.7.0, not 3.2.0.0). Once a patch exists, the parent is locked until the patch is rolled up or deleted.</li>
+<li><strong>Clone solution</strong> rolls the parent and all patches into a new base version (it increases major or minor, for example 3.2.0.0). Deployed downstream as an upgrade.</li>
+<li>Microsoft does <strong>not</strong> recommend patches and clones for updating solutions, because they limit team development and complicate source control. Use the normal approach: change the unmanaged solution, increase its version, export managed, import as upgrade.</li>
+</ul>
+<h3 id="overwrite">Overwrite customizations</h3>
+<p>The import option to overwrite unmanaged customizations decides whether unmanaged changes in the target (someone edited production) are overwritten by the managed import. Turning it on hides the problem; the better fix is to prevent unmanaged changes in downstream environments and remove them with Remove active customizations when found.</p>
+</section>
+
+<section id="environment-variables">
+<h2>Environment variables</h2>
+<p>An app that hard-codes "https://contoso.sharepoint.com/sites/helpdesk-dev" breaks the moment it reaches production. <strong>Environment variables</strong> hold values that differ per environment, so the same managed solution works everywhere.</p>
+<h3 id="ev-structure">Definition and value</h3>
+<ul>
+<li>The <strong>definition</strong> (table <code>environmentvariabledefinition</code>) is a solution component: schema name, display name, data type and an optional <strong>default value</strong>.</li>
+<li>The <strong>value</strong> (table <code>environmentvariablevalue</code>) holds the <strong>current value</strong> for one environment. There is at most one value per definition.</li>
+<li>At runtime the current value wins; the default is used only when no current value exists.</li>
+<li>Keeping them separate means a publisher can update the definition and default in a new version without overwriting a value the target environment has set.</li>
+</ul>
+<h3 id="ev-types">Data types</h3>
+<div class="table-wrap"><table>
+<thead><tr><th>Type</th><th>Example in Contoso Helpdesk</th></tr></thead>
+<tbody>
+<tr><td>Text</td><td>Support mailbox address, API base URL</td></tr>
+<tr><td>Decimal number</td><td>Escalation threshold in hours</td></tr>
+<tr><td>Two options</td><td>"Send customer surveys" on or off</td></tr>
+<tr><td>JSON</td><td>A small configuration object, for example SLA rules per priority</td></tr>
+<tr><td>Data source</td><td>The SharePoint site and document library used by the canvas app and flows (picked through a connector and connection)</td></tr>
+<tr><td>Secret</td><td>An API key stored in Azure Key Vault</td></tr>
+</tbody></table></div>
+<h3 id="ev-secrets">Secrets with Azure Key Vault</h3>
+<p>A Secret environment variable stores a <em>reference</em> to a secret in Azure Key Vault, never the secret itself. Setup in short:</p>
+<ol class="steps">
+<li><strong>Register the resource provider</strong> <code>Microsoft.PowerPlatform</code> in the Azure subscription that holds the vault. The vault must be in the same tenant as Power Platform.</li>
+<li><strong>Grant access</strong> Microsoft recommends the Azure RBAC permission model. Give the <strong>Key Vault Secrets User</strong> role to the Dataverse service principal (application ID <code>00000007-0000-0000-c000-000000000000</code>) and to the makers who create or use the variable.</li>
+<li><strong>Network</strong> If the vault has a firewall, note that Power Platform is not covered by "Trusted Services Only"; allow Power Platform addresses or use virtual network support with a private endpoint.</li>
+<li><strong>Create the variable</strong> In an unmanaged solution: New, More, Environment variable, Data type Secret, Secret store Azure Key Vault, then enter subscription ID, resource group, vault name and secret name.</li>
+<li><strong>Use it</strong> In a cloud flow, call the Dataverse action <code>RetrieveEnvironmentVariableSecretValue</code> and turn on Secure inputs and Secure outputs on that action so the value does not appear in run history.</li>
+</ol>
+<p>Limits: secret variables are currently usable from Power Automate flows, Copilot Studio agents (with extra configuration) and custom connectors; they are not available to other customizations or generally via the API, and Azure Key Vault is the only supported secret store.</p>
+<h3 id="ev-practice">Working with values across environments</h3>
+<ul>
+<li>Before exporting, remove the dev <strong>current value</strong> from the solution (select the current value, ..., Remove from this solution) so dev values do not travel to production. Keep the default value only if it makes sense everywhere.</li>
+<li>On import, the modern import experience prompts for missing values; pipelines and the deployment settings file can supply them without prompting.</li>
+<li>Limits: values are up to 2,000 characters; Dataverse does not validate them; custom code must query them (no cache is exposed to your code); changes reach canvas apps and flows asynchronously, which can take up to an hour.</li>
+<li>Code reads them from the two tables. From a plug-in, query <code>environmentvariabledefinition</code> with its related value and fall back to the default.</li>
+</ul>
+</section>
+
+<section id="connection-references">
+<h2>Connection references</h2>
+<p>A <strong>connection</strong> is a stored credential for a connector (for example "Ana's Outlook" or "svc-helpdesk SharePoint"). Connections are not solution-aware: they belong to an environment and a user. A <strong>connection reference</strong> is a solution component that says "this flow uses an Office 365 Outlook connection" without saying which one. On import into each environment you bind the reference to a connection that exists there.</p>
+<ul>
+<li>Solution cloud flows use connection references for every connector. Canvas apps use them only for implicitly shared (non-OAuth) connections such as SQL Server authentication.</li>
+<li>Flows are turned on automatically after import when all their connection references have connections.</li>
+<li>There is no limit on the number of flows that can use one connection reference. In practice, use one reference per connector per solution (or per "identity" if you need separation) rather than one per flow.</li>
+<li>Default names include a random suffix. Rename them to something meaningful, such as "Helpdesk - SharePoint (service account)".</li>
+<li>The person who turns on a flow must own or have "Can use" permission on all its connections.</li>
+<li>Canvas apps do not recognise connection references on custom connectors; after import you may need to remove and re-add the connector, which creates an unmanaged layer if the app is managed.</li>
+</ul>
+<div class="callout tip"><strong>Tip</strong><p>For production, bind connection references to connections owned by a service account or, where the connector supports it, a service principal, not to a maker's personal account. When that maker leaves, personal connections break and so do your flows.</p></div>
+</section>
+
+<section id="deployment-settings">
+<h2>Deployment settings files</h2>
+<p>Interactive import asks a human for environment variable values and connections. Automation needs a file. The <strong>deployment settings file</strong> is a JSON document listing every environment variable and connection reference in the solution, with the values for one target environment.</p>
+<p>Generate a template from a solution zip (or from an unpacked or cloned solution folder):</p>
+<pre><code class="language-bash" data-lang="Bash">pac solution create-settings --solution-zip ./out/ContosoHelpdesk_managed.zip --settings-file ./deploy/settings.test.json
+# or from source
+pac solution create-settings --solution-folder ./src/ContosoHelpdesk --settings-file ./deploy/settings.test.json</code></pre>
+<p>Fill in the empty values for the target:</p>
+<pre><code class="language-json" data-lang="JSON">{
+  "EnvironmentVariables": [
+    { "SchemaName": "contoso_SupportMailbox", "Value": "support-test@contoso.com" },
+    { "SchemaName": "contoso_EscalationHours", "Value": "8" },
+    { "SchemaName": "contoso_SharePointSite", "Value": "https://contoso.sharepoint.com/sites/helpdesk-test" }
+  ],
+  "ConnectionReferences": [
+    {
+      "LogicalName": "contoso_HelpdeskSharePoint",
+      "ConnectionId": "4445162937b84457a3465d2f0c2cab7e",
+      "ConnectorId": "/providers/Microsoft.PowerApps/apis/shared_sharepointonline"
+    },
+    {
+      "LogicalName": "contoso_HelpdeskOutlook",
+      "ConnectionId": "ef3d1cbb2c3b4e7987e02486584689d3",
+      "ConnectorId": "/providers/Microsoft.PowerApps/apis/shared_office365"
+    }
+  ]
+}</code></pre>
+<p>Find a ConnectionId by opening the connection in Power Apps (Connections) in the <em>target</em> environment and reading it from the URL. Then import with the file:</p>
+<pre><code class="language-bash" data-lang="Bash">pac solution import --path ./out/ContosoHelpdesk_managed.zip --settings-file ./deploy/settings.test.json --async</code></pre>
+<p>In the Azure DevOps Import Solution task, set <code>UseDeploymentSettingsFile: true</code> and <code>DeploymentSettingsFile</code> to the path. Keep one settings file per target environment in source control (they contain IDs and URLs, not secrets; secrets stay in Key Vault and are referenced by Secret environment variables). If a value is sensitive, inject it from pipeline secret variables at run time instead of committing it.</p>
+</section>
+
+<section id="solution-checker">
+<h2>Solution checker</h2>
+<p>Solution checker performs static analysis of a solution against a set of best-practice rules: plug-in and workflow code patterns, JavaScript web resource issues, deprecated APIs, performance and upgrade risks. Run it in three places:</p>
+<ul>
+<li><strong>In the maker portal</strong>: Solutions, select the solution, Solution checker, Run, then View results.</li>
+<li><strong>From the CLI</strong>:
+<pre><code class="language-bash" data-lang="Bash">pac solution check --path ./out/ContosoHelpdesk.zip --outputDirectory ./checker-results --geo UnitedStates
+# rule sets: "Solution Checker" (default), "AppSource Certification", or a rule set GUID</code></pre></li>
+<li><strong>In pipelines</strong>: the Azure DevOps <code>PowerPlatformChecker@2</code> task (with <code>ErrorLevel</code>/<code>ErrorThreshold</code> to fail the build when, for example, any High issue is found) or the GitHub <code>check-solution</code> action.</li>
+</ul>
+<p>Managed environments can also enforce solution checker on import (warn or block). Treat critical and high findings as build breakers and track mediums as technical debt.</p>
+</section>
+
+<section id="pac-cli">
+<h2>PAC CLI essentials for ALM</h2>
+<h3 id="pac-auth">Authentication and environments</h3>
+<pre><code class="language-powershell" data-lang="PowerShell"># Interactive profile for a person
+pac auth create --name Dev --environment "https://contoso-dev.crm.dynamics.com"
+
+# Service principal profile for automation (app registration + application user in Dataverse)
+pac auth create --name Test-SPN --applicationId $appId --clientSecret $secret --tenant $tenantId --environment "https://contoso-test.crm.dynamics.com"
+
+pac auth list                 # all profiles, * marks the active one
+pac auth select --name Dev    # switch profile
+pac auth who                  # what am I connected as
+pac env list                  # environments you can reach
+pac env select --environment "https://contoso-test.crm.dynamics.com"   # change the active environment of the profile</code></pre>
+<p><code>pac auth create</code> also supports <code>--deviceCode</code>, <code>--managedIdentity</code>, certificates (<code>--certificateDiskPath</code>), and workload identity federation with <code>--githubFederated</code> or <code>--azureDevOpsFederated</code>, which avoid storing client secrets in pipelines.</p>
+<h3 id="pac-solution">Solution commands</h3>
+<div class="table-wrap"><table>
+<thead><tr><th>Command</th><th>Purpose</th></tr></thead>
+<tbody>
+<tr><td><code>pac solution list</code></td><td>Solutions in the environment</td></tr>
+<tr><td><code>pac solution export --name ContosoHelpdesk --path out/ContosoHelpdesk.zip</code></td><td>Export unmanaged; add <code>--managed</code> for managed. <code>--async</code> for large solutions</td></tr>
+<tr><td><code>pac solution import --path x.zip --settings-file s.json</code></td><td>Import. Options include <code>--async</code>, <code>--stage-and-upgrade</code>, <code>--import-as-holding</code>, <code>--force-overwrite</code>, <code>--publish-changes</code>, <code>--activate-plugins</code>, <code>--skip-lower-version</code></td></tr>
+<tr><td><code>pac solution unpack --zipfile x.zip --folder src/ContosoHelpdesk --packagetype Both</code></td><td>Explode a zip into source-control-friendly files (packagetype Unmanaged, Managed or Both)</td></tr>
+<tr><td><code>pac solution pack --zipfile out/x.zip --folder src/ContosoHelpdesk --packagetype Managed</code></td><td>Rebuild a zip from files</td></tr>
+<tr><td><code>pac solution clone --name ContosoHelpdesk --outputDirectory src</code></td><td>Create a local solution project (<code>.cdsproj</code> plus unpacked source) from the environment</td></tr>
+<tr><td><code>pac solution sync</code></td><td>Pull the latest changes from the environment into an existing cloned project</td></tr>
+<tr><td><code>pac solution version --buildversion 12 --revisionversion 3</code></td><td>Set the version in a local solution project</td></tr>
+<tr><td><code>pac solution online-version --solution-name ContosoHelpdesk --solution-version 1.2.0.12</code></td><td>Set the version of the solution in the environment before export</td></tr>
+<tr><td><code>pac solution publish</code></td><td>Publish all customizations</td></tr>
+<tr><td><code>pac solution upgrade --solution-name ContosoHelpdesk</code></td><td>Apply a staged upgrade</td></tr>
+<tr><td><code>pac solution create-settings</code></td><td>Generate a deployment settings file</td></tr>
+<tr><td><code>pac solution check</code></td><td>Run solution checker</td></tr>
+<tr><td><code>pac solution delete --solution-name ContosoHelpdesk</code></td><td>Delete or uninstall</td></tr>
+</tbody></table></div>
+<div class="callout note"><strong>Note</strong><p>Recent PAC CLI versions can pack and unpack the newer YAML source control format used by Dataverse Git integration (the CLI reference states this needs Microsoft.PowerApps.CLI 2.4.1 or later and detects the format automatically). Keep the CLI current with <code>pac install latest</code> or by updating the .NET tool or VS Code extension.</p></div>
+</section>
+
+<section id="source-control">
+<h2>Source control with unpacked solutions</h2>
+<p>A solution zip is a binary blob; you cannot review or merge it. Unpacking turns it into a folder of XML, JSON and YAML files (tables, forms, views, workflow definitions, canvas app sources) that Git can diff. The principle: <strong>source control is the source of truth, not the dev environment</strong>. Any environment can be rebuilt from Git.</p>
+<pre><code class="language-bash" data-lang="Bash"># Typical developer loop (no automation yet)
+pac auth select --name Dev
+pac solution export --name ContosoHelpdesk --path ./tmp/ContosoHelpdesk.zip --overwrite
+pac solution unpack --zipfile ./tmp/ContosoHelpdesk.zip --folder ./src/ContosoHelpdesk --packagetype Unmanaged --allowDelete
+git checkout -b feature/escalation-rules
+git add src/ContosoHelpdesk
+git commit -m "Escalation hours variable and SLA flow"
+git push --set-upstream origin feature/escalation-rules</code></pre>
+<p>Recommended repository layout:</p>
+<pre><code class="language-plaintext" data-lang="Text">/src
+  /ContosoHelpdesk          &lt;- unpacked solution (unmanaged)
+  /Controls/StarRating      &lt;- PCF project source
+  /Plugins/Contoso.Helpdesk.Plugins  &lt;- plug-in C# project
+/deploy
+  settings.test.json
+  settings.prod.json
+/data
+  schema.xml                &lt;- Configuration Migration schema
+/tests
+/pipelines
+  build.yml
+  release.yml</code></pre>
+<ul>
+<li>Commit the <strong>unmanaged</strong> source. Build the managed artifact in a pipeline (import unmanaged into a clean build environment, export managed, or pack with <code>--packagetype Managed</code> from a <code>Both</code> unpack).</li>
+<li>Keep code-first assets (PCF, plug-ins) as real source projects and build them in the pipeline. Do not rely on the compiled copies inside the unpacked solution.</li>
+<li>Use <code>--allowDelete</code> on unpack so components removed in Dev are removed from the folder too.</li>
+<li>Review pull requests: unpacked XML makes it visible when someone accidentally added an entire standard table or changed a security role.</li>
+</ul>
+<h3 id="branching">Branching strategy</h3>
+<p>Solutions do not merge as cleanly as code, so keep branching simple:</p>
+<ul>
+<li><strong>Trunk-based with short-lived feature branches</strong> is the most common choice: one main branch that always represents what is (or will be) in production, feature branches that live days not weeks, and pull requests with a build validation pipeline.</li>
+<li>Each developer (or each feature) ideally has <strong>their own development environment</strong>, built from main. Shared dev environments make it impossible to tell whose unmanaged change is whose.</li>
+<li>For hotfixes, branch from the tag of the production release, fix, release, then merge back to main.</li>
+<li>Avoid long-lived parallel release branches for the same solution; merging two divergent form XMLs by hand is painful.</li>
+</ul>
+</section>
+
+<section id="environment-strategy">
+<h2>Environment strategy</h2>
+<div class="mermaid">
+flowchart LR
+  D1["Dev (developer env per maker)"] --&gt; B["Build (clean, automated)"]
+  B --&gt; T["Test / QA (managed)"]
+  T --&gt; U["UAT (managed)"]
+  U --&gt; P["Production (managed)"]
+</div>
+<ul>
+<li><strong>Development</strong>: unmanaged solutions, one per developer or per feature where possible (Developer environments are free for the Developer Plan and do not need to be managed for Pipelines).</li>
+<li><strong>Build</strong> (optional but valuable): an environment the pipeline resets, imports unmanaged source into, runs checker on and exports managed from. It proves the source in Git is complete.</li>
+<li><strong>Test, UAT, Production</strong>: managed solutions only, nobody customises directly, deployments by pipeline under a service principal or a dedicated deployment identity.</li>
+<li>Use Managed Environments for downstream environments to get features such as solution checker enforcement, sharing limits and pipeline support (Pipelines require target environments to be managed, apart from developer and host environments).</li>
+<li>Protect production with Data Loss Prevention policies, security groups on the environment, and restricted maker access.</li>
+</ul>
+</section>
+
+<section id="pipelines">
+<h2>Power Platform Pipelines (in-product deployments)</h2>
+<p><strong>Pipelines in Power Platform</strong> bring deployment automation into the product itself, so makers can deploy with a button instead of exporting zips, and admins keep control. It is the fastest way to get real ALM for low-code teams that do not run Azure DevOps or GitHub.</p>
+<h3 id="pipelines-concepts">Concepts</h3>
+<ul>
+<li><strong>Pipelines host</strong>: an environment that stores pipeline configuration, run history and the solution artifacts. It should be a production-type environment and does not need to be managed. Each environment can be associated with only one host. Tenants can use a platform-provided host or set up a custom host (install the Power Platform Pipelines app into a host environment you choose). Do not use the same environment as host and development.</li>
+<li><strong>Pipeline</strong>: a named path such as "Helpdesk: Dev to Test to Prod", linked to one or more development (source) environments.</li>
+<li><strong>Stages</strong>: ordered target environments (Test, Prod). The same exported artifact moves through stages sequentially; it is not re-exported, so nothing can skip QA.</li>
+<li><strong>What deploys</strong>: one solution per deployment, as managed to every target, together with its environment variable values and connection references. Unmanaged and managed copies are stored in the host for every run. Data in tables is not deployed.</li>
+<li><strong>Managed Environments</strong>: all environments in a pipeline must be managed, except the host and developer environments. Microsoft's pipelines page announces enforcement from October 2026: admins are notified about deployments to unmanaged targets and have 30 days (plus one possible 30-day extension) before such deployments are blocked.</li>
+</ul>
+<h3 id="pipelines-setup">Setting up and running</h3>
+<ol class="steps">
+<li><strong>Admin sets up the host</strong> (or uses the platform host), opens the Deployment Pipeline Configuration app, registers environments as Development Environment or Target Environment, and creates the pipeline with its stages.</li>
+<li><strong>Admin shares</strong> the pipeline with makers (security roles in the host such as Deployment Pipeline User).</li>
+<li><strong>Maker deploys</strong> In the development environment, open the solution, select Pipelines, pick the stage and Deploy here. Pipelines prevalidate dependencies, ask for (or pre-fill) connections and environment variable values, optionally generate deployment notes, and run.</li>
+<li><strong>Review history</strong> Run history shows who deployed which version when. Target environments show the deployed layers and differences.</li>
+</ol>
+<p>Developers can trigger a pipeline from the CLI, for example from a script after automated tests:</p>
+<pre><code class="language-bash" data-lang="Bash">pac pipeline list --pipeline "Helpdesk ALM"          # shows stages and their IDs
+pac pipeline deploy --solutionName ContosoHelpdesk --stageId &lt;stage-guid&gt; --currentVersion 1.4.0.0 --newVersion 1.4.1.0 --wait</code></pre>
+<h3 id="pipelines-extend">Approvals and extensions</h3>
+<p>Pipelines expose gated extensions that pause a deployment until your logic completes or rejects the step:</p>
+<div class="table-wrap"><table>
+<thead><tr><th>Extension (stage setting)</th><th>Trigger (Dataverse "When an action is performed", category Power Platform Pipelines)</th><th>Action to continue or reject</th></tr></thead>
+<tbody>
+<tr><td>Pre-export step required</td><td><code>OnDeploymentRequested</code></td><td><code>UpdatePreExportStepStatus</code></td></tr>
+<tr><td>Is delegated deployment (approval, then deploy as a service principal or stage owner)</td><td><code>OnApprovalStarted</code></td><td><code>UpdateApprovalStatus</code></td></tr>
+<tr><td>Pre-deployment step required</td><td><code>OnPreDeploymentStarted</code></td><td><code>UpdatePreDeploymentStepStatus</code></td></tr>
+</tbody></table></div>
+<p>Other triggers: <code>OnApprovalCompleted</code>, <code>OnPreDeploymentCompleted</code>, <code>OnDeploymentStarted</code>, <code>OnDeploymentCompleted</code>. A typical approval is a cloud flow in the host: trigger <code>OnPreDeploymentStarted</code> with a trigger condition on the stage name (for example Production), start an Approvals "Approve/Reject" to the release manager, then call the unbound action <code>UpdatePreDeploymentStepStatus</code> with status <code>20</code> (complete) or <code>30</code> (reject, the deployment fails) and a comment the maker will see. Microsoft publishes sample flows (PipelinesExtensibilitySamples).</p>
+<pre><code class="language-plaintext" data-lang="Trigger condition">@equals(triggerOutputs()?['body/OutputParameters/DeploymentStageName'], 'Production')</code></pre>
+<h3 id="pipelines-limits">Limitations to know</h3>
+<ul>
+<li>One solution per deployment; no cross-tenant deployments (use Azure DevOps or GitHub for that).</li>
+<li>Import behaviour is fixed: Upgrade, without overwrite customizations.</li>
+<li>Unpublished customizations are not published automatically before export.</li>
+<li>The design assumes one development environment per solution.</li>
+<li>Cross-geo deployments require a host setting.</li>
+<li>Pipelines can be extended with Azure DevOps or GitHub, and many teams use Pipelines for maker-led apps and full CI/CD for pro-dev solutions.</li>
+</ul>
+</section>
+
+<section id="git-integration">
+<h2>Dataverse Git integration</h2>
+<p><strong>Git integration</strong> connects a Dataverse development environment (or individual solutions in it) directly to a Git repository, so makers can commit and pull changes from the maker portal's source control pane without exporting and unpacking. Microsoft announced it as <strong>generally available in April 2025</strong> in public geos (sovereign clouds were listed as coming later), with features such as disconnecting and reconnecting to another branch, support for large and existing solutions, public APIs, deletion handling on pull, and the <code>pa.yaml</code> source format for canvas apps.</p>
+<ul>
+<li>Supported providers include Azure DevOps and GitHub (Microsoft has connection guides for both).</li>
+<li>Use it in <strong>development environments only</strong>. Test and production still receive managed builds produced by pipelines.</li>
+<li>Objects are stored once in a human-readable format and can be shared by several solutions in the same repository folder, rather than duplicated per solution.</li>
+<li>Code-first components (PCF, plug-ins) deployed into the unmanaged solution would only be stored as compiled output, so keep their real source in their own projects and build them in a pipeline.</li>
+<li>The PAC CLI can pack this format into a solution zip, so a build pipeline can turn the Git folder into a managed artifact.</li>
+</ul>
+<div class="callout note"><strong>Note</strong><p>GA does not mean finished. Microsoft's own announcement says to check the current limitations against your requirements. Some teams keep the classic export/unpack pipeline for pro-dev solutions and use Git integration for maker-led solutions.</p></div>
+</section>
+
+<section id="azure-devops">
+<h2>Azure DevOps with Power Platform Build Tools</h2>
+<p><strong>Microsoft Power Platform Build Tools</strong> is a free Azure DevOps extension whose tasks wrap the PAC CLI. Create a <strong>Power Platform service connection</strong> per environment that uses a service principal (an app registration added as an application user with a suitable security role in each environment).</p>
+<div class="table-wrap"><table>
+<thead><tr><th>Task (YAML name)</th><th>Purpose</th></tr></thead>
+<tbody>
+<tr><td><code>PowerPlatformToolInstaller@2</code></td><td>Install the tools on the agent (always first)</td></tr>
+<tr><td><code>PowerPlatformWhoAmi@2</code></td><td>Verify the service connection</td></tr>
+<tr><td><code>PowerPlatformExportSolution@2</code></td><td>Export a solution (managed or unmanaged)</td></tr>
+<tr><td><code>PowerPlatformUnpackSolution@2</code> / <code>PowerPlatformPackSolution@2</code></td><td>Unpack to source / pack from source</td></tr>
+<tr><td><code>PowerPlatformChecker@2</code></td><td>Solution checker with error thresholds</td></tr>
+<tr><td><code>PowerPlatformImportSolution@2</code></td><td>Import, with deployment settings, async, holding solution options</td></tr>
+<tr><td><code>PowerPlatformApplySolutionUpgrade@2</code></td><td>Apply a staged upgrade</td></tr>
+<tr><td><code>PowerPlatformSetSolutionVersion@2</code></td><td>Set the version in the environment</td></tr>
+<tr><td><code>PowerPlatformPublishCustomizations@2</code></td><td>Publish all</td></tr>
+<tr><td><code>PowerPlatformSetConnectionVariables@2</code></td><td>Expose the service connection's details as pipeline variables for scripts</td></tr>
+<tr><td><code>PowerPlatformDeployPackage@2</code></td><td>Deploy a Package Deployer package</td></tr>
+<tr><td><code>PowerPlatformCreateEnvironment@2</code>, <code>ResetEnvironment</code>, <code>CopyEnvironment</code>, <code>BackupEnvironment</code>, <code>RestoreEnvironment</code>, <code>DeleteEnvironment</code></td><td>Environment management (for build or test environments)</td></tr>
+<tr><td><code>PowerPlatformExportData@2</code> / <code>PowerPlatformImportData@2</code></td><td>Configuration data with the Configuration Migration format</td></tr>
+</tbody></table></div>
+<p>The full task identifier is prefixed with the extension name, for example <code>microsoft-IsvExpTools.PowerPlatform-BuildTools.export-solution.PowerPlatformExportSolution@2</code>. Most YAML pipelines can use the short name (<code>PowerPlatformExportSolution@2</code>) once the extension is installed in the organisation; use the full name if a task name is ambiguous.</p>
+<h3 id="ado-yaml">Sample: build and release YAML</h3>
+<pre><code class="language-plaintext" data-lang="YAML"># azure-pipelines.yml : build from source, check, then deploy managed to Test and Prod
+trigger:
+  branches:
+    include: [ main ]
+
+variables:
+  SolutionName: ContosoHelpdesk
+  SolutionFolder: src/ContosoHelpdesk
+
+stages:
+- stage: Build
+  jobs:
+  - job: Build
+    pool:
+      vmImage: windows-latest
+    steps:
+    - task: PowerPlatformToolInstaller@2
+      displayName: Install Power Platform Build Tools
+      inputs:
+        DefaultVersion: true
+
+    # Pack the managed solution from the unpacked source in Git
+    - task: PowerPlatformPackSolution@2
+      displayName: Pack managed solution
+      inputs:
+        SolutionSourceFolder: $(SolutionFolder)
+        SolutionOutputFile: $(Build.ArtifactStagingDirectory)/$(SolutionName)_managed.zip
+        SolutionType: Managed
+
+    - task: PowerPlatformChecker@2
+      displayName: Solution checker
+      inputs:
+        PowerPlatformSPN: 'PP Build SPN'
+        FilesToAnalyze: $(Build.ArtifactStagingDirectory)/$(SolutionName)_managed.zip
+        RuleSet: '0ad12346-e108-40b8-a956-9a8f95ea18c9'
+        ErrorLevel: HighIssueCount
+        ErrorThreshold: 0
+
+    - task: CopyFiles@2
+      inputs:
+        SourceFolder: deploy
+        TargetFolder: $(Build.ArtifactStagingDirectory)/deploy
+
+    - publish: $(Build.ArtifactStagingDirectory)
+      artifact: drop
+
+- stage: Test
+  dependsOn: Build
+  jobs:
+  - deployment: DeployTest
+    environment: Helpdesk-Test          # Azure DevOps environment: add approvals and checks here
+    pool:
+      vmImage: windows-latest
+    strategy:
+      runOnce:
+        deploy:
+          steps:
+          - task: PowerPlatformToolInstaller@2
+            inputs:
+              DefaultVersion: true
+          - task: PowerPlatformImportSolution@2
+            displayName: Import managed solution into Test
+            inputs:
+              authenticationType: PowerPlatformSPN
+              PowerPlatformSPN: 'PP Test SPN'
+              SolutionInputFile: $(Pipeline.Workspace)/drop/$(SolutionName)_managed.zip
+              UseDeploymentSettingsFile: true
+              DeploymentSettingsFile: $(Pipeline.Workspace)/drop/deploy/settings.test.json
+              AsyncOperation: true
+              MaxAsyncWaitTime: 60
+
+- stage: Prod
+  dependsOn: Test
+  jobs:
+  - deployment: DeployProd
+    environment: Helpdesk-Prod           # configure a manual approval on this environment
+    pool:
+      vmImage: windows-latest
+    strategy:
+      runOnce:
+        deploy:
+          steps:
+          - task: PowerPlatformToolInstaller@2
+            inputs:
+              DefaultVersion: true
+          - task: PowerPlatformImportSolution@2
+            displayName: Import managed solution into Prod
+            inputs:
+              authenticationType: PowerPlatformSPN
+              PowerPlatformSPN: 'PP Prod SPN'
+              SolutionInputFile: $(Pipeline.Workspace)/drop/$(SolutionName)_managed.zip
+              UseDeploymentSettingsFile: true
+              DeploymentSettingsFile: $(Pipeline.Workspace)/drop/deploy/settings.prod.json
+              AsyncOperation: true
+              MaxAsyncWaitTime: 60</code></pre>
+<div class="callout warn"><strong>Watch out</strong><p>Packing a <em>managed</em> zip directly from source requires that the source was unpacked with <code>--packagetype Both</code> (so managed metadata exists). If you only commit unmanaged source, add a step that imports the unmanaged pack into a build environment and exports it as managed, as Microsoft's PCF ALM guidance describes. The rule set GUID above is the one in Microsoft's Checker example; confirm the GUID for the rule set you want, or select it in the task UI.</p></div>
+<p>A second, scheduled "export" pipeline is common: it exports the unmanaged solution from Dev with <code>PowerPlatformExportSolution@2</code>, unpacks it with <code>PowerPlatformUnpackSolution@2</code>, and commits the result to a branch, so makers do not need to run Git themselves.</p>
+</section>
+
+<section id="github-actions">
+<h2>GitHub Actions for Power Platform</h2>
+<p>The <code>microsoft/powerplatform-actions</code> repository provides actions that mirror the Build Tools tasks: <code>actions-install</code>, <code>who-am-i</code>, <code>export-solution</code>, <code>unpack-solution</code>, <code>pack-solution</code>, <code>import-solution</code>, <code>check-solution</code>, <code>publish-solution</code>, <code>clone-solution</code>, <code>upgrade-solution</code>, <code>deploy-package</code>, environment actions (<code>create-environment</code>, <code>copy-environment</code>, <code>reset-environment</code>, <code>backup-environment</code> and others), data actions and Power Pages actions. Add <code>actions-install</code> as the first step. Store the service principal's client secret in GitHub secrets (or use federated credentials).</p>
+<pre><code class="language-plaintext" data-lang="YAML"># .github/workflows/export-and-unpack.yml : export from Dev and commit source (manual trigger)
+name: export-and-unpack
+on:
+  workflow_dispatch:
+
+jobs:
+  export:
+    runs-on: windows-latest
+    env:
+      SOLUTION_NAME: ContosoHelpdesk
+    steps:
+    - uses: actions/checkout@v4
+
+    - name: Install Power Platform Tools
+      uses: microsoft/powerplatform-actions/actions-install@v1
+
+    - name: Export unmanaged solution from Dev
+      uses: microsoft/powerplatform-actions/export-solution@v1
+      with:
+        environment-url: ${{ vars.DEV_URL }}
+        app-id: ${{ vars.PP_APP_ID }}
+        client-secret: ${{ secrets.PP_CLIENT_SECRET }}
+        tenant-id: ${{ vars.PP_TENANT_ID }}
+        solution-name: ${{ env.SOLUTION_NAME }}
+        solution-output-file: out/${{ env.SOLUTION_NAME }}.zip
+        managed: false
+
+    - name: Unpack solution
+      uses: microsoft/powerplatform-actions/unpack-solution@v1
+      with:
+        solution-file: out/${{ env.SOLUTION_NAME }}.zip
+        solution-folder: src/${{ env.SOLUTION_NAME }}
+        solution-type: Unmanaged
+
+    - name: Commit to a branch
+      run: |
+        git config user.name "pp-export-bot"
+        git config user.email "pp-export-bot@users.noreply.github.com"
+        git checkout -b export/${{ github.run_number }}
+        git add src
+        git commit -m "Export ${{ env.SOLUTION_NAME }} run ${{ github.run_number }}"
+        git push origin export/${{ github.run_number }}</code></pre>
+<pre><code class="language-plaintext" data-lang="YAML"># .github/workflows/release.yml : pack, check and import to Test
+name: release-to-test
+on:
+  push:
+    branches: [ main ]
+
+jobs:
+  deploy-test:
+    runs-on: windows-latest
+    environment: test            # GitHub environment: add required reviewers for approvals
+    env:
+      SOLUTION_NAME: ContosoHelpdesk
+    steps:
+    - uses: actions/checkout@v4
+    - uses: microsoft/powerplatform-actions/actions-install@v1
+
+    - name: Pack solution
+      uses: microsoft/powerplatform-actions/pack-solution@v1
+      with:
+        solution-folder: src/${{ env.SOLUTION_NAME }}
+        solution-file: out/${{ env.SOLUTION_NAME }}.zip
+        solution-type: Unmanaged
+
+    - name: Solution checker
+      uses: microsoft/powerplatform-actions/check-solution@v1
+      with:
+        environment-url: ${{ vars.TEST_URL }}
+        app-id: ${{ vars.PP_APP_ID }}
+        client-secret: ${{ secrets.PP_CLIENT_SECRET }}
+        tenant-id: ${{ vars.PP_TENANT_ID }}
+        path: out/${{ env.SOLUTION_NAME }}.zip
+
+    - name: Import into Test
+      uses: microsoft/powerplatform-actions/import-solution@v1
+      with:
+        environment-url: ${{ vars.TEST_URL }}
+        app-id: ${{ vars.PP_APP_ID }}
+        client-secret: ${{ secrets.PP_CLIENT_SECRET }}
+        tenant-id: ${{ vars.PP_TENANT_ID }}
+        solution-file: out/${{ env.SOLUTION_NAME }}.zip</code></pre>
+<p>This simplified release imports an unmanaged pack to keep the example short. For a production-grade workflow, produce a managed artifact as described above (build environment import and managed export, or a <code>Both</code> unpack packed as Managed), and check the <code>action.yml</code> of <code>import-solution</code> in the repository for optional inputs such as deployment settings support before relying on them. Microsoft's tutorial "Automate solution deployment using GitHub Actions for Microsoft Power Platform" walks through the full pattern.</p>
+</section>
+
+<section id="reference-data">
+<h2>Reference and configuration data</h2>
+<p>Solutions do not carry rows. But apps often need configuration rows to work: Contoso's ticket categories, SLA definitions, queue routing rules. Options:</p>
+<ul>
+<li><strong>Configuration Migration tool</strong> (CMT): define a <strong>schema</strong> (tables, columns, relationships, uniqueness conditions, whether to disable plug-ins during import), export to a <code>data.zip</code>, import into the target. Import runs in multiple passes to resolve dependencies. Rows are matched on the primary key (GUID) or your uniqueness condition, so re-running updates rather than duplicates. Get it from the NuGet package <code>Microsoft.CrmSdk.XrmTooling.ConfigurationMigration.Wpf</code> or through the PAC CLI's tool download.</li>
+<li><strong>PAC CLI</strong>: <code>pac data export --schemaFile data/schema.xml --dataFile out/data.zip</code> and <code>pac data import --data out/data.zip</code>. These use the CMT engine and are only in the .NET Full Framework (Windows) build of the CLI. They are meant for configuration data, not large volumes.</li>
+<li><strong>Pipelines</strong>: <code>PowerPlatformExportData@2</code> and <code>PowerPlatformImportData@2</code> in Azure DevOps, or the GitHub data actions.</li>
+<li><strong>Package Deployer</strong>: bundle solutions and CMT data in one package for complex deployments.</li>
+</ul>
+<p>Keep the schema file in source control, use stable GUIDs for reference rows (create them once and migrate them, never recreate them by hand in each environment), and test imports in a pre-production environment first. The Calendar table and image columns cannot be migrated with CMT.</p>
+</section>
+
+<section id="automated-testing">
+<h2>Automated testing in pipelines</h2>
+<ul>
+<li><strong>Static analysis</strong>: solution checker on every build, plus ESLint for PCF and web resources and analyzers for plug-in code.</li>
+<li><strong>Unit tests</strong>: run plug-in tests (for example with a fake Dataverse context framework) and PCF tests (Jest) before packing. A failed test stops the pipeline.</li>
+<li><strong>Canvas app tests</strong>: Test Studio tests and the Power Apps Test Engine (Power Fx based, runs in a browser with Playwright) can run in pipelines against a deployed test environment.</li>
+<li><strong>Model-driven UI tests</strong>: browser automation (for example Playwright or the EasyRepro framework from the community) against the Test environment after deployment.</li>
+<li><strong>Smoke tests</strong>: a small script that calls the Web API after import to confirm key tables, flows (turned on) and environment variable values are present.</li>
+<li><strong>Gate production</strong> on Test results: in Azure DevOps with environment checks and approvals, in GitHub with environment protection rules, in Power Platform Pipelines with pre-deployment steps.</li>
+</ul>
+</section>
+
+<section id="lab">
+<h2>Lab: export, unpack to Git and deploy a managed solution with a pipeline</h2>
+<div class="lab">
+<div class="lab-head"><span class="badge">Lab</span><h4>From Dev to Test with source control and Azure DevOps</h4><span class="time">120 min</span></div>
+<p><strong>Goal:</strong> Put the Contoso Helpdesk solution under source control, generate a deployment settings file, and deploy it as managed to Test with an Azure DevOps pipeline using a service principal. (GitHub users: follow the same steps with the workflows in the GitHub Actions section.)</p>
+<ol class="steps">
+<li><strong>Prepare the solution</strong> In Dev create a publisher Contoso (prefix <code>contoso</code>) and an unmanaged solution ContosoHelpdesk with a Ticket table, a model-driven app, an environment variable <code>contoso_SupportMailbox</code> (Text) and a cloud flow that sends an email using an Outlook connection reference. Remove the variable's current value from the solution so only the definition (and optionally a default) is exported.</li>
+<li><strong>Create a service principal</strong> In Microsoft Entra ID register an app and create a client secret. In both Dev and Test, add it as an application user (Power Platform admin center, environment, Settings, Users + permissions, Application users) with the System Customizer or System Administrator role, as your security policy allows.</li>
+<li><strong>Authenticate locally</strong> <code>pac auth create --name Dev --environment &lt;dev url&gt;</code>. Run <code>pac solution list</code> and find ContosoHelpdesk.</li>
+<li><strong>Export and unpack</strong>
+<pre><code class="language-bash" data-lang="Bash">pac solution online-version --solution-name ContosoHelpdesk --solution-version 1.0.0.1
+pac solution export --name ContosoHelpdesk --path ./tmp/ContosoHelpdesk.zip --overwrite
+pac solution export --name ContosoHelpdesk --path ./tmp/ContosoHelpdesk_managed.zip --managed --overwrite
+pac solution unpack --zipfile ./tmp/ContosoHelpdesk.zip --folder ./src/ContosoHelpdesk --packagetype Unmanaged --allowDelete</code></pre></li>
+<li><strong>Commit</strong> Create an Azure Repos repository, add a <code>.gitignore</code> containing <code>tmp/</code> and <code>out/</code>, commit <code>src/</code>, push to <code>main</code>. Open a few files (for example the table's <code>Entity.xml</code> and the flow's JSON) to see what source control now tracks.</li>
+<li><strong>Settings file for Test</strong> <code>pac solution create-settings --solution-zip ./tmp/ContosoHelpdesk_managed.zip --settings-file ./deploy/settings.test.json</code>. In Test, create an Outlook connection (as a service mailbox), copy its ConnectionId from the URL, and fill in the JSON with the Test mailbox address. Commit the file.</li>
+<li><strong>Service connections</strong> In Azure DevOps install the Power Platform Build Tools extension, then create Power Platform service connections "PP Build SPN" (Dev) and "PP Test SPN" (Test) using the app ID, secret and tenant ID.</li>
+<li><strong>Pipeline</strong> Add a simplified version of the YAML from the Azure DevOps section. Because the repository only has unmanaged source, use this build stage instead of packing managed directly: <code>PowerPlatformPackSolution@2</code> with <code>SolutionType: Unmanaged</code>, then <code>PowerPlatformImportSolution@2</code> into a build environment (Dev is acceptable for the lab), then <code>PowerPlatformExportSolution@2</code> with <code>Managed: true</code> to produce the artifact. Add <code>PowerPlatformChecker@2</code> on the managed zip.</li>
+<li><strong>Deploy</strong> Add the Test stage with <code>PowerPlatformImportSolution@2</code>, <code>UseDeploymentSettingsFile: true</code> and the Test settings file. Create an Azure DevOps environment "Helpdesk-Test" with a manual approval check. Run the pipeline and approve.</li>
+<li><strong>Verify in Test</strong> Open Solutions in Test: ContosoHelpdesk is managed, version 1.0.0.1. The environment variable has the Test value, the flow is on and uses the Test connection. Open the Ticket table, select a form, See solution layers: one managed layer from ContosoHelpdesk.</li>
+<li><strong>Ship a change</strong> In Dev add a column, bump the online version to 1.0.0.2, export, unpack, commit on a feature branch, open a pull request, merge. The pipeline deploys 1.0.0.2 to Test as an upgrade.</li>
+<li><strong>Break it on purpose</strong> In Test, edit the form directly (creating an unmanaged layer). Look at See solution layers, then use Remove active customizations to restore the managed definition. Discuss with your team why direct edits in Test must be prevented.</li>
+</ol>
+<p><strong>Check your work:</strong> Source is in Git and changes are visible as diffs; the pipeline builds a managed artifact, runs solution checker, waits for approval and imports to Test without prompts; Test has the managed solution with correct variable values and working connections; a second release upgrades cleanly.</p>
+</div>
+</section>
+
+<section id="best-practices">
+<h2>Best practices</h2>
+<h3 id="bp-do">Do</h3>
+<ul>
+<li>Create your own publisher and prefix first; never build in the Default Solution.</li>
+<li>Build in unmanaged in development; deploy managed everywhere else.</li>
+<li>Add only changed components to solutions (segmentation); review what "Add required components" pulls in.</li>
+<li>Use environment variables for anything that differs by environment and connection references for every connector. Remove dev current values before export.</li>
+<li>Bind production connection references to service accounts or service principals, not personal accounts.</li>
+<li>Keep unmanaged source in Git and treat Git as the source of truth; build managed artifacts in a pipeline.</li>
+<li>Increase the solution version for every release and keep one version per artifact through all stages.</li>
+<li>Run solution checker in every build and fail on critical or high issues.</li>
+<li>Deploy with service principals and approvals; use Managed Environments downstream.</li>
+<li>Move configuration data with the Configuration Migration tool or <code>pac data</code>, with a schema in source control.</li>
+</ul>
+<h3 id="bp-dont">Don't</h3>
+<ul>
+<li>Don't import unmanaged solutions into Test or Production.</li>
+<li>Don't customise directly in downstream environments; it creates unmanaged layers that hide your deployments.</li>
+<li>Don't use patches and clones as your normal update mechanism.</li>
+<li>Don't use Update when you need deleted components removed; use Upgrade.</li>
+<li>Don't commit secrets; use Key Vault Secret variables and pipeline secrets.</li>
+<li>Don't share one development environment across many developers if you can avoid it.</li>
+<li>Don't modify predefined security roles in a solution; copy them and ship the copy.</li>
+</ul>
+</section>
+
+<section id="interview">
+<h2>Interview questions</h2>
+<details class="qa"><summary><span class="lvl b">Basic</span> What is the difference between a managed and an unmanaged solution?</summary><div><p>Unmanaged solutions are the editable development form; deleting one leaves its components behind. Managed solutions are locked, versioned packages for distribution; deleting one uninstalls its components. Build in unmanaged in development and deploy managed to every other environment.</p></div></details>
+<details class="qa"><summary><span class="lvl b">Basic</span> Why do you need your own publisher?</summary><div><p>The publisher defines the customization prefix and choice value prefix for new components and owns the components. Using your own publisher gives recognisable names, avoids collisions with other vendors, and ensures only you can update your managed components. The default publisher should not be used.</p></div></details>
+<details class="qa"><summary><span class="lvl b">Basic</span> What are environment variables and connection references?</summary><div><p>Environment variables are solution components that hold values that change by environment (URLs, mailboxes, thresholds, SharePoint sites, Key Vault secret references); definitions travel in the solution and each environment has its own current value. Connection references are solution components that point to a connector; each environment binds them to its own connection, so flows and apps move without editing.</p></div></details>
+<details class="qa"><summary><span class="lvl b">Basic</span> What is solution checker?</summary><div><p>A static analysis service that checks a solution against best-practice rules (plug-in, workflow and web resource code, deprecated APIs, performance). It runs from the maker portal, from <code>pac solution check</code>, from the Azure DevOps Checker task or the GitHub check-solution action, and can be enforced in Managed Environments.</p></div></details>
+<details class="qa"><summary><span class="lvl i">Intermediate</span> Explain solution layering and "top wins".</summary><div><p>Each component has a stack of layers: the system layer at the bottom, managed solution layers in install order, and one unmanaged layer on top. For most components the top layer defines runtime behaviour. Model-driven apps, forms and site maps are merged across layers instead. You inspect layers with See solution layers and can remove the unmanaged layer with Remove active customizations.</p></div></details>
+<details class="qa"><summary><span class="lvl i">Intermediate</span> What is the difference between Upgrade, Stage for upgrade and Update?</summary><div><p>Upgrade (default) installs the new version, rolls up patches and deletes components that are no longer in the solution. Stage for upgrade installs the new version as a holding solution alongside the old one, so you can migrate data, and deletes old components only when you Apply Solution Upgrade. Update replaces the solution but keeps components that were removed, which is faster but can cause drift.</p></div></details>
+<details class="qa"><summary><span class="lvl i">Intermediate</span> Why are patches and clones not recommended?</summary><div><p>Microsoft says they limit team development and increase complexity in source control. Patches lock the parent, cannot delete components and add layers. The recommended approach is to update the unmanaged solution, increase the version, and deploy as an upgrade.</p></div></details>
+<details class="qa"><summary><span class="lvl i">Intermediate</span> What is segmentation and why does it matter?</summary><div><p>Adding only the components you created or changed to a solution, for example specific columns and a form of the Account table rather than the whole table. It avoids unnecessary layers and dependencies, reduces the chance of overwriting other solutions' customizations, and keeps deployments small. Use Include all objects only for new tables that do not exist in the target.</p></div></details>
+<details class="qa"><summary><span class="lvl i">Intermediate</span> How do you deploy a solution with connection references and environment variables without manual prompts?</summary><div><p>Generate a deployment settings file with <code>pac solution create-settings</code>, fill in environment variable values and ConnectionIds for the target, and pass it to <code>pac solution import --settings-file</code>, the Azure DevOps Import Solution task (<code>UseDeploymentSettingsFile</code>, <code>DeploymentSettingsFile</code>), or let Power Platform Pipelines collect them at deploy time.</p></div></details>
+<details class="qa"><summary><span class="lvl i">Intermediate</span> What are Power Platform Pipelines and their key limitations?</summary><div><p>In-product deployment pipelines configured in a host environment, with stages that deploy the same managed artifact sequentially to target environments, with prevalidation, deployment settings, run history and extensibility for approvals. Limits: one solution per deployment, no cross-tenant deployment, fixed upgrade behaviour without overwrite, targets must be Managed Environments (except developer and host), and an assumption of one development environment per solution.</p></div></details>
+<details class="qa"><summary><span class="lvl a">Advanced</span> How do you add an approval to a Power Platform Pipelines stage?</summary><div><p>Enable Pre-deployment step required (or delegated deployment) on the stage. In the host, build a cloud flow triggered by the Dataverse "When an action is performed" trigger for <code>OnPreDeploymentStarted</code> (or <code>OnApprovalStarted</code>), filtered by a trigger condition on the stage name. Run an approval, then call the unbound action <code>UpdatePreDeploymentStepStatus</code> (or <code>UpdateApprovalStatus</code>) with status 20 to continue or 30 to reject, with comments for the maker.</p></div></details>
+<details class="qa"><summary><span class="lvl a">Advanced</span> How would you store Power Platform solutions in Git, and what do you commit?</summary><div><p>Export unmanaged from development and unpack with <code>pac solution unpack</code> (or use Dataverse Git integration in development environments), commit the unpacked unmanaged source, deployment settings per environment, the CMT schema, and the real source of PCF controls and plug-ins. Build managed artifacts in a pipeline rather than committing zips. Use short-lived feature branches and pull requests with build validation.</p></div></details>
+<details class="qa"><summary><span class="lvl a">Advanced</span> How do you handle secrets used by flows across environments?</summary><div><p>Use Secret-type environment variables that reference Azure Key Vault: register the Microsoft.PowerPlatform resource provider, grant Key Vault Secrets User to the Dataverse service principal and makers, create the variable with subscription, resource group, vault and secret name per environment, and read it in the flow with <code>RetrieveEnvironmentVariableSecretValue</code> with secure inputs and outputs. Secrets never sit in the solution or the repository.</p></div></details>
+<details class="qa"><summary><span class="lvl a">Advanced</span> What is Dataverse Git integration and where should you use it?</summary><div><p>A GA feature (April 2025) that connects development environments or solutions directly to Azure DevOps or GitHub repositories so makers commit and pull from the maker portal. It stores objects once in a readable format (including pa.yaml for canvas apps). Use it in development environments only; downstream environments still get managed builds from pipelines, and code-first assets keep their own source projects.</p></div></details>
+<details class="qa"><summary><span class="lvl s">Scenario</span> After deploying version 2.0 to production, users still see the old form layout. What do you check?</summary><div><p>Open See solution layers for the form in production. An unmanaged layer on top (someone edited in production) overrides the managed change; remove it with Remove active customizations and stop direct edits. Also confirm the import succeeded with the right version, that the change was published in Dev before export, and that form merge did not put elements on a Conflicts tab.</p></div></details>
+<details class="qa"><summary><span class="lvl s">Scenario</span> You need to replace a text column with a choice column without losing data. How do you deploy it?</summary><div><p>Ship a version that contains both columns and import it with Stage for upgrade (or as a holding solution). Run a data migration (flow, script or dataflow) to map text values to choice values. Then Apply Solution Upgrade, which removes the old column because it is not in the new version. Test the full sequence in a copy of production first and back up production.</p></div></details>
+<details class="qa"><summary><span class="lvl s">Scenario</span> Three teams build on the same Dataverse tables. How do you structure solutions and environments?</summary><div><p>A shared Core solution (shared tables, security roles, common components) owned by one publisher and deployed first, and a solution per team that segments in only what it changes, with dependencies on Core. Separate development environments per team (or per developer), source control with one folder per solution, pipelines that deploy Core then team solutions, and a rule that only one solution owns any given form or custom role.</p></div></details>
+<details class="qa"><summary><span class="lvl s">Scenario</span> Flows are turned off after every deployment to Test. Why, and how do you fix it?</summary><div><p>Their connection references have no connection in Test, or the deploying identity cannot use the connection. Provide ConnectionIds in the deployment settings file (or pre-configure them in Pipelines), make sure the connections are shared with the deploying service principal or owned by it, and use service accounts or service principal connections so the flows can be activated after import.</p></div></details>
+<details class="qa"><summary><span class="lvl s">Scenario</span> Your organisation wants low-code makers to deploy on their own but pro developers want full CI/CD. What do you propose?</summary><div><p>Use Power Platform Pipelines for maker-led solutions with delegated deployments and approvals on production stages, and Azure DevOps or GitHub Actions for pro-dev solutions with source control, tests and checker gates. Both deploy managed solutions into Managed Environments; Pipelines can also be extended to call DevOps or GitHub when needed. Govern with environment groups, DLP policies and a clear ownership model.</p></div></details>
+</section>
+
+<section id="takeaways">
+<h2>Key takeaways</h2>
+<ul>
+<li>Solutions are the unit of ALM: build unmanaged in development, deploy managed downstream, with your own publisher.</li>
+<li>Layering is per component; the top layer wins except for merged apps, forms and site maps. Unmanaged edits in production hide deployments.</li>
+<li>Segment solutions, prefer Upgrade, use Stage for upgrade for data migration, and avoid patches and clones.</li>
+<li>Environment variables and connection references make one artifact work everywhere; deployment settings files automate them; Key Vault holds secrets.</li>
+<li>Git is the source of truth: unpacked unmanaged source, settings files, data schemas and code projects.</li>
+<li>Choose your deployment engine: Power Platform Pipelines for in-product, maker-friendly deployments; Azure DevOps Build Tools or GitHub Actions for full CI/CD; Git integration for development-time source control.</li>
+<li>Gate releases with solution checker, tests and approvals, and deploy with service principals.</li>
+</ul>
+</section>
+
+<section id="references">
+<h2>References</h2>
+<ul class="refs">
+<li><a href="https://learn.microsoft.com/en-us/power-platform/alm/solution-concepts-alm" target="_blank" rel="noopener">Solution concepts</a></li>
+<li><a href="https://learn.microsoft.com/en-us/power-platform/alm/solution-layers-alm" target="_blank" rel="noopener">Solution layers (ALM)</a></li>
+<li><a href="https://learn.microsoft.com/power-apps/maker/data-platform/solution-layers" target="_blank" rel="noopener">View solution layers</a></li>
+<li><a href="https://learn.microsoft.com/en-us/power-platform//alm/how-managed-solutions-merged" target="_blank" rel="noopener">Understand how managed solutions are merged</a></li>
+<li><a href="https://learn.microsoft.com/en-us/power-platform/alm/segmented-solutions-alm" target="_blank" rel="noopener">Use segmented solutions</a></li>
+<li><a href="https://learn.microsoft.com/en-us/power-platform/alm/update-solutions-alm" target="_blank" rel="noopener">Create and update solutions (patches and clones)</a></li>
+<li><a href="https://learn.microsoft.com/en-us/power-apps/maker/data-platform/update-solutions" target="_blank" rel="noopener">Upgrade or update a solution</a></li>
+<li><a href="https://learn.microsoft.com/powerapps/maker/data-platform/environmentvariables" target="_blank" rel="noopener">Environment variables overview</a></li>
+<li><a href="https://learn.microsoft.com/en-us/power-apps/maker/data-platform/environmentvariables-azure-key-vault-secrets" target="_blank" rel="noopener">Use environment variables for Azure Key Vault secrets</a></li>
+<li><a href="https://learn.microsoft.com/en-us/power-apps/maker/data-platform/create-connection-reference" target="_blank" rel="noopener">Use a connection reference in a solution</a></li>
+<li><a href="https://learn.microsoft.com/en-us/power-platform/alm/conn-ref-env-variables-build-tools" target="_blank" rel="noopener">Pre-populate connection references and environment variables for automated deployments</a></li>
+<li><a href="https://learn.microsoft.com/power-platform/developer/cli/reference/solution" target="_blank" rel="noopener">pac solution command reference</a></li>
+<li><a href="https://learn.microsoft.com/power-platform/developer/cli/reference/auth" target="_blank" rel="noopener">pac auth command reference</a></li>
+<li><a href="https://learn.microsoft.com/power-platform/developer/cli/reference/pipeline" target="_blank" rel="noopener">pac pipeline command reference</a></li>
+<li><a href="https://learn.microsoft.com/en-us/power-platform/developer/cli/reference/data" target="_blank" rel="noopener">pac data command reference</a></li>
+<li><a href="https://learn.microsoft.com/en-us/power-platform/alm/pipelines" target="_blank" rel="noopener">Overview of pipelines in Power Platform</a></li>
+<li><a href="https://learn.microsoft.com/power-platform/alm/extend-pipelines" target="_blank" rel="noopener">Extend pipelines in Power Platform</a></li>
+<li><a href="https://learn.microsoft.com/en-us/power-platform/alm/git-integration/overview" target="_blank" rel="noopener">Dataverse Git integration overview</a></li>
+<li><a href="https://www.microsoft.com/en-us/power-platform/blog/power-apps/git-integration-is-generally-available/" target="_blank" rel="noopener">Git integration is generally available (blog)</a></li>
+<li><a href="https://learn.microsoft.com/en-us/power-platform/alm/devops-build-tools" target="_blank" rel="noopener">Microsoft Power Platform Build Tools for Azure DevOps</a></li>
+<li><a href="https://learn.microsoft.com/en-us/power-platform/alm/devops-build-tool-tasks" target="_blank" rel="noopener">Microsoft Power Platform Build Tools tasks</a></li>
+<li><a href="https://learn.microsoft.com/power-platform/alm/devops-github-actions" target="_blank" rel="noopener">GitHub Actions for Microsoft Power Platform</a></li>
+<li><a href="https://learn.microsoft.com/power-platform/alm/devops-github-available-actions" target="_blank" rel="noopener">Available GitHub Actions for Power Platform</a></li>
+<li><a href="https://www.github.com/microsoft/powerplatform-actions" target="_blank" rel="noopener">microsoft/powerplatform-actions repository</a></li>
+<li><a href="https://learn.microsoft.com/en-gb/power-platform/alm/tutorials/github-actions-deploy" target="_blank" rel="noopener">Tutorial: Automate solution deployment using GitHub Actions</a></li>
+<li><a href="https://learn.microsoft.com/en-us/power-platform/admin/manage-configuration-data" target="_blank" rel="noopener">Move configuration data with the Configuration Migration tool</a></li>
+<li><a href="https://learn.microsoft.com/power-apps/developer/component-framework/code-components-alm" target="_blank" rel="noopener">Code components ALM</a></li>
+</ul>
+</section>

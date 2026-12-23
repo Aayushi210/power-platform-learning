@@ -1,0 +1,430 @@
+<!--meta {"title": "Security & Governance", "summary": "Secure and govern Power Platform at scale: the layered security model, tenant settings, data policies in depth, Managed Environments, environment groups and rules, tenant isolation, admin center security, inventory and auditing, ownership, licensing, environment strategy and governance for AI agents.", "level": "Advanced", "minutes": 140} -->
+
+<section id="overview">
+  <h2>Overview</h2>
+  <p>Power Platform lets thousands of people build apps, flows and agents. That is its value and its risk. Governance is not about saying no; it is about creating safe lanes so that a citizen developer can build a team tracker in an afternoon while the payroll integration goes through proper review. This page explains the controls Microsoft gives you, how they fit together, and how to design a strategy for a real organisation.</p>
+  <p>The running scenario is <strong>Contoso Group</strong>, 5,000 employees, with a few hundred makers already building in the default environment, a CRM on Dynamics 365, and a new wave of Copilot Studio agents arriving.</p>
+  <div class="callout note"><strong>Note</strong><p>The admin center has been reorganised in recent years. Data loss prevention (DLP) policies are now called <strong>data policies</strong> and live under <strong>Security &gt; Data and privacy &gt; Data policy</strong>. Many security features sit under the <strong>Security</strong> area, and inventory, usage and monitoring sit under <strong>Manage</strong> and <strong>Monitor</strong>. Older documents and interviewers still say "DLP"; both terms mean the same thing.</p></div>
+  <p><strong>What you will learn</strong></p>
+  <ul>
+    <li>The layered security model from Entra ID down to record sharing.</li>
+    <li>Data policies in depth: classification, action control, endpoint filtering, custom connectors, advanced connector policies and impact on existing resources.</li>
+    <li>Managed Environments, environment groups and rules, tenant isolation and the admin center security features.</li>
+    <li>Inventory, auditing, ownership of orphaned resources, licensing governance and environment strategy.</li>
+    <li>Governance for Copilot Studio agents.</li>
+  </ul>
+  <p><strong>Prerequisites:</strong> Familiarity with environments, Dataverse security roles and solutions, and access to a tenant where you can at least view the Power Platform admin center.</p>
+</section>
+
+<section id="layers">
+  <h2>The layered security model</h2>
+  <p>Security in Power Platform is defence in depth. Each layer answers a different question, and a user must pass all of them to touch data.</p>
+  <div class="mermaid">
+flowchart TD
+  A["Microsoft Entra ID: who are you? MFA, Conditional Access"] --&gt; B["Licences: what may you use?"]
+  B --&gt; C["Environment: may you enter? Security group, IP firewall"]
+  C --&gt; D["Dataverse security: what may you do? Roles, teams, business units"]
+  D --&gt; E["Record and column access: which rows and fields?"]
+  C --&gt; F["Data policies: which connectors can be combined?"]
+  C --&gt; G["Sharing: who can run this app, flow or agent?"]
+  </div>
+  <div class="table-wrap">
+  <table>
+    <thead><tr><th>Layer</th><th>Controls</th><th>Owner</th></tr></thead>
+    <tbody>
+      <tr><td>Identity</td><td>Entra ID accounts, MFA, Conditional Access, guest access, admin roles</td><td>Identity team</td></tr>
+      <tr><td>Licensing</td><td>Which users have premium Power Apps, Power Automate, Copilot Studio, Dynamics 365</td><td>Licensing / procurement</td></tr>
+      <tr><td>Environment</td><td>Environment security groups, Managed Environments, IP firewall, IP cookie binding, virtual network</td><td>Platform admins</td></tr>
+      <tr><td>Dataverse</td><td>Business units, security roles, owner and access teams, Entra group teams, hierarchy security</td><td>Solution architects and environment admins</td></tr>
+      <tr><td>Records and columns</td><td>Ownership, sharing, column security profiles, masking rules</td><td>Solution architects</td></tr>
+      <tr><td>Connectors</td><td>Data policies, advanced connector policies, tenant isolation</td><td>Platform admins</td></tr>
+      <tr><td>Resource sharing</td><td>App, flow and agent sharing, sharing limits</td><td>Makers within admin limits</td></tr>
+    </tbody>
+  </table>
+  </div>
+  <h3 id="identity">Identity and admin roles</h3>
+  <p>Everything starts in Microsoft Entra ID. Use Conditional Access to require MFA and compliant devices for Power Platform, decide whether guests can use apps, and assign admin roles carefully:</p>
+  <ul>
+    <li><strong>Power Platform Administrator</strong>: full control of all environments and tenant settings. Keep the number small.</li>
+    <li><strong>Dynamics 365 Administrator</strong>: similar scope for environments with Dynamics 365 apps.</li>
+    <li><strong>AI Administrator</strong> and <strong>AI Reader</strong>: scoped to agents, agentic apps, agent flows and the environments that contain them (for example in Power Platform inventory).</li>
+    <li><strong>Environment Admin</strong> (or <strong>System Administrator</strong> in Dataverse environments): full control of one environment, not the tenant.</li>
+  </ul>
+  <h3 id="environment-security">Environment access</h3>
+  <p>Assign an Entra <strong>security group</strong> to every non-default environment that has Dataverse. Only members of the group can be added as users, which prevents a whole tenant from wandering into the HR environment just because someone shared an app. In environments without Dataverse, access is controlled by the Environment Admin and Environment Maker roles.</p>
+  <h3 id="dataverse-security">Dataverse security in one paragraph</h3>
+  <p>Inside Dataverse, <strong>security roles</strong> grant privileges (create, read, write, delete, append, append to, assign, share) at access levels (user, business unit, parent-child business unit, organisation). Users get roles directly or through <strong>teams</strong>, including Entra group teams that follow group membership automatically. <strong>Business units</strong> partition ownership, <strong>sharing</strong> grants access to individual rows, <strong>hierarchy security</strong> lets managers see their reports' rows, and <strong>column security profiles</strong> protect sensitive columns. Design for least privilege: start from a minimal role and add, never start from System Administrator and remove.</p>
+</section>
+
+<section id="tenant-settings">
+  <h2>Tenant settings</h2>
+  <p>Tenant settings decide what ordinary users may do across the whole tenant. Review them before anything else, because they are the cheapest controls you have.</p>
+  <ul>
+    <li><strong>Environment creation:</strong> restrict creation of production and sandbox environments to admins; decide whether users may create trial environments; decide how developer environments are assigned.</li>
+    <li><strong>Default environment routing</strong> (Managed Environments feature): send new makers to their own personal developer environment instead of the shared default environment.</li>
+    <li><strong>Copilot and AI settings:</strong> whether Copilot features, AI prompts, external models and preview models are available, and in which environments (also controlled per environment group).</li>
+    <li><strong>Tenant isolation:</strong> block cross-tenant connections (covered below).</li>
+    <li><strong>Tenant-wide analytics:</strong> turn on so inventory, usage and security scoring have data.</li>
+    <li><strong>Guest access and sharing:</strong> whether apps can be shared with guests and with "Everyone".</li>
+  </ul>
+  <div class="callout tip"><strong>Tip</strong><p>Rename the default environment to something like "Personal Productivity" and tell everyone what it is for. Every licensed user is a maker there, so treat it as a sandbox for personal Microsoft 365 automation, not a place for business-critical apps.</p></div>
+</section>
+
+<section id="data-policies">
+  <h2>Data policies (DLP) in depth</h2>
+  <p>Connectors are how apps, flows and agents reach data. A <strong>data policy</strong> classifies connectors into groups and stops makers from combining connectors across groups, so business data in SharePoint cannot be piped into a personal Dropbox by the same flow.</p>
+  <h3 id="classification">Classification</h3>
+  <div class="table-wrap">
+  <table>
+    <thead><tr><th>Group</th><th>Meaning</th></tr></thead>
+    <tbody>
+      <tr><td>Business</td><td>Connectors that may handle organisational data. They can be used together.</td></tr>
+      <tr><td>Non-business</td><td>Connectors for personal or low-risk use. They can be used together, but not with Business connectors in the same app or flow.</td></tr>
+      <tr><td>Blocked</td><td>Cannot be used at all in the policy's scope.</td></tr>
+    </tbody>
+  </table>
+  </div>
+  <p>Every policy has a <strong>default group</strong> where new connectors land (Non-business unless you change it), so review new connectors regularly. A set of core connectors cannot be blocked (Microsoft Dataverse is one); they can only be Business or Non-business. Connector types include certified connectors, custom connectors, <strong>virtual connectors</strong> (on/off switches for Copilot Studio features that are not real APIs) and MCP connectors.</p>
+  <h3 id="scope">Tenant and environment policies</h3>
+  <p>A policy's scope is all environments, selected environments, or all environments except some. Tenant admins create tenant-scoped policies; environment admins can create policies for their own environments. When several policies apply to one environment, they are all enforced together, so the effective result is the most restrictive combination. A common design is a tenant-wide baseline plus a few environment-specific policies.</p>
+  <h3 id="action-control">Connector action control</h3>
+  <p>Some connectors are acceptable for reading but dangerous for writing or deleting. <strong>Connector action control</strong> lets you allow or block individual actions of a blockable connector, and set the default for actions Microsoft adds later. In the admin center select the connector, then <em>Configure connector &gt; Connector actions</em>. Triggers can only be controlled through PowerShell.</p>
+  <pre><code class="language-powershell" data-lang="PowerShell"># List the actions of a connector
+Get-AdminPowerAppConnectorAction -ConnectorName shared_msnweather
+
+# Block two actions of MSN Weather, allow only one GitHub action
+$ConnectorConfigurations = @{
+  connectorActionConfigurations = @(
+    @{
+      connectorId = "/providers/Microsoft.PowerApps/apis/shared_msnweather"
+      actionRules = @(
+        @{ actionId = "TodaysForecast"; behavior = "Block" },
+        @{ actionId = "CurrentWeather"; behavior = "Block" }
+      )
+      defaultConnectorActionRuleBehavior = "Allow"
+    },
+    @{
+      connectorId = "/providers/Microsoft.PowerApps/apis/shared_github"
+      actionRules = @( @{ actionId = "GetRepositoryById"; behavior = "Allow" } )
+      defaultConnectorActionRuleBehavior = "Block"
+    }
+  )
+}
+New-PowerAppDlpPolicyConnectorConfigurations -TenantId $TenantId -PolicyName $PolicyName `
+  -NewDlpPolicyConnectorConfigurations $ConnectorConfigurations</code></pre>
+  <h3 id="endpoint-filtering">Connector endpoint filtering (preview)</h3>
+  <p>For connectors that can point anywhere, <strong>endpoint filtering</strong> restricts which endpoints are allowed. It supports HTTP, HTTP with Microsoft Entra ID, HTTP Webhook, SQL Server, Azure Blob Storage, SMTP, and the desktop flow Browser Automation and UI Automation connectors. Rules are an ordered list evaluated top to bottom, and the last rule must be <code>*</code> (allow or deny).</p>
+  <pre><code class="language-powershell" data-lang="PowerShell">$ConnectorConfigurations = @{
+  endpointConfigurations = @(
+    @{
+      connectorId = "http"
+      endpointRules = @(
+        @{ order = 1; endpoint = "https://api.contoso.com/*"; behavior = "Allow" },
+        @{ order = 2; endpoint = "*"; behavior = "Deny" }
+      )
+    },
+    @{
+      connectorId = "/providers/Microsoft.PowerApps/apis/shared_sql"
+      endpointRules = @(
+        @{ order = 1; endpoint = "contoso-sql.database.windows.net,*"; behavior = "Allow" },
+        @{ order = 2; endpoint = "*"; behavior = "Deny" }
+      )
+    }
+  )
+}
+New-PowerAppDlpPolicyConnectorConfigurations -TenantId $TenantId -PolicyName $PolicyName `
+  -NewDlpPolicyConnectorConfigurations $ConnectorConfigurations</code></pre>
+  <div class="callout warn"><strong>Watch out</strong><p>Endpoint filtering is enforced at design time on static endpoints. It is not enforced on endpoints built dynamically at runtime (from variables, environment variables or user input). Treat it as a strong guardrail for honest makers, not as a network firewall.</p></div>
+  <h3 id="custom-connectors-dlp">Custom connectors</h3>
+  <p>Custom connectors are created per environment, so tenant admins classify them by <strong>host URL pattern</strong> on the policy's Custom connectors page: an ordered list of patterns, each Business, Non-business, Blocked or Ignore, ending with a <code>*</code> rule (Ignore by default). Environment admins can classify individual custom connectors by name in environment-level policies.</p>
+  <pre><code class="language-powershell" data-lang="PowerShell"># Internal APIs are Business, everything else is blocked
+$UrlPatterns = @{
+  rules = @(
+    @{ order = 1; customConnectorRuleClassification = "Confidential"; pattern = "https://api.contoso.com*" },
+    @{ order = 2; customConnectorRuleClassification = "Blocked";      pattern = "*" }
+  )
+}
+New-PowerAppPolicyUrlPatterns -TenantId $TenantId -PolicyName $PolicyId -NewUrlPatterns $UrlPatterns</code></pre>
+  <p>In the API, <code>Confidential</code> corresponds to Business and <code>General</code> to Non-business. Note that data policy evaluation happens before the <em>Set Host URL</em> connector policy, which can redirect a connector, so only allow custom connectors from trusted builders.</p>
+  <h3 id="acp">Advanced connector policies</h3>
+  <p><strong>Advanced connector policies (ACP)</strong> are a newer, stricter model: an allowlist where any connector not listed is blocked by default, optionally limited to specific actions. They apply to environment groups or individual environments (one effective ACP per environment) and cover real certified connectors including MCP servers, but not virtual connectors. Microsoft describes ACP as the most robust governance feature for certified connectors. The environment group rule <em>Advanced connector policies only</em> (preview) lets you govern a group with ACP alone.</p>
+  <h3 id="policy-impact">Impact on existing apps and flows</h3>
+  <p>A policy change is not just a design-time check. When you save a policy, the platform evaluates existing resources and moves violating apps, flows and chatbots to a <strong>suspended or quarantined</strong> state, disables connections to fully blocked connectors, and causes running resources that use a blocked connection, action, trigger or MCP server to fail. Changes usually apply within an hour and can take up to 24 hours in very large tenants. Canvas apps last published before October 2020 must be republished for action and endpoint rules to be enforced.</p>
+  <ol class="steps">
+    <li><strong>Analyse impact first.</strong> Use Power Platform inventory, which shows the connectors and operations each app, flow and agent uses, to find what a new policy would break.</li>
+    <li><strong>Communicate</strong> with the owners of affected resources and give them a date.</li>
+    <li><strong>Apply in stages</strong>: start with non-production environments, then production.</li>
+    <li><strong>Customise the error message</strong> with an admin contact and a "learn more" link using <code>New-PowerAppDlpErrorSettings</code>, so makers know where to ask.</li>
+  </ol>
+</section>
+
+<section id="managed-environments">
+  <h2>Managed Environments</h2>
+  <p><strong>Managed Environments</strong> is a set of premium governance features that you switch on per environment. The entitlement is included with standalone Power Apps, Power Automate, Copilot Studio, Power Pages and Dynamics 365 licences (not the Developer Plan). Many admin center recommendations and security features only act on managed environments.</p>
+  <div class="table-wrap">
+  <table>
+    <thead><tr><th>Feature</th><th>What it does</th></tr></thead>
+    <tbody>
+      <tr><td>Limit sharing</td><td>Stop canvas apps being shared with security groups and cap the number of individuals they can be shared with (environment group rules add similar controls for solution-aware flows and agents)</td></tr>
+      <tr><td>Weekly usage insights</td><td>Weekly email digest to admins on top and unused apps, flows and makers</td></tr>
+      <tr><td>Maker welcome content</td><td>Custom first-run message for makers with your rules and training links</td></tr>
+      <tr><td>Solution checker enforcement</td><td>Run solution checker on import and warn or block solutions with critical issues</td></tr>
+      <tr><td>Pipelines in Power Platform</td><td>Built-in deployment pipelines between managed environments</td></tr>
+      <tr><td>Environment groups and rules</td><td>Apply settings to many environments at once</td></tr>
+      <tr><td>Default environment routing</td><td>Route new makers to personal developer environments</td></tr>
+      <tr><td>Data policies for desktop flows</td><td>Govern desktop flow action groups</td></tr>
+      <tr><td>IP firewall and IP cookie binding</td><td>Allow Dataverse access only from listed IP ranges; bind session cookies to the IP they were issued to</td></tr>
+      <tr><td>Customer-managed key (CMK)</td><td>Encrypt the environment's data with your own key in Azure Key Vault</td></tr>
+      <tr><td>Lockbox</td><td>Require your approval before Microsoft support engineers access your data</td></tr>
+      <tr><td>Extended backup</td><td>Longer backup retention</td></tr>
+      <tr><td>Export data to Application Insights</td><td>Send telemetry for diagnostics</td></tr>
+      <tr><td>Virtual network support</td><td>Run outbound connector and plug-in traffic through your Azure virtual network</td></tr>
+      <tr><td>Masking rules</td><td>Mask sensitive values (for example card numbers) in Dataverse columns</td></tr>
+      <tr><td>Control allowed apps; conditional access on individual apps (preview)</td><td>Finer control over which apps run and under which Conditional Access policies</td></tr>
+      <tr><td>Administer the catalog</td><td>Govern the catalog of reusable templates and components</td></tr>
+    </tbody>
+  </table>
+  </div>
+  <div class="callout warn"><strong>Watch out</strong><p>Microsoft has deprecated unmanaged developer environments. Existing developer environments had to have Managed Environments enabled before 15 December 2026 to be kept. If you inherited a tenant, check for developer environments that are still unmanaged.</p></div>
+</section>
+
+<section id="environment-groups">
+  <h2>Environment groups and rules</h2>
+  <p>With hundreds of environments, configuring each one by hand does not scale. An <strong>environment group</strong> is a set of managed environments that share <strong>rules</strong>. When a rule is set at group level, every environment in the group receives it and stays in sync. Examples from the current rule list:</p>
+  <div class="table-wrap">
+  <table>
+    <thead><tr><th>Area</th><th>Rules</th></tr></thead>
+    <tbody>
+      <tr><td>Sharing</td><td>Sharing controls for canvas apps; sharing controls for solution-aware cloud flows; sharing agents with Editor or Viewer permissions</td></tr>
+      <tr><td>Quality and ALM</td><td>Solution checker enforcement; unmanaged customizations; default deployment pipeline (preview); release channel; back-up retention</td></tr>
+      <tr><td>Makers</td><td>Maker welcome content; maker guidelines (preview); usage insights</td></tr>
+      <tr><td>AI</td><td>AI prompts; AI-powered Copilot features; generative AI settings; external models; preview and experimental AI models; knowledge sources for agents; skills in Copilot Studio; accessing transcripts from Copilot Studio conversations</td></tr>
+      <tr><td>Connectors and code</td><td>Advanced connector policy; Power Apps component framework for canvas apps; Power Apps code apps; content security policy</td></tr>
+      <tr><td>Cost</td><td>Cost controls: draw from tenant credit pool</td></tr>
+    </tbody>
+  </table>
+  </div>
+  <p>For Contoso, groups might be <em>Personal developer</em>, <em>Team collaboration</em>, <em>Enterprise non-production</em> and <em>Enterprise production</em>. Production gets "Unmanaged customizations" blocked, solution checker enforcement set to block, strict sharing limits and the release channel you validate against.</p>
+</section>
+
+<section id="tenant-isolation">
+  <h2>Tenant isolation</h2>
+  <p><strong>Tenant isolation</strong> controls cross-tenant connections that use Microsoft Entra ID authentication (for example SharePoint or Office 365 Outlook connections to another company's tenant). It is <strong>off by default</strong>, which means a user can create a connection to another tenant with valid credentials and move data out.</p>
+  <ul>
+    <li>When on, it blocks both <strong>inbound</strong> (external tenants connecting into yours) and <strong>outbound</strong> (your users connecting to external tenants) connections, except tenants on the allow list.</li>
+    <li>Allow list entries are per direction (inbound, outbound or both), by domain or tenant ID, up to 500 rules.</li>
+    <li>Enable it at <strong>Security &gt; Identity and access &gt; Tenant isolation</strong>, turn on <em>Restrict cross-tenant connections</em>, and add exceptions.</li>
+    <li>Changes take about an hour to apply. Violating apps fail, and flows are suspended.</li>
+    <li>Known gap: the Azure DevOps connector uses its own OAuth issuer, so tenant isolation is not enforced for it; use data policies to restrict it.</li>
+  </ul>
+</section>
+
+<section id="security-page">
+  <h2>Admin center security, inventory and actions</h2>
+  <p>Several admin center areas together replace much of what organisations used to build themselves:</p>
+  <div class="cards">
+    <div class="card"><h4>Security &gt; Overview</h4><p>Security score (preview) rated Low, Medium or High, with system-generated recommendations you can act on or dismiss. Groups: data protection and privacy, identity and access management, compliance.</p></div>
+    <div class="card"><h4>Actions (Advisor)</h4><p>Weekly scan of managed environments with recommendations for security, operational efficiency, licensing and capacity, and performance, with inline or automated remediation.</p></div>
+    <div class="card"><h4>Inventory</h4><p>Tenant-wide, searchable list of agents, apps, flows, Power Pages sites (preview), connectors and environments, including the connectors each resource uses. Can block or unblock agents and canvas apps.</p></div>
+    <div class="card"><h4>Usage and Monitor</h4><p>Adoption trends, top resources and owners, and operational health metrics for heavily used apps and flows.</p></div>
+  </div>
+  <p>Inventory updates within about 15 minutes and can be exported to CSV or queried through the Inventory API, the Power Platform for Admins V2 connector and Azure Resource Graph. Access requires an Entra role (Global administrator, Power Platform administrator, Dynamics 365 administrator or Global reader for everything; AI administrator or AI reader for agents).</p>
+  <h3 id="coe">The CoE Starter Kit</h3>
+  <p>For years the <strong>Center of Excellence (CoE) Starter Kit</strong> was the standard way to govern Power Platform. It was organised into <em>core</em> components (inventory sync flows and a Power BI dashboard), <em>governance</em> components (compliance and archiving processes, orphaned resource clean-up) and <em>nurture</em> components (maker onboarding, training and templates). Microsoft now states the kit is <strong>no longer actively maintained</strong>: it remains available but will not receive updates, and issues are no longer addressed. Microsoft recommends the admin center instead, mapping kit scenarios to Inventory, Usage, Monitor and Actions, with the PAC CLI, Power Platform API, Inventory API and admin connector for automation.</p>
+  <div class="callout tip"><strong>Tip</strong><p>If you still run the CoE kit, keep using what works, but plan a move to native features. In interviews, saying "CoE Starter Kit" without knowing it is no longer maintained is a red flag; knowing the native replacements is a green one.</p></div>
+</section>
+
+<section id="auditing">
+  <h2>Monitoring and auditing</h2>
+  <p>Governance needs evidence. Three sources cover most needs:</p>
+  <ul>
+    <li><strong>Microsoft Purview audit</strong> (the unified audit log): records admin and user activities such as app creation and launch, flow changes, connector use, Copilot Studio agent events and, when enabled, Dataverse activity. Use it for investigations and compliance reporting across Microsoft 365 and Power Platform.</li>
+    <li><strong>Dataverse auditing</strong>: switch it on for the environment, then for tables and columns. It records who changed which value from what to what, and can log user access. Audit data counts toward Dataverse log capacity, so set a retention period and audit only what you need.</li>
+    <li><strong>Analytics and telemetry</strong>: admin analytics for apps, flows and Dataverse (including the plug-in analytics dashboard), and export to Application Insights (a Managed Environments feature) for detailed diagnostics.</li>
+  </ul>
+  <p>For agents, also decide who may read conversation transcripts (the environment group rule controls access) and how long they are kept.</p>
+</section>
+
+<section id="ownership">
+  <h2>Ownership and orphaned resources</h2>
+  <p>When someone leaves the company their apps, flows and agents do not disappear; they become <strong>orphaned</strong>. Flows that use the leaver's connections start failing, and apps nobody owns cannot be fixed. Handle this as a routine process:</p>
+  <ol class="steps">
+    <li><strong>Prevent:</strong> require co-owners for anything shared beyond a team, keep business solutions in solutions with connection references, and run production flows under a service account or, for solution-aware flows, an application user.</li>
+    <li><strong>Detect:</strong> use Inventory (owner column, filters) and the Actions recommendations for inactive or ownerless resources, plus your leaver process from HR.</li>
+    <li><strong>Reassign:</strong> transfer ownership to the manager or a team account, then fix connections.</li>
+    <li><strong>Retire:</strong> archive or delete unused resources after notifying users.</li>
+  </ol>
+  <pre><code class="language-powershell" data-lang="PowerShell"># Requires the Microsoft.PowerApps.Administration.PowerShell module
+Add-PowerAppsAccount
+
+# Find apps owned by a leaver in an environment
+$envName = "00000000-0000-0000-0000-000000000000"
+$leaverId = "11111111-1111-1111-1111-111111111111"   # Entra object ID
+Get-AdminPowerApp -EnvironmentName $envName |
+  Where-Object { $_.Owner.id -eq $leaverId } |
+  Select-Object DisplayName, AppName
+
+# Give one of them a new owner
+Set-AdminPowerAppOwner -EnvironmentName $envName -AppName "&lt;app-name-guid&gt;" `
+  -AppOwner "22222222-2222-2222-2222-222222222222"</code></pre>
+</section>
+
+<section id="licensing">
+  <h2>Licensing governance</h2>
+  <p>Licensing is a governance control because it decides which capabilities people can use, and a cost driver because overuse is billed. What admins should track:</p>
+  <ul>
+    <li><strong>Premium features</strong> (premium and custom connectors, Dataverse, on-premises gateway) require premium licences, pay-as-you-go plans or per-app licensing.</li>
+    <li><strong>Pay-as-you-go</strong> links an environment to an Azure subscription so usage is billed through Azure; useful for occasional users and for capping spend per environment.</li>
+    <li><strong>Capacity</strong>: Dataverse database, file and log storage are pooled at tenant level. Audit logs, Fabric link replicas and attachments consume it.</li>
+    <li><strong>Request limits</strong> per user and per flow licence, and the Process licence for high-volume flows.</li>
+    <li><strong>Copilot Credits</strong> for agents, agent flows, prompts and AI Builder. Allocate capacity to environments, and use environment group cost rules so one team cannot consume the tenant's pool. AI Builder credits reached end of life in November 2026.</li>
+  </ul>
+</section>
+
+<section id="env-strategy">
+  <h2>Environment strategy and naming</h2>
+  <p>An environment strategy decides where things are built and run. A common model has three zones:</p>
+  <div class="table-wrap">
+  <table>
+    <thead><tr><th>Zone</th><th>Environments</th><th>Who builds</th><th>Controls</th></tr></thead>
+    <tbody>
+      <tr><td>1. Personal productivity</td><td>Default environment, personal developer environments</td><td>Everyone</td><td>Strict data policy (Microsoft 365 connectors only), small sharing limits</td></tr>
+      <tr><td>2. Team collaboration</td><td>Department or team environments with Dataverse</td><td>Citizen makers with a sponsor</td><td>Managed, security group, moderate data policy, solution checker warn</td></tr>
+      <tr><td>3. Enterprise</td><td>Dev, test and production per critical workload</td><td>Professional and fusion teams</td><td>Managed, pipelines only into production, unmanaged customisations blocked, solution checker block, IP firewall, CMK where required</td></tr>
+    </tbody>
+  </table>
+  </div>
+  <p>Use consistent names so admins, scripts and reports can parse them:</p>
+  <pre><code class="language-plaintext" data-lang="Naming">Environment:     {Org}-{Department}-{Workload}-{Stage}
+                 CON-FIN-Expenses-DEV, CON-FIN-Expenses-TEST, CON-FIN-Expenses-PROD
+Security group:  SG-PP-{Department}-{Workload}-{Stage}-Users
+                 SG-PP-FIN-Expenses-PROD-Users
+Solution:        {Workload} (display), publisher prefix per organisation: con_
+Service account: svc-pp-{workload}@contoso.com</code></pre>
+</section>
+
+<section id="ai-governance">
+  <h2>Governance for AI agents</h2>
+  <p>Agents add new questions: what knowledge can they read, which actions can they take, under whose identity, on which channels, at what cost. The controls:</p>
+  <ul>
+    <li><strong>Data policies for Copilot Studio</strong>: block <em>Chat without Microsoft Entra ID authentication in Copilot Studio</em> to force authentication, block unapproved channel connectors, control HTTP with endpoint filtering, block event triggers through the <em>Microsoft Copilot Studio</em> connector, and govern tools and MCP servers through their connectors.</li>
+    <li><strong>Environment group rules</strong> for knowledge sources, generative AI settings, external and preview models, skills, transcript access and agent sharing.</li>
+    <li><strong>Inventory</strong> lists Copilot Studio and Microsoft 365 Copilot Agent Builder agents and can block a published agent during an investigation.</li>
+    <li><strong>Microsoft Agent 365</strong> in the Microsoft 365 admin center gives a tenant-wide registry of agents across platforms, approvals, rules-based management (for example flagging ownerless agents) and risk signals from Entra, Defender and Purview.</li>
+    <li><strong>Capacity controls</strong>: allocate Copilot Credits per environment so an autonomous agent with a chatty trigger cannot drain the tenant.</li>
+    <li><strong>Process</strong>: a named business owner, a review before an agent is shared broadly, and an evaluation set as a release gate.</li>
+  </ul>
+</section>
+
+<section id="lab">
+  <h2>Lab: design a data policy and environment strategy for 5,000 users</h2>
+  <div class="lab">
+    <div class="lab-head"><span class="badge">Lab</span><h4>Contoso Group governance design</h4><span class="time">90 min</span></div>
+    <p><strong>Goal:</strong> Produce a design document for Contoso Group (5,000 employees, about 800 citizen makers, 50 professional developers, Dynamics 365 Sales, a growing number of agents, two partner companies that need shared flows). This is a paper exercise; if you have a test tenant you can implement parts of it.</p>
+    <ol class="steps">
+      <li><strong>Personas.</strong> List consumers, citizen makers, power makers, professional developers, environment admins and platform admins, with numbers and what each needs.</li>
+      <li><strong>Tenant settings.</strong> Decide: production and sandbox creation restricted to admins; trials restricted; default environment routing to personal developer environments on; tenant-wide analytics on; Copilot features allowed only where approved.</li>
+      <li><strong>Zones and environments.</strong> Apply the three-zone model. Name each environment and its security group using the convention above. Decide which zones are managed (all of them, including the default environment).</li>
+      <li><strong>Environment groups and rules.</strong> Create four groups and choose rules for each (sharing limits, solution checker mode, unmanaged customisations, AI settings, cost controls).</li>
+      <li><strong>Data policy matrix.</strong> Fill in a table like the one below, then justify every Business connector.</li>
+      <li><strong>Endpoint and custom connector rules.</strong> Allow HTTP and custom connectors only to <code>https://api.contoso.com*</code> (your API Management gateway) in enterprise environments.</li>
+      <li><strong>Tenant isolation.</strong> Turn it on with outbound and inbound exceptions for the two partner tenants only.</li>
+      <li><strong>Agents.</strong> Require authentication everywhere except one "public agents" environment; block event triggers outside enterprise environments; restrict channels to Teams and Microsoft 365 Copilot in team environments.</li>
+      <li><strong>Monitoring.</strong> Weekly review of Actions recommendations and the security score; monthly review of new connectors and inventory; Purview audit retention agreed with compliance; Dataverse auditing on for enterprise production.</li>
+      <li><strong>Exception process.</strong> A request form for new environments or connectors, a 5-day SLA, a sponsor, and time-boxed exceptions reviewed quarterly.</li>
+      <li><strong>Rollout.</strong> Use inventory to analyse the impact of the default environment policy on existing apps and flows, notify owners, apply to non-production first, then production, with a customised error message.</li>
+    </ol>
+    <div class="table-wrap">
+    <table>
+      <thead><tr><th>Policy</th><th>Scope</th><th>Business</th><th>Non-business</th><th>Blocked</th></tr></thead>
+      <tbody>
+        <tr><td>P1 Tenant baseline</td><td>All environments</td><td>Microsoft 365 core connectors, Dataverse</td><td>Low-risk utilities</td><td>Known high-risk connectors (consumer file sharing, social media), HTTP except where P4 allows</td></tr>
+        <tr><td>P2 Personal productivity</td><td>Default and personal developer</td><td>SharePoint, Outlook, Teams, OneDrive for Business, Office 365 Users, Approvals, Planner</td><td>None</td><td>Everything else, custom connectors (<code>*</code> Blocked)</td></tr>
+        <tr><td>P3 Team collaboration</td><td>Team group</td><td>P2 plus Dataverse and approved SaaS (for example ServiceNow)</td><td>MSN Weather, RSS</td><td>HTTP, custom connectors outside <code>api.contoso.com</code></td></tr>
+        <tr><td>P4 Enterprise</td><td>Enterprise groups</td><td>P3 plus SQL Server (endpoint filtered), Service Bus, custom connectors to <code>api.contoso.com</code>, HTTP to <code>api.contoso.com</code> only</td><td>None</td><td>Everything not approved</td></tr>
+        <tr><td>P5 Agents</td><td>All except public agents environment</td><td>Approved channel connectors</td><td>None</td><td>Chat without Microsoft Entra ID authentication in Copilot Studio; unapproved channels</td></tr>
+      </tbody>
+    </table>
+    </div>
+    <p><strong>Check your work:</strong> Every environment has an owner, a zone, a security group and at least one data policy; no Business connector lacks a justification; there is a documented path for a maker who needs something the policies block; and you can explain what happens to existing flows on the day P2 is applied.</p>
+  </div>
+</section>
+
+<section id="best-practices">
+  <h2>Best practices</h2>
+  <h3 id="do">Do</h3>
+  <ul>
+    <li>Start with tenant settings, a default environment data policy and environment security groups: cheap and high impact.</li>
+    <li>Turn on Managed Environments broadly and manage them through environment groups and rules.</li>
+    <li>Use a tenant baseline policy plus a small number of zone policies; avoid hundreds of one-off policies.</li>
+    <li>Analyse impact with inventory before changing a policy, and communicate dates.</li>
+    <li>Turn on tenant isolation with an explicit allow list.</li>
+    <li>Run production automation under service accounts or application users with least-privilege roles.</li>
+    <li>Review the security score, Actions recommendations and new connectors on a fixed schedule.</li>
+    <li>Treat agents as first-class resources: authentication, owners, channel limits, credit allocation.</li>
+  </ul>
+  <h3 id="dont">Don't</h3>
+  <ul>
+    <li>Don't leave the default environment with no data policy or let business-critical apps live there.</li>
+    <li>Don't give Power Platform Administrator to every helpdesk engineer.</li>
+    <li>Don't rely on endpoint filtering as your only control for dynamic endpoints.</li>
+    <li>Don't deploy a new data policy to all production environments on a Friday without impact analysis.</li>
+    <li>Don't build new governance on the CoE Starter Kit; it is no longer maintained.</li>
+    <li>Don't treat governance as blocking; publish the rules, the training and the exception path.</li>
+  </ul>
+</section>
+
+<section id="interview">
+  <h2>Interview questions</h2>
+  <details class="qa"><summary><span class="lvl b">Basic</span> What is a data policy (DLP policy) in Power Platform?</summary><div><p>A policy that classifies connectors as Business, Non-business or Blocked for a scope of environments. Apps, flows and agents cannot combine Business and Non-business connectors, and cannot use Blocked ones, which reduces the risk of moving organisational data to unapproved services.</p></div></details>
+  <details class="qa"><summary><span class="lvl b">Basic</span> Why assign a security group to an environment?</summary><div><p>So only members of that Entra group can become users of the environment. Without it, sharing an app could effectively give access to anyone in the tenant who has a licence.</p></div></details>
+  <details class="qa"><summary><span class="lvl b">Basic</span> What are Managed Environments?</summary><div><p>A set of premium governance features enabled per environment: sharing limits, usage insights, maker welcome content, solution checker enforcement, pipelines, environment groups, IP firewall, customer-managed keys, Lockbox, virtual network support and more. The entitlement comes with standalone Power Platform and Dynamics 365 licences.</p></div></details>
+  <details class="qa"><summary><span class="lvl i">Intermediate</span> What happens when several data policies apply to the same environment?</summary><div><p>All of them are enforced together, so the effective result is the most restrictive combination. A connector blocked in any applicable policy is blocked, and connectors must be in the same group in every policy to be combined.</p></div></details>
+  <details class="qa"><summary><span class="lvl i">Intermediate</span> How do you govern the HTTP connector and custom connectors?</summary><div><p>Use connector endpoint filtering for HTTP (an ordered allow and deny list ending with <code>*</code>), and tenant-level host URL patterns for custom connectors (Business, Non-business, Blocked or Ignore, ending with <code>*</code>). Point both at an API Management gateway you control. Remember filtering is not enforced for endpoints built dynamically at runtime.</p></div></details>
+  <details class="qa"><summary><span class="lvl i">Intermediate</span> What is tenant isolation and what is its default?</summary><div><p>A control that blocks inbound and outbound cross-tenant connections that use Entra ID authentication, except for tenants on an allow list. It is off by default, so cross-tenant connections are allowed until you turn it on.</p></div></details>
+  <details class="qa"><summary><span class="lvl i">Intermediate</span> What are environment groups and why use them?</summary><div><p>Sets of managed environments that share rules, such as sharing controls, solution checker enforcement, unmanaged customisation blocking, AI settings and cost controls. They let admins configure hundreds of environments consistently and keep them in sync.</p></div></details>
+  <details class="qa"><summary><span class="lvl i">Intermediate</span> What is the status of the CoE Starter Kit?</summary><div><p>Microsoft states it is no longer actively maintained: still available, but no new features or fixes. Microsoft recommends the admin center's Inventory, Usage, Monitor and Actions features plus the Power Platform API, Inventory API, PAC CLI and admin connector.</p></div></details>
+  <details class="qa"><summary><span class="lvl a">Advanced</span> What are advanced connector policies and how do they differ from classic data policies?</summary><div><p>ACP is an allowlist model: any connector not listed is blocked by default, optionally restricted to specific actions, assigned to environment groups or single environments with one effective policy per environment. Classic data policies classify connectors into groups and block cross-group combinations. ACP covers certified connectors including MCP servers but not virtual connectors.</p></div></details>
+  <details class="qa"><summary><span class="lvl a">Advanced</span> What happens to existing apps and flows when you tighten a data policy?</summary><div><p>The platform re-evaluates existing resources; violating apps, flows and chatbots are suspended or quarantined, connections to fully blocked connectors are disabled, and running resources that use blocked connectors or actions fail. It typically applies within an hour, up to 24 hours. Canvas apps published before October 2020 must be republished for action and endpoint rules.</p></div></details>
+  <details class="qa"><summary><span class="lvl a">Advanced</span> How do you handle orphaned apps and flows?</summary><div><p>Prevent with co-owners, solutions and service accounts or application users; detect with inventory, Actions recommendations and the leaver process; reassign ownership (for example <code>Set-AdminPowerAppOwner</code>) and repair connections; retire unused resources after notice.</p></div></details>
+  <details class="qa"><summary><span class="lvl s">Scenario</span> A maker's flow copies SharePoint files to a personal Dropbox. How do you stop this tenant-wide without breaking legitimate work?</summary><div><p>Use inventory to find flows using the Dropbox connector, contact owners, then classify Dropbox as Blocked (or Non-business with SharePoint as Business) in the tenant baseline policy, applying to non-production first. Add tenant isolation to prevent the same through cross-tenant SharePoint connections, and publish an approved alternative such as OneDrive for Business.</p></div></details>
+  <details class="qa"><summary><span class="lvl s">Scenario</span> The security team wants to ensure no internal agent can be used anonymously and that agents cannot email external domains. What do you configure?</summary><div><p>Block the "Chat without Microsoft Entra ID authentication in Copilot Studio" connector in all environments except an approved public one; restrict channels with data policies; use connector action control or advanced connector policies to limit email actions, and route external email through an approved flow with checks; set environment group rules for agent sharing and knowledge sources; monitor agents in inventory and Agent 365.</p></div></details>
+  <details class="qa"><summary><span class="lvl s">Scenario</span> You join a company where 600 apps live in the default environment, including a payroll app. What is your 90-day plan?</summary><div><p>Days 1 to 30: turn on tenant-wide analytics, restrict environment creation, enable default environment routing, inventory everything and identify critical apps. Days 31 to 60: create team and enterprise environments with security groups and Managed Environments, move critical apps (payroll first) into solutions in enterprise environments with pipelines. Days 61 to 90: apply a strict default environment data policy after impact analysis, set environment group rules, start weekly governance reviews and publish maker guidance and an exception process.</p></div></details>
+</section>
+
+<section id="takeaways">
+  <h2>Key takeaways</h2>
+  <ul>
+    <li>Security is layered: identity, licences, environments, Dataverse roles, records and columns, connectors and sharing.</li>
+    <li>Data policies classify connectors; refine them with action control, endpoint filtering, custom connector URL patterns and advanced connector policies.</li>
+    <li>Policy changes affect existing resources; always analyse impact and stage rollouts.</li>
+    <li>Managed Environments plus environment groups and rules are the backbone of governance at scale.</li>
+    <li>Turn on tenant isolation, secure every environment with a security group, and keep admin roles few.</li>
+    <li>Use native inventory, usage, monitor, actions and security score; the CoE Starter Kit is no longer maintained.</li>
+    <li>Govern agents like any other resource: authentication, channels, tools, knowledge, owners and credits.</li>
+  </ul>
+</section>
+
+<section id="references">
+  <h2>References</h2>
+  <ul class="refs">
+    <li><a href="https://learn.microsoft.com/power-platform/admin/wp-data-loss-prevention" target="_blank" rel="noopener">Data policies overview</a></li>
+    <li><a href="https://learn.microsoft.com/en-us/power-platform/admin/dlp-connector-classification" target="_blank" rel="noopener">Connector classification</a></li>
+    <li><a href="https://learn.microsoft.com/power-platform/admin/connector-action-control" target="_blank" rel="noopener">Connector action control</a></li>
+    <li><a href="https://learn.microsoft.com/power-platform/admin/connector-endpoint-filtering" target="_blank" rel="noopener">Connector endpoint filtering</a></li>
+    <li><a href="https://learn.microsoft.com/power-platform/admin/dlp-custom-connector-parity" target="_blank" rel="noopener">Data policies for custom connectors</a></li>
+    <li><a href="https://learn.microsoft.com/en-us/power-platform/admin/programmability-tutorial-manage-advanced-connector-policies" target="_blank" rel="noopener">Manage advanced connector policies (tutorial)</a></li>
+    <li><a href="https://learn.microsoft.com/en-us/power-platform/guidance/adoption/dlp-strategy" target="_blank" rel="noopener">Establish a data policy strategy</a></li>
+    <li><a href="https://learn.microsoft.com/power-platform/admin/managed-environment-overview" target="_blank" rel="noopener">Managed Environments overview</a></li>
+    <li><a href="https://learn.microsoft.com/power-platform/admin/environment-groups" target="_blank" rel="noopener">Environment groups</a></li>
+    <li><a href="https://learn.microsoft.com/power-platform/admin/environment-groups-rules" target="_blank" rel="noopener">Rules for environment groups</a></li>
+    <li><a href="https://learn.microsoft.com/power-platform/admin/cross-tenant-restrictions" target="_blank" rel="noopener">Cross-tenant inbound and outbound restrictions (tenant isolation)</a></li>
+    <li><a href="https://learn.microsoft.com/en-us/power-platform/admin/security/security-posture-overview" target="_blank" rel="noopener">Manage security: Security overview</a></li>
+    <li><a href="https://learn.microsoft.com/en-us/power-platform/admin/power-platform-advisor" target="_blank" rel="noopener">Actions overview (Advisor)</a></li>
+    <li><a href="https://learn.microsoft.com/power-platform/admin/power-platform-inventory" target="_blank" rel="noopener">Power Platform inventory</a></li>
+    <li><a href="https://learn.microsoft.com/power-platform/guidance/coe/starter-kit" target="_blank" rel="noopener">CoE Starter Kit</a></li>
+    <li><a href="https://learn.microsoft.com/en-us/microsoft-copilot-studio/admin-data-loss-prevention" target="_blank" rel="noopener">Data policies for Copilot Studio agents</a></li>
+    <li><a href="https://learn.microsoft.com/microsoft-agent-365/admin/agent-365-overview" target="_blank" rel="noopener">Agent management in the Microsoft 365 admin center (Agent 365)</a></li>
+    <li><a href="https://learn.microsoft.com/en-us/power-platform/admin/security/security-overview" target="_blank" rel="noopener">Security in Power Platform overview</a></li>
+  </ul>
+</section>

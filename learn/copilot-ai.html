@@ -1,0 +1,637 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Copilot Studio &amp; AI Builder · Power Platform Path</title>
+<meta name="description" content="Build AI agents with Copilot Studio (orchestration, topics, knowledge, tools, MCP, agent flows, autonomous triggers, multi-agent), add AI to apps and flows with AI Builder and prompts, and govern it all with ALM, data policies and responsible AI.">
+<script>(function(){try{var t=localStorage.getItem('ppp-theme');if(!t){t=matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'}document.documentElement.dataset.theme=t}catch(e){}})();</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github.min.css" id="hl-light">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css" id="hl-dark" disabled>
+<link rel="stylesheet" href="../assets/css/style.css">
+</head>
+<body class="" data-prefix="../" data-page="copilot-ai">
+<div class="read-progress" id="readProgress"></div>
+<header class="topbar">
+  <button class="icon-btn menu-btn" id="menuBtn" aria-label="Open menu"><span></span><span></span><span></span></button>
+  <a class="brand" href="../index.html"><span class="logo" aria-hidden="true"><i></i><i></i><i></i><i></i></span>Power Platform Path</a>
+  <div class="search">
+    <input id="searchInput" type="search" placeholder="Search topics… ( / )" autocomplete="off" aria-label="Search">
+    <div class="search-results" id="searchResults" role="listbox"></div>
+  </div>
+  <a class="top-link" href="../roadmap.html">Roadmap</a>
+  <a class="top-link" href="../learn/interview.html">Interview</a>
+  <button class="icon-btn" id="themeBtn" aria-label="Toggle dark mode"><span class="sun">☀</span><span class="moon">☾</span></button>
+</header>
+<div class="shell">
+<nav class="sidebar" id="sidebar" aria-label="Course modules">
+<a class="side-link side-top" href="../roadmap.html">Roadmap &amp; progress</a>
+<div class="side-stage"><div class="side-stage-title">Stage 1 · Foundations</div>
+<a class="side-link" data-slug="intro" href="../learn/intro.html"><span class="tick" aria-hidden="true"></span><span class="side-text">What is Power Platform</span></a>
+<a class="side-link" data-slug="environments-admin" href="../learn/environments-admin.html"><span class="tick" aria-hidden="true"></span><span class="side-text">Environments &amp; Admin Center</span></a>
+<a class="side-link" data-slug="dataverse-basics" href="../learn/dataverse-basics.html"><span class="tick" aria-hidden="true"></span><span class="side-text">Dataverse Fundamentals</span></a>
+<a class="side-link" data-slug="canvas-apps" href="../learn/canvas-apps.html"><span class="tick" aria-hidden="true"></span><span class="side-text">Canvas Apps &amp; Power Fx</span></a>
+<a class="side-link" data-slug="model-driven-apps" href="../learn/model-driven-apps.html"><span class="tick" aria-hidden="true"></span><span class="side-text">Model-Driven Apps</span></a>
+<a class="side-link" data-slug="power-automate" href="../learn/power-automate.html"><span class="tick" aria-hidden="true"></span><span class="side-text">Power Automate</span></a>
+<a class="side-link" data-slug="power-bi" href="../learn/power-bi.html"><span class="tick" aria-hidden="true"></span><span class="side-text">Power BI for Makers</span></a>
+</div>
+<div class="side-stage"><div class="side-stage-title">Stage 2 · Building real solutions</div>
+<a class="side-link" data-slug="customization" href="../learn/customization.html"><span class="tick" aria-hidden="true"></span><span class="side-text">Customization Deep Dive</span><span class="deep-dot" title="Deep dive"></span></a>
+<a class="side-link" data-slug="javascript-client-api" href="../learn/javascript-client-api.html"><span class="tick" aria-hidden="true"></span><span class="side-text">JavaScript &amp; Client API</span><span class="deep-dot" title="Deep dive"></span></a>
+<a class="side-link" data-slug="dataverse-deep-dive" href="../learn/dataverse-deep-dive.html"><span class="tick" aria-hidden="true"></span><span class="side-text">Dataverse End to End</span><span class="deep-dot" title="Deep dive"></span></a>
+<a class="side-link" data-slug="dataverse-apis" href="../learn/dataverse-apis.html"><span class="tick" aria-hidden="true"></span><span class="side-text">Dataverse APIs, FetchXML &amp; SDK</span><span class="deep-dot" title="Deep dive"></span></a>
+<a class="side-link" data-slug="sharepoint-integration" href="../learn/sharepoint-integration.html"><span class="tick" aria-hidden="true"></span><span class="side-text">SharePoint End to End</span><span class="deep-dot" title="Deep dive"></span></a>
+<a class="side-link" data-slug="connectors" href="../learn/connectors.html"><span class="tick" aria-hidden="true"></span><span class="side-text">Connectors &amp; Custom Connectors</span></a>
+<a class="side-link" data-slug="power-pages" href="../learn/power-pages.html"><span class="tick" aria-hidden="true"></span><span class="side-text">Power Pages</span></a>
+<a class="side-link active" data-slug="copilot-ai" href="../learn/copilot-ai.html"><span class="tick" aria-hidden="true"></span><span class="side-text">Copilot Studio &amp; AI Builder</span></a>
+</div>
+<div class="side-stage"><div class="side-stage-title">Stage 3 · Pro developer</div>
+<a class="side-link" data-slug="plugins" href="../learn/plugins.html"><span class="tick" aria-hidden="true"></span><span class="side-text">Plugins (C#) Deep Dive</span><span class="deep-dot" title="Deep dive"></span></a>
+<a class="side-link" data-slug="custom-apis" href="../learn/custom-apis.html"><span class="tick" aria-hidden="true"></span><span class="side-text">Custom APIs, Webhooks &amp; Events</span></a>
+<a class="side-link" data-slug="pcf" href="../learn/pcf.html"><span class="tick" aria-hidden="true"></span><span class="side-text">PCF Controls Deep Dive</span><span class="deep-dot" title="Deep dive"></span></a>
+<a class="side-link" data-slug="alm" href="../learn/alm.html"><span class="tick" aria-hidden="true"></span><span class="side-text">Solutions &amp; ALM</span></a>
+<a class="side-link" data-slug="integration-azure" href="../learn/integration-azure.html"><span class="tick" aria-hidden="true"></span><span class="side-text">Integration &amp; Azure</span></a>
+<a class="side-link" data-slug="security-governance" href="../learn/security-governance.html"><span class="tick" aria-hidden="true"></span><span class="side-text">Security &amp; Governance</span></a>
+<a class="side-link" data-slug="performance-best-practices" href="../learn/performance-best-practices.html"><span class="tick" aria-hidden="true"></span><span class="side-text">Performance, Testing &amp; Troubleshooting</span></a>
+</div>
+<div class="side-stage"><div class="side-stage-title">Practice &amp; reference</div>
+<a class="side-link" data-slug="interview" href="../learn/interview.html"><span class="tick" aria-hidden="true"></span><span class="side-text">Interview Question Bank</span></a>
+<a class="side-link" data-slug="projects" href="../learn/projects.html"><span class="tick" aria-hidden="true"></span><span class="side-text">Hands-on Projects</span></a>
+<a class="side-link" data-slug="cheatsheets" href="../learn/cheatsheets.html"><span class="tick" aria-hidden="true"></span><span class="side-text">Cheat Sheets</span></a>
+</div>
+</nav>
+<div class="scrim" id="scrim"></div>
+<main class="content" id="content">
+<article class="article">
+<div class="crumbs"><a href="../roadmap.html">Stage 2 · Building real solutions</a></div>
+<header class="article-head reveal">
+  <div class="pills"><span class="pill lvl-intermediate">Intermediate</span><span class="pill">150 min read</span><span class="pill">~6 h with labs</span></div>
+  <h1>Copilot Studio &amp; AI Builder</h1>
+  <p class="lead">Build AI agents with Copilot Studio (orchestration, topics, knowledge, tools, MCP, agent flows, autonomous triggers, multi-agent), add AI to apps and flows with AI Builder and prompts, and govern it all with ALM, data policies and responsible AI.</p>
+  <div class="head-actions"><button class="btn done-btn" data-slug="copilot-ai"><span class="done-label">Mark as complete</span></button></div>
+</header>
+<div class="prose">
+
+
+<section id="overview">
+  <h2>Overview</h2>
+  <p>Power Platform now has three layers of AI. <strong>Copilot Studio</strong> is where you build agents: conversational assistants and autonomous workers that answer questions from your knowledge and take action through tools. <strong>AI Builder</strong> and <strong>prompts</strong> add AI steps (read an invoice, classify an email, summarise a case) to apps and flows. <strong>Copilot for makers</strong> is the AI that helps <em>you</em> build: describing a flow, generating a page, planning a solution.</p>
+  <p>This page teaches the building blocks the way a senior engineer would explain them to a new team member: what each piece is, how the runtime decides what to do, where the cost and security boundaries are, and how to ship an agent through dev, test and production. We carry one scenario through the page: <strong>Contoso Helpdesk</strong>, an IT support agent that answers questions from a SharePoint knowledge base and logs tickets in Dataverse.</p>
+  <div class="callout note"><strong>Note</strong><p>AI features change faster than anything else in the platform. Everything here was checked against Microsoft Learn in December 2026. Copilot Studio documentation now talks about <strong>harnesses</strong> (the engine behind an agent): the <em>standard harness</em> (the classic, topic-and-tool agent most teams know), the <em>Microsoft Copilot harness</em> (reasoning-heavy, multistep work) and the <em>Customer Conversation harness</em> (customer-facing voice and chat). Most of this page describes the standard harness, because that is where topics, entities and agent flows live.</p></div>
+  <p><strong>What you will learn</strong></p>
+  <ul>
+    <li>The anatomy of an agent: instructions, knowledge, tools, topics, triggers and other agents.</li>
+    <li>Classic (trigger phrase) versus generative orchestration, and how to write descriptions the planner can use.</li>
+    <li>Topics, entities, slot filling, variables and conditions.</li>
+    <li>Knowledge sources, generative answers, tools (connectors, agent flows, prompts, MCP servers), event triggers and multi-agent design.</li>
+    <li>Authentication, channels, analytics, ALM and data policies for agents.</li>
+    <li>AI Builder models, prompts, Copilot Credits and the end of AI Builder credits.</li>
+    <li>Copilot features for makers and responsible AI practices.</li>
+  </ul>
+  <p><strong>Prerequisites:</strong> Dataverse basics (tables, solutions), Power Automate cloud flows, and an environment with Dataverse where you can create Copilot Studio agents (a trial is fine).</p>
+</section>
+
+<section id="landscape">
+  <h2>The AI landscape in Power Platform</h2>
+  <p>Before building anything, be clear about which tool solves which problem. Teams waste weeks building an agent when they needed a single AI step in a flow, or building a giant flow when they needed an agent.</p>
+  <div class="table-wrap">
+  <table>
+    <thead><tr><th>Need</th><th>Use</th><th>Example at Contoso</th></tr></thead>
+    <tbody>
+      <tr><td>A conversation that answers questions and takes actions</td><td>Copilot Studio agent</td><td>Helpdesk agent in Teams</td></tr>
+      <tr><td>Work that starts from an event with no user chatting</td><td>Copilot Studio agent with an event trigger (autonomous)</td><td>New SharePoint item "laptop request" triaged automatically</td></tr>
+      <tr><td>A single AI step inside a deterministic process</td><td>Prompt or AI Builder model in a flow</td><td>Classify incoming emails into categories</td></tr>
+      <tr><td>Reading structured data out of documents</td><td>AI Builder document processing or invoice processing</td><td>Extract invoice number and total from supplier PDFs</td></tr>
+      <tr><td>Help building apps, flows and pages faster</td><td>Copilot for makers (plans, generative pages, flow Copilot)</td><td>Describe "a flow that posts new tickets to Teams"</td></tr>
+    </tbody>
+  </table>
+  </div>
+  <div class="mermaid">
+flowchart LR
+  U["User or event"] --> A["Copilot Studio agent"]
+  A --> K["Knowledge: SharePoint, Dataverse, websites, files"]
+  A --> T["Tools: connectors, agent flows, prompts, MCP"]
+  T --> D["Dataverse and other systems"]
+  F["Cloud flow or app"] --> P["Prompt or AI Builder model"]
+  P --> D
+  </div>
+</section>
+
+<section id="agent-anatomy">
+  <h2>Anatomy of a Copilot Studio agent</h2>
+  <p>Copilot Studio describes itself as a graphical, low-code studio for building and managing AI-powered agents and workflows. An agent "follows the instructions you give it, draws on the knowledge sources you connect, and uses tools to take action." Here are the parts you configure:</p>
+  <div class="cards">
+    <div class="card"><h4>Instructions</h4><p>Natural-language guidance: role, tone, what to do, what not to do, which tool to use when. Used by generative orchestration.</p></div>
+    <div class="card"><h4>Knowledge</h4><p>Sources the agent searches to ground answers: public websites, SharePoint, Dataverse, uploaded files, enterprise data through connectors.</p></div>
+    <div class="card"><h4>Tools</h4><p>Things the agent can do: connector actions, agent flows, prompts, REST APIs, MCP servers.</p></div>
+    <div class="card"><h4>Topics</h4><p>Authored conversation paths with nodes (messages, questions, conditions, tool calls). Deterministic where you need it.</p></div>
+    <div class="card"><h4>Triggers</h4><p>Event triggers start the agent from outside events (a new Dataverse row, a SharePoint item, a schedule).</p></div>
+    <div class="card"><h4>Agents</h4><p>Child agents inside this agent, or connected agents that live separately and are reused.</p></div>
+  </div>
+  <p>Old names you will still see: Copilot Studio was <em>Power Virtual Agents</em>; agents were <em>bots</em> and then <em>copilots</em>; tools were <em>actions</em> and before that <em>plugins</em>. The Dataverse table that stores agents is still called <code>bot</code>, and topics are stored as <code>botcomponent</code> rows. Knowing this helps when you read solution files or query Dataverse.</p>
+  <h3 id="instructions">Writing good instructions</h3>
+  <p>Instructions are the single most important piece of an agent that uses generative orchestration. Microsoft's guidance is to reference only tools and knowledge that exist (using exact names), say what format answers should take, describe knowledge generically rather than naming each source, and spell out the order of steps for multistep work.</p>
+  <pre><code class="language-plaintext" data-lang="Agent instructions">You are the Contoso IT Helpdesk assistant for employees.
+- Answer IT questions using the knowledge sources. Keep answers short and include citations.
+- If the answer does not solve the problem, offer to log a ticket.
+- To log a ticket, use the "Create helpdesk ticket" tool. Collect a short title,
+  a description, a category (Hardware, Software, Access, Network) and a priority
+  (Low, Medium, High) before calling it.
+- After the tool returns, tell the user the ticket number.
+- Never ask for passwords. Never promise delivery dates.
+- If the user is angry or the issue is a security incident, tell them to call the
+  service desk phone line listed on the IT intranet page.</code></pre>
+</section>
+
+<section id="orchestration">
+  <h2>Classic vs generative orchestration</h2>
+  <p>Orchestration is how the agent decides what to do with each user message. This is the concept interviewers ask about most, so get it clear.</p>
+  <h3 id="classic-orchestration">Classic orchestration: trigger phrases</h3>
+  <p>In classic orchestration each topic has <strong>trigger phrases</strong> (5 to 10 example utterances such as "reset my password", "I forgot my password"). Natural language understanding matches the user's message to the best topic. If nothing matches, the <em>Conversational boosting</em> system topic searches knowledge with generative answers, and if that fails the <em>Fallback</em> topic runs. If two topics score similarly, the <em>Multiple topics matched</em> system topic asks the user to choose.</p>
+  <p>Classic orchestration is predictable but has problems at scale: large topic inventories, overlapping logic, weak handling of messages with more than one intent, and manual slot filling.</p>
+  <h3 id="generative-orchestration">Generative orchestration: the planner</h3>
+  <p>With generative orchestration an LLM-driven <strong>planner</strong> interprets the request, breaks it into steps, picks tools, topics, knowledge and agents, fills their inputs (asking the user for missing values), runs the plan and composes the final answer. It handles "my laptop will not start and I also need access to the finance share" as two tasks in one turn.</p>
+  <div class="mermaid">
+flowchart TD
+  M["User message"] --> P["Planner reads instructions and component descriptions"]
+  P --> S1["Step 1: search knowledge"]
+  P --> S2["Step 2: call tool Create helpdesk ticket"]
+  S2 --> Q["Ask user for missing inputs"]
+  S1 --> R["Compose answer with citations"]
+  Q --> R
+  </div>
+  <p>What drives the planner's choices:</p>
+  <ul>
+    <li><strong>Names and descriptions.</strong> Microsoft's guidance says names carry more weight than descriptions. A tool called <code>Flow1</code> is rarely picked; <code>Create helpdesk ticket</code> with the description "Creates an IT support ticket in Dataverse for the signed-in user" is.</li>
+    <li><strong>Topic descriptions</strong> replace trigger phrases as the main signal. You can include a few example utterances in the description.</li>
+    <li><strong>Input names and descriptions.</strong> The planner auto-prompts for missing inputs, so "start date" produces a more natural question than "var2". Use a Question node when the wording must be exact.</li>
+    <li><strong>Curation.</strong> Overlapping descriptions make the planner try several things at once. Remove or merge components that do the same job.</li>
+  </ul>
+  <p>Useful facts about generative mode: the <em>Multiple topics matched</em> system topic is not used; the planner can search knowledge proactively rather than only as fallback; and there are custom triggers such as <code>OnKnowledgeRequested</code> (supply your own search results; enabled by naming a topic exactly that through the YAML code editor), <em>AI Response Generated</em> (inspect or override the draft answer) and <em>On Plan Complete</em> (clean-up after a plan). In the test pane the <strong>activity map</strong> shows which steps the planner chose, which is your main debugging tool.</p>
+  <div class="callout tip"><strong>Tip</strong><p>Change one thing at a time (instructions, a description, an input name) and re-test the same utterances. Planner behaviour is sensitive to wording, and changing three things at once makes it impossible to know what helped.</p></div>
+</section>
+
+<section id="topics">
+  <h2>Topics, entities, variables and conditions</h2>
+  <p>Even with generative orchestration, topics are where you put logic that must be deterministic: a compliance message that must be shown word for word, a fixed sequence of questions, or a branch based on a business rule.</p>
+  <h3 id="nodes">Node types</h3>
+  <div class="table-wrap">
+  <table>
+    <thead><tr><th>Node</th><th>Purpose</th></tr></thead>
+    <tbody>
+      <tr><td>Send a message</td><td>Text, images, cards, quick replies</td></tr>
+      <tr><td>Ask a question</td><td>Collect a value into a variable, validated by an entity</td></tr>
+      <tr><td>Ask with adaptive card</td><td>Collect several values in one form-like card</td></tr>
+      <tr><td>Add a condition</td><td>Branch on variables using Power Fx or simple comparisons</td></tr>
+      <tr><td>Variable management</td><td>Set, parse or clear variables</td></tr>
+      <tr><td>Topic management</td><td>Redirect to another topic, end the topic or the conversation, transfer to an agent (human)</td></tr>
+      <tr><td>Add a tool</td><td>Call a connector action, agent flow, prompt or other tool from inside the topic</td></tr>
+      <tr><td>Advanced</td><td>Generative answers node, HTTP request, events, authentication</td></tr>
+    </tbody>
+  </table>
+  </div>
+  <h3 id="entities">Entities and slot filling</h3>
+  <p>An <strong>entity</strong> tells the agent what kind of value to extract from a message. Prebuilt entities cover common types (age, Boolean, date and time, email, number, money, city, and so on). You can create custom entities: a <strong>closed list</strong> (Hardware, Software, Access, Network, with synonyms such as "laptop" for Hardware) or a <strong>regular expression</strong> (for example an asset tag like <code>CT-\d{6}</code>).</p>
+  <p><strong>Slot filling</strong> means the agent fills a question's variable from what the user already said. If the user types "my laptop CT-123456 is broken", a question asking for the asset tag is skipped because the entity already found it. This is why well-designed entities make conversations feel shorter.</p>
+  <h3 id="variables">Variables</h3>
+  <div class="table-wrap">
+  <table>
+    <thead><tr><th>Scope</th><th>Example</th><th>Notes</th></tr></thead>
+    <tbody>
+      <tr><td>Topic</td><td><code>Topic.Category</code></td><td>Lives for one topic. Can be marked as input or output to pass values between topics.</td></tr>
+      <tr><td>Global</td><td><code>Global.TicketNumber</code></td><td>Available across all topics for the conversation.</td></tr>
+      <tr><td>System</td><td><code>System.Activity.Text</code>, <code>System.Conversation.Id</code></td><td>Read-only values supplied by the runtime.</td></tr>
+      <tr><td>User (authentication)</td><td><code>User.DisplayName</code>, <code>User.Id</code></td><td>Available when authentication is configured.</td></tr>
+      <tr><td>Environment variables</td><td>Solution environment variables</td><td>Configuration that changes between dev, test and production.</td></tr>
+    </tbody>
+  </table>
+  </div>
+  <h3 id="conditions">Conditions and Power Fx</h3>
+  <p>Conditions and Set variable nodes accept <strong>Power Fx</strong>, the same formula language as canvas apps. Typical expressions:</p>
+  <pre><code class="language-plaintext" data-lang="Power Fx">// Condition: route high-priority access issues differently
+And(Topic.Category = "Access", Topic.Priority = "High")
+
+// Set variable: build a short ticket title
+Left(Topic.Description, 60) &amp; " (" &amp; Topic.Category &amp; ")"
+
+// Default the requester to the signed-in user
+If(IsBlank(Topic.RequesterEmail), User.Email, Topic.RequesterEmail)</code></pre>
+  <div class="callout warn"><strong>Watch out</strong><p>Some user variables are not available everywhere. For example, with <em>Authenticate with Microsoft</em>, <code>User.AccessToken</code> is not available and <code>User.IsLoggedIn</code> is not available in Teams. Switching authentication options can turn variable references into "Unknown" variables, so check the Topics page for errors after any change.</p></div>
+</section>
+
+<section id="knowledge">
+  <h2>Knowledge sources and generative answers</h2>
+  <p>Knowledge lets the agent answer questions you never authored a topic for. The runtime searches the sources, retrieves relevant passages and generates a grounded answer with citations. This is retrieval-augmented generation (RAG), managed for you.</p>
+  <div class="table-wrap">
+  <table>
+    <thead><tr><th>Source</th><th>Authentication</th><th>Limit with generative orchestration</th><th>Limit with classic orchestration</th></tr></thead>
+    <tbody>
+      <tr><td>Public website</td><td>None</td><td>25 websites</td><td>4 public URLs</td></tr>
+      <tr><td>Documents uploaded (stored in Dataverse)</td><td>None</td><td>All documents</td><td>Limited by Dataverse file storage</td></tr>
+      <tr><td>SharePoint</td><td>Agent user's Microsoft Entra ID</td><td>25 URLs</td><td>4 URLs per generative answers node</td></tr>
+      <tr><td>Dataverse</td><td>Agent user's Microsoft Entra ID</td><td>Unlimited</td><td>2 sources, up to 15 tables each</td></tr>
+      <tr><td>Enterprise data via connectors</td><td>Agent user's Microsoft Entra ID</td><td>Unlimited</td><td>2 per custom agent</td></tr>
+    </tbody>
+  </table>
+  </div>
+  <p>Key behaviours to understand:</p>
+  <ul>
+    <li><strong>Security trimming.</strong> SharePoint, Dataverse and connector knowledge use the signed-in user's identity, so the agent only surfaces content that user can already open. That is why these sources require user authentication.</li>
+    <li><strong>Website ownership.</strong> For public websites searched through Bing, you must confirm your organisation owns the sites.</li>
+    <li><strong>Filtering at scale.</strong> With more than 25 knowledge sources, generative orchestration filters sources before searching (uploaded files do not count toward the 25).</li>
+    <li><strong>Classic-only sources.</strong> Custom data, Bing Custom Search and Azure OpenAI are supported only through a generative answers node with the classic data option.</li>
+    <li><strong>Citations</strong> from knowledge cannot currently be passed as inputs to other tools.</li>
+  </ul>
+  <h3 id="generative-answers-node">The generative answers node</h3>
+  <p>Inside a topic you can add a <strong>generative answers</strong> node and point it at specific sources. Use this when one intent should only search one source, for example "HR policy questions only search the HR site". In generative orchestration you mostly add knowledge at agent level and let the planner search; use the node for intent-specific searches.</p>
+  <h3 id="knowledge-quality">Making knowledge answers good</h3>
+  <ul>
+    <li>Clean the content first: short pages with clear headings beat 80-page PDFs with scanned images.</li>
+    <li>One topic per document. Duplicate or outdated pages produce contradictory answers.</li>
+    <li>Use a dedicated SharePoint site or library for agent knowledge, owned by the content team, so permissions and freshness are controlled.</li>
+    <li>Set the content moderation level in the agent's generative AI settings; stricter levels give fewer but safer answers.</li>
+    <li>Test with real user questions collected from the existing helpdesk, not with questions you wrote while reading the documents.</li>
+  </ul>
+</section>
+
+<section id="tools">
+  <h2>Tools: connectors, agent flows, prompts and MCP</h2>
+  <p>Tools are how an agent changes the world. A tool has a name, a description, inputs and outputs. With generative orchestration you add tools at agent level and the planner calls them; you can also call a tool from a topic node for deterministic flows.</p>
+  <div class="table-wrap">
+  <table>
+    <thead><tr><th>Tool type</th><th>When to use</th></tr></thead>
+    <tbody>
+      <tr><td>Prebuilt connector action</td><td>One call to a system that has a connector (Dataverse, Outlook, ServiceNow, SharePoint).</td></tr>
+      <tr><td>Custom connector / REST API</td><td>Your own API described with OpenAPI.</td></tr>
+      <tr><td>Agent flow</td><td>Several steps, branching, approvals, data shaping, or calling multiple systems.</td></tr>
+      <tr><td>Prompt</td><td>An AI step with fixed instructions (summarise, classify, extract) reused across agents and flows.</td></tr>
+      <tr><td>MCP server</td><td>A server that exposes many tools and resources through the Model Context Protocol.</td></tr>
+      <tr><td>HTTP request node (in a topic)</td><td>A quick call to an API from a topic without building a connector.</td></tr>
+    </tbody>
+  </table>
+  </div>
+  <h3 id="agent-flows">Agent flows</h3>
+  <p><strong>Agent flows</strong> are deterministic automations that are designed, run and monitored in Copilot Studio, with an authoring experience similar to Power Automate. To be used as a tool, an agent flow must:</p>
+  <ul>
+    <li>Start with the <strong>When an agent calls the flow</strong> trigger and end with a <strong>Respond to the agent</strong> action.</li>
+    <li>Have <em>Asynchronous response</em> turned off in the Respond to the agent action's networking settings.</li>
+    <li>Be published and respond within the <strong>100-second</strong> limit.</li>
+  </ul>
+  <p>Agent flows are billed in Copilot Credits per action (13 credits per 100 actions at the published rate), not through Power Automate licences. You can convert a Power Automate cloud flow to an agent flow, but conversion is one way. Agent flows are solution-aware. Copilot Studio also has a newer drag-and-drop <strong>workflows</strong> experience on the Microsoft Copilot harness; agent flows remain "the established flow format".</p>
+  <h3 id="connector-auth">Whose credentials does a tool use?</h3>
+  <p>Each connector tool uses either the <strong>end user's credentials</strong> (the user signs in, and the action runs as them, so Dataverse security roles apply) or the <strong>maker's credentials</strong> (the connection the author set up, so every user acts with the author's access). User credentials are the safer default for anything that reads or writes business data. Maker credentials are convenient but can let users reach data they could not normally see, so treat them like a service account and scope them tightly.</p>
+  <h3 id="mcp">Model Context Protocol (MCP) servers</h3>
+  <p>MCP is an open protocol for exposing tools and resources to AI models. Microsoft announced MCP as generally available in Copilot Studio in 2025. To add a server, go to the agent's <strong>Tools</strong> page, select <strong>Add a tool</strong>, then <strong>Model Context Protocol</strong>, pick a prebuilt MCP connector or onboard your own server, and authorise the connection. All tools on the server are enabled by default (<em>Allow all</em>); turn that off to choose individual tools, and remember that tools added to the server later are then disabled by default.</p>
+  <ul>
+    <li><strong>Transport:</strong> only the Streamable HTTP transport is supported. SSE transport is no longer supported after August 2025.</li>
+    <li><strong>Authentication:</strong> none, API key (header or query), or OAuth 2.0 (dynamic discovery, dynamic, or manual).</li>
+    <li><strong>Governance:</strong> MCP access goes through Power Platform connectors, so data policies that govern those connectors also govern the MCP server and its tools.</li>
+  </ul>
+  <h3 id="tool-descriptions">Designing tool inputs and outputs</h3>
+  <pre><code class="language-plaintext" data-lang="Tool definition">Name:        Create helpdesk ticket
+Description: Creates an IT support ticket in Dataverse for the signed-in employee
+             and returns the ticket number. Use only after the user agrees to log a ticket.
+Inputs:
+  Title        (text)  Short summary of the problem, under 60 characters
+  Description  (text)  Full description in the user's words
+  Category     (text)  One of: Hardware, Software, Access, Network
+  Priority     (text)  One of: Low, Medium, High. Default Medium.
+Outputs:
+  TicketNumber (text)  For example HD-001234
+  TicketId     (text)  Dataverse row GUID</code></pre>
+  <p>Return structured outputs and let the orchestrator compose the reply. Microsoft's guidance warns against "double-handling", where you embed the tool result in a sentence ("The result of the action says...") and then the model rewrites it again.</p>
+</section>
+
+<section id="autonomous">
+  <h2>Autonomous agents and event triggers</h2>
+  <p>An agent does not have to wait for someone to type. <strong>Event triggers</strong> start the agent when something happens: a row is added, modified or deleted in Dataverse, an item is created in SharePoint, a file arrives in OneDrive, a Planner task completes, or a recurrence fires. They require generative orchestration.</p>
+  <div class="mermaid">
+flowchart LR
+  E["Event: new SharePoint item"] --> T["Trigger sends payload with instructions"]
+  T --> A["Agent planner"]
+  A --> X["Chooses tools and topics"]
+  X --> R["Creates ticket, emails requester"]
+  </div>
+  <p>How it works: the trigger (built on Power Automate) sends a <strong>payload</strong> (JSON or text) with event data and optional instructions for this trigger. The agent combines its own instructions with the payload instructions and picks from the tools and topics you defined. It cannot invent new tools.</p>
+  <div class="callout warn"><strong>Watch out</strong><p>Event triggers run with the <strong>maker's credentials</strong> (the connections the author authorised). A published autonomous agent therefore acts with the author's access, and Copilot Studio warns you before publishing. Use a dedicated, least-privilege account for these connections, and avoid tools that need user sign-in, because there is no user to sign in.</p></div>
+  <p>Cost: every trigger payload is processed like a user message and billed at Copilot Credit rates, and agent flows it calls are billed even for users with a Microsoft 365 Copilot licence. A recurrence every 10 minutes means 144 runs a day, so model the cost before you publish. Admins can block event triggers through data policies (the <em>Microsoft Copilot Studio</em> connector) or monitor usage.</p>
+</section>
+
+<section id="multi-agent">
+  <h2>Multi-agent solutions</h2>
+  <p>As an agent grows, its list of tools and topics becomes hard for the planner to choose from. Microsoft suggests considering a split when the main agent has roughly 30 to 40 or more choices, or when similar descriptions make selection unreliable. There are two main ways to split.</p>
+  <div class="table-wrap">
+  <table>
+    <thead><tr><th>Aspect</th><th>Child agent</th><th>Connected agent</th></tr></thead>
+    <tbody>
+      <tr><td>Where it lives</td><td>Inside the main agent</td><td>A separate agent in the environment</td></tr>
+      <tr><td>Best for</td><td>One task owned by the same small team</td><td>Reuse by several main agents, or different owning teams</td></tr>
+      <tr><td>Settings, auth, model</td><td>Shared with the main agent</td><td>Its own (for example its own model)</td></tr>
+      <tr><td>Publishing</td><td>Not published separately</td><td>Can be published to its own channels</td></tr>
+      <tr><td>ALM</td><td>Same lifecycle as the main agent</td><td>Independent lifecycle</td></tr>
+    </tbody>
+  </table>
+  </div>
+  <p>You can also add external agents: agents over the <strong>Agent-to-Agent (A2A)</strong> protocol, and (in public preview at the time of writing) Microsoft Foundry agents, Fabric data agents and Microsoft 365 Agents SDK agents. Some limits to know: a main agent that has connected agents cannot itself be connected to a second main agent, and a connected agent that requires user sign-in cannot be called from a main agent that uses Generic OAuth 2.0 token passthrough.</p>
+  <p>For Contoso, a sensible design is a main <em>Employee Help</em> agent with connected agents for <em>IT Helpdesk</em> (owned by IT) and <em>HR Policies</em> (owned by HR). Each team ships on its own schedule, and the main agent routes by description.</p>
+  <div class="callout tip"><strong>Tip</strong><p>Splitting adds orchestration latency and testing overhead. Start with one agent and well-written descriptions. Split when you have evidence (wrong tool selection in the activity map, or team ownership conflicts), not on day one.</p></div>
+</section>
+
+<section id="auth-channels">
+  <h2>Authentication and channels</h2>
+  <h3 id="authentication">Authentication options</h3>
+  <div class="table-wrap">
+  <table>
+    <thead><tr><th>Option</th><th>What it does</th><th>Use when</th></tr></thead>
+    <tbody>
+      <tr><td>No authentication</td><td>Anyone with the link can chat; only public information</td><td>Public FAQ agents on a public website. Blocked if a data policy requires authentication.</td></tr>
+      <tr><td>Authenticate with Microsoft</td><td>Automatic Entra ID sign-in for Teams, SharePoint, Power Apps and Microsoft Copilot; the default for new agents</td><td>Internal employee agents in Microsoft 365</td></tr>
+      <tr><td>Authenticate manually</td><td>You configure Entra ID (V2 with federated credentials, certificates or secrets) or any OAuth 2.0 provider</td><td>Custom websites, mobile apps, or when you need <code>User.AccessToken</code> to call APIs on behalf of the user</td></tr>
+    </tbody>
+  </table>
+  </div>
+  <p>Authentication changes only take effect after you publish. With manual authentication you can turn on <em>Require users to sign in</em>, which adds a read-only system topic.</p>
+  <h3 id="channels">Channels and publishing</h3>
+  <p>Publishing pushes the latest content to all connected channels at once. Until you publish, users see the previous version. Channels include:</p>
+  <ul>
+    <li><strong>Teams and Microsoft Copilot</strong> (Microsoft 365 Copilot Chat and Teams). Publish, open the agent in Teams for yourself first, then use <em>Make the agent available to others</em> when it is tested.</li>
+    <li><strong>Demo website</strong> for internal testing, and <strong>custom website</strong> (embed code) for your live site.</li>
+    <li>SharePoint, WhatsApp, Facebook, mobile apps, and Azure Bot Service channels such as Slack, Telegram, Twilio and Direct Line Speech (these need developer work).</li>
+  </ul>
+  <p>Most channels start a new session after 30 minutes of inactivity, so existing conversations keep old content until then; Teams can take up to an hour (typing <code>start over</code> starts a new session). Admins can restrict channels through data policies and the <em>agent access channels</em> setting.</p>
+  <div class="callout note"><strong>Note</strong><p>For a custom website, secure the web channel (Direct Line secret or token exchange through your own backend) so other sites cannot embed your agent. Never put a Direct Line secret in client-side JavaScript.</p></div>
+</section>
+
+<section id="analytics">
+  <h2>Analytics and evaluation</h2>
+  <p>The <strong>Monitor</strong> (analytics) page summarises how an agent performs. What you need to know:</p>
+  <ul>
+    <li><strong>Session outcomes:</strong> Resolved, Escalated or Abandoned. A conversation times out after 30 minutes of inactivity.</li>
+    <li><strong>Satisfaction:</strong> from user survey responses (conversational sessions only).</li>
+    <li><strong>Usage:</strong> sessions, knowledge sources used, tools called, connected agents, reactions. Daily and monthly active users require authentication.</li>
+    <li><strong>AI metrics:</strong> quality of response, sentiment and themes (refreshed daily; themes weekly).</li>
+    <li><strong>Autonomous runs:</strong> a session starts when a trigger payload arrives; filter the Use section by Conversations, Runs or All.</li>
+    <li><strong>Retention:</strong> monitor data up to 360 days; session transcripts for the last 28 days. Viewing transcripts requires the Bot Transcript Viewer security role.</li>
+  </ul>
+  <p>For quality gates, use <strong>Agent Evaluation</strong>: a regression test set of questions with expected behaviour (answer quality, meaning match, tool use or custom checks) that you run after every change. Results stay in Copilot Studio for 89 days, so export them into your release record. Evaluations consume Copilot Credits. For engineering telemetry, connect the agent to <strong>Azure Application Insights</strong>.</p>
+</section>
+
+<section id="alm-governance">
+  <h2>ALM and governance for agents</h2>
+  <h3 id="alm">Moving agents through environments</h3>
+  <p>Treat an agent like any other solution component. Microsoft's recommended setup:</p>
+  <ol class="steps">
+    <li><strong>Three environments</strong> at minimum: development and test as sandbox, production as production. Restrict each with an Entra security group and use Managed Environments for test and production.</li>
+    <li><strong>A custom solution</strong> with your own publisher prefix, set as the preferred solution so new topics and flows land in it. Use <em>Add required objects</em> before export.</li>
+    <li><strong>Environment variables</strong> for settings that differ per environment (for example the SharePoint site URL), with secrets in Azure Key Vault through the secret type.</li>
+    <li><strong>Connection references</strong> for every connector the agent and its flows use.</li>
+    <li><strong>Managed solutions</strong> in test and production, deployed with Pipelines in Power Platform, GitHub Actions or Azure DevOps.</li>
+  </ol>
+  <p>Some settings do not move with the solution and must be configured (or scripted) in each target: Application Insights settings, manual authentication settings, Direct Line and web channel security, deployed channels (including Teams and Microsoft Copilot), sharing, and the connections behind connection references. Comments on topics are not exported, and you cannot export an agent with a period in any topic name. For source control, Dataverse Git integration works at solution level, and the Copilot Studio extension for VS Code lets you clone an agent as YAML files.</p>
+  <h3 id="agent-dlp">Data policies for agents</h3>
+  <p>Copilot Studio capabilities are governed by data policies in the Power Platform admin center (<strong>Security &gt; Data and privacy &gt; Data policy</strong>). Several are "virtual" connectors that represent a feature rather than an API:</p>
+  <div class="table-wrap">
+  <table>
+    <thead><tr><th>Goal</th><th>Connector to block</th></tr></thead>
+    <tbody>
+      <tr><td>Require user authentication</td><td>Chat without Microsoft Entra ID authentication in Copilot Studio</td></tr>
+      <tr><td>Stop specific connectors or MCP servers being used as tools</td><td>The connector itself</td></tr>
+      <tr><td>Block HTTP request nodes (or filter endpoints)</td><td>HTTP</td></tr>
+      <tr><td>Block publishing to channels</td><td>Microsoft Teams + M365 Channel, Direct Line channels, Facebook, SharePoint, WhatsApp, and so on</td></tr>
+      <tr><td>Block event triggers</td><td>Microsoft Copilot Studio</td></tr>
+      <tr><td>Block telemetry export</td><td>Application Insights in Copilot Studio</td></tr>
+    </tbody>
+  </table>
+  </div>
+  <p>Enforcement is real time: makers see the violation and the Publish button becomes unavailable. Endpoint filtering on connectors can allow or deny specific SharePoint sites or websites used as knowledge. Environment group rules add more controls, for example <em>Knowledge sources for agents</em>, <em>Sharing agents with Editor permissions</em>, <em>Generative AI settings</em> and <em>Accessing transcripts from conversations in Copilot Studio agents</em>. The Security and Governance page covers these in depth.</p>
+</section>
+
+<section id="ai-builder">
+  <h2>AI Builder models</h2>
+  <p>AI Builder gives you ready-made and trainable AI models that you call from Power Automate, Power Apps and Copilot Studio. Prebuilt models need no training; custom models learn from your own data.</p>
+  <div class="table-wrap">
+  <table>
+    <thead><tr><th>Model</th><th>Type</th><th>Typical use</th></tr></thead>
+    <tbody>
+      <tr><td>Invoice processing, receipt processing, ID reader, business card reader, contract processing</td><td>Prebuilt (documents)</td><td>Extract fields from common document types</td></tr>
+      <tr><td>Document processing</td><td>Custom (documents)</td><td>Extract fields and tables from your own forms after tagging sample documents</td></tr>
+      <tr><td>Text recognition</td><td>Prebuilt (documents and images)</td><td>OCR: read printed or handwritten text</td></tr>
+      <tr><td>Sentiment analysis, language detection, key phrase extraction, text translation</td><td>Prebuilt (text)</td><td>Analyse customer feedback and emails</td></tr>
+      <tr><td>Category classification</td><td>Prebuilt (preview) and custom</td><td>Route text into your categories</td></tr>
+      <tr><td>Entity extraction</td><td>Prebuilt and custom</td><td>Find names, dates, product codes in text</td></tr>
+      <tr><td>Object detection</td><td>Custom (images)</td><td>Count or identify products on a shelf photo</td></tr>
+      <tr><td>Image description</td><td>Prebuilt (preview)</td><td>Describe the content of an image</td></tr>
+      <tr><td>Prediction</td><td>Custom (structured data in Dataverse)</td><td>Predict a yes/no or numeric outcome from historical rows</td></tr>
+    </tbody>
+  </table>
+  </div>
+  <h3 id="ai-builder-flows">Using AI Builder in flows and apps</h3>
+  <p>In Power Automate, AI Builder actions appear under the AI capabilities group (for example extracting information from invoices, recognising text in an image or PDF, or analysing sentiment). A typical Contoso pattern: a supplier emails an invoice, the flow saves the attachment, runs invoice processing, checks the confidence score, writes the fields to a Dataverse row, and sends low-confidence results to a person for review.</p>
+  <div class="mermaid">
+flowchart LR
+  A["Email with PDF arrives"] --> B["Extract invoice fields"]
+  B --> C{"Confidence above 0.8?"}
+  C -- Yes --> D["Create Dataverse invoice row"]
+  C -- No --> E["Approval or human review"]
+  E --> D
+  </div>
+  <p>In canvas apps, add the model to the app (like a data source) or use AI Builder components such as the business card reader or document processing control. In model-driven apps, prediction results are stored as columns you can show on forms and views.</p>
+  <div class="callout tip"><strong>Tip</strong><p>Always use the confidence score that document and classification models return. Decide a threshold with the business, and build a human review path for anything below it. AI output is a suggestion until a rule or a person accepts it.</p></div>
+</section>
+
+<section id="prompts">
+  <h2>Prompts</h2>
+  <p>A <strong>prompt</strong> is a reusable natural-language instruction that runs on a generative model. You build it once in the prompt builder and use it in agents (as a tool), agent flows and Power Automate flows, and apps. Prompts are the most flexible AI step: summarise, classify, extract, translate, assess sentiment or draft a reply.</p>
+  <ul>
+    <li><strong>Inputs</strong> pass dynamic values at runtime. You choose <em>Text</em> or <em>Image or document</em> inputs, and each needs a sample value for testing.</li>
+    <li><strong>Knowledge</strong> grounds the prompt in business data retrieved through a data source connection such as Dataverse.</li>
+    <li><strong>Models</strong> are provided through Azure (Microsoft Foundry and Azure OpenAI), with region-dependent availability. Prerequisites are a supported region, Dataverse and Copilot Credits.</li>
+  </ul>
+  <pre><code class="language-plaintext" data-lang="Prompt">You classify IT support requests for Contoso.
+Read the request below and return only one word from this list:
+Hardware, Software, Access, Network.
+
+Request: [Request text]</code></pre>
+  <p>Here <code>[Request text]</code> stands for a text input inserted with <code>/</code> or <em>Add content</em>. In a flow you call the prompt with the run-a-prompt action, pass the input, and read the text output. Prompts can contain errors and bias, so keep a person in the loop before generated content reaches customers or drives business decisions.</p>
+</section>
+
+<section id="credits">
+  <h2>Copilot Credits and the end of AI Builder credits</h2>
+  <p><strong>Copilot Credits</strong> are the unit that measures agent and AI usage. Capacity is pooled at tenant level and can be allocated to environments, or environments can use pay-as-you-go billing through an Azure subscription. Published rates (check the licensing guide for your agreement):</p>
+  <div class="table-wrap">
+  <table>
+    <thead><tr><th>Feature</th><th>Copilot Credits</th></tr></thead>
+    <tbody>
+      <tr><td>Classic answer</td><td>1</td></tr>
+      <tr><td>Generative answer</td><td>2</td></tr>
+      <tr><td>Agent action (tool call)</td><td>5</td></tr>
+      <tr><td>Tenant graph grounding</td><td>10</td></tr>
+      <tr><td>Agent flow actions</td><td>13 per 100 actions</td></tr>
+      <tr><td>AI tools, content processing</td><td>8 per page</td></tr>
+    </tbody>
+  </table>
+  </div>
+  <p>For employee-facing agents, usage by users licensed for Microsoft 365 Copilot is generally included when the agent uses that user's identity, with exceptions (for example autonomous runs and the Microsoft Copilot harness). When prepaid consumption reaches 125% of capacity without pay-as-you-go, the environment's agents are blocked.</p>
+  <p><strong>AI Builder credits are being retired.</strong> Sales of AI Builder capacity add-ons ended on 1 November 2025. On 1 November 2026, add-ons reached end of life and new premium licences stopped including seeded AI Builder credits. Existing credits are honoured until the add-on or contract term ends. AI Builder features consume AI Builder credits first, fall back to Copilot Credits, and are blocked if neither is available. There is no automatic conversion, so plan Copilot Credit capacity for document processing and prompts.</p>
+</section>
+
+<section id="copilot-makers">
+  <h2>Copilot for makers</h2>
+  <p>AI also helps you build. Use it to go faster, but review everything it produces as you would review a junior developer's work.</p>
+  <ul>
+    <li><strong>Plans in Power Apps</strong> (formerly plan designer) is generally available. You describe a business problem (optionally with images of a process or an old app) and it proposes a full solution: Dataverse tables, canvas and model-driven apps, Power Pages sites, flows and Copilot Studio agents.</li>
+    <li><strong>Generative pages</strong> in model-driven apps generate a page as React (TypeScript) code from a description and up to six Dataverse tables, which you can refine through chat or edit on the Code tab. Connector data sources and custom API actions are in preview.</li>
+    <li><strong>Copilot in Power Automate</strong> creates a cloud flow from a description, edits flows in the designer through chat, and explains an existing flow.</li>
+    <li><strong>Copilot in canvas apps and Dataverse</strong> helps create tables and apps from descriptions and answers questions about app data.</li>
+    <li><strong>Copilot in Power Pages</strong> helps generate sites, pages, forms and text.</li>
+  </ul>
+  <div class="callout warn"><strong>Watch out</strong><p>Generated apps and flows follow your prompt, not your standards. Check naming, security roles, error handling, delegation and solution membership before anything reaches production, and run Solution checker on generated components.</p></div>
+</section>
+
+<section id="responsible-ai">
+  <h2>Responsible AI</h2>
+  <p>Microsoft's responsible AI principles are fairness, reliability and safety, privacy and security, inclusiveness, transparency and accountability. For a Power Platform team they turn into concrete engineering habits:</p>
+  <ul>
+    <li><strong>Ground and cite.</strong> Prefer knowledge-grounded answers with citations over free generation. Tell users the agent is AI and can be wrong.</li>
+    <li><strong>Least privilege.</strong> User credentials for data access; tightly scoped maker connections for autonomous work; no broad service accounts.</li>
+    <li><strong>Human in the loop</strong> for anything with consequences: approvals in agent flows, review queues for low-confidence document extraction, drafts instead of auto-sent emails.</li>
+    <li><strong>Protect against prompt injection.</strong> Content in documents, emails or web pages can contain instructions. Do not give an agent tools that can send data externally when its knowledge includes untrusted content, and keep sensitive actions behind topics with explicit confirmation.</li>
+    <li><strong>Test for harm, not just accuracy.</strong> Include adversarial, off-topic and sensitive questions in your evaluation set.</li>
+    <li><strong>Privacy.</strong> Decide who can read transcripts, how long they are kept, and keep personal data out of instructions and prompts.</li>
+    <li><strong>Accountability.</strong> Every agent has a named business owner, a support process and a review date.</li>
+  </ul>
+</section>
+
+<section id="lab">
+  <h2>Lab: IT helpdesk agent with SharePoint knowledge and Dataverse tickets</h2>
+  <div class="lab">
+    <div class="lab-head"><span class="badge">Lab</span><h4>Build the Contoso IT Helpdesk agent</h4><span class="time">90 min</span></div>
+    <p><strong>Goal:</strong> An agent in Teams that answers IT questions from a SharePoint knowledge base and, when the answer does not help, creates a ticket in a Dataverse table through an agent flow and returns the ticket number.</p>
+    <p><strong>You need:</strong> a Dataverse environment where you can create agents, a SharePoint site with 5 to 10 IT how-to pages or documents (password reset, VPN, printer setup, new laptop request), and permission to publish to Teams for yourself.</p>
+    <ol class="steps">
+      <li><strong>Create a solution.</strong> In Power Apps, create the solution <em>Contoso Helpdesk</em> with a publisher whose prefix is <code>contoso</code>. Set it as the preferred solution.</li>
+      <li><strong>Create the ticket table.</strong> In the solution, add a table <em>Helpdesk Ticket</em> (<code>contoso_helpdeskticket</code>). Columns: Title (primary, text), Description (multiple lines of text), Category (choice: Hardware, Software, Access, Network), Priority (choice: Low, Medium, High), Requester Email (text, email format), Status (choice: New, In progress, Resolved) and Ticket Number (autonumber with format <code>HD-{SEQNUM:6}</code>).</li>
+      <li><strong>Create the agent.</strong> Open Copilot Studio in the same environment, create an agent named <em>Contoso IT Helpdesk</em> in the solution, keep generative orchestration on, and paste the instructions from the <a href="#instructions">instructions section</a>.</li>
+      <li><strong>Add knowledge.</strong> On the Knowledge page add SharePoint and enter the URL of your IT site or document library. Give the source a clear description such as "Contoso IT how-to articles".</li>
+      <li><strong>Check authentication.</strong> In Settings &gt; Security &gt; Authentication confirm <em>Authenticate with Microsoft</em>. SharePoint knowledge needs the user's identity.</li>
+      <li><strong>Build the agent flow.</strong> On the Tools page select Add a tool &gt; New tool &gt; Agent flow (or create it from the Flows page). Use the trigger <strong>When an agent calls the flow</strong> with text inputs Title, Description, Category, Priority and RequesterEmail.</li>
+      <li><strong>Map choices.</strong> Add a Dataverse <em>Add a new row</em> action for Helpdesk Tickets. Choice columns need their integer values, so use a Switch on Priority (or an expression) to map Low, Medium and High to the option values shown in your table. Set Status to New.</li>
+      <li><strong>Return the result.</strong> Add a Dataverse <em>Get a row by ID</em> action to read the autonumber, then <strong>Respond to the agent</strong> with outputs TicketNumber and TicketId. Leave Asynchronous response off. Save and publish the flow.</li>
+      <li><strong>Configure the tool.</strong> Name it <em>Create helpdesk ticket</em>, write the description from the <a href="#tool-descriptions">tool design section</a>, and describe each input. Set RequesterEmail to be filled from <code>User.Email</code> rather than asked.</li>
+      <li><strong>Test.</strong> In the test pane ask "How do I connect to VPN?" (should answer from SharePoint with a citation). Then say "That did not work, my VPN keeps disconnecting, please log a ticket". Watch the activity map: the planner should ask for any missing inputs, call the tool and reply with the ticket number.</li>
+      <li><strong>Add a deterministic topic.</strong> Create a topic <em>Security incident</em> with the description "User reports phishing, a lost device or a security incident". It sends a fixed message with the service desk number and ends the conversation. Test "I clicked a phishing link".</li>
+      <li><strong>Publish.</strong> Publish the agent, add the <em>Teams and Microsoft Copilot</em> channel, and open it in Teams for yourself.</li>
+    </ol>
+    <p><strong>Check your work:</strong> A new row exists in Helpdesk Tickets with your email and a ticket number, the agent replied with that number, the security topic fires word for word, and the activity map shows knowledge search for questions and the tool only after you asked for a ticket. Stretch goals: add a <em>Check ticket status</em> tool, add an evaluation set of 10 questions, and export the solution as managed.</p>
+  </div>
+</section>
+
+<section id="best-practices">
+  <h2>Best practices</h2>
+  <h3 id="do">Do</h3>
+  <ul>
+    <li>Start from a narrow, valuable use case with real user questions and a success measure (for example deflection rate).</li>
+    <li>Write clear names and descriptions for every tool, topic, input and knowledge source; they are the planner's API documentation.</li>
+    <li>Use topics for anything that must be exact: legal text, safety messages, fixed sequences.</li>
+    <li>Use user credentials for data access and least-privilege maker connections for autonomous triggers.</li>
+    <li>Build in a solution from day one with environment variables and connection references.</li>
+    <li>Keep an evaluation set and run it after every change, before every deployment.</li>
+    <li>Model Copilot Credit consumption before enabling triggers or high-volume channels.</li>
+    <li>Return structured outputs from tools and let the agent compose replies.</li>
+  </ul>
+  <h3 id="dont">Don't</h3>
+  <ul>
+    <li>Don't dump every SharePoint site into knowledge. Curate, clean and own the content.</li>
+    <li>Don't give one agent 60 tools with overlapping descriptions; split or merge.</li>
+    <li>Don't publish an autonomous agent whose connections use a global admin account.</li>
+    <li>Don't rely on AI output without a confidence threshold or human review where errors matter.</li>
+    <li>Don't forget the settings that do not travel with solutions (channels, auth, App Insights).</li>
+    <li>Don't treat a model or harness upgrade as a minor change; re-run your evaluations.</li>
+  </ul>
+  <h3 id="common-mistakes">Common mistakes</h3>
+  <ul>
+    <li>Agent answers "I'm not sure" for SharePoint content: user lacks permission to the files, or authentication is set to none.</li>
+    <li>Tool never called: vague name or description, or a topic with a similar description wins.</li>
+    <li>Flow tool fails intermittently: it exceeds the 100-second limit or Asynchronous response is on.</li>
+    <li>Publish button disabled: a data policy blocks a connector, channel or the HTTP node; read the violation details.</li>
+  </ul>
+</section>
+
+<section id="interview">
+  <h2>Interview questions</h2>
+  <details class="qa"><summary><span class="lvl b">Basic</span> What is Copilot Studio and how does it relate to Power Virtual Agents?</summary><div><p>Copilot Studio is Microsoft's low-code studio for building and managing AI agents and workflows, grounded in your knowledge and connected to systems through tools, and published to channels such as Teams, Microsoft 365 Copilot and websites. It is the evolution of Power Virtual Agents; the underlying Dataverse table for agents is still named <code>bot</code>.</p></div></details>
+  <details class="qa"><summary><span class="lvl b">Basic</span> What is a topic, and what are trigger phrases?</summary><div><p>A topic is an authored part of a conversation made of nodes: messages, questions, conditions and tool calls. Trigger phrases are example utterances used by classic orchestration to match a user's message to a topic. With generative orchestration the topic's description becomes the main signal.</p></div></details>
+  <details class="qa"><summary><span class="lvl b">Basic</span> What is an entity and what is slot filling?</summary><div><p>An entity defines a type of value to extract, such as a date, an email or a custom closed list of categories. Slot filling means the agent fills question variables from what the user already said, so it skips questions it already has answers for.</p></div></details>
+  <details class="qa"><summary><span class="lvl b">Basic</span> Name the main knowledge source types and which ones need user authentication.</summary><div><p>Public websites, uploaded files, SharePoint, Dataverse and enterprise data through connectors. SharePoint, Dataverse and connector sources use the signed-in user's Entra ID identity so results are security trimmed; that requires authentication.</p></div></details>
+  <details class="qa"><summary><span class="lvl i">Intermediate</span> Explain classic versus generative orchestration.</summary><div><p>Classic orchestration matches messages to topics with trigger phrases and NLU, falls back to knowledge through conversational boosting, and is predictable but rigid. Generative orchestration uses an LLM planner that reads instructions and component names and descriptions, can combine several tools, topics and knowledge searches in one plan, auto-prompts for missing inputs and composes the answer. It handles multi-intent messages better but needs careful descriptions and testing with the activity map.</p></div></details>
+  <details class="qa"><summary><span class="lvl i">Intermediate</span> What does a flow need in order to be used as a tool by an agent?</summary><div><p>The When an agent calls the flow trigger, a Respond to the agent action with Asynchronous response turned off, it must be published, and it must respond within 100 seconds. Agent flows are billed in Copilot Credits per action.</p></div></details>
+  <details class="qa"><summary><span class="lvl i">Intermediate</span> What is MCP and how do you use it in Copilot Studio?</summary><div><p>Model Context Protocol is an open protocol for exposing tools and resources to AI models. In Copilot Studio you add an MCP server from the Tools page, authorise the connection (none, API key or OAuth 2.0), and choose which of its tools to allow. Only the Streamable HTTP transport is supported. Because MCP goes through Power Platform connectors, data policies govern it.</p></div></details>
+  <details class="qa"><summary><span class="lvl i">Intermediate</span> When would you use a child agent versus a connected agent?</summary><div><p>A child agent lives inside the main agent and shares its settings and lifecycle; good for one task owned by the same team. A connected agent is separate, has its own settings and lifecycle, can be published independently and reused by several main agents; good when different teams own different domains.</p></div></details>
+  <details class="qa"><summary><span class="lvl i">Intermediate</span> Which AI Builder model would you use to read supplier invoices, and how do you handle errors?</summary><div><p>The prebuilt invoice processing model, or custom document processing for unusual layouts. Check the confidence score returned for each field, route low-confidence results to a human review step, and only write approved values to Dataverse.</p></div></details>
+  <details class="qa"><summary><span class="lvl a">Advanced</span> What does not move with a solution when you deploy an agent, and how do you handle it?</summary><div><p>Application Insights settings, manual authentication settings, Direct Line and web channel security, deployed channels such as Teams and Microsoft Copilot, sharing, and the actual connections behind connection references. Handle them with a deployment checklist or automation in the pipeline, plus environment variables and connection references for everything that can be parameterised.</p></div></details>
+  <details class="qa"><summary><span class="lvl a">Advanced</span> What security risk do event triggers introduce?</summary><div><p>They run with the maker's credentials, so a published autonomous agent acts with the author's access and could expose data users would not normally reach. Mitigate with a dedicated least-privilege account, tightly scoped tools, data policies, and review before publishing. Also account for cost, because each payload is billed.</p></div></details>
+  <details class="qa"><summary><span class="lvl a">Advanced</span> How has AI Builder licensing changed?</summary><div><p>AI Builder capacity add-ons stopped being sold on 1 November 2025 and reached end of life on 1 November 2026, when seeded credits also stopped being included in new premium licences. Existing credits are honoured to the end of their term. AI Builder features consume AI Builder credits first, then Copilot Credits, then are blocked. There is no automatic conversion.</p></div></details>
+  <details class="qa"><summary><span class="lvl s">Scenario</span> Users say the helpdesk agent ignores the ticket tool and keeps answering from documents. How do you troubleshoot?</summary><div><p>Reproduce in the test pane and open the activity map to see what the planner chose. Check the tool name and description are specific and say when to use it, check instructions reference the tool by its exact name, look for topics or knowledge descriptions that overlap, verify the tool is enabled and its connection works, and confirm no data policy blocks it. Change one thing at a time and re-run the same utterances, then add the case to the evaluation set.</p></div></details>
+  <details class="qa"><summary><span class="lvl s">Scenario</span> Security asks how you will stop an internal agent being used anonymously or published to unapproved channels. What do you propose?</summary><div><p>A tenant or environment data policy that blocks the "Chat without Microsoft Entra ID authentication in Copilot Studio" connector (so No authentication cannot be published) and blocks channel connectors that are not approved. Use Managed Environments with environment group rules for agent sharing and knowledge sources, restrict environments with security groups, review agents in Power Platform inventory (which can block an agent), and deploy only through pipelines into production.</p></div></details>
+</section>
+
+<section id="takeaways">
+  <h2>Key takeaways</h2>
+  <ul>
+    <li>An agent is instructions plus knowledge plus tools plus topics, optionally triggers and other agents.</li>
+    <li>Generative orchestration is driven by names and descriptions; treat them as API documentation and debug with the activity map.</li>
+    <li>Use topics for deterministic logic, knowledge for answers, and tools (connectors, agent flows, prompts, MCP) for actions.</li>
+    <li>Know whose credentials each tool and trigger uses; autonomous triggers use the maker's.</li>
+    <li>Ship agents in solutions with environment variables, connection references, pipelines and evaluations, and script the settings that do not travel.</li>
+    <li>AI Builder and prompts add AI steps to flows and apps; AI Builder credits are retired in favour of Copilot Credits.</li>
+    <li>Responsible AI is engineering practice: grounding, least privilege, human review, injection-aware design and evaluation.</li>
+  </ul>
+</section>
+
+<section id="references">
+  <h2>References</h2>
+  <ul class="refs">
+    <li><a href="https://learn.microsoft.com/en-us/microsoft-copilot-studio/overview" target="_blank" rel="noopener">Copilot Studio overview</a></li>
+    <li><a href="https://learn.microsoft.com/microsoft-copilot-studio/guidance/generative-orchestration" target="_blank" rel="noopener">Generative orchestration guidance</a></li>
+    <li><a href="https://learn.microsoft.com/en-us/microsoft-copilot-studio/knowledge-copilot-studio" target="_blank" rel="noopener">Knowledge sources overview</a></li>
+    <li><a href="https://learn.microsoft.com/microsoft-copilot-studio/mcp-add-components-to-agent" target="_blank" rel="noopener">Add tools and resources from an MCP server</a></li>
+    <li><a href="https://learn.microsoft.com/en-za/microsoft-Copilot-studio/mcp-add-existing-server-to-agent" target="_blank" rel="noopener">Connect your agent to an existing MCP server</a></li>
+    <li><a href="https://www.microsoft.com/en-us/microsoft-copilot/blog/copilot-studio/model-context-protocol-mcp-is-now-generally-available-in-microsoft-copilot-studio" target="_blank" rel="noopener">MCP is now generally available in Copilot Studio (blog)</a></li>
+    <li><a href="https://learn.microsoft.com/microsoft-copilot-studio/flows-overview" target="_blank" rel="noopener">Agent flows overview</a></li>
+    <li><a href="https://learn.microsoft.com/microsoft-copilot-studio/flow-agent" target="_blank" rel="noopener">Use an agent flow as a tool</a></li>
+    <li><a href="https://learn.microsoft.com/microsoft-copilot-studio/authoring-triggers-about" target="_blank" rel="noopener">Event triggers overview</a></li>
+    <li><a href="https://learn.microsoft.com/microsoft-copilot-studio/authoring-add-other-agents" target="_blank" rel="noopener">Add other agents (child, connected, external)</a></li>
+    <li><a href="https://learn.microsoft.com/microsoft-copilot-studio/configuration-end-user-authentication" target="_blank" rel="noopener">Configure user authentication</a></li>
+    <li><a href="https://learn.microsoft.com/en-gb/microsoft-Copilot-studio/publication-fundamentals-publish-channels" target="_blank" rel="noopener">Publish and deploy your agent: channels</a></li>
+    <li><a href="https://learn.microsoft.com/microsoft-copilot-studio/analytics-overview" target="_blank" rel="noopener">Analytics overview</a></li>
+    <li><a href="https://learn.microsoft.com/microsoft-copilot-studio/guidance/alm" target="_blank" rel="noopener">Establish an ALM strategy for agents</a></li>
+    <li><a href="https://learn.microsoft.com/en-us/microsoft-copilot-studio/admin-data-loss-prevention" target="_blank" rel="noopener">Configure data policies for agents</a></li>
+    <li><a href="https://learn.microsoft.com/en-us/microsoft-copilot-studio/requirements-messages-management" target="_blank" rel="noopener">Copilot Credits and billing rates</a></li>
+    <li><a href="https://learn.microsoft.com/ai-builder/model-types" target="_blank" rel="noopener">AI Builder model types</a></li>
+    <li><a href="https://learn.microsoft.com/en-us/ai-builder/prompts-overview" target="_blank" rel="noopener">Overview of prompts</a></li>
+    <li><a href="https://learn.microsoft.com/en-us/ai-builder/create-a-custom-prompt" target="_blank" rel="noopener">Create a custom prompt</a></li>
+    <li><a href="https://learn.microsoft.com/en-us/ai-builder/endofaibcredits" target="_blank" rel="noopener">End of AI Builder credits</a></li>
+    <li><a href="https://learn.microsoft.com/en-gb/power-apps/maker/plan-designer/plan-designer" target="_blank" rel="noopener">Plans in Power Apps</a></li>
+    <li><a href="https://learn.microsoft.com/power-apps/maker/model-driven-apps/generative-pages" target="_blank" rel="noopener">Generative pages in model-driven apps</a></li>
+    <li><a href="https://learn.microsoft.com/power-automate/create-cloud-flow-using-copilot" target="_blank" rel="noopener">Create a cloud flow using Copilot</a></li>
+  </ul>
+</section>
+
+</div>
+<div class="finish reveal"><p>Finished this module?</p><button class="btn primary done-btn" data-slug="copilot-ai"><span class="done-label">Mark as complete</span></button></div>
+<div class="pager"><a class="pager-prev" href="power-pages.html"><small>Previous</small><span>Power Pages</span></a><a class="pager-next" href="plugins.html"><small>Next</small><span>Plugins (C#) Deep Dive</span></a></div>
+</article>
+<aside class="toc" aria-label="On this page"><div class="toc-inner"><div class="toc-title">On this page</div><a class="toc-h2" href="#overview">Overview</a><a class="toc-h2" href="#landscape">The AI landscape in Power Platform</a><a class="toc-h2" href="#agent-anatomy">Anatomy of a Copilot Studio agent</a><a class="toc-h3" href="#instructions">Writing good instructions</a><a class="toc-h2" href="#orchestration">Classic vs generative orchestration</a><a class="toc-h3" href="#classic-orchestration">Classic orchestration: trigger phrases</a><a class="toc-h3" href="#generative-orchestration">Generative orchestration: the planner</a><a class="toc-h2" href="#topics">Topics, entities, variables and conditions</a><a class="toc-h3" href="#nodes">Node types</a><a class="toc-h3" href="#entities">Entities and slot filling</a><a class="toc-h3" href="#variables">Variables</a><a class="toc-h3" href="#conditions">Conditions and Power Fx</a><a class="toc-h2" href="#knowledge">Knowledge sources and generative answers</a><a class="toc-h3" href="#generative-answers-node">The generative answers node</a><a class="toc-h3" href="#knowledge-quality">Making knowledge answers good</a><a class="toc-h2" href="#tools">Tools: connectors, agent flows, prompts and MCP</a><a class="toc-h3" href="#agent-flows">Agent flows</a><a class="toc-h3" href="#connector-auth">Whose credentials does a tool use?</a><a class="toc-h3" href="#mcp">Model Context Protocol (MCP) servers</a><a class="toc-h3" href="#tool-descriptions">Designing tool inputs and outputs</a><a class="toc-h2" href="#autonomous">Autonomous agents and event triggers</a><a class="toc-h2" href="#multi-agent">Multi-agent solutions</a><a class="toc-h2" href="#auth-channels">Authentication and channels</a><a class="toc-h3" href="#authentication">Authentication options</a><a class="toc-h3" href="#channels">Channels and publishing</a><a class="toc-h2" href="#analytics">Analytics and evaluation</a><a class="toc-h2" href="#alm-governance">ALM and governance for agents</a><a class="toc-h3" href="#alm">Moving agents through environments</a><a class="toc-h3" href="#agent-dlp">Data policies for agents</a><a class="toc-h2" href="#ai-builder">AI Builder models</a><a class="toc-h3" href="#ai-builder-flows">Using AI Builder in flows and apps</a><a class="toc-h2" href="#prompts">Prompts</a><a class="toc-h2" href="#credits">Copilot Credits and the end of AI Builder credits</a><a class="toc-h2" href="#copilot-makers">Copilot for makers</a><a class="toc-h2" href="#responsible-ai">Responsible AI</a><a class="toc-h2" href="#lab">Lab: IT helpdesk agent with SharePoint knowledge and Dataverse tickets</a><a class="toc-h2" href="#best-practices">Best practices</a><a class="toc-h3" href="#do">Do</a><a class="toc-h3" href="#dont">Don&#x27;t</a><a class="toc-h3" href="#common-mistakes">Common mistakes</a><a class="toc-h2" href="#interview">Interview questions</a><a class="toc-h2" href="#takeaways">Key takeaways</a><a class="toc-h2" href="#references">References</a></div></aside>
+</main>
+</div>
+<script src="../assets/js/search-index.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/powershell.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/csharp.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/typescript.min.js"></script>
+<script src="../assets/js/app.js"></script>
+</body>
+</html>

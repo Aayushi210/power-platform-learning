@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Roadmap · Power Platform Path</title>
+<meta name="description" content="Your Power Platform learning roadmap and progress.">
+<script>(function(){try{var t=localStorage.getItem('ppp-theme');if(!t){t=matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'}document.documentElement.dataset.theme=t}catch(e){}})();</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github.min.css" id="hl-light">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css" id="hl-dark" disabled>
+<link rel="stylesheet" href="assets/css/style.css">
+</head>
+<body class="" data-prefix="" data-page="roadmap">
+<div class="read-progress" id="readProgress"></div>
+<header class="topbar">
+  <button class="icon-btn menu-btn" id="menuBtn" aria-label="Open menu"><span></span><span></span><span></span></button>
+  <a class="brand" href="index.html"><span class="logo" aria-hidden="true"><i></i><i></i><i></i><i></i></span>Power Platform Path</a>
+  <div class="search">
+    <input id="searchInput" type="search" placeholder="Search topics… ( / )" autocomplete="off" aria-label="Search">
+    <div class="search-results" id="searchResults" role="listbox"></div>
+  </div>
+  <a class="top-link" href="roadmap.html">Roadmap</a>
+  <a class="top-link" href="learn/interview.html">Interview</a>
+  <button class="icon-btn" id="themeBtn" aria-label="Toggle dark mode"><span class="sun">☀</span><span class="moon">☾</span></button>
+</header>
+<div class="shell">
+<nav class="sidebar" id="sidebar" aria-label="Course modules">
+<a class="side-link side-top active" href="roadmap.html">Roadmap &amp; progress</a>
+<div class="side-stage"><div class="side-stage-title">Stage 1 · Foundations</div>
+<a class="side-link" data-slug="intro" href="learn/intro.html"><span class="tick" aria-hidden="true"></span><span class="side-text">What is Power Platform</span></a>
+<a class="side-link" data-slug="environments-admin" href="learn/environments-admin.html"><span class="tick" aria-hidden="true"></span><span class="side-text">Environments &amp; Admin Center</span></a>
+<a class="side-link" data-slug="dataverse-basics" href="learn/dataverse-basics.html"><span class="tick" aria-hidden="true"></span><span class="side-text">Dataverse Fundamentals</span></a>
+<a class="side-link" data-slug="canvas-apps" href="learn/canvas-apps.html"><span class="tick" aria-hidden="true"></span><span class="side-text">Canvas Apps &amp; Power Fx</span></a>
+<a class="side-link" data-slug="model-driven-apps" href="learn/model-driven-apps.html"><span class="tick" aria-hidden="true"></span><span class="side-text">Model-Driven Apps</span></a>
+<a class="side-link" data-slug="power-automate" href="learn/power-automate.html"><span class="tick" aria-hidden="true"></span><span class="side-text">Power Automate</span></a>
+<a class="side-link" data-slug="power-bi" href="learn/power-bi.html"><span class="tick" aria-hidden="true"></span><span class="side-text">Power BI for Makers</span></a>
+</div>
+<div class="side-stage"><div class="side-stage-title">Stage 2 · Building real solutions</div>
+<a class="side-link" data-slug="customization" href="learn/customization.html"><span class="tick" aria-hidden="true"></span><span class="side-text">Customization Deep Dive</span><span class="deep-dot" title="Deep dive"></span></a>
+<a class="side-link" data-slug="javascript-client-api" href="learn/javascript-client-api.html"><span class="tick" aria-hidden="true"></span><span class="side-text">JavaScript &amp; Client API</span><span class="deep-dot" title="Deep dive"></span></a>
+<a class="side-link" data-slug="dataverse-deep-dive" href="learn/dataverse-deep-dive.html"><span class="tick" aria-hidden="true"></span><span class="side-text">Dataverse End to End</span><span class="deep-dot" title="Deep dive"></span></a>
+<a class="side-link" data-slug="dataverse-apis" href="learn/dataverse-apis.html"><span class="tick" aria-hidden="true"></span><span class="side-text">Dataverse APIs, FetchXML &amp; SDK</span><span class="deep-dot" title="Deep dive"></span></a>
+<a class="side-link" data-slug="sharepoint-integration" href="learn/sharepoint-integration.html"><span class="tick" aria-hidden="true"></span><span class="side-text">SharePoint End to End</span><span class="deep-dot" title="Deep dive"></span></a>
+<a class="side-link" data-slug="connectors" href="learn/connectors.html"><span class="tick" aria-hidden="true"></span><span class="side-text">Connectors &amp; Custom Connectors</span></a>
+<a class="side-link" data-slug="power-pages" href="learn/power-pages.html"><span class="tick" aria-hidden="true"></span><span class="side-text">Power Pages</span></a>
+<a class="side-link" data-slug="copilot-ai" href="learn/copilot-ai.html"><span class="tick" aria-hidden="true"></span><span class="side-text">Copilot Studio &amp; AI Builder</span></a>
+</div>
+<div class="side-stage"><div class="side-stage-title">Stage 3 · Pro developer</div>
+<a class="side-link" data-slug="plugins" href="learn/plugins.html"><span class="tick" aria-hidden="true"></span><span class="side-text">Plugins (C#) Deep Dive</span><span class="deep-dot" title="Deep dive"></span></a>
+<a class="side-link" data-slug="custom-apis" href="learn/custom-apis.html"><span class="tick" aria-hidden="true"></span><span class="side-text">Custom APIs, Webhooks &amp; Events</span></a>
+<a class="side-link" data-slug="pcf" href="learn/pcf.html"><span class="tick" aria-hidden="true"></span><span class="side-text">PCF Controls Deep Dive</span><span class="deep-dot" title="Deep dive"></span></a>
+<a class="side-link" data-slug="alm" href="learn/alm.html"><span class="tick" aria-hidden="true"></span><span class="side-text">Solutions &amp; ALM</span></a>
+<a class="side-link" data-slug="integration-azure" href="learn/integration-azure.html"><span class="tick" aria-hidden="true"></span><span class="side-text">Integration &amp; Azure</span></a>
+<a class="side-link" data-slug="security-governance" href="learn/security-governance.html"><span class="tick" aria-hidden="true"></span><span class="side-text">Security &amp; Governance</span></a>
+<a class="side-link" data-slug="performance-best-practices" href="learn/performance-best-practices.html"><span class="tick" aria-hidden="true"></span><span class="side-text">Performance, Testing &amp; Troubleshooting</span></a>
+</div>
+<div class="side-stage"><div class="side-stage-title">Practice &amp; reference</div>
+<a class="side-link" data-slug="interview" href="learn/interview.html"><span class="tick" aria-hidden="true"></span><span class="side-text">Interview Question Bank</span></a>
+<a class="side-link" data-slug="projects" href="learn/projects.html"><span class="tick" aria-hidden="true"></span><span class="side-text">Hands-on Projects</span></a>
+<a class="side-link" data-slug="cheatsheets" href="learn/cheatsheets.html"><span class="tick" aria-hidden="true"></span><span class="side-text">Cheat Sheets</span></a>
+</div>
+</nav>
+<div class="scrim" id="scrim"></div>
+<main class="content" id="content"><article class="article wide">
+<header class="article-head reveal"><h1>Roadmap &amp; progress</h1>
+<p class="lead">Work through the stages in order. Tick a module when you finish it; your progress is saved in this browser.</p>
+<div class="progress-card"><div class="progress-bar"><i id="totalBar"></i></div><span id="totalText">0 of 0 modules done</span>
+<button class="btn small" id="resetBtn">Reset progress</button></div></header>
+<div class="road-tips reveal callout tip"><strong>Suggested pace</strong><p>About 8 to 10 hours a week gets you through Stage 1 in 3 weeks, Stage 2 in 5 weeks and Stage 3 in 5 weeks. Do every lab in a free Power Apps Developer Plan environment.</p></div>
+<section class="road-stage" id="foundations">
+<div class="road-head reveal"><h2>Stage 1 · Foundations</h2><span class="pill lvl-beginner">Beginner</span><span class="road-stage-pct" data-stage="foundations" data-slugs="intro environments-admin dataverse-basics canvas-apps model-driven-apps power-automate power-bi"></span></div>
+<p class="section-sub">Learn what Power Platform is, how environments work, and build your first canvas app, model-driven app, flow and report.</p>
+<div class="road-list"><a class="road-item reveal" href="learn/intro.html" data-slug="intro">
+<span class="tick big"></span>
+<span class="road-text"><b>What is Power Platform</b><small>A guided tour of Microsoft Power Platform: Power Apps, Power Automate, Power BI, Power Pages, Copilot Studio, Dataverse, connectors and AI, how they fit together, how licensing works at a high level, and how to plan your learning and career.</small></span>
+<span class="road-time">~2 h</span></a><a class="road-item reveal" href="learn/environments-admin.html" data-slug="environments-admin">
+<span class="tick big"></span>
+<span class="road-text"><b>Environments &amp; Admin Center</b><small>How tenants and environments work, every environment type, regions, Dataverse provisioning, security groups, dev/test/prod strategy, copy/reset/backup/restore, capacity, Managed Environments, environment groups, data policies and admin automation with PAC CLI and PowerShell.</small></span>
+<span class="road-time">~3 h</span></a><a class="road-item reveal" href="learn/dataverse-basics.html" data-slug="dataverse-basics">
+<span class="tick big"></span>
+<span class="road-text"><b>Dataverse Fundamentals</b><small>A beginner-friendly introduction to Microsoft Dataverse: tables, columns and data types, keys, relationships, choices, business units, importing data, views and forms, and why every customisation belongs in a solution with a publisher prefix. Ends with a Project Tracker lab.</small></span>
+<span class="road-time">~4 h</span></a><a class="road-item reveal" href="learn/canvas-apps.html" data-slug="canvas-apps">
+<span class="tick big"></span>
+<span class="road-text"><b>Canvas Apps &amp; Power Fx</b><small>Build pixel-perfect business apps on any data source with Power Fx: screens, controls, variables, Patch, error handling, named formulas, user-defined functions, delegation, components, offline and performance, ending with a Dataverse helpdesk app.</small></span>
+<span class="road-time">~10 h</span></a><a class="road-item reveal" href="learn/model-driven-apps.html" data-slug="model-driven-apps">
+<span class="tick big"></span>
+<span class="road-text"><b>Model-Driven Apps</b><small>Build data-first, metadata-driven business apps on Dataverse: the modern app designer, site map navigation, forms, views, charts, dashboards, business process flows, security roles, the refreshed look, Copilot, custom pages and mobile offline, ending with a Contoso Helpdesk app.</small></span>
+<span class="road-time">~6 h</span></a><a class="road-item reveal" href="learn/power-automate.html" data-slug="power-automate">
+<span class="tick big"></span>
+<span class="road-text"><b>Power Automate</b><small>Automate business processes with cloud flows and desktop flows: triggers, actions, expressions, loops, data operations, error handling with scopes, approvals, Power Apps integration, the Dataverse connector, solution-aware flows, RPA basics, Copilot, monitoring and limits, with two hands-on labs.</small></span>
+<span class="road-time">~10 h</span></a><a class="road-item reveal" href="learn/power-bi.html" data-slug="power-bi">
+<span class="tick big"></span>
+<span class="road-text"><b>Power BI for Makers</b><small>Power BI from a Power Platform maker&#x27;s point of view: Desktop, service and Fabric, Power Query (M), star-schema modelling, DAX basics, connecting to Dataverse (Import, DirectQuery, TDS, Link to Fabric), reports and dashboards, row-level security, sharing, embedding in Power Apps and Teams, Power Automate integration, refresh and gateways.</small></span>
+<span class="road-time">~5 h</span></a></div></section><section class="road-stage" id="building">
+<div class="road-head reveal"><h2>Stage 2 · Building real solutions</h2><span class="pill lvl-intermediate">Intermediate</span><span class="road-stage-pct" data-stage="building" data-slugs="customization javascript-client-api dataverse-deep-dive dataverse-apis sharepoint-integration connectors power-pages copilot-ai"></span></div>
+<p class="section-sub">Go deep on customization, client scripting, the Dataverse security model and APIs, SharePoint, connectors, Power Pages and Copilot Studio.</p>
+<div class="road-list"><a class="road-item reveal" href="learn/customization.html" data-slug="customization">
+<span class="tick big"></span>
+<span class="road-text"><b>Customization Deep Dive</b><span class="pill deep">Deep dive</span><small>Model-driven and Dataverse customization end to end: solutions and publishers, tables, columns (calculated, rollup and formula), relationships and cascading, choices, forms, views, business rules, business process flows, command bar, navigation, themes, web resources, managed properties and solution layers.</small></span>
+<span class="road-time">~10 h</span></a><a class="road-item reveal" href="learn/javascript-client-api.html" data-slug="javascript-client-api">
+<span class="tick big"></span>
+<span class="road-text"><b>JavaScript &amp; Client API</b><span class="pill deep">Deep dive</span><small>Form scripting for model-driven apps end to end: web resources, executionContext and formContext, attributes, controls, tabs, notifications, events, async OnLoad and OnSave, Xrm.WebApi, Xrm.Navigation, Xrm.Utility, Xrm.App side panes, grids, command scripts, TypeScript, debugging, testing and supportability.</small></span>
+<span class="road-time">~8 h</span></a><a class="road-item reveal" href="learn/dataverse-deep-dive.html" data-slug="dataverse-deep-dive">
+<span class="tick big"></span>
+<span class="road-text"><b>Dataverse End to End</b><span class="pill deep">Deep dive</span><small>A senior-level tour of Microsoft Dataverse: the storage behind it, data modeling, table types, keys, cascade rules, computed columns, business units, the full security model, auditing, search, retention, capacity, API limits, transactions and data movement.</small></span>
+<span class="road-time">~12 h</span></a><a class="road-item reveal" href="learn/dataverse-apis.html" data-slug="dataverse-apis">
+<span class="tick big"></span>
+<span class="road-text"><b>Dataverse APIs, FetchXML &amp; SDK</b><span class="pill deep">Deep dive</span><small>Every way to talk to Dataverse from code: the Web API (OData v4) in depth, FetchXML, the SDK for .NET with ServiceClient, bulk operations, the read-only SQL (TDS) endpoint, authentication with Microsoft Entra ID, and robust error and throttling handling.</small></span>
+<span class="road-time">~8 h</span></a><a class="road-item reveal" href="learn/sharepoint-integration.html" data-slug="sharepoint-integration">
+<span class="tick big"></span>
+<span class="road-text"><b>SharePoint End to End</b><span class="pill deep">Deep dive</span><small>Use SharePoint and Microsoft Lists as a data source, customize list forms, automate documents and permissions with Power Automate and REST, integrate document management with Dataverse, and know when to move to Dataverse.</small></span>
+<span class="road-time">~10 h</span></a><a class="road-item reveal" href="learn/connectors.html" data-slug="connectors">
+<span class="tick big"></span>
+<span class="road-text"><b>Connectors &amp; Custom Connectors</b><small>How connectors, connections and connection references work, how to reach on-premises data through the gateway, and how to build, secure, test, share and govern your own custom connectors.</small></span>
+<span class="road-time">~5 h</span></a><a class="road-item reveal" href="learn/power-pages.html" data-slug="power-pages">
+<span class="tick big"></span>
+<span class="road-text"><b>Power Pages</b><small>Build secure, data-driven external websites on Dataverse: design studio, lists and forms, authentication, web roles and table permissions, Liquid, the Web API, code components, ALM with PAC CLI, performance and security.</small></span>
+<span class="road-time">~6 h</span></a><a class="road-item reveal" href="learn/copilot-ai.html" data-slug="copilot-ai">
+<span class="tick big"></span>
+<span class="road-text"><b>Copilot Studio &amp; AI Builder</b><small>Build AI agents with Copilot Studio (orchestration, topics, knowledge, tools, MCP, agent flows, autonomous triggers, multi-agent), add AI to apps and flows with AI Builder and prompts, and govern it all with ALM, data policies and responsible AI.</small></span>
+<span class="road-time">~6 h</span></a></div></section><section class="road-stage" id="pro">
+<div class="road-head reveal"><h2>Stage 3 · Pro developer</h2><span class="pill lvl-advanced">Advanced</span><span class="road-stage-pct" data-stage="pro" data-slugs="plugins custom-apis pcf alm integration-azure security-governance performance-best-practices"></span></div>
+<p class="section-sub">Write plugins and Custom APIs, build PCF controls, ship with ALM pipelines, integrate with Azure, and govern the platform.</p>
+<div class="road-list"><a class="road-item reveal" href="learn/plugins.html" data-slug="plugins">
+<span class="tick big"></span>
+<span class="road-text"><b>Plugins (C#) Deep Dive</b><span class="pill deep">Deep dive</span><small>Everything you need to write, register, debug, test and tune Dataverse plug-ins in C#: the event pipeline, the execution context, images, transactions, the sandbox, packages and real-world patterns with full code.</small></span>
+<span class="road-time">~14 h</span></a><a class="road-item reveal" href="learn/custom-apis.html" data-slug="custom-apis">
+<span class="tick big"></span>
+<span class="road-text"><b>Custom APIs, Webhooks &amp; Events</b><small>Define your own Dataverse messages with Custom APIs, call them from every client, and push Dataverse events out to webhooks, Azure Service Bus and Event Hubs. Includes business events, custom workflow activities and Power Fx functions.</small></span>
+<span class="road-time">~6 h</span></a><a class="road-item reveal" href="learn/pcf.html" data-slug="pcf">
+<span class="tick big"></span>
+<span class="road-text"><b>PCF Controls Deep Dive</b><span class="pill deep">Deep dive</span><small>Build, test, package and deploy Power Apps component framework (PCF) code components end to end: field and dataset controls, standard and React (virtual) controls with Fluent UI, the manifest, the lifecycle, the context API, debugging and ALM.</small></span>
+<span class="road-time">~14 h</span></a><a class="road-item reveal" href="learn/alm.html" data-slug="alm">
+<span class="tick big"></span>
+<span class="road-text"><b>Solutions &amp; ALM</b><small>Move Power Platform work safely from development to production: managed and unmanaged solutions, layering, segmentation, upgrades, environment variables, connection references, PAC CLI, source control, Power Platform Pipelines, Git integration, Azure DevOps and GitHub Actions.</small></span>
+<span class="road-time">~8 h</span></a><a class="road-item reveal" href="learn/integration-azure.html" data-slug="integration-azure">
+<span class="tick big"></span>
+<span class="road-text"><b>Integration &amp; Azure</b><small>Connect Power Platform and Dataverse to Azure and other systems: integration patterns, Azure Functions, webhooks, Service Bus, Event Hubs and Event Grid, API Management, virtual tables, Fabric and Synapse Link, the Web API from external apps, Microsoft Graph, dual-write and on-premises data.</small></span>
+<span class="road-time">~6 h</span></a><a class="road-item reveal" href="learn/security-governance.html" data-slug="security-governance">
+<span class="tick big"></span>
+<span class="road-text"><b>Security &amp; Governance</b><small>Secure and govern Power Platform at scale: the layered security model, tenant settings, data policies in depth, Managed Environments, environment groups and rules, tenant isolation, admin center security, inventory and auditing, ownership, licensing, environment strategy and governance for AI agents.</small></span>
+<span class="road-time">~5 h</span></a><a class="road-item reveal" href="learn/performance-best-practices.html" data-slug="performance-best-practices">
+<span class="tick big"></span>
+<span class="road-text"><b>Performance, Testing &amp; Troubleshooting</b><small>Make canvas apps, model-driven apps, Dataverse and Power Automate fast; test apps, plug-ins and PCF controls; and diagnose production problems with Live monitor, the plug-in trace log, browser tools, run history and checkers, with a table of common errors and a production support checklist.</small></span>
+<span class="road-time">~5 h</span></a></div></section><section class="road-stage" id="practice">
+<div class="road-head reveal"><h2>Practice &amp; reference</h2><span class="pill lvl-all">All levels</span><span class="road-stage-pct" data-stage="practice" data-slugs="interview projects cheatsheets"></span></div>
+<p class="section-sub">Interview questions, capstone projects and cheat sheets to lock it all in.</p>
+<div class="road-list"><a class="road-item reveal" href="learn/interview.html" data-slug="interview">
+<span class="tick big"></span>
+<span class="road-text"><b>Interview Question Bank</b><small>More than 180 Power Platform interview questions with model answers, from licensing basics to plug-ins, PCF, ALM and scenario-based design questions. Filter by level and practise one section at a time.</small></span>
+<span class="road-time">~6 h</span></a><a class="road-item reveal" href="learn/projects.html" data-slug="projects">
+<span class="tick big"></span>
+<span class="road-text"><b>Hands-on Projects</b><small>Six portfolio projects from beginner to advanced: SharePoint leave tracker, asset management on Dataverse, an end-to-end Contoso Helpdesk with plug-ins, PCF, Power Pages and Copilot Studio, vendor onboarding with Azure Functions, an ALM pipeline, and a governance dashboard.</small></span>
+<span class="road-time">~20 h</span></a><a class="road-item reveal" href="learn/cheatsheets.html" data-slug="cheatsheets">
+<span class="tick big"></span>
+<span class="road-text"><b>Cheat Sheets</b><small>Dense quick-reference tables and snippets: Power Fx, delegation, Power Automate expressions, PAC CLI, Client API, plug-in pipeline, FetchXML, Web API, PCF, Dataverse limits, community tools and a glossary of old and new names.</small></span>
+<span class="road-time">~2 h</span></a></div></section>
+</article></main>
+</div>
+<script src="assets/js/search-index.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/powershell.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/csharp.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/typescript.min.js"></script>
+<script src="assets/js/app.js"></script>
+</body>
+</html>
