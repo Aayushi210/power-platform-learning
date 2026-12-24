@@ -13,7 +13,17 @@ A complete, free, self-study course for Microsoft Power Platform, from beginner 
 | 3 · Pro developer (Advanced) | **Plugins (C#) Deep Dive** · Custom APIs, Webhooks & Events · **PCF Controls Deep Dive** · Solutions & ALM · Integration & Azure · Security & Governance · Performance, Testing & Troubleshooting |
 | Practice | Interview Question Bank (186 questions) · Hands-on Projects (6 capstones) · Cheat Sheets |
 
-Features: progress tracking saved in the browser, site search (press `/`), dark mode, table of contents with scroll spy, copy buttons on code, level filters on interview questions, page-load and scroll animations.
+Features: a **course assistant** (RAG chatbot) on every page, progress tracking saved in the browser, site search (press `/`), dark mode, table of contents with scroll spy, copy buttons on code, level filters on interview questions, page-load and scroll animations.
+
+## Course assistant (RAG chatbot)
+
+The **Ask the course** button on every page opens a chat that searches all modules in the browser (BM25 over ~1,800 chunks built by `tools/build.py` into `assets/rag/chunks.json`) and links every answer to the section it came from.
+
+- **Without a key:** it shows the best-matching passages from the notes, with links. Nothing leaves the browser.
+- **With your own API key:** pick Anthropic (Claude), OpenAI or Google Gemini in the assistant's settings. The key is stored only in your browser (localStorage, or this tab only if you untick "Remember") and is sent only to the provider you picked, along with your question and the matching course passages. The provider may charge you for use. "Remove saved keys" deletes them.
+- No key is in this repository, and none should be: the site is static and public.
+
+Files: `assets/js/rag-core.js` (retrieval), `assets/js/rag-providers.js` (answer writers), `assets/js/rag-chat.js` (UI), `assets/vendor/anthropic-sdk-1.25.0.mjs` (official Anthropic TypeScript SDK, Apache-2.0, bundled for the browser).
 
 ## Project layout
 

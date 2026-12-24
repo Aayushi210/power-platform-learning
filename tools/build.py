@@ -140,6 +140,9 @@ def page(title, description, body, prefix, stages, current, extra_class=""):
 <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/csharp.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/typescript.min.js"></script>
 <script src="{prefix}assets/js/app.js"></script>
+<script src="{prefix}assets/js/rag-core.js"></script>
+<script src="{prefix}assets/js/rag-providers.js"></script>
+<script src="{prefix}assets/js/rag-chat.js"></script>
 </body>
 </html>
 """
@@ -187,7 +190,8 @@ def build_module(m, idx, flat, stages):
     index_entries = [{"t": title, "u": f"learn/{m['slug']}.html", "s": m["stage"]["level"], "h": ""}]
     for lvl, hid, text in toc:
         index_entries.append({"t": text, "u": f"learn/{m['slug']}.html#{hid}", "s": title, "h": lvl})
-    return {"slug": m["slug"], "title": title, "summary": summary, "minutes": minutes, "words": words}, index_entries
+    chunks = chunk_module(m["slug"], title, body) if path.exists() else []
+    return {"slug": m["slug"], "title": title, "summary": summary, "minutes": minutes, "words": words, "chunks": chunks}, index_entries
 
 
 def build_home(stages, info):
@@ -283,6 +287,70 @@ def build_roadmap(stages, info):
         page("Roadmap", "Your Power Platform learning roadmap and progress.", body, "", stages, "roadmap"), encoding="utf-8")
 
 
+BLOCK_TAGS_RE = re.compile(r"</?(p|li|ul|ol|tr|td|th|pre|h4|div|summary|table|thead|tbody|br|blockquote)[^>]*>", re.I)
+
+
+def to_text(fragment):
+    """HTML fragment to plain text, keeping line breaks at block boundaries."""
+    fragment = re.sub(r'<div class="mermaid">.*?</div>', " ", fragment, flags=re.S)
+    fragment = re.sub(r'<span class="lvl[^"]*">.*?</span>', " ", fragment, flags=re.S)
+    fragment = BLOCK_TAGS_RE.sub("\n", fragment)
+    text = html.unescape(TAG_RE.sub("", fragment))
+    text = re.sub(r"[ \t]+", " ", text)
+    text = re.sub(r"\n\s*\n+", "\n", text)
+    return text.strip()
+
+
+def split_words(text, size=230, overlap=40):
+    words = text.split(" ")
+    if len(words) <= size + 60:
+        return [text]
+    out, i = [], 0
+    while i < len(words):
+        out.append(" ".join(words[i:i + size]))
+        if i + size >= len(words):
+            break
+        i += size - overlap
+    return out
+
+
+def chunk_module(slug, title, body):
+    """Split a processed module body into retrieval chunks (sections, sub-sections, Q&As)."""
+    chunks = []
+    qa_re = re.compile(r'<details class="qa"><summary>(.*?)</summary>(.*?)</details>', re.S)
+
+    def add(anchor, heading, text, kind="text"):
+        text = text.strip()
+        if len(text.split()) < 8:
+            return
+        for part in split_words(text):
+            chunks.append({"p": slug, "pt": title, "a": anchor, "h": heading, "k": kind, "x": part})
+
+    for sm in re.finditer(r'<section id="([^"]+)"[^>]*>(.*?)</section>', body, re.S):
+        sid, sec = sm.group(1), sm.group(2)
+        h2m = re.search(r"<h2[^>]*>(.*?)</h2>", sec, re.S)
+        h2 = plain(h2m.group(1)) if h2m else sid
+        if sid == "references":
+            continue
+        for qm in qa_re.finditer(sec):
+            q = plain(re.sub(r'<span class="lvl[^"]*">.*?</span>', "", qm.group(1), flags=re.S))
+            add(sid, f"{h2}: {q}", q + "\n" + to_text(qm.group(2)), "qa")
+        sec = qa_re.sub(" ", sec)
+        if h2m:
+            sec = sec.replace(h2m.group(0), " ")
+        parts = re.split(r'(<h3[^>]*>.*?</h3>)', sec, flags=re.S)
+        anchor, heading = sid, h2
+        buf = parts[0]
+        add(anchor, heading, to_text(buf))
+        for j in range(1, len(parts), 2):
+            h3 = parts[j]
+            idm = ID_RE.search(h3)
+            anchor = idm.group(1) if idm else sid
+            heading = f"{h2} › {plain(h3)}"
+            add(anchor, heading, to_text(parts[j + 1] if j + 1 < len(parts) else ""))
+    return chunks
+
+
 def main():
     stages, flat = load_modules()
     OUT_LEARN.mkdir(exist_ok=True)
@@ -297,6 +365,13 @@ def main():
     (ROOT / "assets" / "js" / "search-index.js").write_text(
         "window.SEARCH_INDEX=" + json.dumps(index, ensure_ascii=False) + ";\nwindow.ALL_SLUGS=" + json.dumps(all_slugs) + ";\n",
         encoding="utf-8")
+    all_chunks = [c for i in info.values() for c in i.pop("chunks")]
+    for n, c in enumerate(all_chunks):
+        c["i"] = n
+    rag_dir = ROOT / "assets" / "rag"
+    rag_dir.mkdir(parents=True, exist_ok=True)
+    (rag_dir / "chunks.json").write_text(json.dumps({"v": VERSION, "chunks": all_chunks}, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
+    print(f"RAG: {len(all_chunks)} chunks")
     total = sum(i["words"] for i in info.values())
     for s, i in info.items():
         print(f"{s:30} {i['words']:6} words")
